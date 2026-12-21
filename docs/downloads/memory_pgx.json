@@ -1,0 +1,65 @@
+{
+  "format": "speed-trials/memory-study-1",
+  "kind": "archived",
+  "load": "unverified",
+  "title": "pgx · Retained heap after a wide result",
+  "host": "Apple M4 Pro · Go 1.27.0, PostgreSQL 16.16 over a Unix socket, macOS arm64. Reader sizes are build-specific.",
+  "builds": "jackc/pgx · e2af963a22aee973e9c4c407c2037c0fb78b65b3 vs 1132961469c181ac5851492cc1263b33ca0fb1bf (tree)",
+  "endpoint": "delta",
+  "cost": "object",
+  "scope": "Heap relative to a warm baseline across eight connections. Object size is per reader.",
+  "phase": "After the narrow follow-up and three collections.",
+  "instrument": "Archived pool.csv heap changes and a separate reader layout check.",
+  "control": "With a 1,024 B field both versions had a median delta of −128 B. See the separate full-overwrite control.",
+  "limits": "A small negative delta is possible. No process RSS or service speed conclusion. Live database harness omitted.",
+  "workload": "Six trials per result shape used eight pooled connections, a 1,048,448-byte field or 1,024-byte control, then three collections. Live delta is relative to a warm baseline and can be slightly negative. The separate automatic-GC test used ten trials and counted net live objects of at least 32,769 bytes. The single-row replay used 12 samples per build. The full database and latency harnesses are outside the package.",
+  "order": "Six paired trials. The archived order alternates. One layout observation per build.",
+  "correctness": "The included wire reproducer failed on the original code with an expired column retained and passed with the change. The focused frontend regression test passed on the staged patch. The archived full database run included an intermittent idle-pool assertion on both versions. Check it separately before drawing a conclusion.",
+  "competing": "The reader grew from 48 to 56 bytes on this build, moving from the 48-byte to the 64-byte allocation class. The single-row protocol replay added work. Live latency was variable. Released references need not reduce RSS.",
+  "design": "paired",
+  "costDesign": "count",
+  "samples": [
+    [
+      "primary",
+      1,
+      8388480,
+      -128
+    ],
+    [
+      "primary",
+      2,
+      8388480,
+      -128
+    ],
+    [
+      "primary",
+      3,
+      8388480,
+      -128
+    ],
+    [
+      "primary",
+      4,
+      8388480,
+      -128
+    ],
+    [
+      "primary",
+      5,
+      8388480,
+      -128
+    ],
+    [
+      "primary",
+      6,
+      8388480,
+      -128
+    ],
+    [
+      "competing_cost",
+      1,
+      48,
+      56
+    ]
+  ]
+}

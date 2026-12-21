@@ -1,0 +1,62 @@
+# Memory scan briefs
+
+Each is an untested proposal. [Review another project](own.md).
+
+- [GNU libc](glibc.md) · Returning unused pages
+- [zlib](zlib.md) · Streaming and chunking
+- [libpng](libpng.md) · Reusing temporary storage
+- [libxml2](libxml2.md) · Streaming and chunking
+- [Expat](expat.md) · Small views, large buffers
+- [liblzma](lzma.md) · Concurrency limits
+- [LZ4](lz4.md) · Reusing temporary storage
+- [SQLite](sqlite.md) · Byte-bounded caches
+- [libjpeg-turbo](jpeg.md) · Streaming and chunking
+- [urllib3](urllib3.md) · Backpressure
+- [Zstandard](zstd.md) · Limiting pooled buffers
+- [PCRE2](pcre2.md) · Byte-bounded caches
+- [Brotli](brotli.md) · Choosing a reservation
+- [ICU](icu.md) · Releasing spare capacity
+- [libcurl](curl.md) · Concurrency limits
+- [libuv](libuv.md) · Unregistering callbacks
+- [LMDB](lmdb.md) · Demand-paged files
+- [nghttp2](nghttp2.md) · Separating arena lifetimes
+- [json-c](jsonc.md) · Clearing expired references
+- [jemalloc](jemalloc.md) · Fragmentation across slabs
+- [FFmpeg libavcodec](ffmpeg.md) · Tiling a device working set
+- [libwebp](webp.md) · Concurrency limits
+- [Protobuf C++](protobuf.md) · Separating arena lifetimes
+- [libdeflate](libdeflate.md) · Lazy construction
+- [NumPy](numpy.md) · Small views, large buffers
+- [PostgreSQL libpq](libpq.md) · Streaming and chunking
+- [RE2](re2.md) · Byte-bounded caches
+- [fmt](fmt.md) · Choosing a reservation
+- [Apache APR](apr.md) · Separating arena lifetimes
+- [Libevent](libevent.md) · Small views, large buffers
+- [oneTBB](tbb.md) · Concurrency limits
+- [Lodash](lodash.md) · Lazy construction
+- [c-ares](cares.md) · Unregistering callbacks
+- [pandas](pandas.md) · Dictionary encoding
+- [hiredis](hiredis.md) · Stack budgets
+- [spdlog](spdlog.md) · Backpressure
+- [Jackson Core](jackson.md) · Limiting pooled buffers
+- [OpenBLAS](openblas.md) · Reusing temporary storage
+- [simdjson](simdjson.md) · Releasing spare capacity
+- [Netty](netty.md) · Small views, large buffers
+- [Ajv](ajv.md) · Byte-bounded caches
+- [RocksDB](rocksdb.md) · Byte-bounded caches
+- [Undici](undici.md) · Backpressure
+- [Apache Arrow Rust](arrowrs.md) · Rare fields in a side table
+- [chi](chi.md) · Field order and alignment
+- [DuckDB](duckdb.md) · Dictionary encoding
+- [Faiss](faiss.md) · Weight quantization
+- [Go net/url](golang.md) · Choosing a reservation
+- [gRPC Go](grpcgo.md) · Backpressure
+- [miekg/dns](dns.md) · Prefix sharing
+- [pgx](pgx.md) · Clearing expired references
+- [Prometheus Go client](prometheus.md) · Byte-bounded caches
+- [prost](prost.md) · Delta and variable-length integers
+- [Protobuf Go](protobufgo.md) · Run-length encoding
+- [RAPIDS cuDF](cudf.md) · Tiling a device working set
+- [Rust regex](regex.md) · Limiting pooled buffers
+- [serde_json](serde.md) · Small views, large buffers
+- [Tokio](tokio.md) · Backpressure

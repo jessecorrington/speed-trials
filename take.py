@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect a Speed Trials handoff. Only 'prepare' downloads source. Never runs the target."""
+"""Inspect or continue a Speed Trials experiment. Only start and prepare fetch source. Never runs the target."""
 import argparse
 import csv
 import hashlib
@@ -78,7 +78,7 @@ def evidence_form(spec):
                 primary=blank(), competing_cost=blank(), limitations="", credit="")
 
 
-def report(spec, data, draft=False):
+def report(spec, data, draft=False, *, comparison=False):
     """Draft plain Markdown from the contributor's own observations. No automatic verdict."""
     empty = evidence_form(spec)
     require(set(data) == set(empty), "use a copy of evidence.json")
@@ -100,6 +100,8 @@ def report(spec, data, draft=False):
             "The original study is background only. Review all fields before sharing.", ""]
     if data["host_status"] not in ("idle observed", "controlled load"):
         out += ["**Exploratory only. Host conditions do not support a timing claim.**", ""]
+    insert = len(out)
+    series = []
     for key in ("revision", "candidate_identity", "scope", "dataset", "machine", "build", "host_status",
                 "conditions", "protocol", "correctness", "control", "limitations", "credit"):
         value = data[key]
@@ -111,12 +113,12 @@ def report(spec, data, draft=False):
         name, unit, mode = item["case"], item["unit"], item["method"]
         require(all(isinstance(t, str) for t in (name, unit, mode, item["unmeasured_reason"])) and name.strip(),
                 "name the case for " + key)
-        out += ["## " + key.replace("_", " ").capitalize() + " · " + name, ""]
+        heading = "## " + key.replace("_", " ").capitalize() + " · " + name
         reason = item["unmeasured_reason"].strip()
         if reason:
             require(key == "competing_cost" and item["base"] == item["change"] == [] and not unit and not mode,
                     "supply primary measurements and never hide observations behind a reason")
-            out += ["**Unmeasured**  ", reason, ""]
+            out += [heading, "", "**Unmeasured**  ", reason, ""]
             continue
         require(unit.strip(), "supply a unit for " + key)
         s = describe(name, unit, mode, item["base"], item["change"])
@@ -124,6 +126,10 @@ def report(spec, data, draft=False):
             require((name.strip().casefold(),unit.strip().casefold()) !=
                     (data["primary"]["case"].strip().casefold(),data["primary"]["unit"].strip().casefold()),
                     "use a distinct metric or guard workload for competing_cost")
+        if comparison:
+            series.append(s)
+            continue
+        out += [heading, ""]
         out += [f'{mode} · {s["n"]} per side · {unit}', ""]
         if mode == "count":
             out += [f'Observed count {s["base"]:g} → {s["change"]:g}. No variation estimate.', ""]
@@ -135,9 +141,12 @@ def report(spec, data, draft=False):
                     f'Candidate lower in {s["lower"]} of {s["n"]} pairs.', ""]
         out += ["Baseline samples `" + json.dumps(item["base"]) + "`  ",
                 "Candidate samples `" + json.dumps(item["change"]) + "`", ""]
+    if comparison:
+        from charts import markdown
+        out[insert:insert] = [markdown(series), ""]
     out += ["## Scope and provenance", "", "Starting point · Speed Trials, " + spec["repo"] +
             " at `" + spec["base"] + "`. Attach the exact diff, commands and raw logs.",
-            "Observed ranges are descriptive. No significance, general speedup or production effect is inferred."]
+            "These observations are descriptive. No significance, general speedup or production effect is inferred."]
     return "\n".join(out)
 
 
@@ -162,10 +171,18 @@ def verify(root):
     for step in steps:
         require(step["patch"] in files and re.fullmatch("[a-f0-9]{40}", step["tree"]), "missing patch identity")
     require({"samples.csv", "sources.json", "take.py", "AGENT.md", "README.md", "proposal.md", "evidence.json",
-             "SOURCES.md", "measurement_policy.md"} <= set(files), "missing study files")
+             "SOURCES.md", "measurement_policy.md", "contribute.py", "charts.py", "CONTRIBUTE.md",
+             "chart.html", "LICENSE"} <= set(files), "missing study files")
     require(read_summary(root / "samples.csv") == spec["summary"], "sample summary mismatch")
     require(json.loads((root / "evidence.json").read_text(encoding="utf-8")) == evidence_form(spec), "unexpected report template")
     return spec
+
+
+def git_bytes(dest, *args):
+    env = {key:value for key,value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.hooksPath=/dev/null",
+                                    "-c", "core.fsmonitor=false", *args], cwd=dest, env=env)
 
 
 def prepare(root, spec, dest, source=None, baseline=False, current=False, revision=None):
@@ -179,15 +196,8 @@ def prepare(root, spec, dest, source=None, baseline=False, current=False, revisi
         require(source.is_dir() and source != dest.resolve() and source not in dest.resolve().parents, "use a separate destination")
     require(root not in dest.resolve().parents and dest.resolve() != root, "choose a sibling directory")
     dest.mkdir(exist_ok=False)
-    env = os.environ.copy()
-    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
-                "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX", "GIT_NAMESPACE"):
-        env.pop(key, None)
-    env["GIT_TERMINAL_PROMPT"] = "0"
-
     def run(*args):
-        return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.hooksPath=/dev/null",
-                                        *args], cwd=dest, env=env, text=True).strip()
+        return git_bytes(dest,*args).decode().strip()
 
     url = str(source) if source else "https://github.com/" + spec["repo"] + ".git"
     rev = "refs/heads/" + spec["branch"] if current else revision or spec["base"]
@@ -216,8 +226,10 @@ def prepare(root, spec, dest, source=None, baseline=False, current=False, revisi
 
 
 def main():
+    import contribute
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    contribute.options(commands)
     commands.add_parser("verify", help="check contents and recompute the published statistics offline")
     commands.add_parser("stats", help="show descriptive statistics from the archived observations")
     r = commands.add_parser("report", help="check your evidence form and print a local Markdown draft")
@@ -231,6 +243,8 @@ def main():
     target.add_argument("--current", action="store_true", help="try the current upstream branch instead of the pinned revision")
     target.add_argument("--revision", help="use a specific full commit ID to match an alternate baseline")
     args = parser.parse_args()
+    require((HERE/"pickup.json").is_file(),
+            "Run take.py from an extracted patch ZIP, beside pickup.json. In the repository, open docs/downloads/pickup_hiredis.zip to start.")
     spec = verify(HERE)
     if args.action == "verify":
         print("Checked", len(spec["files"]), "files and", len(spec["summary"]), "series for", spec["repo"], spec["base"])
@@ -238,13 +252,22 @@ def main():
         print(json.dumps({"timings":spec["timings"], "machine":spec["machine"], "summary":spec["summary"]},
                          indent=2, ensure_ascii=False))
     elif args.action == "report":
+        require(args.evidence.resolve() != HERE/"evidence.json",
+                "Copy evidence.json to mine.json and fill in the copy. Leave the original template unchanged.")
         print(report(spec, json.loads(args.evidence.read_text(encoding="utf-8")), args.draft))
+    elif args.action == "prepare":
+        try:
+            prepare(HERE, spec, args.dest, args.source, args.baseline, args.current, args.revision)
+        except FileExistsError:
+            sys.exit("Stopped. The destination already exists. Choose a new empty path for preparation.")
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            sys.exit("Stopped. Inspect the source and any partial new directory before retrying. " + str(exc))
     else:
-        prepare(HERE, spec, args.dest, args.source, args.baseline, args.current, args.revision)
+        contribute.run(HERE, spec, args)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (KeyError, TypeError, ValueError, OverflowError, OSError, subprocess.CalledProcessError) as exc:
-        sys.exit("Stopped. Inspect the source and any partial new directory before retrying. " + str(exc))
+    except (KeyError, TypeError, ValueError, OverflowError, OSError, csv.Error, subprocess.CalledProcessError) as exc:
+        sys.exit("Stopped. " + str(exc))

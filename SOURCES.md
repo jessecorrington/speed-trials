@@ -1,6 +1,6 @@
 # Sources, scope and corrections
 
-The project license, when present, covers the original Speed Trials software and text. Upstream projects and their materials retain their own terms. The examples are educational. A linked project has neither endorsed a finding nor promised to adopt it. Review the code and provenance before running or reusing a study.
+The MIT License covers the original Speed Trials code, documentation and artwork. Each ZIP contains the full text in `LICENSE`. Upstream code, third-party data and other external materials retain their respective terms. The examples are educational. A linked project has neither endorsed a finding nor promised to adopt it. Review the code and provenance before running or reusing a study.
 
 ## What travels in the packages
 

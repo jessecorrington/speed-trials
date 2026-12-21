@@ -1,0 +1,125 @@
+<section class="own-title">
+  <div class="eyebrow"><i></i> My project &nbsp; / &nbsp; Local workflow</div>
+  <h1>Optimize your own code.</h1>
+  <p class="lede">Use your existing checkout, tests and review process. No fork or public PR required.</p>
+  <a href="#agent" id="skip-form" hidden>Skip to the agent prompt ↓</a>
+</section>
+<noscript>
+  <p>Use the <a href="project.md">three-step guide</a> directly or attach it to your agent. Enable JavaScript to personalize a prompt and download a plan.</p>
+  <ol>
+    <li>Inspect an existing workload. Choose speed or memory and a counterexample.</li>
+    <li>Preserve the baseline. Verify one change with your own tests. Measure only with permission on a suitable host.</li>
+    <li>Compare the real caller, guard case and competing cost. Keep a local decision and a regression check.</li>
+  </ol>
+  <p><a href="scans/own.md">Read-only speed review</a> · <a href="memory/scans/own.md">Read-only memory review</a></p>
+</noscript>
+<section class="own-work" id="workspace" aria-label="Build a private plan" hidden>
+  <div class="own-setup">
+    <div class="own-row">
+      <h2>What matters?</h2>
+      <div class="own-goals" role="group" aria-label="Optimization goal">
+        <button type="button" data-goal="speed" aria-pressed="true">Speed</button>
+        <button type="button" data-goal="memory" aria-pressed="false">Memory</button>
+      </div>
+    </div>
+    <p class="own-hint">No known bottleneck? Leave the fields blank and start with Inspect.</p>
+    <label for="workload">Workload or symptom</label>
+    <textarea id="workload" rows="2" maxlength="160" aria-describedby="privacy" autocomplete="off" spellcheck="false"></textarea>
+    <div class="own-fields">
+      <label>Primary metric<select id="metric"></select></label>
+      <label>Target or budget<input id="target" maxlength="110" type="text" autocomplete="off"></label>
+    </div>
+    <details class="own-more" id="constraints">
+      <summary>Behavior, guard case and evidence</summary>
+      <label>What must stay true?<input id="contract" type="text" maxlength="270" autocomplete="off"></label>
+      <label>Which case could get worse?<input id="guard" type="text" maxlength="160" autocomplete="off"></label>
+      <label>Existing evidence or proposed change<input id="context" type="text" maxlength="240" placeholder="An existing profile, test name or proposed edit" autocomplete="off"></label>
+    </details>
+    <div class="own-row own-examples">
+      <span>Try a sample</span>
+      <button type="button" class="text" data-example="game">Game</button>
+      <button type="button" class="text" data-example="service">Service</button>
+      <button type="button" class="text" id="reset-project">Clear</button>
+    </div>
+    <p id="example-note" role="status" hidden></p>
+  </div>
+  <div id="agent" class="own-agent" tabindex="-1">
+    <div class="own-steps" role="group" aria-label="Stage">
+      <button type="button" data-step="0" aria-pressed="true"><span>01</span>Inspect</button>
+      <button type="button" data-step="1" aria-pressed="false"><span>02</span>Test</button>
+      <button type="button" data-step="2" aria-pressed="false"><span>03</span>Decide</button>
+    </div>
+    <div class="own-description" aria-live="polite">
+      <div id="scope" class="eyebrow"></div>
+      <h2 id="action"></h2>
+      <p id="instruction"></p>
+      <div class="own-return"><span>What you get</span><p id="outcome"></p></div>
+    </div>
+    <div class="buttons">
+      <button class="button primary" type="button" id="copy-project">Copy agent prompt</button>
+      <button class="button" type="button" id="save-project">Save plan ↓</button>
+    </div>
+    <details id="see-prompt">
+      <summary>Read the prompt</summary>
+      <textarea id="agent-text" aria-label="Generated prompt" spellcheck="false" readonly rows="11"></textarea>
+    </details>
+    <p id="project-status" role="status"></p>
+    <a id="jump-setup" href="#native" hidden></a>
+    <div id="sample-check" hidden>
+      <h3>What could change the decision?</h3>
+      <p id="sample-control"></p>
+    </div>
+  </div>
+  <p id="privacy"><strong>Private by default.</strong> This page keeps your entries out of uploads, links and saved site data. Paste the prompt into an approved agent with project access, or follow the plan yourself. Omit secrets, full paths and customer data.</p>
+</section>
+<section class="own-next" id="tools" aria-labelledby="tools-title">
+  <div class="own-row"><h2 id="tools-title">Use your existing tests first.</h2><a href="project.md">Full owner guide →</a></div>
+  <p>Start with the workload that matters to you. Keep its dataset, machine and build settings with each result. Check a second case that could regress. A smaller function benchmark alone cannot settle a question about the whole application.</p>
+  <div class="own-guidance" id="guidance" hidden>
+    <div>
+      <div class="eyebrow" id="instrument"></div>
+      <h3 id="fit"></h3><p id="boundary"></p>
+      <div class="buttons"><a class="button" href="index.html#tools" id="tool-link">Toolkit →</a><a href="index.html#methods" id="method-link">Methods</a><a href="index.html#runs" id="log-link">Run log</a></div>
+    </div>
+    <div class="own-kit">
+      <h3 id="kit-title"></h3><p id="kit-copy"></p>
+      <div class="buttons"><a class="button" href="downloads/toolkit.zip" id="get-kit" download>Download toolkit ↓</a><a id="go-brief" href="scans/own.md">Scan brief</a></div>
+      <details><summary>Verify the download</summary><p>Match this SHA-256 before opening the ZIP. Review the included sources and instructions before running tools.</p><code id="kit-hash"></code></details>
+    </div>
+  </div>
+  <details class="own-file" id="native" hidden>
+    <summary id="native-title"></summary>
+    <p id="native-guide"></p>
+    <form id="native-form" autocomplete="off">
+      <div class="own-fields">
+        <label>Project label<input type="text" maxlength="96" id="project-label" placeholder="Use a local alias"></label>
+        <label>Baseline revision<input type="text" maxlength="96" id="revision" placeholder="Commit, tag or build ID"></label>
+      </div>
+      <div id="speed-settings" hidden>
+        <div class="own-fields">
+          <label>Minimum time saved (%)<input type="number" id="minimum" min="1" max="95" placeholder="1 to 95"></label>
+          <label>Allowed guard slowdown (%)<input type="number" id="maximum" min="0" max="50" placeholder="0 to 50"></label>
+        </div>
+        <label class="own-check"><input type="checkbox" id="bytes"> Require no increase in reported output bytes</label>
+      </div>
+      <label id="memory-settings" hidden>When should it be observed?<input type="text" id="phase" maxlength="240" placeholder="For example, after the level unloads"></label>
+      <div class="buttons">
+        <button class="button primary" id="download-setup" type="submit"></button>
+        <a id="open-setup" href="index.html#tools/create"></a>
+      </div>
+      <p id="setup-status" role="status"></p>
+    </form>
+  </details>
+</section>
+<section class="own-help">
+  <h2>Where to start</h2>
+  <details><summary>I don't have a profile yet.</summary><p>Pick one real action, like loading a level or serving a search request. Inspect its caller or a slow test. Ask what would distinguish CPU work, waiting, memory pressure and an external dependency. A source match is a hypothesis. Plan a profile before editing if the cause is unclear.</p></details>
+  <details><summary>I already have a change.</summary><p>Choose Test. Keep the unchanged build and isolate the candidate without disturbing local work. Check correctness and an adverse case on both versions before measuring. Repeat the baseline to see normal variation. If the machine is busy, stop at the test plan.</p></details>
+  <details><summary>When should I stop before measuring?</summary>
+    <p>In the <a href="copy.html">Go array example</a>, a callback replaces the next bucket. Removing a copy changes the output from <code>AB</code> to <code>AC</code>. If your code promises the original sequence, keep the copy.</p>
+    <p>In the <a href="memory/views.html?inputs=8,32,1&amp;step=3&amp;compare=8,32,0">memory example</a>, a cache still owns the large response. Copying a tiny key adds live bytes while that owner exists. Find out when the cache releases the response first.</p>
+  </details>
+  <details><summary>What should I keep after the experiment?</summary><p>Choose Decide. Keep a private note with both builds, inputs, observations, competing cost and uncertainties. Record a reason to keep, revise or decline the change. Add a regression check and a rollback condition. Your project’s review rules still apply.</p></details>
+  <details><summary>What changes for someone else’s project?</summary><p>The evidence standard stays the same. Check the current upstream code and contributor rules first. For an existing patch, <a href="index.html#pickups">open its brief</a> and use its pinned package. For a fresh investigation, <a href="index.html#libraries">choose a library</a>. A fork and public proposal are separate decisions.</p></details>
+  <div class="own-links"><a href="index.html#tools">Speed toolkit</a><a href="memory/toolkit.html">Memory toolkit</a><a href="learn/index.html">Speed lessons</a><a href="memory/learn.html">Memory lessons</a></div>
+</section>

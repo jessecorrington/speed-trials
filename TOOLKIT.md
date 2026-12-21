@@ -6,8 +6,11 @@ This toolkit lets you find a lead in Go code, benchmark trusted programs in any 
 
 ## Choose a starting point
 
+- **Your own project.** Start with [the local guide](PROJECT.md). Use the project's actual caller, current build and tests. The website's **My project** page turns that context into a private plan. To compare time per operation, prepare `case.json` there. Open the file in **Toolkit → Design a test** to refine it, or follow the [adapter guide](starter/README.md#bring-a-different-project) for `starter/trial.py`. Load a complete `result.json` in **Run log**. Keep frame times, percentiles and throughput in the project's own harness.
+
 - **Existing work.** In the static site, open Patches. Read the project guidance and download the ZIP. For an agent, include the matching brief. Each package has a separate `take.py` helper and its own checks. Use the README in the package for the exact commands.
-- **A new scan.** On a library page, copy the scan brief and give it to an agent with a local checkout and this toolkit. For your own project, use the generic brief under Toolkit. See [agent instructions](AGENTS.md). The first pass reads source and should stop with concrete evidence, a test plan or no useful lead.
+- **A new library scan.** On a library page, copy the scan brief and give it to an agent with a local checkout and this toolkit. For an unlisted library, use the generic brief under Toolkit. See [agent instructions](AGENTS.md). The first pass reads source and should stop with concrete evidence, a test plan or no useful lead.
+- **Memory footprint.** Choose Memory on the site for a separate toolkit, a read-only Go scanner, a Python ownership exercise and a portable observation format. Start with `memory/llms.txt` relative to the site root. The Memory toolkit has its own README and downloadable archive.
 - **A library suggestion.** Start with [the suggestion template](suggestion.md). Share it manually with the project distributing this edition, or use the registry maintenance steps in [the index guide](library-index/README.md). The site stores no submissions.
 
 ## Local tools
@@ -30,7 +33,7 @@ Publish only reviewed data you have permission to share. Remove sensitive inputs
 
 A local result is self-reported. Do not treat someone else's executable, benchmark script, manifest or analysis as trustworthy. The measurement runner is a local process launcher for code you already trust. It has no sandbox. Review source and isolate external work separately.
 
-Check the [source inventory](SOURCES.md) and project license before redistribution. The toolkit grants no rights in third-party projects.
+The original Speed Trials code and documentation use the [MIT License](LICENSE). Check [the source inventory](SOURCES.md) for third-party materials and their separate terms before redistribution.
 
 ## Make a study from two runs
 

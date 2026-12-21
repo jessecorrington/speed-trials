@@ -10,12 +10,14 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import handoff
 import take
+from checks.check_onboarding import check_site
 
 DOWNLOADS = ROOT/"docs/downloads"
 
@@ -36,13 +38,25 @@ class Statistics(unittest.TestCase):
             # Median paired difference is positive even though the two marginal medians fall.
             self.assertEqual((summary["base"],summary["change"],summary["median_difference"],summary["lower"]),
                              (20,15,1,1))
+            self.assertEqual(handoff.paired_result(summary), ("+1","1 / 3"))
+            note, = handoff.direction_notes([summary])
+            self.assertIn("+1 ns", note)
+            self.assertIn("1 of 3", note)
+            self.assertIn("decrease", note)
+            reverse = take.describe("flipped","ns","paired",[15,11,21],[100,10,20])
+            self.assertIn("increase", handoff.direction_notes([reverse])[0])
             for invalid in (rows.replace(",11,15",",12,15"),rows.replace(",11,15",",11,inf"),
                             rows.replace("single,ns","single,us",1),rows+"single,ns,paired,base,11,100\n"):
                 path.write_text(invalid)
                 with self.assertRaises(ValueError):
                     take.read_summary(path)
             path.write_text(rows.replace("paired","separate"))
-            self.assertNotIn("median_difference",take.read_summary(path)[0])
+            separate = take.read_summary(path)[0]
+            self.assertNotIn("median_difference",separate)
+            self.assertEqual(handoff.paired_result(separate), ("—","—"))
+            ties = take.describe("flat","bytes","paired",[1,2],[1,2])
+            self.assertEqual(handoff.paired_result(ties), ("0","0 / 2"))
+            self.assertEqual(handoff.direction_notes([separate,ties]), [])
 
     def test_reports_separate_raw_measurements_from_archive(self):
         spec = read(ROOT/"pickups/pgx/study.json")
@@ -84,6 +98,33 @@ class Statistics(unittest.TestCase):
 
 
 class Downloads(unittest.TestCase):
+    def test_domain_rehearsal_never_contacts_the_host(self):
+        index = read(DOWNLOADS/"pickups.json")
+        url = "https://example.invalid/projects/speed-trials/" if index["base_url"]=="../" else index["base_url"]
+        with patch("checks.check_onboarding.build_opener", side_effect=AssertionError("unexpected network access")):
+            self.assertEqual(check_site(url,preview=DOWNLOADS.parent),
+                             (len(index["pickups"]),len(index["scan_briefs"])))
+
+    def test_first_visit_works_without_source_or_javascript(self):
+        # Exercise a copy of the published assets, even if its parent is not named "docs".
+        index = read(DOWNLOADS/"pickups.json")
+        if index.get("base_url") != "../":
+            self.skipTest("Test a hosted edition with check_onboarding.py --url after publication")
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"Under projects"/"speed-trials"
+            shutil.copytree(DOWNLOADS.parent,root)
+            url = root.as_uri()+"/"
+            self.assertEqual(check_site(url),(len(index["pickups"]),len(index["scan_briefs"])))
+            brief = root/"patches/hiredis.md"
+            original = brief.read_text()
+            brief.write_text(original.replace("../downloads/pickup_hiredis.zip","pickup_hiredis.zip"))
+            with self.assertRaisesRegex(ValueError,"brief cannot stand alone"):
+                check_site(url)
+            brief.write_text(original)
+            (root/"downloads/toolkit.zip").write_bytes(b"old cached file")
+            with self.assertRaisesRegex(ValueError,"checksum mismatch"):
+                check_site(url)
+
     def test_every_route_preserves_inputs_and_offline_instructions(self):
         index = read(DOWNLOADS/"pickups.json")
         libs = {l["id"]:l for l in read(DOWNLOADS/"library_index.json")["libraries"]}

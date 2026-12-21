@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" href="data:,"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';"><style>:root{
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="../touch_icon.png"><link rel="license" href="../license.txt"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"><style>:root{
  --paper:#f8f8f3;--white:#fff;--ink:#17272e;--dim:#55656a;--quiet:#6b7779;
  --navy:#122935;--navy2:#193946;--line:#d6dcd8;--orange:#eb592a;--green:#126652;--rust:#ae3610;
  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--body:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -26,10 +26,7 @@ button.text:hover{color:var(--rust)}
 .top,.page,footer{width:min(1140px,calc(100% - 100px));margin:auto}
 .top{display:flex;gap:34px;min-height:83px;align-items:center;border-bottom:1px solid var(--line)}
 .brand{display:inline-flex;gap:10px;align-items:center;color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.06em;text-decoration:none;white-space:nowrap}
-.symbol{display:inline-flex;gap:3px;align-items:flex-end;transform:skewX(-20deg);margin:0 4px}
-.symbol i{position:relative;width:7px;height:23px;background:var(--orange)}
-.symbol i:first-child{height:12px}
-.symbol i:nth-child(2){height:18px}
+.symbol{display:block;flex:none;width:2.3em;height:auto}
 nav{margin:auto;align-self:stretch;display:flex;gap:35px}
 nav a,.switches a,.switches button{display:inline-flex;align-items:center;justify-content:center;position:relative;color:var(--dim);font-weight:540;font-size:15px;text-decoration:none;white-space:nowrap}
 nav a[aria-current],.switches .on{color:var(--ink);font-weight:700}
@@ -41,6 +38,19 @@ nav a[aria-current]:after,.switches .on:after{content:"";position:absolute;botto
 .strip,.sectionhead,.inline,footer,.switches,.invite,.buttons,.metas{display:flex;align-items:center;gap:12px}
 .strip,.sectionhead,.invite,footer{justify-content:space-between}
 .strip{min-height:74px;font-size:14px}
+.watch{display:inline-flex;align-items:center;gap:7px;font-weight:600;text-decoration:none;white-space:nowrap;min-height:40px;margin-right:auto;margin-left:12px}
+.watch:hover{text-decoration:underline}
+@media(max-width:795px){.strip .muted{display:none}.watch{margin-right:0;margin-left:auto}}
+@media(max-width:430px){.issue-date{display:none}}
+.my-project{font-weight:650;white-space:nowrap;margin-left:10px}
+.case-import{border-block:1px solid var(--line);padding:13px 0}
+.case-import #case-message{font-size:14px;color:var(--dim);margin:7px 0 0}
+.case-import #case-message:empty{display:none}
+.case-import #use-case{margin-top:12px}
+.tophead h1+p{margin-top:9px;max-width:600px}
+@media(max-width:925px){.start-strip .muted{display:none}.start-strip .watch{margin:0 0 0 auto}}
+@media(max-width:550px){.start-strip .issue-date{display:none}.my-project{margin-left:0}}
+@media(max-width:415px){.start-strip .eyebrow{display:none}.start-strip .watch{margin:0}.start-strip{gap:5px}}
 .muted,.small,.sectionhead p,.fine,small,.rowmeta span{color:var(--dim)}
 .small,.sectionhead p,.invite p{font-size:15px}
 .feature{background:var(--white);border:1px solid var(--line);display:grid;grid-template-columns:1.36fr 1fr;border-radius:19px;overflow:hidden}
@@ -501,6 +511,24 @@ nav{margin:0 auto}
 .story summary{color:var(--green);font-size:17px}
 .story details h3{font-size:19px}
 .story pre{white-space:pre;overflow:auto;max-width:100%}
+.tour{max-width:840px;margin-top:27px}
+.tourhead{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.tour h1{font-size:clamp(34px,4vw,50px);margin:12px 0 20px}
+.tourplayer{position:relative;margin-bottom:12px}
+.tour video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.tourplayer button{position:absolute;inset:0;border-radius:12px}
+.tourplayer button span{position:absolute;left:5%;bottom:7%;display:flex;align-items:center;gap:10px;background:var(--navy);color:white;border-radius:7px;font-weight:650;font-size:clamp(14px,2vw,18px);padding:.62em 1.2em}
+.tourplayer button span:before{content:"";border-left:.7em solid #ff8658;border-block:.45em solid transparent}
+.tourplayer button:hover span{background:var(--green)}
+.tourplayer button:disabled{opacity:1;cursor:wait}
+.tour section{max-width:710px;margin:36px auto 0;border-top:1px solid var(--line);padding-top:17px}
+.tour h2{display:flex;gap:16px;align-items:baseline;margin:32px 0 12px;font-size:clamp(22px,3vw,29px)}
+.tour time{font:600 14px var(--mono);letter-spacing:0;color:var(--rust)}
+.tour .seek-chapter{display:inline-flex;align-items:center;gap:5px;background:#ffede4;border-radius:6px;min-height:36px;padding:7px 9px}
+.tour .seek-chapter:before{content:"";border-left:7px solid var(--rust);border-block:4px solid transparent}
+.tour .seek-chapter:hover{background:#ffdcca}
+.tour .buttons{margin-top:30px}
+@media print{.tour video,.tourhead{display:none}}
 footer{flex-wrap:wrap}
 @media(max-width:720px){
  .spotlight{align-items:start;flex-direction:column;gap:15px;padding:20px}
@@ -546,6 +574,8 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .agenttools summary,.agentpanel summary{font-size:14px;font-weight:550;color:var(--green)}
 .agentpanel .agenttools .buttons{align-items:baseline}
 .agenttools details{border:0}
+.whyindex.agenttools summary{color:#d7e6e7;padding:10px 0 0;font-size:13px}
+.whyindex.agenttools textarea{margin:10px 0 0;background:#f9fcfa}
 .kitintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,31%);gap:clamp(26px,5vw,75px);align-items:center;margin:4px 0 31px}
 .kitintro .eyebrow,.kitmain .eyebrow{color:var(--rust)}
 .kitintro .metas{gap:15px}
@@ -561,6 +591,19 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .twocases p{font-size:14px;line-height:1.4;color:#c5d9de}
 .twocases>p{font-size:13px;color:#ffc5a7}
 .kitcontent{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,28%);gap:clamp(30px,4vw,62px);align-items:start}
+.kitintro .buttons{gap:12px 18px}
+.handoff-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:0 0 36px;background:#edf1ee;border-radius:12px;padding:23px 24px}
+.handoff-path>div{display:flex;align-items:baseline;gap:13px;min-width:0}
+.handoff-path span{font:600 13px var(--mono);color:var(--green)}
+.handoff-path b{font-size:17px;letter-spacing:-.02em}
+.handoff-path p{font-size:14px;color:var(--dim);margin-top:3px}
+.agentpanel .continue-brief{border-bottom:1px solid #bdd0c6;padding-bottom:20px;margin-bottom:23px}
+.agentpanel .button{white-space:normal;line-height:1.25;gap:8px;padding:12px 13px;text-align:left;min-width:0}
+.kit-history img{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){
+ .handoff-path{grid-template-columns:1fr;gap:18px;padding:19px}
+ .kitintro .buttons{align-items:center}
+}
 .kitmain>section{border-top:1px solid var(--line);padding:30px 0}
 .kitmain h2{margin:9px 0 17px}
 .kitmain h3{margin:28px 0 12px}
@@ -579,10 +622,27 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .patchread .hunk{color:#b0c6ed}
 .measurements th[scope]{font-weight:600;min-width:113px}
 .measurements td{text-align:right;font-variant-numeric:tabular-nums}
+.pairnote{border-left:3px solid var(--orange);padding:4px 0 4px 14px;font-variant-numeric:tabular-nums}
 .measurements thead th:not(:first-child){text-align:right}
 .measurements td small{display:block;font-size:12px}
 .measurements :is(th,td){padding:10px}
 .measurements tbody tr:last-child th{border-bottom:none}
+.measurements td span{display:none}
+.observations{container-type:inline-size}
+@container (max-width:735px){
+ .measurements,.measurements tbody{display:block}
+ .measurements thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ .measurements tbody tr{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;padding-bottom:8px}
+ .measurements tbody th{grid-column:1/-1;text-align:left;padding:10px 12px;font-size:15px}
+ .measurements tbody td{border:none;min-width:0;padding:7px 12px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ .measurements tbody td:nth-of-type(-n+2){font-size:13px;color:var(--dim);padding-bottom:0}
+ .measurements tbody td:nth-of-type(2){text-align:right}
+ .measurements tbody td:nth-of-type(2) span{display:inline}
+ .measurements tbody td:nth-of-type(n+3){font-size:16px}
+ .measurements tbody td:nth-of-type(n+3) span{display:block;color:var(--dim);font-size:12px;font-weight:550}
+ .measurements tbody td:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap;padding-top:2px}
+ .measurements tbody td:last-child small{margin-left:auto}
+}
 .agentpanel{background:#e3f1eb;padding:23px 21px;border-radius:14px}
 .agentpanel h3{margin:9px 0 11px}
 .agentpanel p{font-size:15px;color:#38524e}
@@ -668,4 +728,32 @@ nav{gap:clamp(17px,2.15vw,31px)}
  .kitintro h1{font-size:32px}
  nav a{font-size:13px}
 }
-</style><meta name="description" content="Exploratory · idle state unverified. Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="The small SET command that needed one allocation"><meta property="og:description" content="Exploratory · idle state unverified. Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy."><title>The small SET command that needed one allocation · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Speed Trials</span></a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader"><p class="small muted">Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.</p><div class="eyebrow">hiredis &nbsp; / &nbsp; Allocation &nbsp; / &nbsp; 2026-12-17</div><h1>The small SET command that needed one allocation</h1><p class="lede">Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy.</p><p class="small muted">Synthetic commands · local client · One M4 Pro · macOS arm64 · No production traffic</p><section><h3>Setup</h3><p>A Redis client keeps temporary argument descriptions on the stack. A small SET command now takes one allocation instead of eleven requests. Formatting alone gets cheaper.</p></section><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Baseline</th><th scope="col">Variant</th></tr></thead><tbody><tr><td>Formatting CPU · 16-byte value</td><td>465 ns</td><td>172 ns</td></tr><tr><td>Client CPU per SET · depth 64</td><td>587 ns</td><td>305 ns</td></tr></tbody></table></div><p class="small muted">Medians from an Apple M4 Pro on macOS arm64. The second row changes the input, caller or metric. Paired percentages can differ from ratios of medians.</p><section><h3>What happened</h3><p>Pipelining spreads other costs over many commands, so formatting still matters. The measured paired saving was 46.9%. Existing calls with ready-made argument arrays showed little change.</p></section><section><h3>What to test next</h3><p>Test the real caller across the boundary where your fast path matters. Compare different pipeline depths and a caller that already avoids formatting.</p></section><section><h3>Limits</h3><p>One local Redis 8.12.2 server, 12 paired observations. The single-command result was noisy. These timings cover client CPU only. The exercise in Code is independently written.</p></section><section><h3>Dataset and method</h3><p>Apple Clang -O3. The SET fixture uses an 11-byte key and a 16-byte value. Redis 8.12.2 ran on the same machine over a Unix socket. Twelve alternating pairs per comparison. CPU is measured on the client. Allocator calls were counted separately, including reallocations.</p></section><p><a href="https://github.com/redis/hiredis/blob/19a4db2a35f566e1d3f515b11d031020e090bd2f/hiredis.c#L323" target="_blank" rel="noreferrer">hiredis · 19a4db2a ↗</a></p><p class="small muted">Archive excerpt. The download contains the two measurements and the filters used to select them from the local study. The full harness is outside this edition.</p><div class="buttons"><a class="button primary" download href="../downloads/command.json">Get the evidence ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div><p><a href="../index.html#pickup/hiredis">Inspect the hiredis patch and tests →</a></p></article></main></body></html>
+
+/* Keep both goals visible at every width. */
+.top.paired{gap:clamp(18px,2.1vw,28px)}
+.paired nav{margin:0 0 0 auto;gap:clamp(15px,1.85vw,29px)}
+.track-switch{display:flex;align-items:center;flex:none;padding:3px;background:#ebeee9;border:1px solid #d5dcd8;border-radius:10px}
+.track-switch a{display:flex;justify-content:center;align-items:center;gap:6px;color:#43545c;font-size:14px;font-weight:590;letter-spacing:-.015em;text-decoration:none;min-height:32px;padding:4px 12px;border-radius:7px}
+.track-switch a:hover{color:#17272e;background:#f8f9f5}
+.track-switch a[aria-current]{background:white;box-shadow:0 1px 3px #16253526;color:var(--ink)}
+.track-switch a[aria-current]:before{content:"";width:7px;height:7px;border-radius:50%;background:#eb592a}
+.track-switch a+a[aria-current]:before{background:#7952bd}
+@media(max-width:1130px){
+ .top.paired{display:grid;grid-template-columns:1fr auto;padding-top:15px;gap:4px 10px}
+ .paired nav{grid-column:1/-1;justify-content:space-between;margin:0;gap:5px}
+ .paired nav a{font-size:15px;padding:12px 2px}
+}
+@media(max-width:615px){
+ .top.paired{padding-top:12px;gap:6px}
+ .paired .brand{font-size:clamp(18px,4.6vw,24px);gap:6px}
+ .paired nav{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 0}
+ .paired nav a{font-size:14px;flex:0 1 25%;padding:9px 0}
+ .track-switch{padding:2px}
+ .track-switch a{font-size:13px;padding:3px 8px;min-height:31px}
+}
+@media(max-width:370px){
+ .track-switch a{font-size:12px;padding:3px 6px}
+ .paired nav a{font-size:13px}
+ .paired .symbol{width:1.8em}
+}
+</style><meta name="description" content="Exploratory · idle state unverified. Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="The small SET command that needed one allocation"><meta property="og:description" content="Exploratory · idle state unverified. Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy."><title>The small SET command that needed one allocation · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html"><img class="symbol" width="60" height="30" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgNjAiPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzEyMjkzNSIgc3Ryb2tlLXdpZHRoPSI4Ij4KICAgIDxjaXJjbGUgY3g9IjMwIiBjeT0iNDMiIHI9IjEyIi8+CiAgICA8Y2lyY2xlIGN4PSIxMDIiIGN5PSI0MyIgcj0iMTIiLz4KICA8L2c+CiAgPHBhdGggZmlsbD0iIzEyMjkzNSIgZD0iTTM0IDIxQzQ0IDEwIDU2IDcgNjYgOEM3MS00IDg5IDAgOTAgMTJMODEgMTBRNzggMTAgODEgMTRMODkgMTdMODcgMjFINzFMNjUgMjRINDFaIi8+CiAgPHBhdGggZmlsbD0iI2ViNTkyYSIgZD0iTTAgMjBMNDggNkwyOSAyMEw0NyAyNFE2MCAxOSA3NyAyNEM4OSAyNiA5NyAyMyA5MyAxM1ExMDkgMTUgMTE5IDI2Qzk2IDE4IDg5IDI3IDg0IDM1TDc1IDQ5SDQ5TDUyIDM1TDI5IDI0SDEzTDE4IDIwWk0wIDMzTDE3IDI3TDEyIDMzWiIvPgogIDxwYXRoIGZpbGw9IiMxMjI5MzUiIGQ9Ik0yOSA0Mkw2MyAzM0w1OSA0MUwyOSA0NVoiLz4KPC9zdmc+Cg=="><span>Speed Trials</span></a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader"><p class="small muted">Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.</p><div class="eyebrow">hiredis &nbsp; / &nbsp; Allocation &nbsp; / &nbsp; 2026-12-17</div><h1>The small SET command that needed one allocation</h1><p class="lede">Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy.</p><p class="small muted">Synthetic commands · local client · One M4 Pro · macOS arm64 · No production traffic</p><section><h3>Setup</h3><p>A Redis client keeps temporary argument descriptions on the stack. A small SET command now takes one allocation instead of eleven requests. Formatting alone gets cheaper.</p></section><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Baseline</th><th scope="col">Variant</th></tr></thead><tbody><tr><td>Formatting CPU · 16-byte value</td><td>465 ns</td><td>172 ns</td></tr><tr><td>Client CPU per SET · depth 64</td><td>587 ns</td><td>305 ns</td></tr></tbody></table></div><p class="small muted">Medians from an Apple M4 Pro on macOS arm64. The second row changes the input, caller or metric. Paired percentages can differ from ratios of medians.</p><section><h3>What happened</h3><p>Pipelining spreads other costs over many commands, so formatting still matters. The measured paired saving was 46.9%. Existing calls with ready-made argument arrays showed little change.</p></section><section><h3>What to test next</h3><p>Test the real caller across the boundary where your fast path matters. Compare different pipeline depths and a caller that already avoids formatting.</p></section><section><h3>Limits</h3><p>One local Redis 8.12.2 server, 12 paired observations. The single-command result was noisy. These timings cover client CPU only. The exercise in Code is independently written.</p></section><section><h3>Dataset and method</h3><p>Apple Clang -O3. The SET fixture uses an 11-byte key and a 16-byte value. Redis 8.12.2 ran on the same machine over a Unix socket. Twelve alternating pairs per comparison. CPU is measured on the client. Allocator calls were counted separately, including reallocations.</p></section><p><a href="https://github.com/redis/hiredis/blob/19a4db2a35f566e1d3f515b11d031020e090bd2f/hiredis.c#L323" target="_blank" rel="noreferrer">hiredis · 19a4db2a ↗</a></p><p class="small muted">Archive excerpt. The download contains the two measurements and the filters used to select them from the local study. The full harness is outside this edition.</p><div class="buttons"><a class="button primary" download href="../downloads/command.json">Get the evidence ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div><p><a href="../index.html#pickup/hiredis">Inspect the hiredis patch and tests →</a></p></article></main></body></html>

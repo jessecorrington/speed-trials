@@ -10,9 +10,25 @@ import zipfile
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
 import build
+from checks.check_onboarding import Links
 
 
 class EditionTests(unittest.TestCase):
+    def test_hosted_script_can_return_to_a_self_contained_edition(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = build.script_tag(root, "first()", True)
+            (root / "index.html").write_text(old)
+            app = root / "speed_trials.js"
+            self.assertIn(build.script_hash(b"first()"), old)
+            app.write_text("manual change")
+            with self.assertRaisesRegex(ValueError,"unrecognized script"):
+                build.script_tag(root, "next()", False)
+            self.assertEqual(app.read_text(), "manual change")
+            app.write_text("first()")
+            self.assertIn("next()", build.script_tag(root, "next()", False))
+            self.assertFalse(app.exists())
+
     def test_project_paths_and_custom_domain(self):
         site, repo = build.pages_target("Example/speed-trials", "")
         self.assertEqual(site, "https://example.github.io/speed-trials/")
@@ -39,9 +55,26 @@ class EditionTests(unittest.TestCase):
             with zipfile.ZipFile(root / "download.zip") as pack:
                 self.assertEqual(pack.read("LICENSE"), b"test terms")
                 self.assertEqual(pack.read("SOURCES.md"), b"source information")
+            (root / "LICENSE").unlink()
+            with patch.object(build, "ROOT", root), self.assertRaises(ValueError):
+                build.pack(root / "other.zip", assets)
+            self.assertFalse((root / "other.zip").exists())
 
     def test_site_links_and_downloads_match_the_source(self):
         root = BASE / "docs"
+        terms = (BASE / "LICENSE").read_bytes()
+        self.assertEqual((root / "license.txt").read_bytes(), terms)
+        self.assertEqual((root / "sources.md").read_bytes(), (BASE / "SOURCES.md").read_bytes())
+        for name in ("walkthrough.mp4", "walkthrough.png", "favicon.svg", "touch_icon.png"):
+            self.assertEqual((root / name).read_bytes(), (BASE / "source" / name).read_bytes())
+        for page in root.rglob("*.html"):
+            with self.subTest(page=page):
+                links = Links(page.read_bytes()).links
+                for rel, filename in [("license","license.txt"), ("icon","favicon.svg"),
+                                      ("apple-touch-icon","touch_icon.png")]:
+                    paths = {(page.parent / l["href"]).resolve() for l in links if l.get("rel")==rel}
+                    self.assertEqual(paths, {root / filename})
+                    self.assertTrue((root / filename).is_file())
         feed = json.loads((root / "feed.json").read_text())
         origin = feed.get("home_page_url")
         if origin:
@@ -58,8 +91,7 @@ class EditionTests(unittest.TestCase):
         for path in (root / "downloads").glob("*.zip"):
             with zipfile.ZipFile(path) as pack:
                 self.assertEqual(pack.read("SOURCES.md"), (BASE / "SOURCES.md").read_bytes())
-                if (BASE / "LICENSE").exists():
-                    self.assertEqual(pack.read("LICENSE"), (BASE / "LICENSE").read_bytes())
+                self.assertEqual(pack.read("LICENSE"), terms)
                 if path.name == "array_copy.zip":
                     for name in ("copy.go", "copy_test.go", "darwin_arm64.txt", "linux_amd64.txt"):
                         self.assertEqual(pack.read("array-copy/" + name),

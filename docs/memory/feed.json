@@ -1,0 +1,32 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Speed Trials · Memory",
+  "items": [
+    {
+      "id": "speed-trials/memory/pgx",
+      "title": "pgx · Retained heap after a wide result",
+      "summary": "Archive · host load unverified. Median heap change from warm, eight connections · 8,388,480 B → -128 B. Reader size · 48 B → 56 B. Six paired trials. The archived order alternates. One layout observation per build.",
+      "content_text": "Archive · host load unverified. Median heap change from warm, eight connections · 8,388,480 B → -128 B. Reader size · 48 B → 56 B. Six paired trials. The archived order alternates. One layout observation per build.\n\nHeap relative to a warm baseline across eight connections. Object size is per reader.\n\nAfter the narrow follow-up and three collections.\n\nArchived pool.csv heap changes and a separate reader layout check.\n\nWith a 1,024 B field both versions had a median delta of −128 B. See the separate full-overwrite control.\n\nThe reader grew from 48 to 56 bytes on this build, moving from the 48-byte to the 64-byte allocation class. The single-row protocol replay added work. Live latency was variable. Released references need not reduce RSS.\n\nA small negative delta is possible. No process RSS or service speed conclusion. Live database harness omitted.\n\nApple M4 Pro · Go 1.27.0, PostgreSQL 16.16 over a Unix socket, macOS arm64. Reader sizes are build-specific.\n\njackc/pgx · e2af963a22aee973e9c4c407c2037c0fb78b65b3 vs 1132961469c181ac5851492cc1263b33ca0fb1bf (tree)",
+      "tags": [
+        "pgx",
+        "Memory",
+        "Archived"
+      ],
+      "_study_date": "2026-12-21",
+      "_observation_status": "archived_unverified_host"
+    },
+    {
+      "id": "speed-trials/memory/hiredis",
+      "title": "hiredis · A 16-byte binary SET",
+      "summary": "Archive · host load unverified. Peak requested live bytes during SET · 151 B → 55 B. Compiler frame size · 160 B → 288 B. Single instrumented observation per build, plus one compiler frame report per build.",
+      "content_text": "Archive · host load unverified. Peak requested live bytes during SET · 151 B → 55 B. Compiler frame size · 160 B → 288 B. Single instrumented observation per build, plus one compiler frame report per build.\n\nTracked live requests in a single formatter call and a separate compiler frame size.\n\nPeak of the recorded allocator requests, with the resulting command still owned by the caller.\n\nRelease counts CSV and static stack-usage reports. The frame excludes callees.\n\nThe argv_set path already used one allocation. The nine-argument case takes the fallback.\n\nThe compiler reported a 160-byte formatter frame for the original and 288 bytes for the candidate. This excludes callees. Unsupported commands can incur another partial scan. The argv control already used one allocation.\n\nOne call shape. Excludes allocator metadata, internal realloc overlap and total stack depth. No RSS conclusion.\n\nApple M4 Pro · Apple Clang 21, macOS arm64. Historical release build at -O3 with NDEBUG. Redis 8.12.2 ran on the same machine over a Unix socket.\n\nredis/hiredis · 19a4db2a35f566e1d3f515b11d031020e090bd2f vs 64882342ed94bf847598bf6fbdeffeade8967966 (tree)",
+      "tags": [
+        "hiredis",
+        "Memory",
+        "Archived"
+      ],
+      "_study_date": "2026-12-21",
+      "_observation_status": "archived_unverified_host"
+    }
+  ]
+}

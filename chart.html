@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>[[title]] · Speed Trials</title>
+<style>
+*{box-sizing:border-box}body{max-width:960px;padding:0 22px 48px;margin:auto;background:#f8f8f3;color:#122935;font:17px/1.5 system-ui}
+header{font-weight:750;padding:22px 0;border-bottom:1px solid #c7d4d2}
+i{display:inline-block;width:20px;height:13px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,#e75022 0 4px,transparent 4px 7px);margin-right:10px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere}
+.links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+button,a{cursor:pointer;text-decoration:none;font:600 15px system-ui;background:#fff;color:#145647;border:1px solid #bdcfc7;padding:11px 16px;border-radius:8px}
+button:first-child{background:#122935;color:white;border-color:#122935}
+button:focus-visible,a:focus-visible{outline:3px solid #da5219;outline-offset:2px}
+p{max-width:72ch;color:#485b61}img,textarea{display:block;width:100%;border:1px solid #c7d4d2;border-radius:12px}
+textarea{font:14px/1.6 ui-monospace,monospace;padding:16px;min-height:400px;background:#fff;color:inherit}
+output{display:block;min-height:28px;color:#145647;margin:8px 0;font-size:15px}
+.resume{background:#e7f1eb;border-radius:12px;padding:20px;margin:20px 0}
+.resume h2,.resume p{margin:0 0 12px}
+.resume p{font-size:15px}
+.resume summary{font-size:15px;cursor:pointer;color:#145647;font-weight:600}
+.resume textarea{min-height:192px;margin-top:12px}
+@media print{.links,output,textarea,h2,.resume{display:none}}
+</style>
+<header><i></i>Speed Trials &nbsp; / &nbsp; Local review</header>
+<main>
+<h1>[[title]]</h1>
+<p>The Markdown includes a comparison table and a text chart. Review the claims, credentials, private data and project template before sharing. Attach the image separately if useful. Nothing here uploads files.</p>
+<div class="links"><button id="copy">Copy Markdown</button><button id="png">Save chart PNG ↓</button>
+<a download href="chart.svg">SVG ↓</a><a download href="[[file]]">Markdown ↓</a><a download href="samples.csv">Raw samples ↓</a>
+<a download href="stats.json">Statistics ↓</a>[[links]]</div>
+<output role="status" id="message"></output>
+<img id="plot" src="data:image/svg+xml;base64,[[graphic]]" alt="Baseline and candidate by case. The values are also listed in the Markdown below.">
+[[continuation]]
+<h2><label for="text">Review the Markdown</label></h2>
+<textarea readonly spellcheck="false" id="text">[[body]]</textarea>
+</main>
+<script>
+"use strict"
+const note=document.getElementById("message")
+function copy(button,input,status,success){
+  const control=document.getElementById(button)
+  if(!control)return
+  const area=document.getElementById(input),feedback=document.getElementById(status)
+  control.onclick=async()=>{
+    try{await navigator.clipboard.writeText(area.value);feedback.textContent=success}
+    catch{
+      const wrap=area.closest("details")
+      if(wrap)wrap.open=true
+      area.focus();area.select();feedback.textContent="Text selected. Use your browser’s Copy command."
+    }
+  }
+}
+copy("copy","text","message","Markdown copied.")
+copy("copy-resume","resumetext","resume-message","Prompt copied. Point the agent at this review and the original workspace.")
+document.getElementById("png").onclick=async()=>{
+  try{
+    const plot=document.getElementById("plot")
+    await plot.decode()
+    const canvas=document.createElement("canvas")
+    canvas.width=plot.naturalWidth
+    canvas.height=plot.naturalHeight
+    canvas.getContext("2d").drawImage(plot,0,0)
+    const png=await new Promise(done=>canvas.toBlob(done,"image/png"))
+    if(!png)throw Error("No image")
+    const link=document.createElement("a")
+    link.href=URL.createObjectURL(png);link.download="chart.png"
+    document.body.append(link);link.click();link.remove()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    note.textContent="PNG prepared. Check your downloads."
+  }catch{note.textContent="This browser could not save PNG. Use the SVG link."}
+}
+</script></html>

@@ -4,6 +4,14 @@ The goal is to give somebody a result they can evaluate and use without asking u
 
 [Methods](docs/index.html#methods) · [Complete example](field-notes/url-encode/study.json) · [Build and checks](README.md)
 
+## Choose the outcome
+
+For your own code use [My project](docs/project.html) and the [owner guide](PROJECT.md). Start at the caller and its actual constraint. A local decision, test and rollback condition can finish the work. Follow the upstream selection and contribution steps only when pursuing a change to somebody else's project.
+
+For speed, follow the path below. For [memory footprint](docs/memory/index.html), name the boundary and the moment first. Is the constraint live payload at a peak, capacity after a burst, or the resident set of a whole process? Trace the final owner and draw the interval where old and new storage overlap. A smaller allocation count alone cannot answer those questions.
+
+Pick a [memory brief](docs/memory/scans/index.md) or design a test in the [Memory toolkit](docs/memory/toolkit.html). Plan a case where the saving could disappear. For a copy, keep another owner of the original buffer. Record the same inputs, concurrency, allocator, warm state and release policy on both sides. Use the [memory reporting format](memory/README.md#compare-new-observations) and the [run log](docs/memory/runs.html) for observations. Keep the primary result and the competing cost in their own units. Follow the measurement policy and the review rules below for both paths.
+
 ## 1. Keep a small private list
 
 Start with the [library index](docs/index.html#libraries). Filter by implementation language, test platform or current technique. An unrated candidate can still be valuable. Use the [scoring rules](library-index/README.md) to check why it ranks. Compare source evidence and your own traffic before selecting a target. Save interesting entries in the browser queue, then export the queue if it needs to persist. Nothing is scheduled or shared.

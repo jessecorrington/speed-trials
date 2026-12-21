@@ -1,0 +1,27 @@
+// Teaching fixture for the scanner. It never needs to be compiled or run.
+package example
+
+import "io"
+
+type Batch struct {
+    keys [][]byte
+}
+
+func (b *Batch) read(in io.Reader) error {
+    data, err := io.ReadAll(in)
+    if err != nil {
+        return err
+    }
+    b.keys = b.keys[:0]
+    if len(data) >= 16 {
+        b.keys = append(b.keys, data[:16])
+    }
+    return nil
+}
+
+func firstKey(data []byte) []byte {
+    if len(data) < 16 {
+        return nil
+    }
+    return data[:16]
+}

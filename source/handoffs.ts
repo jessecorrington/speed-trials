@@ -7,12 +7,12 @@ type ResearchKit={
   id:string,name:string,repo:string,branch:string,base:string,tip:string,date:string,route_label:string,
   title:string,path:"patch"|"discuss"|"coordinate",label:string,pitch:string,point:string,first:string,
   hit:string,miss:string,cost:string,guard:string,invariant:string,primary:string,machine:string,dataset:string,
-  verified:string,next:string,agent:string,draft:string,sha256:string,file:string,samples:string,topic:string,report_example:boolean,
-  diff:Record<string,string>,paths:string[],summary:ResultSeries[],bench_path?:string,related:[string,string][],
+  verified:string,next:string,agent:string,contribute:string,chart:string,draft:string,sha256:string,file:string,samples:string,topic:string,report_example:boolean,
+  diff:Record<string,string>,paths:string[],summary:ResultSeries[],evidence_html:string,bench_path?:string,related:[string,string][],
   pinned:string,upstream:string,work:string,pulls:string,tracker:string,guide_url:string
 }
 type PickupDirectory={
-  kits:ResearchKit[],scans:Record<string,string>,own:string,start:string,current:string,disclosure:string
+  kits:ResearchKit[],scans:Record<string,string>,own:string,start:string,current:string,disclosure:string,toolkit_sha256:string
 }
 function kitFor(id:string){
   return DATA.pickups.kits.find(k=>k.id===id)
@@ -21,21 +21,27 @@ function kitLabel(k:ResearchKit){
   return `<span class="routebadge ${k.path}">${e(k.route_label)}</span>`
 }
 function outToAgent(file:string,checksum:string,brief:string){
-  const link=/^https?:$/.test(location.protocol)?new URL("downloads/"+file,location.href).href:file
-  return brief+"\nPackage · "+link+"\nSHA-256 · "+checksum+"\n"
+  const link=/^https?:$/.test(location.protocol)?new URL("downloads/"+file,location.href).href:null
+  const locationHint=link?`[Download ${file}](${link})`:`Use the attached ${file}. If unavailable, continue with a text-only review.`
+  return brief+"\n"+locationHint+"\n\nSHA-256 · `"+checksum+"`\n"
 }
-function briefControls(body:string,filename:string,label:string,primary=false){
+function starterPrompt(){
+  const guide=/^https?:$/.test(location.protocol)?new URL("llms.txt",location.href).href:
+    "docs/llms.txt in the local Speed Trials checkout (llms.txt in the static site folder)"
+  return `Start at ${guide} and read the hiredis brief. If you cannot access it, ask me to attach the hiredis Markdown brief. Explain the change, quantify the benefit and competing cost, and pick one test that could change your conclusion. Distinguish archived observations from your own checks. Use only the supplied text. Do not run code, change files or post anything.`
+}
+function briefControls(body:string,filename:string,label:string,primary=false,title="Read the brief"){
   return `<div class="agenttools">
     <div class="buttons"><button type="button" class="button${primary?" primary":""}" data-brief>${e(label)} <span aria-hidden="true">⧉</span></button>
     <button type="button" class="text" data-brief-file="${e(filename)}">Save Markdown ↓</button></div>
-    <details><summary>Read the brief</summary><textarea aria-label="Agent brief" readonly spellcheck="false" rows="9">${e(body)}</textarea></details>
+    <details><summary>${e(title)}</summary><textarea aria-label="${e(title)}" readonly spellcheck="false" rows="9">${e(body)}</textarea></details>
   </div>`
 }
 async function copyBrief(button:HTMLButtonElement){
   const area=button.closest(".agenttools")!.querySelector("textarea")!
   try{
     await navigator.clipboard.writeText(area.value)
-    say("Brief copied. Give your agent the matching local files.")
+    say(button.id==="copy-start"?"Starter prompt copied.":/^https?:$/.test(location.protocol)?"Brief copied with download link and checksum.":"Brief copied. Give your agent the matching local files.")
   }catch{
     area.closest("details")!.open=true
     area.focus()
@@ -64,7 +70,7 @@ function scanSection(l?:IndexedLibrary){
   return `<section class="scanagent">
     <h3>${l?"Ask an agent to investigate":"Scan a project with your agent"}</h3>
     <p>${l?"This brief covers the proposed experiment above. ":""}Give the agent a local checkout, the toolkit and this brief. It starts with a read-only review. Automatic checks cover Go. For other languages, start with the technique guide.</p>
-    ${briefControls(brief,"scan_"+(l?.id||"project")+".md","Copy scan brief")}
+    ${briefControls(outToAgent("toolkit.zip",DATA.pickups.toolkit_sha256,brief),"scan_"+(l?.id||"project")+".md","Copy scan brief")}
   </section>`
 }
 function kitReference(k:ResearchKit){
@@ -78,14 +84,16 @@ function board(){
     <p class="eyebrow">Patch library &nbsp; / &nbsp; ${kits.length} investigations</p>
     <h1>Pick up an experiment</h1>
     <p>Inspect a real diff, check the evidence and decide whether to take it upstream. You can start without a fork.</p></div>
-    <div class="whyindex"><strong>Working with an agent?</strong><p>Choose a project and copy its brief. For a scripted review, start with the directory of packages and scan ideas.</p>
-    <div class="whyactions"><button class="text" data-get="pickups.json">Agent directory ↓</button><a href="llms.txt">Plain text →</a></div></div></section>
+    <div class="whyindex agenttools"><strong>Working with an agent?</strong>
+    <p>Try a read-only review of <a href="patches/hiredis.md">hiredis</a>. See what improves, what costs more and what still needs testing.</p>
+    <div class="whyactions"><button class="text" id="copy-start" data-brief>Copy starter prompt</button><a href="llms.txt">All briefs →</a><button class="text" data-get="pickups.json">JSON ↓</button></div>
+    <details><summary>Read the prompt</summary><textarea aria-label="Starter prompt" readonly rows="7">${e(starterPrompt())}</textarea></details></div></section>
     <div class="kitlist">${kits.map((k,i)=>`<a class="kitrow" href="#pickup/${k.id}">
       <div class="kitproject"><span>${fill(i+1)}</span><strong>${e(k.name)}</strong></div>
       <div><h2>${e(k.title)}</h2><p>${e(k.point)}</p></div>
       ${kitLabel(k)}<span class="arrow" aria-hidden="true">→</span></a>`).join("")}</div>
     <p class="small kitcaption">Each ZIP includes a pinned patch, checks, observations and a local draft. Historical Mac timings are exploratory. Inclusion does not imply endorsement.</p>
-    <div class="invite"><div><h3>Start with a different question</h3><p>Pick one of ${DATA.directory.libraries.length} libraries or run the toolkit on your own code.</p></div><div class="buttons">${go("libraries","Browse libraries")}${go("tools","Scan locally")}</div></div>
+    <div class="invite"><div><h3>Start with a different question</h3><p>Pick one of ${DATA.directory.libraries.length} libraries or run the toolkit on your own code.</p></div><div class="buttons">${go("libraries","Browse libraries")}<a class="button" href="project.html">My project →</a></div></div>
     ${suggestionBox()}`
 }
 function displayValue(n:number){
@@ -96,17 +104,6 @@ function kitCard(k:ResearchKit){
   return `<aside class="twocases"><div class="eyebrow">Archived evidence</div>
    ${two.map(s=>`<section><h3>${e(s.case)}</h3><div class="pairnumbers">${displayValue(s.base)} <i>→</i> ${displayValue(s.change)}</div><p>${e(s.unit)} · ${s.method==="count"?"single observation":"medians, "+s.n+" per side"}</p></section>`).join("")}
    <p>Baseline → candidate. Timings are exploratory.</p></aside>`
-}
-function seriesTable(k:ResearchKit){
-  const span=(s:[number,number])=>displayValue(s[0])+" to "+displayValue(s[1])
-  return `<div class="tablewrap" tabindex="0" aria-label="Archived samples"><table class="measurements"><thead><tr>
-    <th>Case</th><th>Unit</th><th>Each side</th><th>Baseline</th><th>Candidate</th><th>Paired Δ</th></tr></thead><tbody>
-     ${k.summary.map(s=>`<tr><th scope="row">${e(s.case)}</th><td>${e(s.unit)}</td><td>${s.n}<small>${e(s.method)}</small></td>
-      <td>${displayValue(s.base)}${s.n>1?`<small>${span(s.base_span)}</small>`:""}</td>
-      <td>${displayValue(s.change)}${s.n>1?`<small>${span(s.change_span)}</small>`:""}</td>
-      <td>${s.method==="paired"?`${displayValue(s.median_difference!)}<small>Lower in ${s.lower} / ${s.n}</small>`:"—"}</td></tr>`).join("")}
-    </tbody></table></div>
-    <p class="small">The two columns show medians and the observed minimum to maximum, or a single count. Paired Δ is the median of candidate minus baseline for matched samples. Separate runs have no paired estimate. Ranges show observed variation only.</p>`
 }
 function patchReader(k:ResearchKit){
   return Object.entries(k.diff).map(([file,patch],i)=>{
@@ -173,18 +170,24 @@ function pickupPage(k:ResearchKit){
   main.innerHTML=`<a class="backlink" href="#pickups">← All patches</a>
     <header class="kitintro"><div><div class="metas"><span class="eyebrow">${e(k.name)}</span>${kitLabel(k)}</div>
      <h1>${e(k.title)}</h1><p class="lede">${e(k.pitch)}</p>
-     <div class="buttons">${get(k.file,"Download ZIP",true)}<button type="button" class="button" id="kit-copy">Copy agent brief <span aria-hidden="true">⧉</span></button></div>
-     <p class="context">Includes patch, checks, samples and a ${label} draft. Python 3.10+ and Git for setup.</p></div>
+     <div class="buttons"><button type="button" class="button primary" id="kit-continue">Copy contribution prompt <span aria-hidden="true">⧉</span></button>
+       ${get(k.file,"Download ZIP")}<button type="button" class="text" id="kit-copy">Copy review only</button></div>
+     <p class="context">${/^https?:$/.test(location.protocol)?"Paste the prompt into your coding agent. It includes the ZIP link and checksum.":"Paste the prompt into your coding agent and attach the ZIP."} Work stays local until you approve sharing.</p></div>
      ${kitCard(k)}</header>
+    <section class="handoff-path" aria-label="Contribution workflow">
+      <div><span>01</span><div><b>Start from upstream</b><p>One revision, two checkouts. The patch is staged for review.</p></div></div>
+      <div><span>02</span><div><b>Edit and verify</b><p>Review the diff, run approved tests and record both benefit and cost.</p></div></div>
+      <div><span>03</span><div><b>${k.path==="patch"?"Review a PR draft":k.path==="discuss"?"Prepare a discussion":"Check ownership"}</b><p>${k.path==="patch"?"Inspect the draft, chart and samples. Decide whether to submit.":"Keep the research local until the project welcomes a change."}</p></div></div>
+    </section>
     <div class="kitcontent"><div class="kitmain">
     <section><div class="eyebrow">01 &nbsp; / &nbsp; Review the change</div>
     <h2>What has to stay true?</h2><p>${e(k.invariant)}</p>
     <p class="small">Recorded source · ${referenceLink(k.pinned,k.repo+" @ "+k.base.slice(0,10))} &nbsp; · &nbsp; <a href="patches/${k.id}.html">Shareable page →</a></p>
     ${patchReader(k)}
     <h3>Try it locally</h3>
-    <p>Unpack the ZIP into its own folder inside an empty workspace. Review the files first. From that folder, verify the archive and inspect the statistics offline. Preparation fetches source into two new siblings and stages the diff. No project code runs.</p>
+    <p>Check the ZIP digest before unpacking into a fresh directory. Read the README, patches and scripts. From the kit folder, use Python 3.10+ and Git 2.23+ to fetch the recorded revision and stage the patch in a separate checkout. This setup runs no project code.</p>
     <pre><code>${e(d.start)}</code></pre>
-    <p class="small">Add <code>--source /path/to/clone</code> to both prepare commands to use a local repository. See README.md for the exact tests.</p>
+    <p class="small">For an offline start, append <code>--source /path/to/clone</code> to the start command. Work in <code>../work/trial</code>. Leave <code>../work/baseline</code> untouched. Review <code>../work/CHECKS.md</code> for this project’s tests.</p>
     <p><strong>Previous checks.</strong> ${e(k.verified)}</p>
     <details><summary>Try the current ${e(k.branch)} branch</summary>
       <p>The patch applied to ${checked} on ${shortDate(k.date)}. ${changed?"That revision was newer than the study base. ":""}Use fresh folders and pin both builds to the same revision. Stop if any hunk conflicts. Recheck behavior before using new numbers.</p>
@@ -193,13 +196,24 @@ function pickupPage(k:ResearchKit){
     <section><div class="eyebrow">02 &nbsp; / &nbsp; Inspect the evidence</div><h2>What did the test miss?</h2>
      <p>${e(k.cost)}</p>
      <div class="disclose">${e(d.disclosure)} ${e(k.machine)}</div>
-     <p>${e(k.dataset)}</p>${seriesTable(k)}
-     <div class="buttons"><button type="button" class="button" id="kit-csv">Download observations <span>↓</span></button></div>
+     <p>${e(k.dataset)}</p>${k.evidence_html}
+     <div class="buttons"><button type="button" class="button" id="kit-csv">Download observations <span>↓</span></button>
+       <button type="button" class="button" id="kit-png">Save chart PNG ↓</button>
+       <button type="button" class="text" id="kit-svg">SVG ↓</button></div>
+     <details class="kit-history"><summary>View the archived chart and reproduce it</summary>
+       <img id="kit-plot" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(k.chart)}" alt="Archived observations from the preceding table. Each panel has its own scale.">
+       <p>To rebuild this chart, table and Markdown from the packaged samples, run the following offline from the reviewed kit. Open <code>../history/preview.html</code>.</p>
+       <pre><code>python3 -B take.py archive ../history</code></pre></details>
      <h3>What to measure next</h3>
      <dl class="brief"><dt>Primary</dt><dd>${e(k.primary)}</dd><dt>Guard</dt><dd>${e(k.guard)}</dd></dl>
-     <p>Wait for a confirmed free window before timing. Copy <code>evidence.json</code> to <code>mine.json</code>. Record your observations, workload, host, variation and competing cost. Explain any missing cost. Leave the original numbers in their own study.</p>
-     <pre><code>python3 -B take.py report mine.json --draft</code></pre>
-     <p class="small">The command combines your observations and the original research question into a local Markdown draft. Check it against your actual change and keep the sample logs. A passing check cannot establish a speedup.</p>
+     <p>Stage only your intended changes. Check the comparison before collecting evidence. If the candidate changed, create a fresh form and repeat the checks. Use the workspace you chose throughout.</p>
+     <pre><code>python3 -B take.py check ../work
+# After editing and staging a revised candidate
+python3 -B take.py form ../work ../work/revised.json</code></pre>
+     <p>Fill <code>../work/mine.json</code> for the original candidate or the new form for your revision. Record the inputs, host, build, checks, limitations and competing cost. Keep old samples separate. Wait for a confirmed free window before timing.</p>
+     <pre><code>python3 -B take.py finish ../work
+python3 -B take.py check ../work --review ../work/review</code></pre>
+     <p class="small">For a revision, add <code>--evidence ../work/revised.json</code> to finish. See <code>CONTRIBUTE.md</code> for CSV input and additional reviewed paths. Open <code>../work/review/preview.html</code> to copy Markdown or save the chart. The folder includes raw samples, statistics, the complete diff and <code>next.md</code>. To pick up in a fresh session, use <strong>Copy follow-up prompt</strong> in the review and give your agent the kit, workspace and review folder.</p>
      ${k.report_example?`<p>Try the included report on allocation calls and stack space. It reads existing counters without running a benchmark.</p><pre><code>python3 -B take.py report checks/example.json</code></pre>`:""}
     </section>
     <section><div class="eyebrow">03 &nbsp; / &nbsp; ${e(k.route_label)}</div><h2>${e(k.first)}</h2>
@@ -210,16 +224,34 @@ function pickupPage(k:ResearchKit){
      <p class="small">Use the project’s current template. Include your own checks, identify earlier work and state how an agent helped. A smaller reproducer or a counterexample is a useful contribution too.</p>
      ${comparison(k)}
     </section></div>
-    <aside class="kitside"><div class="agentpanel"><div class="eyebrow">Work with an agent</div><h3>Hand off the review</h3>
-      <p>Give your agent the ZIP and this brief. It asks for a local review and a list of open questions. You decide what to share.</p>
-      ${briefControls(outToAgent(k.file,k.sha256,k.agent),"review_"+k.id+".md","Copy agent brief")}
+    <aside class="kitside"><div class="agentpanel"><div class="eyebrow">Work with an agent</div><h3>Continue locally</h3>
+      <p>Prepare both trees, check the change and return a ${label} draft with your own evidence. Confirm public actions separately.</p>
+      <div class="continue-brief">${briefControls(outToAgent(k.file,k.sha256,k.contribute),"contribute_"+k.id+".md","Copy contribution prompt",true,"Read the contribution prompt")}</div>
+      <h3>Start with a review</h3><p>Understand the existing findings and open questions before making changes.</p>
+      <div class="review-brief">${briefControls(outToAgent(k.file,k.sha256,k.agent),"review_"+k.id+".md","Copy review only",false,"Read the review brief")}</div>
       <details><summary>Check the ZIP</summary><p>Compare the SHA-256 digest before extraction. Matching bytes alone cannot establish trust.</p>
        <code>${e(k.sha256)}</code></details>
       </div>
       <div class="nextlinks"><h3>Explore further</h3><a href="#library/${k.id}">${e(k.name)} scan idea →</a>
       <a href="#technique/${k.topic}">${e(topic(k.topic)[2])} →</a><a href="#pickups">All patches →</a></div>
     </aside></div>`
-  el("kit-copy").onclick=()=>void copyBrief(main.querySelector<HTMLButtonElement>(".agentpanel [data-brief]")!)
+  el("kit-copy").onclick=()=>void copyBrief(main.querySelector<HTMLButtonElement>(".review-brief [data-brief]")!)
+  el("kit-continue").onclick=()=>void copyBrief(main.querySelector<HTMLButtonElement>(".continue-brief [data-brief]")!)
+  el("kit-svg").onclick=()=>save(k.id+"_archive.svg",k.chart,"image/svg+xml")
+  el("kit-png").onclick=async()=>{
+    try{
+      const plot=el<HTMLImageElement>("kit-plot")
+      await plot.decode()
+      const canvas=document.createElement("canvas")
+      canvas.width=plot.naturalWidth
+      canvas.height=plot.naturalHeight
+      canvas.getContext("2d")!.drawImage(plot,0,0)
+      const png=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"))
+      if(!png)throw Error("PNG unavailable")
+      save(k.id+"_archive.png",png,"image/png")
+      say("Archived chart prepared. Check your downloads.")
+    }catch{say("Could not create a PNG here. Use the SVG download.")}
+  }
   el("kit-csv").onclick=()=>save(k.id+"_samples.csv",k.samples,"text/csv;charset=utf-8")
   el("kit-draft").onclick=()=>save(k.id+"_proposal.md",k.draft,"text/markdown;charset=utf-8")
   for(const item of main.querySelectorAll<HTMLButtonElement>("[data-patch]")){

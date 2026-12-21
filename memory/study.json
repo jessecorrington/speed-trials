@@ -1,0 +1,22 @@
+{
+  "format": "speed-trials/memory-study-1",
+  "kind": "local",
+  "title": "",
+  "endpoint": "live",
+  "cost": "",
+  "scope": "",
+  "phase": "",
+  "host": "",
+  "load": "unverified",
+  "builds": "",
+  "instrument": "",
+  "workload": "",
+  "design": "paired",
+  "costDesign": "",
+  "order": "",
+  "correctness": "",
+  "control": "",
+  "competing": "",
+  "limits": "",
+  "samples": []
+}

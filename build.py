@@ -24,6 +24,8 @@ sys.path.insert(0,str(ROOT/"starter"))
 import trial
 import study
 import handoff
+import charts
+import memory_track
 sys.path.insert(0,str(ROOT/"library-index"))
 import index as library_index
 
@@ -55,9 +57,7 @@ def member(root,name):
 
 def pack(target,files):
     # Each standalone download keeps its provenance and the project terms.
-    files={**files,"SOURCES.md":member(ROOT,"SOURCES.md")}
-    if (ROOT/"LICENSE").is_file():
-        files["LICENSE"]=member(ROOT,"LICENSE")
+    files={**files,"SOURCES.md":member(ROOT,"SOURCES.md"),"LICENSE":member(ROOT,"LICENSE")}
     with zipfile.ZipFile(target,"w") as z:
         for k,p in sorted(files.items()):
             info=zipfile.ZipInfo(k)
@@ -274,6 +274,32 @@ def preview_tags(title,description,canonical=""):
                      '<meta property="og:url" content="'+escape(canonical)+'">'])
     return ''.join(tags)
 
+def page_head(prefix=""):
+    return ('<!doctype html><html lang="en"><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">'
+            f'<link rel="icon" type="image/svg+xml" sizes="any" href="{prefix}favicon.svg">'
+            f'<link rel="apple-touch-icon" sizes="180x180" href="{prefix}touch_icon.png">'
+            f'<link rel="license" href="{prefix}license.txt">')
+
+def script_hash(body):
+    return "sha256-"+base64.b64encode(hashlib.sha256(body).digest()).decode()
+
+def script_tag(out,code,hosted):
+    """Keep the local edition self-contained. Text clients need only the HTML on a host."""
+    path=out/"speed_trials.js"
+    if path.exists() or path.is_symlink():
+        # Only replace a script that belongs to the previous build in this folder.
+        previous=script_hash(member(out,path.name).read_bytes())
+        check(f'src="{path.name}" integrity="{previous}"' in member(out,"index.html").read_text(),
+              "unrecognized script in output, use --out with a fresh folder")
+    if hosted:
+        path.write_bytes(code.encode())
+        return f'<script src="{path.name}" integrity="{script_hash(code.encode())}"></script>'
+    if path.exists():
+        path.unlink()
+    return "<script>"+code+"</script>"
+
 def copy_example(downloads):
     root=ROOT/"examples"/"array-copy"
     files=file_table(root,"array-copy",["README.md","copy.go","copy_test.go","darwin_arm64.txt","linux_amd64.txt"])
@@ -289,6 +315,32 @@ def copy_example(downloads):
         body=body.replace(token,escape("\n".join(moves)))
     return body
 
+def patch_evidence(summary):
+    """Keep the same paired estimates and cautions in both views of a patch."""
+    def number(value):
+        return format(value,",.3f").rstrip("0").rstrip(".")
+
+    def observed(s, key, label):
+        low,high=s[key+"_span"]
+        span=f"<small>{number(low)} to {number(high)}</small>" if s["n"]>1 else ""
+        return f'<td><span aria-hidden="true">{label}</span>{number(s[key])}{span}</td>'
+
+    rows=[]
+    for s in summary:
+        delta,lower=handoff.paired_result(s)
+        count=f"<small>Lower in {lower}</small>" if s["method"]=="paired" else ""
+        rows.append(f'<tr><th scope="row">{escape(s["case"])}</th><td>{escape(s["unit"])}</td>'
+                    f'<td>{s["n"]} {escape(s["method"])}<span aria-hidden="true"> per side</span></td>'+
+                    observed(s,"base","Baseline")+observed(s,"change","Candidate")+
+                    f'<td><span aria-hidden="true">Paired Δ</span>{delta}{count}</td></tr>')
+    cautions=''.join('<p class="pairnote">'+escape(note)+'</p>' for note in handoff.direction_notes(summary))
+    return (cautions+'<div class="tablewrap observations" tabindex="0" role="region" aria-label="Archived samples">'
+            '<table class="measurements"><thead><tr><th>Case</th><th>Unit</th><th>Each side</th>'
+            '<th>Baseline</th><th>Candidate</th><th>Paired Δ</th></tr></thead><tbody>'+''.join(rows)+
+            '</tbody></table></div>'+line("Baseline and candidate show medians with the observed range, or a single count. "
+            "Paired Δ is the median of candidate minus baseline within matched pairs. Lower counts pairs where the "
+            "candidate was strictly lower. A dash means the observations were unpaired."))
+
 def patch_pages(out,static,logo,pickups,origin,credit):
     """Give each project its own shareable address without JavaScript or a server."""
     folder=out/"patches"
@@ -298,40 +350,144 @@ def patch_pages(out,static,logo,pickups,origin,credit):
         key=k["id"]
         page=folder/(key+".html")
         agent=folder/(key+".md")
+        contribute=folder/(key+"-contribute.md")
         package="downloads/"+k["file"]
         public=origin+"patches/"+key+".html" if origin else ""
-        agent.write_text(k["agent"]+"\nPackage · "+(origin+package if origin else k["file"])+
-                         "\nSHA-256 · "+k["sha256"]+"\n",encoding="utf-8")
+        agent.write_text(handoff.linked_brief(k["agent"],k["file"],k["sha256"],origin),encoding="utf-8")
+        contribute.write_text(handoff.linked_brief(k["contribute"],k["file"],k["sha256"],origin),encoding="utf-8")
         name=k["name"]+" · "+k["title"]
         meta=preview_tags(name,k["point"]+" "+k["route_label"]+". Exploratory evidence.",public)
         actions=('<div class="buttons"><a class="button primary" href="../'+package+'" download>Download ZIP ↓</a>'
                  '<a class="button" href="'+key+'.md" download>Agent brief ↓</a>'
                  '<a class="button" href="../index.html#pickup/'+key+'">Review the diff →</a></div>')
-        evidence=table(["Case","Unit","N per side","Baseline","Candidate"],[
-            [s["case"],s["unit"],s["n"],format(s["base"],",.3f").rstrip("0").rstrip("."),
-             format(s["change"],",.3f").rstrip("0").rstrip(".")] for s in k["summary"]])
         info=(static+meta+'<title>'+escape(name)+' · Speed Trials</title><body>'
               '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
               '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
               '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
+              '<p><a href="'+key+'-contribute.md">Give an agent the full local workflow →</a></p>'+
               '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
               '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
               section("What to check",k["invariant"])+section("What could get worse?",k["cost"])+
               '<h3>Archived observations</h3><div class="disclose">'+escape(pickups["disclosure"])+'</div>'
-              '<p>'+escape(k["machine"]+" "+k["dataset"])+'</p>'+evidence+
-              line("Medians or individual counts. The ZIP includes the selected observations, design and ranges. "+
-                   "Use a new comparison to test this in your own caller.")+
+              '<p>'+escape(k["machine"]+" "+k["dataset"])+'</p>'+k["evidence_html"]+
               section("Previous checks",k["verified"])+section("Next question",k["first"])+
               '<p>'+escape(k["next"])+'</p><p>'+link(k["work"],"Search issues")+' · '+link(k["pulls"],"Search pull requests")+'</p>'
               '<section class="callout"><h3>Start locally</h3><p>Inspect the ZIP, read its README and review the scripts first. '
               'Run these offline checks from the unpacked folder with Python 3.10 or newer.</p>'
-              '<pre><code>python3 -B take.py verify\npython3 -B take.py stats</code></pre>'
+              '<pre><code>python3 -B take.py verify\npython3 -B take.py archive ../history</code></pre>'
+              '<p>Open <code>../history/preview.html</code> to inspect the archived data. To prepare both checkouts, '
+              'run <code>python3 -B take.py start ../work</code> after reviewing the code and authorizing the fetch. '
+              'Follow <code>CONTRIBUTE.md</code> for checks, charts and the local draft.</p>'
               '<p>Use the interactive review to inspect the patch, prepare separate checkouts and draft a contribution.</p>'
               '</section>'+actions+'</article></main></body></html>')
         page.write_text(info,encoding="utf-8")
-        written.update({page,agent})
+        written.update({page,agent,contribute})
     return written
+
+def client_scripts():
+    app=("judge","queue","libraries","handoffs","app")
+    lessons=sorted((SRC/"lessons").glob("*.ts"),key=lambda p:(p.stem!="base",p.stem))
+    memory=sorted((SRC/"memory").glob("*.ts"),key=lambda p:(p.stem!="art",p.stem))
+    with tempfile.TemporaryDirectory() as tmp:
+        target=Path(tmp)/"source"
+        # Keep ambient types from unrelated Node workspaces out of the browser code.
+        types=Path(tmp)/"types"
+        types.mkdir()
+        subprocess.run([os.getenv("TSC","tsc"),"--strict","--target","es2021","--module","none",
+                        "--typeRoots",str(types),"--lib","es2021,dom,dom.iterable","--outDir",tmp,
+                        *[str(SRC/(p+".ts")) for p in (*app,"player","project")],*map(str,lessons),*map(str,memory),
+                        str(ROOT/"memory"/"report.ts"),str(ROOT/"memory"/"cli.ts")],check=True)
+        guide="\n".join((target/"lessons"/(p.stem+".js")).read_text() for p in lessons)
+        main="\n".join((target/(p+".js")).read_text() for p in app)
+        player=(target/"player.js").read_text()
+        check("</script" not in player.lower(),"invalid player script boundary")
+        report=(Path(tmp)/"memory"/"report.js").read_text()
+        shared=[target/"lessons"/(p+".js") for p in ("base","references","tradeoffs","reader","interaction")]
+        track="\n".join([report,(target/"queue.js").read_text(),*[p.read_text() for p in shared],
+                        *[(target/"memory"/(p.stem+".js")).read_text() for p in memory]])
+        cli=report+"\n"+(Path(tmp)/"memory"/"cli.js").read_text()
+        project=(target/"judge.js").read_text()+"\n"+(target/"project.js").read_text()
+        return guide+"\n"+main,player,guide,(track,cli),project
+
+def project_page(out,origin,css,restrictions,logo,project):
+    """Use the same three instructions in agent prompts, downloads and the plain-text guide."""
+    guide=member(ROOT,"PROJECT.md").read_text(encoding="utf-8")
+    phases=re.findall(r"^## [123]\. [^\n]+\n\n(.*?)(?=\n## )",guide,re.M|re.S)
+    check(len(phases)==3,"expected three stages in PROJECT.md")
+    kits={}
+    for goal,name in (("speed","toolkit.zip"),("memory","memory.zip")):
+        data=member(out/"downloads",name).read_bytes()
+        kits[goal]=dict(file=name,sha256=hashlib.sha256(data).hexdigest(),
+                        bytes=None if origin else base64.b64encode(data).decode("ascii"))
+    info=dict(phases=[s.strip() for s in phases],kits=kits,origin=origin,
+              study=json.loads(member(ROOT/"memory","study.json").read_text()))
+    code=project+"\nMyProject.mount("+dump(info)+")\n"
+    check("</script" not in code.lower(),"unsafe project script boundary")
+    policy=restrictions+" script-src '"+script_hash(code.encode())+"'"
+    title="Optimize my project · Speed Trials"
+    meta=preview_tags(title,"Plan a private speed or memory investigation in your own checkout. Inspect a caller, test one change and review the evidence.",
+                      origin+"project.html" if origin else "")
+    body=(page_head()+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+meta+
+          '<link rel="alternate" type="text/markdown" href="project.md" title="Guide for agents">'+
+          '<title>'+title+'</title><style>'+css+"\n"+member(SRC,"project.css").read_text()+'</style>'+
+          '<body class="own"><a class="skip" href="#main">Skip to content</a>'+
+          '<header class="top"><a class="brand" href="index.html">'+logo+'</a>'+
+          '<div class="own-links"><a href="project.md">Agent guide</a><a href="index.html#pickups">Upstream patches ↗</a></div></header>'+
+          '<main class="page" id="main" tabindex="-1">'+member(SRC,"project.html").read_text()+'</main>'+
+          '<footer><a href="index.html">Speed Trials</a><a href="llms.txt">For agents</a><a href="license.txt">MIT License</a></footer>'+
+          '<script>'+code+'</script></body></html>')
+    files={out/"project.html":body,out/"project.md":guide}
+    for path,text in files.items():
+        check(not path.is_symlink(),"unexpected project path")
+        path.write_text(text,encoding="utf-8")
+    return set(files)
+
+def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits):
+    """Render the same default frames used by the browser for text clients and offline readers."""
+    folder=out/"learn"
+    check(not folder.is_symlink(),"unexpected handbook folder")
+    folder.mkdir(exist_ok=True)
+    def fields(rows,*keys):
+        return [{k:r[k] for k in keys} for r in rows]
+    context=dict(catalog=catalog,libraries=fields(libraries,"id","name","test","evidence"),
+                 notes=fields(notes,"id","title","topic"),kits=fields(kits,"id","name","topic"))
+    with tempfile.TemporaryDirectory() as tmp:
+        renderer=Path(tmp)/"render.cjs"
+        renderer.write_text(guide+'\nprocess.stdout.write(JSON.stringify(Guide.pages(JSON.parse(require("node:fs").readFileSync(0,"utf8")))))\n')
+        pages=json.loads(subprocess.run(["node",str(renderer)],input=dump(context),text=True,
+                                        stdout=subprocess.PIPE,check=True).stdout)
+    check(set(pages)=={t[0] for t in catalog}|{"index"},"missing or extra interactive lesson")
+    def write(name,body):
+        path=folder/name
+        check(re.fullmatch("[a-z_]+[.](html|js|css)",name) and not path.is_symlink(),"unexpected lesson path")
+        path.write_text(body,encoding="utf-8")
+        return path
+    script=guide+'\nGuide.bind(document.getElementById("main"),true)\n'
+    files={write("guide.js",script),write("guide.css",css)}
+    integrity=script_hash(script.encode())
+    script_src="'"+integrity+"'" if origin else "'self' file:"
+    verify=f' integrity="{integrity}"' if origin else ""
+    style_src="'self'" if origin else "'self' file:"
+    policy=restrictions.replace("style-src ",f"style-src {style_src} ")+f" script-src {script_src}"
+    head=(page_head("../")+f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+          '<link rel="stylesheet" href="guide.css">')
+    noscript=('<noscript><style>.lab-controls,.lab-share,.knob-preset,.knob-title button,.lab-zoom,.book-find,'
+              '.book-local,.choices{display:none!important}.device-input{pointer-events:none}</style>'
+              '<p>Showing the first step with default inputs. Enable JavaScript to try different cases.</p></noscript>')
+    for name,page in pages.items():
+        slug=name+".html"
+        canonical=(origin+"learn/"+slug) if origin else ""
+        title=page["title"]+" · Speed Trials"
+        body=(head+preview_tags(title,page["description"],canonical)+"<title>"+escape(title)+"</title><body>"
+              '<a class="skip" href="#main">Skip to content</a><header class="top standalone">'
+              '<a class="brand" href="../index.html">'+logo+'</a><a href="../index.html#pickups">Patches ↗</a></header>'
+              '<main class="page" id="main" tabindex="-1">'+noscript+page["body"]+'</main>'
+              '<footer><a href="index.html">Optimization handbook</a><a href="../memory/learn.html">Memory handbook</a><a href="../index.html#tools">Toolkit</a>'
+              '<a href="../license.txt">MIT License</a><a href="../sources.md">Sources</a></footer>'
+              f'<script src="guide.js"{verify}></script></body></html>')
+        files.add(write(slug,re.sub(r"(?m)^[ \t]+$", "", body)))
+    return files
 
 def make():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -341,10 +497,14 @@ def make():
     args=parser.parse_args()
     out=args.out.resolve()
     origin,repo=pages_target(args.pages,args.origin)
-    if repo:
-        check((ROOT/"LICENSE").is_file() and member(ROOT,"LICENSE").read_text().strip(),
-              "add the chosen project LICENSE before preparing a Pages release")
+    terms=member(ROOT,"LICENSE").read_bytes()
+    check(terms.strip(),"empty project license")
     out.mkdir(parents=True,exist_ok=True)
+    (out/"license.txt").write_bytes(terms)
+    (out/"sources.md").write_bytes(member(ROOT,"SOURCES.md").read_bytes())
+    media=("favicon.svg","touch_icon.png","walkthrough.mp4","walkthrough.png")
+    for asset in media:
+        (out/asset).write_bytes(member(SRC,asset).read_bytes())
     downloads=out/"downloads"
     articles=out/"notes"
     for d in [downloads,articles]:d.mkdir(exist_ok=True)
@@ -358,6 +518,7 @@ def make():
     tools["study_example.json"]=ROOT/"field-notes/url-encode/study.json"
     tools["README.md"]=ROOT/"TOOLKIT.md"
     tools["AGENTS.md"]=ROOT/"AGENTS.md"
+    tools["PROJECT.md"]=ROOT/"PROJECT.md"
     tools["suggestion.md"]=ROOT/"suggestion.md"
     tools["measurement_policy.md"]=ROOT/"measurement_policy.md"
     tools.update(file_table(ROOT/"library-index","library-index",["index.py","registry.json","go_imports.py","go_counts.json","README.md"]))
@@ -374,24 +535,54 @@ def make():
     directory=library_index.load_index(catalog,{n["id"] for n in notes})
     library_index.write(downloads/"library_index.json",directory)
     pickups=handoff.make(ROOT,downloads,directory,catalog,origin,pack)
+    for kit in pickups["kits"]:
+        kit["evidence_html"]=patch_evidence(kit["summary"])
+        kit["chart"]=charts.image(kit["repo"],kit["base"],kit["summary"],"unverified",archive=True)
     gpu=gpu_example(downloads)
     check(len({n["id"] for n in notes})==len(notes),"duplicate note")
     check(all(n["topic"] in {x[0] for x in catalog} for n in notes),"unknown topic")
     feed={"version":"https://jsonfeed.org/version/1.1","title":"Speed Trials · Performance notes","items":[]}
     if origin:feed.update(home_page_url=origin,feed_url=origin+"feed.json")
+    main_js,player,guide,memory_scripts,project=client_scripts()
     css=(SRC/"style.css").read_text()
-    logo='<span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Speed Trials</span>'
-    head='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" href="data:,">'
-    restrictions="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';"
-    static=head+'<meta http-equiv="Content-Security-Policy" content="'+restrictions+'"><style>'+css+'</style>'
+    handbook_css=css+"\n"+(SRC/"handbook.css").read_text()
+    racer=base64.b64encode(member(SRC,"racer.svg").read_bytes()).decode()
+    logo=(f'<img class="symbol" width="60" height="30" alt="" src="data:image/svg+xml;base64,{racer}">'
+          '<span>Speed Trials</span>')
+    head=page_head()
+    restrictions="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
+    def page_styles(extra=""):
+        return '<meta http-equiv="Content-Security-Policy" content="'+restrictions+extra+'"><style>'+css+'</style>'
+    styles=page_styles()
+    static=page_head("../")+styles
     credit=link(repo,"GitHub") if repo else "Field notes"
     report=link(repo+"/issues","Corrections") if repo else ""
     extra_pages=patch_pages(out,static,logo,pickups,origin,credit)
+    extra_pages.update(handoff.scan_pages(out/"scans",pickups,directory["libraries"],origin))
+    extra_pages.update(handbook(out,origin,handbook_css,restrictions,logo,guide,catalog,directory["libraries"],notes,pickups["kits"]))
+    extra_pages.update(memory_track.make(out,origin,handbook_css,restrictions,logo,memory_scripts,directory,
+                                        pickups,pack,page_head,preview_tags,script_hash))
+    extra_pages.update(project_page(out,origin,css,restrictions,logo,project))
     headline="What does a 96-byte copy protect?"
     snippet="A three-character change removes a stack copy from a Go loop. Predict when the output changes, then check both compiler targets."
     meta=preview_tags(headline,snippet,origin+"copy.html" if origin else "")
-    example=static+meta+'<title>'+headline+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'+credit+'</header><main class="page"><article class="reader story">'+copy_example(downloads)+'</article></main><footer><a href="index.html">More Speed Trials</a>'+report+'</footer></body></html>'
+    example=head+styles+meta+'<title>'+headline+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'+credit+'</header><main class="page"><article class="reader story">'+copy_example(downloads)+'</article></main><footer><a href="index.html">More Speed Trials</a>'+report+'</footer></body></html>'
     (out/"copy.html").write_text(example)
+    title="How Speed Trials works"
+    description="Review a hiredis patch, check the cost of removing ten allocator calls and start a scan of your own code."
+    meta=preview_tags(title,description,origin+"walkthrough.html" if origin else "")
+    if origin:
+        meta+='<meta property="og:image" content="'+escape(origin+'walkthrough.png')+'">'
+        meta+='<meta property="og:image:alt" content="A binary SET went from eleven allocator calls to one. What did it cost?">'
+    video_policy=" media-src 'self' blob:; connect-src 'self'; script-src '"+script_hash(player.encode())+"';"
+    tour=(head+page_styles(video_policy)+meta+'<title>'+title+'</title><body>'
+          '<header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'
+          '<a href="index.html#pickups">Patches →</a></header>'
+          '<main class="page"><article class="reader story tour">'+member(SRC,"walkthrough.html").read_text()+
+          '</article></main><footer><a href="index.html">More Speed Trials</a>'
+          '<a rel="license" href="license.txt">MIT License</a>'+report+'</footer>'
+          '<script>'+player+'</script></body></html>')
+    (out/"walkthrough.html").write_text(tour)
     (out/".nojekyll").write_text("")
     for n in notes:
         aid=n["id"]
@@ -414,28 +605,46 @@ def make():
     (out/"feed.json").write_text(json.dumps(feed,indent=2,ensure_ascii=False)+"\n")
     names={n["pack"] for n in notes}|{"starter.zip","toolkit.zip","library_index.json","gpu_offload.zip","pickups.json"}
     names.update(k["file"] for k in pickups["kits"])
-    assets={name:base64.b64encode((downloads/name).read_bytes()).decode() for name in sorted(names)}
-    assets["feed.json"]=base64.b64encode((out/"feed.json").read_bytes()).decode()
+    def embedded(path):
+        return None if origin else base64.b64encode(path.read_bytes()).decode()
+    assets={name:embedded(downloads/name) for name in sorted(names)}
+    assets["feed.json"]=embedded(out/"feed.json")
     for sub in ["","pilot"]:
         files=sorted((ROOT/"samples"/sub).glob("*_*.json"),key=lambda p:read(p)["timestamp"])
         records.extend(read(p) for p in files)
     data=dict(guide=(SRC/"guide.html").read_text(),notes=notes,puzzles=puzzles,proofs=proofs,catalog=catalog,records=records,assets=assets,spec=read(ROOT/"starter/case.json"),directory=directory,gpu=gpu,disclosure=TIMING_NOTE,
               pickups=pickups,suggestion=(ROOT/"suggestion.md").read_text(),repo=repo)
-    with tempfile.TemporaryDirectory() as tmp:
-        js=Path(tmp)/"app.js"
-        subprocess.run([os.getenv("TSC","tsc"),"--strict","--target","es2021","--module","none","--lib","es2021,dom,dom.iterable","--outFile",str(js),*[str(SRC/p) for p in ("judge.ts","libraries.ts","handoffs.ts","app.ts")]],check=True)
-        code='(()=>{"use strict";const DATA='+dump(data).replace("<",r"\u003c")+";\n"+js.read_text()+"\n})();"
-        check("</script" not in code.lower(),"invalid script boundary")
-        key=base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()
-        security=restrictions+" script-src 'sha256-"+key+"'"
-        final=head+'<meta http-equiv="Content-Security-Policy" content="'+security+'"><title>Speed Trials · Performance notes</title><style>'+css+'</style><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="brand" href="#home">'+logo+'</a><nav id="nav" aria-label="Sections"></nav><span class="edition">'+credit+'</span></header><main class="page" id="main" tabindex="-1"></main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'+report+'<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer><div role="status" id="status"></div><noscript>Enable JavaScript to use the tools. <a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript><script>'+code+'</script></body></html>'
-        meta=preview_tags("Speed Trials","Reproducible performance experiments, surprising counterexamples and an open library index.",origin)
-        meta+='<link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json">'
-        final=final.replace("<title>",meta+"<title>",1)
-        (out/"index.html").write_text(final)
+    code='(()=>{"use strict";const DATA='+dump(data).replace("<",r"\u003c")+";\n"+main_js+"\n})();"
+    check("</script" not in code.lower(),"invalid script boundary")
+    script=script_tag(out,code,bool(origin))
+    security=restrictions+" script-src '"+script_hash(code.encode())+"'"
+    agent_link='<a href="llms.txt" type="text/plain">Start with an agent</a>'
+    final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
+           '<title>Speed Trials · Open experiments in software performance</title><style>'+handbook_css+'</style><body>'
+           '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
+           +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
+           '<main class="page" id="main" tabindex="-1"></main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
+           +'<a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
+           '<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer>'
+           '<div role="status" id="status"></div><noscript>Open experiments in software performance. '
+           '<a href="walkthrough.html">How it works</a> · '
+           '<a href="learn/index.html">Optimization handbook</a> · '
+           '<a href="memory/index.html">Memory footprint</a> · '
+           '<a href="patches/hiredis.html">Read a patch review</a> · <a href="scans/index.md">Choose a project</a> · '
+           '<a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript>'+script+'</body></html>')
+    meta=preview_tags("Speed Trials","Open experiments in software performance. Review a patch, check the evidence or scan your own code.",origin)
+    meta+='<link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt">'
+    meta+='<link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json">'
+    meta+='<link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json">'
+    final=final.replace("<title>",meta+"<title>",1)
+    (out/"index.html").write_text(final)
     wanted={downloads/name for name in names}|{articles/(n["id"]+".html") for n in notes}|{out/"index.html",out/"feed.json"}
     wanted.update(extra_pages)
-    wanted.update({out/".nojekyll",out/"copy.html",out/"llms.txt",downloads/"array_copy.zip"})
+    if origin:
+        wanted.add(out/"speed_trials.js")
+    wanted.update(out/name for name in media)
+    wanted.add(out/"walkthrough.html")
+    wanted.update({out/".nojekyll",out/"copy.html",out/"llms.txt",out/"license.txt",out/"sources.md",downloads/"array_copy.zip"})
     check(wanted=={p for p in out.rglob("*") if p.is_file() and p.name!=".DS_Store"},"unexpected files in output, use --out with a fresh folder")
     print(f"{len(directory['libraries'])} libraries · {len(notes)} notes · {len(records)} run records · {len(catalog)} techniques · {len(final.encode()):,} bytes")
 

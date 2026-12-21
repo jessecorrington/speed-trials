@@ -4,7 +4,7 @@
 
 ## Before a release
 
-- Review the intended files and all derivative data. The [source inventory](SOURCES.md) describes inputs and other authors’ materials. Choose terms you have authority to grant for your own work and add the approved text in `LICENSE`. A Pages build looks for this file. Its presence cannot establish permission. [GitHub explains how licensing works](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
+- Review the intended files and all derivative data. Check the [MIT License](LICENSE) and [source inventory](SOURCES.md) against the site and standalone downloads. Preserve third-party terms and notices, including the `upstream/` directory of each patch package.
 - Use a clean source directory. Keep working notes, profiler dumps, compiler objects, raw third-party exports and personal run files outside it. Review the entire repository in addition to `docs/`. A file left out of a site build can still appear in public Git history.
 - For the included version, `source/selection.json` names the full study. `visibility: preview` is the local study selection marker. An unselected note stays out of the site only. The six archive notes, C sample records, library index, array example and GPU experiment have their own inputs. Inspect all archive contents before sharing.
 - Set up a corrections channel. The generated GitHub links assume this repository has Issues enabled.
@@ -12,7 +12,55 @@
 
 ## Any static host
 
-Keep the complete `docs/` tree together. The default build uses relative paths. To prepare a hosting preview under a path, use `python3 -B build.py --origin https://example.org/performance/ --out ../site-preview` with a fresh folder. This writes site URLs into the feed, canonical tags, agent directory and individual patch pages. The interactive application remains usable without a backend. Use `patches/hiredis.html` or another project page for an address that previews without JavaScript. The GitHub project links appear only when configured. Review source terms for any public release.
+Keep the complete output tree together. The default build uses relative paths and embeds downloads for offline use. A build with `--origin` places the interactive application in a separate file with an integrity check. A text reader only needs the small HTML page and its linked briefs. ZIP and JSON downloads load on request.
+
+Prepare a local copy for `speedtrials.dev` with a fresh output directory. These commands read and write local files only.
+
+~~~sh
+python3 -B build.py --origin https://speedtrials.dev/ --out ../site-preview
+python3 -B checks/check_onboarding.py --preview ../site-preview
+node checks/browser_check.ts --preview ../site-preview
+node checks/handbook_models.ts --preview ../site-preview
+node checks/handbook_browser.ts --preview ../site-preview
+node checks/memory_models.ts --preview ../site-preview
+node checks/handbook_browser.ts --preview ../site-preview --memory
+node checks/handbook_browser.ts --preview ../site-preview --project
+~~~
+
+The browser tests use the [browser check dependencies](README.md#rebuild-and-check) and answer requests from disk with networking disabled. Keep `walkthrough.html`, its poster and the MP4 together. The guide works without scripting or video playback. The homepage links to it without preloading the movie. Keep the `learn` directory intact with its shared CSS and script. Each page contains the lesson, default diagram, references and a question in the HTML.
+
+Keep `memory/` and `downloads/` alongside `learn/`. The Memory track has a dedicated entry point, `memory/llms.txt`, a machine-readable directory, `downloads/memory_index.json`, and a separate `memory/feed.json` for the archived studies. Resolve each link from its declared base. The two memory reviews refer to the original patch archives. The Memory toolkit is separate from those archives. Offline pages carry their own download bytes for browsers that restrict local-file navigation.
+
+The origin sets URLs in the feed, canonical tags, agent directory and individual patch pages. It can include a path prefix. Use HTTP to preview a build with an origin. For a double-click review use the default `docs/index.html` instead. Use `patches/hiredis.html` or another project page for an address that previews without JavaScript. The GitHub project links appear only when configured.
+
+For code the visitor owns, follow **My project** from Speed or Memory. Confirm that `project.md` and both copies of `PROJECT.md` in the toolkits agree. With no project details the first prompt requests read-only inspection. A change to a form must stay out of links, storage and requests. Reopen an exported time case in the Speed designer and an empty byte study in the Memory log. Neither file is evidence. The `--project` browser check exercises these paths with disposable inputs.
+
+## Check a first visit
+
+The interactive homepage advertises its plain-text entry point with both an HTML link and a visible link. A visitor can hand an agent `llms.txt` directly. Patch briefs and the separate `scans/` briefs work without client-side rendering. Agents with shell access may check an archive locally. The directory uses `base_url` so clients can resolve assets below a project subdirectory.
+
+Run `python3 -B checks/check_onboarding.py` on the default local build. To check a site served under a prefix, supply its actual project root, including the trailing slash. For example, from the repository root after preparing a local HTTP preview, run
+
+~~~sh
+python3 -B checks/check_onboarding.py --url http://127.0.0.1:8168/projects/speed-trials/
+~~~
+
+The checker follows the homepage links without executing JavaScript. It checks every patch brief, project page, package identity, license, scan brief and toolkit digest. It stays under the project URL. Optional `--save PATH` saves the ZIP files to a new folder without extracting or executing their contents. Use `--preview` for absolute links on disk and `--url` only for a site served at its matching address.
+
+After generating an archive preview or a local contribution review, test the export in a disposable browser. From the Speed Trials checkout, substitute the paths to one or more trusted output folders. This check opens local report HTML and verifies the Markdown, SVG, PNG download and clipboard fallback. Use `take.py check` in the original kit to check code and evidence identities separately.
+
+~~~sh
+node checks/review_browser.ts /path/to/history /path/to/work/review
+node checks/review_browser.ts --webkit /path/to/work/review
+~~~
+
+Give a new reader just the project URL and ask them to review hiredis. Try the copied starter prompt in a fresh agent session too. Check their answers before giving any hints.
+
+- The example SET used 11 allocator calls before the change and one after it. The compiler reported a formatter frame of 160 and 288 bytes respectively. Neither observation establishes service latency or energy use.
+- A useful follow-up probes a limit such as a ninth argument, a mixed format, or a different compiler and calling convention. The answer should distinguish reading the archive from personally running a test.
+- With network access blocked, the agent should ask for the Markdown brief. Attaching that text alone should suffice for the review.
+
+For a hands-on check, follow the [contributor workflow](CONTRIBUTING.md#continue-an-investigation). Verify the ZIP and reproduce its archive first. Use `start` to stage the change, `check` to inspect the comparison and `finish` only with your own evidence. Inspect the labeled chart, raw observations, complete patch and draft. A separate exercise is to open a lesson, vary its inputs and copy a read-only investigation prompt. Keep text comprehension, script execution and a full upstream test run separate. Repeat on the published address in a signed-out session. Check redirects and permissions if a crawler sees a block page.
 
 ## GitHub Pages
 

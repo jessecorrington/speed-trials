@@ -23,10 +23,38 @@ On 21 December 2026 UTC, the five packages restored their pinned source and prod
 | chi | Focused tree and routing tests passed on both versions. | The callback counterexample demonstrates a change of semantics in the teaching example. Check all mutation paths in the intended router build. |
 | hiredis | Identical wire output on 20,018 commands. All 149 original and 74 candidate failure points passed. The nine release reports matched a fresh local build byte for byte. | The SET fixture used 11 allocator calls and then one. The compiler reported a 160-byte formatter frame and then 288 bytes. Neither count estimates latency or total stack depth. |
 | pgx | A small wire test failed on the pin with an expired column retained, then passed on the patch. The focused regression test passed. | No new database experiment. A prior full run had an intermittent pool assertion on both versions. |
-| Apache Arrow Rust | Both patch steps and their tree identities were checked. | The recorded Rust tests are historical. No Rust toolchain was available for a fresh build in this review. Check the non-ASCII case. |
+| Apache Arrow Rust | Rust 1.100.1, locked dependencies, macOS arm64. The recorded base and trial passed 109 and 110 `arrow-data` tests including doctests. At `84c8e82d`, both passed with 112 and 113 respectively. Both candidates passed formatting. | These are crate-level correctness checks. Review the non-ASCII case separately and run the relevant workspace CI before submitting. |
 | Protobuf Go | Selected growth, reservation and malformed-input tests passed on the candidate at the pinned and newer revisions. | Regenerate and check the complete upstream suite and actual message distribution before proposing the change. |
 
 The [agent directory](docs/downloads/pickups.json) links to per-study datasets and limitations. Counts are direct observations. Paired series use the median of within-pair differences. Separate series display separate medians. The listed ranges span the observed samples. They give no confidence level. No new timing, profiling, load testing or independent replication took place in this review.
+
+## What a new visitor can verify
+
+The [onboarding check](checks/check_onboarding.py) starts with a homepage and uses only its exposed links. In a local Cloudflare Workers preview under `/projects/speed-trials/`, it reached the five patch packages, the general scan and all 58 library briefs. The delivered ZIPs passed their digest checks.
+
+After review, the packaged helpers recomputed 37 series from 880 archived rows and restored the pinned baseline and trial trees for all five projects. The hiredis fixture matched the stored wire comparison, allocation counts and compiler stack reports in a fresh release build without timing. The standalone Go scanner found the fixed-array copy in the original chi router. Only that finding disappeared in the patched checkout.
+
+In a separate read-only session, a fresh coding agent received the local homepage address and a request to review hiredis. It found the plain-text guide and brief, verified the package digest and recomputed the pairs from the CSV in memory. It identified the stack cost, the eight-word limit and the omitted live server harness. It ran no downloaded code.
+
+The agent spotted a difference in direction between two summaries for numeric formatting. The candidate had a slightly lower standalone median. Its value was lower in only four of twelve matched pairs, with a median paired change of +15.69 CPU ns/op. Both views now share a table with paired differences and lower counts. The same check flags Arrow’s external values case. These historical timings remain exploratory.
+
+The independent session checked first-visit comprehension. A separate local rehearsal followed the contributor path for all five ZIPs, including pinned and current revisions, staged comparisons and offline archive export. The hiredis example went through local checks, CSV input, the Markdown draft, statistics, SVG and PNG output and an applicability check of the exported patch. A synthetic Git fixture tested editing, committing and detecting stale results. No contributor account, upstream fork, push, PR creation, public access or independent performance replication was exercised. See [the release check](edition.md#check-a-first-visit).
+
+The same agent later received the offline review bundle and a local hiredis Git repository standing in for upstream. It prepared its own checkouts, built the formatter fixture, decoded the wire records and made a new report with a chart and an edited PR draft. All nine check logs, the exported patch and the sample CSV matched the first local rehearsal byte for byte. Both runs used the same Mac and compiler. This tests the handoff and cannot establish an effect on another host. In the SET example, peak live heap bytes requested fell from 151 to 55. The frame and heap counters have different scopes and lifetimes. Subtracting them cannot establish a total memory saving.
+
+Chrome and WebKit opened both contributor reviews and all five archived comparisons. The [offline export check](checks/review_browser.ts) verifies the copied text, the chart shown in the preview, PNG downloads, refusal of clipboard access and narrow layouts. Recreating the hiredis comparison from a separate ZIP matched the exported report. A subsequent staged edit caused the helper to reject that report as stale.
+
+## Handbook models
+
+Each [lesson](docs/learn/index.html) shows a deterministic illustration. Counts, byte totals, traces and hypothetical times follow from the stated workload and rules. They are separate from the study records. The [model checks](checks/handbook_models.ts) exercise worked examples, edge cases and the full range of each input independently. The [browser checks](checks/handbook_browser.ts) compare the static pages and the app, exercise controls and check diagrams, pinned comparisons, saved settings and experiment links. Chrome and WebKit each passed 185 layout checks covering the 41 lessons. Passing these checks does not establish performance on a real machine.
+
+## Memory footprint
+
+The [Memory handbook](docs/memory/learn.html) treats retained bytes, peak live storage, allocator requests and resident memory as separate questions. The [model checks](checks/memory_models.ts) cover 36 demonstrations, including cases where the extra copy increases live storage or where representation overhead outweighs a smaller value. The [ownership exercise](memory/ownership.py) counts distinct backing payloads under specified roots. It does not measure the allocator or the process.
+
+The [two comparisons](docs/memory/patches.html) reanalyze existing files. For pgx, six matched trials compare signed heap changes from warm across eight connections. The reader size is a separate layout observation. The small field, narrow overwrite and full overwrite controls have distinct workloads. For hiredis, the single formatter trace tracks peak live requested bytes. Its compiler-reported frame excludes callees. The archived host load is unverified. Neither result establishes a net change in process residency.
+
+The [toolkit checks](checks/test_memory.py) exercise a Go syntax fixture, archive identity, CSV interchange with the patch workflow and report export. The [browser rehearsal](checks/memory_browser.ts) also tests switching goals with a selected project, transferring a shortlist, following a scan into a test plan, opening a local record and exporting a chart. All 58 research briefs are proposed checks. A scanner match cannot establish how long the storage lives.
 
 ## Earlier Go observations
 

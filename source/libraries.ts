@@ -189,18 +189,9 @@ function libraryList(initial:URLSearchParams){
     picker.value=""
     if(!file)return
     try{
-      requireThat(file.size>0&&file.size<=512*1024,"Choose a scan queue of at most 512 KiB.")
-      const data=JSON.parse(await file.text())
-      requireThat(data?.format==="speed-trials/queue-1"&&Array.isArray(data.libraries)&&data.libraries.every((r:unknown)=>
-        !!r&&typeof r==="object"&&"id" in r&&typeof r.id==="string"),"Choose a Speed Trials queue file.")
-      // Resolve saved IDs locally. Imported names, URLs and proposals are never displayed or run.
-      const keys=new Set<string>(data.libraries.map((r:{id:string})=>r.id))
+      const {ids,missing}=await readQueue(file,id=>!!libraryById(id))
       const before=savedLibraries.size
-      let missing=0
-      for(const key of keys){
-        if(libraryById(key))savedLibraries.add(key)
-        else missing++
-      }
+      for(const key of ids)savedLibraries.add(key)
       saveQueue(`Restored ${savedLibraries.size-before} new entries. ${missing} unknown IDs skipped.`)
       if(el("queue-file")===picker)show()
     }catch(error){
@@ -331,29 +322,13 @@ function topicLinks(id:string){
   if(all.some(l=>l.test.technique===id))options.push(go("libraries?try="+id,"Candidates"))
   if(all.some(l=>l.evidence.technique===id))options.push(go("libraries?uses="+id,"Existing uses"))
   if(id.startsWith("gpu"))options.push(go("gpu","GPU example"))
-  if(id==="cpu_copy"||id==="copies")options.push(go("technique/cpu_copy","CPU checklist"))
+  if(id==="copies")options.push(go("technique/cpu_copy","CPU checklist"))
   return options.join("")
 }
-function showTechnique(id:string){
-  const t=topic(id), matching=DATA.directory.libraries.filter(l=>l.test.technique===id)
-  main.innerHTML=`<article class="reader"><a class="back" href="#tools">← Experiment catalog</a>
-   <div class="eyebrow">${e(t[1])} / Technique</div><h1>${e(t[2])}</h1>
-   <p class="lede">${e(t[3])}</p><h3>What might reverse the result?</h3><p>${e(t[4])}</p>
-   ${id==="cpu_copy"?`<h3>Zero allocations can still mean a copy</h3><p>A loop in the inspected version of chi ranged over a fixed array of four slice headers. Each header was three 8-byte words on the inspected 64-bit build. Assembly showed a 96-byte stack copy on entry. A slice view removed that copy. The code relied on the route tree staying stable during each lookup.</p>
-    <p>${referenceLink(libraryById("chi")!.evidence.url,"Inspect the loop")} · <a href="copy.html">Predict a counterexample</a> · <a href="#library/chi">Review the test →</a></p>
-    <pre><code>for i, group := range node.children { … }
-for i, group := range node.children[:] { … }</code></pre>
-    <p>A snapshot and a live view can observe different values. Review mutation and lifetime before changing either. Assembly can establish a move in that build. Cache misses, DRAM traffic and service-time savings each require separate evidence.</p>
-    <h3>Four Go checks for data movement</h3>
-    <ul><li><code>array-range</code> flags value iteration over a fixed array that the file-local type check can resolve.</li>
-    <li><code>copy-loop</code> checks explicit built-in copies in loops. Count elements actually copied times their width.</li>
-    <li><code>append-bulk</code> looks for bulk appends. Also track any copies on capacity growth.</li>
-    <li><code>clone-loop</code> looks for a standard clone in a loop. Retained inputs may justify it.</li></ul>
-    <p>The scanner does not observe bytes moved. Inspect optimized code and make a separate counting pass. Measure heap allocation, logical payload copies, bytes retained and hardware traffic separately.</p>`:""}
-    ${matching.length?`<h3>Where to try it</h3>${matching.slice(0,5).map(l=>`<a class="related" href="#library/${l.id}">${e(l.name)} · ${e(l.test.goal)} →</a>`).join("")}`:""}
-    <div class="buttons"><button class="button primary" id="new-tech">Design this test →</button>
-    ${id==="cpu_copy"?go("libraries?try=cpu_copy","All CPU copy candidates"):topicLinks(id)}</div></article>`
-  el("new-tech").onclick=()=>{chosen=id;draft=blank();location.hash="tools/create"}
+function showHandbook(id?:string){
+  const context={catalog,libraries:DATA.directory.libraries,notes,kits:DATA.pickups.kits}
+  main.innerHTML=id?Guide.article(context,id):Guide.index(context)
+  Guide.bind(main)
 }
 function estimate(id?:string){
   const l=libraryById(id||"")

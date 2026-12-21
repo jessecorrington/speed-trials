@@ -3,3 +3,5 @@ pickups/** -text
 pickups/*/*.patch -whitespace
 *.zip binary
 *.gz binary
+*.mp4 binary
+*.png binary

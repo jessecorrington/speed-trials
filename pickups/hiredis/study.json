@@ -39,10 +39,15 @@
   "checks": [
     "make -j1"
   ],
-  "extras": "Use the following checks from the package folder after preparing both checkouts. Review the C and shell sources first. They compare formatted commands without a server. Use release in place of portable to reproduce the build flags with a compiler supporting -fstack-usage. See release/ for the original reports. Follow the project instructions for integration tests.",
+  "extras": "Review the C and shell sources. From the kit folder, choose one build. Both run without a Redis server or timer. For the allocation and stack comparison, use the release build with a compiler supporting -fstack-usage. Compare the set16 rows of the two counts CSVs and the redisvFormatCommand entries in the two stack reports. The release/ folder contains the historical outputs.",
   "extra_commands": [
-    "sh checks/build.sh ../baseline ../trial ../formatter-build portable",
+    "sh checks/build.sh ../baseline ../trial ../formatter-build release",
     "sh checks/check.sh ../formatter-build ../formatter-checks"
+  ],
+  "alternative": "If the compiler cannot emit stack reports, use this portable build instead. It still checks the command bytes and counts allocation requests. Mark stack size unmeasured in the evidence form and explain why.",
+  "alternative_commands": [
+    "sh checks/build.sh ../baseline ../trial ../portable-build portable",
+    "sh checks/check.sh ../portable-build ../portable-checks"
   ],
   "benchmark": "../formatter-build/base/format time\n../formatter-build/patched/format time",
   "benchmark_from": "the package directory, after the formatter checks",

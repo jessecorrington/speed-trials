@@ -1,0 +1,35 @@
+{
+  "format": "speed-trials/memory-study-1",
+  "kind": "archived",
+  "load": "unverified",
+  "title": "hiredis · A 16-byte binary SET",
+  "host": "Apple M4 Pro · Apple Clang 21, macOS arm64. Historical release build at -O3 with NDEBUG. Redis 8.12.2 ran on the same machine over a Unix socket.",
+  "builds": "redis/hiredis · 19a4db2a35f566e1d3f515b11d031020e090bd2f vs 64882342ed94bf847598bf6fbdeffeade8967966 (tree)",
+  "endpoint": "requested",
+  "cost": "frame",
+  "scope": "Tracked live requests in a single formatter call and a separate compiler frame size.",
+  "phase": "Peak of the recorded allocator requests, with the resulting command still owned by the caller.",
+  "instrument": "Release counts CSV and static stack-usage reports. The frame excludes callees.",
+  "control": "The argv_set path already used one allocation. The nine-argument case takes the fallback.",
+  "limits": "One call shape. Excludes allocator metadata, internal realloc overlap and total stack depth. No RSS conclusion.",
+  "workload": "Separate instrumented calls count allocation requests including reallocations, with an 11-byte key and a 16-byte SET value. CPU series use the normal allocator, 12 alternating pairs and verified responses at depths 1 and 64. The download includes the formatter fixture and correctness harness. The Redis client series is an archived extract, with no live server harness in this kit.",
+  "order": "Single instrumented observation per build, plus one compiler frame report per build.",
+  "correctness": "Both versions produced identical bytes for 20,018 commands. The archived allocator traces and compiler frame sizes matched a fresh build from the package. The fixture checked all 149 original and 74 candidate allocation failure points, plus four length limits on the candidate. Run the full upstream tests separately.",
+  "competing": "The compiler reported a 160-byte formatter frame for the original and 288 bytes for the candidate. This excludes callees. Unsupported commands can incur another partial scan. The argv control already used one allocation.",
+  "design": "count",
+  "costDesign": "count",
+  "samples": [
+    [
+      "primary",
+      1,
+      151,
+      55
+    ],
+    [
+      "competing_cost",
+      1,
+      160,
+      288
+    ]
+  ]
+}

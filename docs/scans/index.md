@@ -1,0 +1,63 @@
+# Investigate a library
+
+Choose a read-only source review or [use your own checkout](own.md).
+The brief links to the local toolkit. Only Go has automated checks.
+
+- [Ajv](ajv.md) · TypeScript, JavaScript · Measure reusing stable schema objects with a bounded lifecycle versus constructing them repeatedly.
+- [Apache APR](apr.md) · C · Compare a bounded reuse policy for scratch pools with destroying pools after each request. Track retained pages.
+- [Apache Arrow Rust](arrowrs.md) · Rust · Test a vectorized ASCII check on inline values while preserving the general path.
+- [Brotli](brotli.md) · C · Test a bounded output reservation based on the caller’s trusted size hint.
+- [c-ares](cares.md) · C · Profile concurrent cache hits before considering per-worker lookup state.
+- [chi](chi.md) · Go · Inspect optimized assembly for fixed-array range copies and compare a bounded slice view on an immutable route tree.
+- [DuckDB](duckdb.md) · C++ · Test delaying materialization of dictionary vectors through a selective filter.
+- [Expat](expat.md) · C · Count copies when an input reader writes directly to parser storage instead of a temporary array.
+- [Faiss](faiss.md) · C++, CUDA, Python · Compare a resident index and a full refresh with a tuned CPU under the same arrival trace. Include forming batches and reading results.
+- [FFmpeg libavcodec](ffmpeg.md) · C, Assembly · Compare a decoder and filter that share hardware frames with a readback and upload between them.
+- [fmt](fmt.md) · C++ · Try formatting directly into reserved output instead of joining temporary strings.
+- [GNU libc](glibc.md) · C, Assembly · Check whether a producer can write into its final buffer instead of moving a complete payload twice.
+- [Go net/url](golang.md) · Go · Check a bounded size estimate for Values.Encode, including the full HTTP caller.
+- [gRPC Go](grpcgo.md) · Go · Trace logical copies across encoding, framing and writes before trying segmented output.
+- [hiredis](hiredis.md) · C · Compare bounded inline argument metadata with a heap array and retain the large-command fallback.
+- [ICU](icu.md) · C++, C · Avoid materializing an unchanged prefix twice when a suffix needs normalization.
+- [Jackson Core](jackson.md) · Java · Compare consuming a token stream in place with building temporary field strings for every token.
+- [jemalloc](jemalloc.md) · C · Compare the deployed arena layout with an alternative matched to worker ownership. Measure cross-thread frees and retained memory.
+- [json-c](jsonc.md) · C · Try reusing a reset tokener for consecutive messages within a connection.
+- [libcurl](curl.md) · C · Compare a bounded group of transfers on a shared multi handle with independent submissions at equal concurrency.
+- [libdeflate](libdeflate.md) · C · Measure whether a small bounded pool of compressor instances reduces repeated setup.
+- [Libevent](libevent.md) · C · Compare peeking at segments with coalescing data for a frame header.
+- [libjpeg-turbo](jpeg.md) · C, Assembly · Compare decoding into a reusable staging area with a fresh host buffer and upload for every image. Include the next device operation.
+- [liblzma](lzma.md) · C · Can bounded work queues reduce idle time when blocks differ in cost?
+- [libpng](libpng.md) · C · Compare direct decoding into padded destination rows with copying out of a scratch row.
+- [libuv](libuv.md) · C · Test a bounded callback batch that returns to timers after a fixed amount of work.
+- [libwebp](webp.md) · C · Compare worker-level image parallelism with threaded per-image decoding under the same core budget.
+- [libxml2](libxml2.md) · C · Can a streaming consumer avoid constructing values for nodes it will ignore?
+- [LMDB](lmdb.md) · C · Check whether limited look-ahead on an ordered scan helps cold readers without penalizing point reads.
+- [Lodash](lodash.md) · JavaScript · Compare eligible lazy chains with eager intermediate arrays, including the final consumer.
+- [LZ4](lz4.md) · C · Vary the number of independent blocks decoded together at a fixed block format.
+- [miekg/dns](dns.md) · Go · Check whether publishing routes in one batch reduces repeated work while serving continues.
+- [Netty](netty.md) · Java · Compare retaining slices with copying decoded message bodies, including storage held by slow consumers.
+- [nghttp2](nghttp2.md) · C · Check whether a bounded per-stream arena simplifies header ownership without retaining large response buffers.
+- [NumPy](numpy.md) · Python, C, C++ · Compare operations using a caller-owned output array with fresh temporaries. Include input conversions.
+- [oneTBB](tbb.md) · C++ · Sweep task grain and tile sizes under fixed parallelism and measure the final merge.
+- [OpenBLAS](openblas.md) · C, Fortran, Assembly · Measure where a GPU matrix product plus selection beats tuned CPU BLAS for queries that are already available together.
+- [pandas](pandas.md) · Python, Cython · Select required columns before a costly filter or grouping and count materialized bytes.
+- [PCRE2](pcre2.md) · C, Assembly · Compare recompilation with a bounded cache keyed by pattern and options, including first-use cost.
+- [pgx](pgx.md) · Go · Check whether a bounded row-level scratch allocation reduces per-column temporaries in a decoder.
+- [PostgreSQL libpq](libpq.md) · C · Test incremental result consumption with a bounded pipeline and include time to the final row.
+- [Prometheus Go client](prometheus.md) · Go · Compare cached handles against repeated vector lookups, including reset and scrape behavior.
+- [prost](prost.md) · Rust · Compare a short-slice fast path with wider decoding only above a measured length threshold.
+- [Protobuf C++](protobuf.md) · C++ · Test a bounded size hint for repeated fields against the unmodified parser with the same arena policy.
+- [Protobuf Go](protobufgo.md) · Go · Compare a scalar decoder with a vector path on packed integer fields. Include dispatch cost and the whole message.
+- [RAPIDS cuDF](cudf.md) · C++, Python, CUDA · Keep adjacent supported transforms on the device. Compare intermediate traffic, fallback and the time until the final output is consumed.
+- [RE2](re2.md) · C++ · Compare a shared matcher with a small number of worker-local instances under a fixed total memory budget.
+- [RocksDB](rocksdb.md) · C++ · Compare cache shard counts at fixed capacity, including CPU spent on misses.
+- [Rust regex](regex.md) · Rust · Compare repeated independent searches with a grouped matcher when only matching pattern IDs are needed.
+- [serde_json](serde.md) · Rust · Compare borrowed and owned strings including the cost of retaining the source until consumers finish.
+- [simdjson](simdjson.md) · C++ · Compare an already padded input buffer with copying into a fresh padded string.
+- [spdlog](spdlog.md) · C++ · Test a batch size and a strict maximum age together. Report producer CPU and time to the actual sink.
+- [SQLite](sqlite.md) · C · Compare a bounded per-connection statement cache with preparing on every call. Include resets and parameter binding.
+- [Tokio](tokio.md) · Rust · Try bounded draining per wakeup with a time limit and check fairness for other tasks.
+- [Undici](undici.md) · JavaScript · Sweep per-connection pipeline depth at a fixed concurrency and track waiting behind slow responses.
+- [urllib3](urllib3.md) · Python · Try incremental delivery into a reusable downstream buffer while charging for connection release.
+- [zlib](zlib.md) · C · Can an input producer fill the next block directly and eliminate a staging copy on the way into compression?
+- [Zstandard](zstd.md) · C · Compare a bounded per-worker context with a new context per message. Track retained memory after the burst.

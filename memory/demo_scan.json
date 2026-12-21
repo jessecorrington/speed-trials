@@ -1,0 +1,34 @@
+{
+  "Schema": "speed-trials/memory-scan-1",
+  "Files": 1,
+  "Leads": [
+    {
+      "File": "example.go",
+      "Line": 11,
+      "Rule": "whole-input",
+      "Lesson": "stream",
+      "Inspect": "Trace the entire materialized input and overlapping output. Test a slow sink, input limits, partial reads and late errors."
+    },
+    {
+      "File": "example.go",
+      "Line": 15,
+      "Rule": "reset-length",
+      "Lesson": "slots",
+      "Inspect": "Check capacity after reset. If elements contain pointers, inspect stale slots and the next partial overwrite. Respect active readers."
+    },
+    {
+      "File": "example.go",
+      "Line": 17,
+      "Rule": "append-view",
+      "Lesson": "views",
+      "Inspect": "An appended range can share its source. Trace the destination slice and deduplicate backing buffers before comparing an owned copy."
+    },
+    {
+      "File": "example.go",
+      "Line": 26,
+      "Rule": "return-view",
+      "Lesson": "views",
+      "Inspect": "Trace the returned range to its last owner. Compare distinct backing bytes with a copy. Preserve aliasing and mutation."
+    }
+  ]
+}

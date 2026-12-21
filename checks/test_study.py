@@ -137,8 +137,12 @@ class MethodTests(unittest.TestCase):
     def test_pack_is_self_contained(self):
         root=BASE/"docs"
         body=(root/"index.html").read_text()
-        script=body.split("<script>",1)[1].split("</script>")[0]
-        key=base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        if (root/"speed_trials.js").exists():
+            script=(root/"speed_trials.js").read_bytes()
+            self.assertIn('integrity="'+build.script_hash(script)+'"',body)
+        else:
+            script=body.split("<script>",1)[1].split("</script>")[0].encode()
+        key=base64.b64encode(hashlib.sha256(script).digest()).decode()
         self.assertIn("sha256-"+key,body)
         feed=study.read(root/"feed.json")
         self.assertEqual(len(feed["items"]),len(list((root/"notes").glob("*.html"))))
