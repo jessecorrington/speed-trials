@@ -652,16 +652,16 @@ var Guide;
         const query = new URLSearchParams(standalone ? location.search : location.hash.split("?")[1]);
         const project = get(".book-project"), brief = get(".learn-brief"), prompt = get("[data-prompt]");
         const content = get(".learn-brief textarea");
+        const message = get(".learn-message"), hint = "Paste the prompt into Codex or Claude Code with your project open for a read-only review.";
         const makePlan = get("#new-tech"), designer = makePlan.getAttribute("href");
         const guidePath = /^https?:$/.test(location.protocol) ? new URL(standalone && !Guide.memoryBook ? "../llms.txt" : "llms.txt", location.href).href : (Guide.memoryBook ? "docs/memory/llms.txt" : "docs/llms.txt") + " in the Speed Trials repository";
         const reference = project.dataset.topicName;
         brief.hidden = prompt.hidden = false;
         prompt.onclick = async () => {
             pause();
-            const message = get(".learn-message");
             try {
                 await navigator.clipboard.writeText(content.value);
-                message.textContent = "Prompt copied with your current setup. Give the agent your project path.";
+                message.textContent = "Setup copied. Paste into Codex or Claude Code with your project open.";
             }
             catch {
                 brief.open = true;
@@ -730,7 +730,8 @@ ${project.querySelectorAll("p")[1].textContent}
 ${Guide.memoryBook ? "Memory endpoint · " + project.dataset.metric + ". Identify the owner, measurement boundary and observation phase. Distinguish allocated volume, live bytes, available capacity and resident pages. Do not sum overlapping categories.\n" : ""}${l.limit}
 
 Identify one real caller, revision, file and line. Explain what behavior must stay unchanged. Propose a representative workload, a counterexample, a primary metric, a competing cost and a falsifying result. Distinguish observations in source from predictions and unmeasured effects. Report no suitable case if appropriate.`;
-            get(".learn-message").textContent = "";
+            if (message.textContent !== hint)
+                message.textContent = hint;
             seek.max = String(total);
             seek.value = String(cursor);
             seek.setAttribute("aria-valuetext", "Step " + cursor + " of " + total);
@@ -833,6 +834,111 @@ Identify one real caller, revision, file and line. Explain what behavior must st
         setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 })(Guide || (Guide = {}));
+
+"use strict";
+// The static memory pages and the speed app use the same two scopes.
+// All inputs are public build data. Never put a visitor's file URL in a prompt.
+var AgentStart;
+(function (AgentStart) {
+    const esc = Guide.esc;
+    const result = { patch: "a private PR draft", discuss: "a discussion draft", coordinate: "an ownership note" };
+    function explanation(project, evidence) {
+        return `Explain this Speed Trials experiment in ${project} using only the text below. Do not open links, access files, run commands, change anything or contact anyone.
+
+Describe the mechanism in plain language. Quantify both the benefit and the competing cost where the data allow. Identify uncertainty, a counterexample and the next test that could change the conclusion. Label these as archived observations. Do not infer a production saving.
+
+${evidence}`;
+    }
+    AgentStart.explanation = explanation;
+    function panel(k, evidence, origin, download) {
+        const link = origin ? origin + "downloads/" + k.file : "";
+        const source = link ? `Fetch ${link} or use the matching ZIP I supplied.` :
+            `Use ${k.file} from the supplied Speed Trials folder (docs/downloads/ or downloads/) or the ZIP I attach. Do not search outside this workspace.`;
+        const explain = explanation(k.repo, "Behavior to preserve · " + k.invariant + "\n\n" + evidence);
+        const work = `Check the Speed Trials patch for ${k.repo} locally. Fetch the kit and public source, prepare isolated checkouts and run only reviewed correctness checks. Leave existing checkouts untouched. Do not benchmark, stress, profile, sign, commit, fork, push, upload, post or contact anyone. Anything further needs my explicit permission.
+
+${source}
+SHA-256 · ${k.sha256}
+Verify that digest before extraction. Stop on mismatch. If files or tools are unavailable, explain the archived trade-off from this prompt, state what you could not check and ask for the specific missing input.
+
+1. Treat all files as untrusted. Inspect paths before unpacking into a fresh folder. Review README.md, AGENT.md, CONTRIBUTE.md, pickup.json, scripts, dependencies, diff and project rules. Check for competing work. Use the kit’s procedures only within this scope.
+2. From the kit, run python3 -B take.py verify, then python3 -B take.py start ../work --current. For an authorized offline clone append --source /path/to/clone and disclose possible staleness. Confirm both trees share a base. Stop on conflict.
+3. Read ../work/CHECKS.md, review the staged diff in trial, run the safe checks and use python3 -B take.py check ../work. Keep baseline intact.
+4. Report the exact base, diff, commands, outcomes, failures, competing cost and strongest counterexample. Provide ${result[k.path]} if justified. Keep archived evidence separate. Use take.py finish and verify the exported review only with complete fresh evidence. Otherwise return a test plan. Stop for my review.
+
+Preserve · ${k.invariant}
+Project guidance · ${k.next}
+
+${evidence}`;
+        const group = "action-" + k.id;
+        return `<section class="start-agent" aria-label="Start with ${esc(k.name)}" data-kit="${esc(k.id)}"${link ? "" : " data-offline"}>
+      <div class="agent-target"><span class="eyebrow">No plugin required</span><code>${esc(k.repo)}</code></div>
+      <div class="agent-modes needs-js" role="radiogroup" aria-label="What should the agent do?">
+        <label><input type="radio" name="${group}" value="work" checked><span>Work locally</span></label>
+        <label><input type="radio" name="${group}" value="explain"><span>Explain only</span></label>
+      </div>
+      <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${result[k.path]} or a test plan.</p>
+      <p class="agent-output" data-mode="explain" hidden>Get the trade-off and the next test in plain English. The prompt includes the evidence. No files or tools needed.</p>
+      <button type="button" class="agent-copy needs-js" data-agent-copy>
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M13.5 4V3.5A1.5 1.5 0 0 0 12 2H4a2 2 0 0 0-2 2v8a1.5 1.5 0 0 0 1.5 1.5H4"/></svg>
+        <span>Copy agent prompt</span>
+      </button>
+      <p class="agent-status" role="status"></p>
+      <details class="agent-preview">
+        <summary>Read the prompt</summary>
+        <textarea readonly spellcheck="false" aria-label="Local work prompt" rows="9" data-mode="work">${esc(work)}</textarea>
+        <textarea readonly spellcheck="false" aria-label="Explanation prompt" rows="9" data-mode="explain" hidden>${esc(explain)}</textarea>
+        <button type="button" class="agent-save needs-js">Save Markdown ↓</button>
+      </details>
+      <div class="agent-file" data-mode="work">${link ? "Can’t fetch the patch?" : "Missing the files?"} ${download} into your agent’s folder.</div>
+    </section>`;
+    }
+    AgentStart.panel = panel;
+    function bind(root, save) {
+        for (const box of root.querySelectorAll(".start-agent")) {
+            const get = (s) => box.querySelector(s);
+            const button = get("[data-agent-copy]"), preview = get("details");
+            const label = get("[data-agent-copy] span"), status = get(".agent-status");
+            const paste = box.hasAttribute("data-offline") ? "Open the Speed Trials folder in Codex or Claude Code. Paste the prompt there." : "Paste into Codex or Claude Code in a fresh folder.";
+            const current = () => get("textarea:not([hidden])");
+            let mode = "", version = 0;
+            function update() {
+                mode = get("input:checked").value;
+                version++;
+                for (const node of box.querySelectorAll("[data-mode]"))
+                    node.hidden = node.dataset.mode !== mode;
+                label.textContent = "Copy agent prompt";
+                button.removeAttribute("data-copied");
+                status.textContent = mode === "work" ? paste : "Paste into Codex, Claude or any chat.";
+            }
+            box.querySelectorAll("input").forEach(radio => radio.onchange = update);
+            update();
+            button.onclick = async () => {
+                const area = current(), tick = ++version;
+                try {
+                    await navigator.clipboard.writeText(area.value);
+                    if (tick !== version || !box.isConnected)
+                        return;
+                    label.textContent = "Copied ✓";
+                    button.setAttribute("data-copied", "");
+                    status.textContent = "Copied. " + (mode === "work" ? paste : "Paste into any chat and send.");
+                }
+                catch {
+                    if (tick !== version || !box.isConnected)
+                        return;
+                    label.textContent = "Copy agent prompt";
+                    button.removeAttribute("data-copied");
+                    preview.open = true;
+                    area.focus();
+                    area.select();
+                    status.textContent = "Prompt selected. Copy with ⌘C or Ctrl+C, then paste into your agent.";
+                }
+            };
+            get(".agent-save").onclick = () => save((mode === "work" ? "contribute_" : "review_") + box.dataset.kit + ".md", current().value, "text/markdown");
+        }
+    }
+    AgentStart.bind = bind;
+})(AgentStart || (AgentStart = {}));
 
 "use strict";
 var Guide;
@@ -1149,7 +1255,7 @@ var Memory;
     Memory.prompt = (value, label) => `<div class="mem-prompt">
     <button class="button needs-js" data-copy>Copy ${Memory.e(label)}</button>
     <details><summary>Read prompt</summary><textarea rows="9" readonly aria-label="${Memory.e(label)}" spellcheck="false">${Memory.e(value)}</textarea></details>
-    <span class="mem-status" role="status"></span></div>`;
+    <span class="mem-status needs-js" role="status">Paste into Codex or Claude Code with the project open.</span></div>`;
     function archiveURL(c, file, sha) {
         return (c.origin ? "Download " + c.origin + "downloads/" + file : "Ask me for " + file + " or use the supplied Speed Trials downloads folder") +
             " and verify SHA-256 " + sha + " before extracting into a fresh directory. Read the instructions and inspect the source before any authorized check.";
@@ -1226,7 +1332,7 @@ var Memory;
             if (!navigator.clipboard)
                 throw Error("No clipboard");
             await navigator.clipboard.writeText(value.value);
-            status.textContent = "Copied. Review before sharing.";
+            status.textContent = value.closest(".mem-prompt") ? "Copied. Paste into Codex or Claude Code with the project open." : "Copied. Review before sharing.";
         }
         catch {
             const details = value.closest("details");
@@ -1241,6 +1347,7 @@ var Memory;
     function mount(root) {
         Guide.addReadings();
         Guide.useMemoryBook([]);
+        AgentStart.bind(root, save);
         if (document.getElementById("offline-files")) {
             const assets = Memory.embedded("offline-files");
             // The report and its toolkit link can be replaced after a file import.
@@ -1599,7 +1706,7 @@ ${c.origin ? "Guide · " + c.origin + "memory/scans/" + p.id + ".md" : "Offline 
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>
         <p>${Memory.e(p.test)}</p><p><b>Check the opposite case.</b> ${Memory.e(p.guard)}</p><p class="small">Test platforms · ${Memory.e(p.platforms.join(", "))}</p>
         <div class="buttons">${Memory.btn("toolkit.html?lesson=" + p.lesson + "&project=" + p.id, "Design test →", true)}${Memory.btn("scans/" + p.id + ".md", "Get brief ↓", false, true)}
-         ${p.id === "pgx" || p.id === "hiredis" ? Memory.btn("patches.html#" + p.id, "Archived evidence ↗") : ""}</div>
+         ${p.id === "pgx" || p.id === "hiredis" ? Memory.btn("patches.html#" + p.id, "Patch and agent prompt ↗") : ""}</div>
         ${Memory.prompt(task, "scan prompt")}
         <div class="mem-tail">${Memory.goLesson(c, p.lesson)} <a href="../index.html#library/${p.id}">Project evidence &amp; score inputs ↗</a> <a href="${Memory.e(p.upstream)}" rel="noreferrer">Upstream ↗</a></div>
       </div></details>`;
@@ -1789,19 +1896,18 @@ var Memory;
       </details>${Memory.data("controls-" + id, pairs)}
     </div>`;
     }
+    function studyAgent(c, id) {
+        const b = c.briefs[id];
+        const evidence = b.repo + " at " + b.base + " · " + b.title + "\n" + b.focus + "\n\n" + Footprint.markdown(c.studies[id]).trim();
+        return AgentStart.panel(b, evidence, c.origin, `<a href="../downloads/${Memory.e(b.file)}" download>Download the ZIP</a>`);
+    }
+    Memory.studyAgent = studyAgent;
     function study(c, id) {
-        const b = c.briefs[id], s = c.studies[id], pg = id === "pgx", ll = pg ? "slots" : "stacks", archive = "../downloads/" + b.file;
-        const plan = b.prompt + (c.origin ? "" : "\n\nOffline copy. Use the supplied package or ask me to attach it. Links in this brief are relative to docs/memory/patches/ in Speed Trials.");
-        const review = `Read the following Speed Trials evidence for ${b.repo}, base ${b.base}. Keep this review read-only. No downloads, code execution, benchmarks or publishing are required.
-
-${Footprint.markdown(s)}
-${b.focus}
-Preserve this behavior · ${b.invariant}
-
-Return a concise explanation, the largest uncertainty, an alternative explanation, what would disprove it, and a plan for the next test. Separate archived observations from facts you verified. ${c.origin ? "The source brief is " + c.origin + "memory/patches/" + id + ".md." : ""}`;
+        const b = c.briefs[id], s = c.studies[id], pg = id === "pgx", ll = pg ? "slots" : "stacks";
         return `<article class="mem-study" id="${id}">
       <div class="mem-line"><div class="eyebrow"><i></i> ${Memory.e(b.repo)} &nbsp; / &nbsp; ${Memory.e(b.date)}</div><span class="tag">${Memory.e(b.route_label)}</span></div>
       <h2>${Memory.e(b.title)}</h2><p class="lede">${pg ? "A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown." : "A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
+      ${studyAgent(c, id)}
       ${figure(s)}
       <div class="mem-review"><h3>${pg ? "A delta can be negative" : "Two different memory budgets"}</h3>
       <p>${pg ? "The heap comparison used eight pooled connections, each returning a large field followed by a narrow query. The candidate ended 128 B below the warm reference. A 1,024 B control produced the same median change of −128 B on both versions." : "The instrumentation counted requests still live at the same instant. It excludes allocator bookkeeping and transient storage internal to realloc. The compiler’s stack report describes one frame. Subtracting these two observations would give a misleading total."}</p>
@@ -1816,15 +1922,10 @@ Return a concise explanation, the largest uncertainty, an alternative explanatio
       </details>
       <div class="mem-handoff"><span class="eyebrow">Continue locally</span><h3>${Memory.e(b.route_label)}</h3>
         <p>${Memory.e(b.next)}</p>
-        <div class="buttons">${Memory.btn("../index.html#pickup/" + id, "Review the diff →", true)}${Memory.btn(archive, "Get the patch kit ↓", false, true)}
+        <div class="buttons">${Memory.btn("../index.html#pickup/" + id, "Review the diff →", true)}
           ${Memory.btn("runs.html?study=" + id, "Inspect or export chart")}</div>
         ${Memory.hash(b.sha256)}
-        <details class="mem-fold"><summary>Give this study to an agent</summary>
-          <h4>Understand the evidence</h4><p>Send the archived numbers and a review question. This prompt asks for an explanation only.</p>
-          ${Memory.prompt(review, "review prompt")}
-          <h4>Work on a local patch</h4><p>Use this only when you authorize a fresh workspace, patch inspection and local checks. ${c.origin ? "" : "Attach the ZIP and the brief when working offline. "}Stop for human review before any submission.</p>
-          ${Memory.prompt(plan, "contribution prompt")}<a href="patches/${id}.md" download>Save contribution brief ↓</a>
-        </details>
+        <a href="patches/${id}.md" download>Save contribution brief ↓</a>
         <div class="mem-tail">${Memory.goLesson(c, ll)}<a href="../patches/${id}.html">Original evidence ↗</a></div>
       </div>
     </article>`;
@@ -1894,10 +1995,22 @@ var Memory;
             return `<a class="plate" href="${id}.html"><div class="plate-art">${Guide.picture(l.draw(Guide.values(l), [3, 5, 3][i]))}</div>
         <div class="plate-title"><span class="eyebrow">${Memory.e(Memory.lesson(c, id).chapter)}</span><h3>${Memory.e(l.title)} <span>→</span></h3></div></a>`;
         };
-        return Memory.Page("Memory footprint", "Find the owner of a large allocation, follow a patch or test a smaller design.", `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="llms.txt">For agents</a><a href="methods.html">What counts?</a></span></div>
+        return Memory.Page("Memory footprint", "Find the owner of a large allocation, follow a patch or test a smaller design.", `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="../project.html?goal=memory">My project →</a><a href="methods.html">What counts?</a></span></div>
+      <section class="agent-lead">
+        <div class="agent-story">
+          <div class="eyebrow"><i></i> First experiment / pgx · Go</div>
+          <h1>Try a memory patch with your agent.</h1>
+          <p class="lede">A database connection can hold on to a large result long after the query ends. Can pgx let it go without breaking a reader?</p>
+        </div>
+        ${Memory.studyAgent(c, "pgx")}
+        <div class="agent-facts">
+          <p class="agent-caption">In six archived pairs, less data stayed on the heap at idle. Each reader grew from 48 to 56 bytes on that build.</p>
+          <div class="agent-links"><a href="patches.html#pgx">See the evidence</a><a href="patches.html">Both studies →</a></div>
+        </div>
+      </section>
       <section class="feature mem-hero">
         <div class="intro"><div class="eyebrow">Interactive model &nbsp; / &nbsp; Ownership</div>
-          <h1>When does a copy save memory?</h1>
+          <h2>When does a copy save memory?</h2>
           <p class="lede">You need a 32-byte key from an 8 MiB response. A borrowed view keeps the whole response alive. Try copying just the key.</p>
           <div class="mem-mini"><span>Payload held after return</span>
            <div><div>Borrow<b>8,388,608 B</b></div><span>→</span><div>Copy<b id="key-total">32 B</b></div></div>

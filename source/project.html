@@ -1,7 +1,7 @@
 <section class="own-title">
   <div class="eyebrow"><i></i> My project &nbsp; / &nbsp; Local workflow</div>
   <h1>Optimize your own code.</h1>
-  <p class="lede">Use your existing checkout, tests and review process. No fork or public PR required.</p>
+  <p class="lede">Open your project in Codex or Claude Code. Choose Speed or Memory, copy the inspection prompt and paste it there. Leave the fields blank if you’re unsure where to start.</p>
   <a href="#agent" id="skip-form" hidden>Skip to the agent prompt ↓</a>
 </section>
 <noscript>
@@ -22,7 +22,7 @@
         <button type="button" data-goal="memory" aria-pressed="false">Memory</button>
       </div>
     </div>
-    <p class="own-hint">No known bottleneck? Leave the fields blank and start with Inspect.</p>
+    <p class="own-hint">Inspect is read-only. No fork, patch kit or agent skill required.</p>
     <label for="workload">Workload or symptom</label>
     <textarea id="workload" rows="2" maxlength="160" aria-describedby="privacy" autocomplete="off" spellcheck="false"></textarea>
     <div class="own-fields">
@@ -59,18 +59,18 @@
       <button class="button primary" type="button" id="copy-project">Copy agent prompt</button>
       <button class="button" type="button" id="save-project">Save plan ↓</button>
     </div>
+    <p id="project-status" role="status"></p>
     <details id="see-prompt">
       <summary>Read the prompt</summary>
       <textarea id="agent-text" aria-label="Generated prompt" spellcheck="false" readonly rows="11"></textarea>
     </details>
-    <p id="project-status" role="status"></p>
     <a id="jump-setup" href="#native" hidden></a>
     <div id="sample-check" hidden>
       <h3>What could change the decision?</h3>
       <p id="sample-control"></p>
     </div>
   </div>
-  <p id="privacy"><strong>Private by default.</strong> This page keeps your entries out of uploads, links and saved site data. Paste the prompt into an approved agent with project access, or follow the plan yourself. Omit secrets, full paths and customer data.</p>
+  <p id="privacy"><strong>Private by default.</strong> This page keeps your entries out of uploads, links and saved site data. Only paste into an agent approved for this project. Omit secrets, full paths and customer data.</p>
 </section>
 <section class="own-next" id="tools" aria-labelledby="tools-title">
   <div class="own-row"><h2 id="tools-title">Use your existing tests first.</h2><a href="project.md">Full owner guide →</a></div>

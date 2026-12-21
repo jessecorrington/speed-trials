@@ -81,16 +81,16 @@ namespace Guide {
     const query=new URLSearchParams(standalone?location.search:location.hash.split("?")[1])
     const project=get(".book-project"),brief=get<HTMLDetailsElement>(".learn-brief"),prompt=get("[data-prompt]")
     const content=get<HTMLTextAreaElement>(".learn-brief textarea")
+    const message=get(".learn-message"),hint="Paste the prompt into Codex or Claude Code with your project open for a read-only review."
     const makePlan=get<HTMLAnchorElement>("#new-tech"),designer=makePlan.getAttribute("href")!
     const guidePath=/^https?:$/.test(location.protocol)?new URL(standalone&&!memoryBook?"../llms.txt":"llms.txt",location.href).href:(memoryBook?"docs/memory/llms.txt":"docs/llms.txt")+" in the Speed Trials repository"
     const reference=project.dataset.topicName!
     brief.hidden=prompt.hidden=false
     prompt.onclick=async()=>{
       pause()
-      const message=get(".learn-message")
       try{
         await navigator.clipboard.writeText(content.value)
-        message.textContent="Prompt copied with your current setup. Give the agent your project path."
+        message.textContent="Setup copied. Paste into Codex or Claude Code with your project open."
       }catch{
         brief.open=true
         content.focus()
@@ -154,7 +154,7 @@ ${project.querySelectorAll("p")[1].textContent}
 ${memoryBook?"Memory endpoint · "+project.dataset.metric+". Identify the owner, measurement boundary and observation phase. Distinguish allocated volume, live bytes, available capacity and resident pages. Do not sum overlapping categories.\n":""}${l.limit}
 
 Identify one real caller, revision, file and line. Explain what behavior must stay unchanged. Propose a representative workload, a counterexample, a primary metric, a competing cost and a falsifying result. Distinguish observations in source from predictions and unmeasured effects. Report no suitable case if appropriate.`
-      get(".learn-message").textContent=""
+      if(message.textContent!==hint)message.textContent=hint
       seek.max=String(total)
       seek.value=String(cursor)
       seek.setAttribute("aria-valuetext","Step "+cursor+" of "+total)

@@ -1,10 +1,10 @@
 # Speed Trials
 
-**What does a 96-byte copy protect?** In one Go loop, adding `[:]` removes the copy. A tiny counterexample shows when those three characters change the answer.
+**Try a real performance patch with your agent.** Open `docs/index.html`, choose **Copy agent prompt** and paste it into Codex or Claude Code. The first example asks whether avoiding ten allocator calls is worth a larger stack frame.
 
 [My project](#optimize-my-own-project) · [Start with an agent](#start-with-an-agent) · [Pick up a patch](#pick-up-a-patch) · [Speed](docs/learn/index.html) · [Memory](docs/memory/index.html) · [Choose a library](library-index/README.md) · [Try the toolkit](TOOLKIT.md) · [Inspect the evidence](verification.md)
 
-Speed Trials is a collection of small performance investigations. Each starts with a change that looks promising, describes what must stay true and tests a case where the idea could fail. You can take the code, challenge the conclusion and share what you find without sending a patch upstream.
+Speed Trials is an open lab for speed and memory experiments. Trace the mechanism in an interactive lesson, test a patch or look for the same pattern in your own project. Each investigation asks what must stay true and where the idea could fail. You can challenge the conclusion without sending a patch upstream.
 
 [Watch the 64-second walkthrough](docs/walkthrough.mp4) or open [the written guide](docs/walkthrough.html) locally. Follow one hiredis patch from an agent’s first review to a local pull request draft, then start a scan on your own code.
 
@@ -18,17 +18,19 @@ Choose **Inspect**, **Test** or **Decide** to match the help you need. The page 
 
 ## Start with an agent
 
-For an **existing upstream patch**, open **Patches → Copy starter prompt** on the site. When working from this checkout, you can paste this directly into a coding agent.
+1. **Pick a question.** Try hiredis on the Speed homepage or pgx on the Memory homepage. For another example, open **Patches** and choose a project.
+2. **Copy once.** Keep **Work locally** for a patch, or choose **Explain only** to understand the evidence in any chat. Select **Copy agent prompt**. You can read the exact text before copying. If the browser blocks clipboard access, use your usual Copy shortcut on the selected text.
+3. **Paste and send.** For local work, open a fresh folder in Codex or Claude Code. The hosted prompt includes the ZIP link and checksum. For this offline edition, open the Speed Trials folder so the agent can read `docs/downloads/`, or put the matching ZIP in its workspace. The agent prepares the upstream checkouts. No skill installation, fork or manual clone is required to start.
 
-> Read `docs/llms.txt` and follow the hiredis brief. Explain what changed, quantify the benefit and the competing cost, and propose one test that could change the conclusion. Separate historical observations from your own checks. Use only the supplied text. Do not run code, modify files or publish anything.
+**Explain only** includes the archived evidence and asks for the mechanism, the cost and one test that could change the conclusion. It needs no network, code access or attachment. For a text-only alternative in this checkout, paste the following.
 
-The [hiredis brief](docs/patches/hiredis.md) is enough for a first review. A web reader needs access to the site or an attached copy of the brief. A coding agent with a shell can verify the ZIP and rerun local checks after reviewing the scripts. See [the agent guide](docs/llms.txt) for the other projects.
+> Read `docs/patches/hiredis.md`. Explain what changed, quantify the benefit and competing cost, and propose a test that could change the conclusion. Use the supplied observations only. Do not run commands, modify files or publish anything.
 
-To **work on a patch**, open its page and choose **Copy contribution prompt**. Paste it into a coding agent. The hosted prompt includes the ZIP URL and SHA-256. For the offline edition, attach the corresponding ZIP. You can also point a coding agent at this checkout.
+**Work locally** asks for a fresh comparison, reviewed correctness checks and a private draft appropriate to the project. If it lacks tools, source or evidence, the agent should report what it could verify and return a test plan. Timing, profiling, commits and sharing require separate approval. The site only copies text. It has no connection to your agent, files or GitHub account. Here is a shorter alternative for an agent already in this repository.
 
 > Follow `docs/patches/hiredis-contribute.md` using `docs/downloads/pickup_hiredis.zip`. Prepare a fresh workspace against the current upstream branch. Inspect the changes and run the reviewed formatter correctness checks locally. Report the benefit, competing cost and counterexample with a draft and chart if you have the evidence. Leave the existing checkout untouched. No timing, remote fork, commit, push or submission.
 
-For a new investigation, choose [a library](docs/scans/index.md) or supply [the general scan brief](docs/scans/own.md) with a path to your own checkout. Automatic scanning covers Go source. The other languages have guided source reviews. Give an offline agent the matching ZIP along with the brief.
+For a new investigation, choose [a library](docs/scans/index.md) or supply [the general scan brief](docs/scans/own.md) with your local checkout. Automatic scanning covers Go source. Other languages have guided source reviews. [The agent guide](docs/llms.txt) indexes every brief.
 
 ## Pick up a patch
 

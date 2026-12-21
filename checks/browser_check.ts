@@ -36,6 +36,10 @@ async function main(){
  try{
   const context=await driver.newContext({offline:true,serviceWorkers:"block",acceptDownloads:true,viewport:{width:1366,height:900}})
   if(origin)await serveFromDisk(context,origin)
+  const mockClipboard=()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+    writeText:async(t:string)=>{(window as any).lastCopy=t}
+  }})
+  await context.addInitScript(mockClipboard)
   const page=await context.newPage()
   // The browser's native HTTP downloads bypass page routing. Inspect their targets without leaving the offline preview.
   if(origin)await page.addInitScript(()=>document.addEventListener("click",event=>{
@@ -168,6 +172,7 @@ async function main(){
       else assert(!cell.includes("Lower in"))
     }
     assert((await staticPage.locator("article").textContent()).includes(k.sha256))
+    assert.equal(await staticPage.locator(".buttons a").first().getAttribute("href"),"../index.html#pickup/"+k.id)
     assert.equal(await staticPage.locator("a[download]").first().getAttribute("href"),"../downloads/pickup_"+k.id+".zip")
     for(const width of [320,1024]){
       await staticPage.setViewportSize({width,height:800})
@@ -183,37 +188,53 @@ async function main(){
   assert.equal(await grab("[data-suggest]","suggestion.md",false),fs.readFileSync(path.join(root,"suggestion.md"),"utf8"))
   // An offline page may lack clipboard access. Verify both outcomes without touching the user's clipboard.
   await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined}))
-  await $("#copy-start").click()
-  const quick=$("#main textarea")
-  assert(await quick.isVisible())
-  const first=await quick.inputValue()
-  assert(first.includes((origin||"docs/")+"llms.txt")&&first.includes("hiredis")&&!first.includes("file:"))
   await $(".kitrow").first().click()
-  await $("#kit-copy").click()
-  const brief=$(".review-brief textarea")
-  await brief.waitFor()
-  assert(await brief.evaluate((node:HTMLTextAreaElement)=>node.selectionStart===0&&node.selectionEnd===node.value.length))
+  const action="[data-agent-copy]",active=".agent-preview textarea:not([hidden])"
+  const choose=(mode:string)=>$('.agent-modes input[value="'+mode+'"]').check()
+  const selected=async()=>{
+    await $(action).click()
+    await $(active).waitFor()
+    assert(await $(active).evaluate((node:HTMLTextAreaElement)=>node===document.activeElement&&node.selectionStart===0&&node.selectionEnd===node.value.length))
+    return $(active).inputValue()
+  }
+  assert((await selected()).includes(projects[0].sha256))
+  await choose("explain")
+  assert(!(await selected()).includes(projects[0].sha256))
+  await jump("home")
+  const first=await selected()
+  assert(first.includes("pickup_hiredis.zip")&&!first.includes("file:"))
+  assert(first.includes("11 → 1 allocator calls")&&first.includes("160 → 288 bytes"))
+  if(!origin)assert(first.includes("docs/downloads/"))
+  await choose("explain")
+  const explain=await selected()
+  assert(explain.includes("11 → 1 allocator calls")&&explain.includes("160 → 288 bytes")&&explain.includes("unverified"))
+  assert(!explain.includes("take.py")&&!explain.includes(".zip"))
+  // A permission dialog can finish after a visitor has changed the task.
   await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
-    writeText:async (t:string)=>{(window as any).lastCopy=t}
+    writeText:()=>new Promise<void>(resolve=>{(window as any).finishCopy=resolve})
   }}))
+  await $(action).click()
+  await choose("work")
+  await page.evaluate(()=>(window as any).finishCopy())
+  assert(!await $(action).evaluate((n:HTMLElement)=>n.hasAttribute("data-copied")))
+  assert.equal(await $(active).inputValue(),first)
+  await page.evaluate(mockClipboard)
   // Model an HTTPS subdirectory offline. A copied prompt must survive outside the browser.
   const hosted=await context.newPage()
   const prefix=origin||"https://example.invalid/projects/speed-trials/"
   if(!origin)await serveFromDisk(hosted,prefix)
-  await hosted.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
-    writeText:async(t:string)=>{(window as any).lastCopy=t}
-  }}))
   const copyHosted=async (route:string,selector:string)=>{
     await hosted.goto(prefix+"#"+route)
     await hosted.locator(selector).click()
     return hosted.evaluate(()=>(window as any).lastCopy)
   }
-  const starter=await copyHosted("pickups","#copy-start")
-  assert(starter.includes(prefix+"llms.txt")&&starter.includes("hiredis"))
-  const patchText=await copyHosted("pickup/hiredis","#kit-copy")
+  const starter=await copyHosted("home?private=demo-secret",action)
+  assert(!starter.includes("demo-secret"))
   const fixture=projects.find((item:any)=>item.id==="hiredis")
-  assert(patchText.includes(prefix+"downloads/pickup_hiredis.zip")&&patchText.includes(fixture.sha256))
-  const contribution=await copyHosted("pickup/hiredis","#kit-continue")
+  assert(starter.includes(prefix+"downloads/pickup_hiredis.zip")&&starter.includes(fixture.sha256))
+  assert(!requests.some(item=>item.startsWith("downloads/")&&item.endsWith(fixture.id+".zip")))
+  const contribution=await copyHosted("pickup/hiredis",action)
+  assert.equal(starter,contribution)
   assert(contribution.includes(prefix+"downloads/pickup_hiredis.zip")&&contribution.includes(fixture.sha256))
   assert(contribution.includes("take.py start")&&contribution.includes("take.py finish")&&contribution.includes("explicit permission"))
   for(const route of ["tools","library/chi","library/arrowrs"]){
@@ -230,14 +251,26 @@ async function main(){
     const file="pickup_"+k.id+".zip"
     await grab('[data-get="'+file+'"]',file)
     assert.equal(digest(path.join(scratch,file)),k.sha256)
-    await $("#kit-copy").click()
-    const text=await page.evaluate(()=>(window as any).lastCopy)
-    assert(text.startsWith(k.agent)&&text.includes(k.sha256)&&text.includes(file)&&!text.includes("file:///"))
-    assert.equal(await grab(".review-brief [data-brief-file]","review_"+k.id+".md",false),text)
-    await $("#kit-continue").click()
+    await $(action).click()
     const local=await page.evaluate(()=>(window as any).lastCopy)
-    assert(local.includes("take.py start")&&local.includes("take.py finish")&&local.includes(k.sha256)&&!local.includes("file:///"))
-    assert.equal(await grab(".continue-brief [data-brief-file]","contribute_"+k.id+".md",false),local)
+    assert(local.includes("take.py start")&&local.includes("take.py finish")&&local.includes(k.sha256)&&!local.includes("file:"))
+    assert(local.includes(k.repo)&&local.includes(k.base)&&local.includes(file)&&local.includes("Stop on mismatch"))
+    assert(local.includes("Do not benchmark")&&local.includes("Stop for my review")&&local.includes(k.next))
+    assert((await $(".agent-status").textContent()).includes("Copied"))
+    await $(".agent-preview summary").click()
+    assert.equal(await $(active).inputValue(),local)
+    assert.equal(await grab(".agent-save","contribute_"+k.id+".md",false),local)
+    await choose("explain")
+    assert(!(await $(".agent-status").textContent()).includes("Copied"))
+    assert(!await $(".agent-file").isVisible())
+    await $(action).click()
+    const text=await page.evaluate(()=>(window as any).lastCopy)
+    const facts=k.agent.split("\n## Review scope")[0].trim()
+    assert(text.includes(facts)&&local.includes(facts)&&text.includes("Do not open links")&&!text.includes("file:"))
+    assert(!text.includes("take.py")&&!text.includes(file)&&!text.includes(k.sha256))
+    assert.equal(await grab(".agent-save","review_"+k.id+".md",false),text)
+    await choose("work")
+    assert.equal(await $(active).inputValue(),local)
     const svg=await grab("#kit-svg",k.id+"_archive.svg",false)
     assert(svg.includes(k.repo)&&svg.includes("Archived observations")&&svg.includes(k.base.slice(0,12)))
     await grab("#kit-png",k.id+"_archive.png",false)
@@ -382,9 +415,15 @@ async function main(){
    const id=note.id.split("/")[1]
    await jump("read/"+id)
    assert.equal(await $("article h1").textContent(),note.title)
+   await $(".note-agent [data-brief]").click()
+   const explanation=await page.evaluate(()=>(window as any).lastCopy)
+   assert(explanation.includes(note.title)&&explanation.includes(note.content_text)&&explanation.includes("Do not open links"))
+   assert(!explanation.includes("take.py")&&!explanation.includes("file:"))
+   if(id==="decode")assert((await $(".note-agent a").textContent()).includes("separate"))
    if(id!=="url-encode")await grab("article button[data-get]",id+".json")
    await page.goto(browserFile("notes/"+id+".html"))
    assert.equal(await $("article h1").textContent(),note.title)
+   assert.equal(await $('article a[href*="#read/"]').getAttribute("href"),"../index.html#read/"+id)
   }
   await jump("tools")
   await grab('[data-get="toolkit.zip"]',"toolkit.zip")
@@ -466,6 +505,11 @@ async function main(){
      viewports++
      if(route.startsWith("pickup/"))await page.evaluate(()=>{for(const d of document.querySelectorAll("details"))d.open=true})
      assert.equal(await $("h1").count(),1,route)
+     if(route==="home"){
+       assert(await $(action).isVisible())
+       assert(await $(action).evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
+     }
+     if(route==="pickups")assert((await $(".kithead").innerText()).includes("Explain only"))
      const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
      if(spill>0)problems.push(width+"px "+route+" overflow "+spill)
      if(width<600&&route.startsWith("pickup/")){

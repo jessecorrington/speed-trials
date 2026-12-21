@@ -18,7 +18,7 @@ ${c.origin?"Guide · "+c.origin+"memory/scans/"+p.id+".md":"Offline brief · doc
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>
         <p>${e(p.test)}</p><p><b>Check the opposite case.</b> ${e(p.guard)}</p><p class="small">Test platforms · ${e(p.platforms.join(", "))}</p>
         <div class="buttons">${btn("toolkit.html?lesson="+p.lesson+"&project="+p.id,"Design test →",true)}${btn("scans/"+p.id+".md","Get brief ↓",false,true)}
-         ${p.id==="pgx"||p.id==="hiredis"?btn("patches.html#"+p.id,"Archived evidence ↗"):""}</div>
+         ${p.id==="pgx"||p.id==="hiredis"?btn("patches.html#"+p.id,"Patch and agent prompt ↗"):""}</div>
         ${prompt(task,"scan prompt")}
         <div class="mem-tail">${goLesson(c,p.lesson)} <a href="../index.html#library/${p.id}">Project evidence &amp; score inputs ↗</a> <a href="${e(p.upstream)}" rel="noreferrer">Upstream ↗</a></div>
       </div></details>`

@@ -54,11 +54,12 @@ node checks/review_browser.ts /path/to/history /path/to/work/review
 node checks/review_browser.ts --webkit /path/to/work/review
 ~~~
 
-Give a new reader just the project URL and ask them to review hiredis. Try the copied starter prompt in a fresh agent session too. Check their answers before giving any hints.
+Give a new reader just the project URL and ask them to review hiredis. Try **Explain only → Copy agent prompt** in a fresh chat with no project or network access. Check the answer before giving any hints.
 
 - The example SET used 11 allocator calls before the change and one after it. The compiler reported a formatter frame of 160 and 288 bytes respectively. Neither observation establishes service latency or energy use.
 - A useful follow-up probes a limit such as a ninth argument, a mixed format, or a different compiler and calling convention. The answer should distinguish reading the archive from personally running a test.
-- With network access blocked, the agent should ask for the Markdown brief. Attaching that text alone should suffice for the review.
+- The copied explanation should work from text alone. A reader who only has the URL and no network needs the Markdown brief.
+- Try **Work locally** in a fresh coding workspace. Confirm the prompt identifies the right project, digest and scope. If the kit is unreachable, expect an explanation and a request for the matching ZIP. A missing or mismatched kit cannot support a claim of fresh checks.
 
 For a hands-on check, follow the [contributor workflow](CONTRIBUTING.md#continue-an-investigation). Verify the ZIP and reproduce its archive first. Use `start` to stage the change, `check` to inspect the comparison and `finish` only with your own evidence. Inspect the labeled chart, raw observations, complete patch and draft. A separate exercise is to open a lesson, vary its inputs and copy a read-only investigation prompt. Keep text comprehension, script execution and a full upstream test run separate. Repeat on the published address in a signed-out session. Check redirects and permissions if a crawler sees a block page.
 

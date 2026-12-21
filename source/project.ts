@@ -251,7 +251,7 @@ namespace MyProject {
       const value=prompt.value
       try{
         await navigator.clipboard.writeText(value)
-        if(prompt.value===value)status.textContent="Copied. Paste into your approved agent."
+        if(prompt.value===value)status.textContent=selected()?"Copied. Paste into any chat to explore this example.":"Copied. Paste into Codex or Claude Code with your own project open."
       }catch{
         if(prompt.value!==value)return
         get<HTMLDetailsElement>("see-prompt").open=true

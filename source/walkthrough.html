@@ -3,6 +3,7 @@
   <a class="text" href="#steps">Read the steps ↓</a>
 </div>
 <h1>How Speed Trials works</h1>
+<p class="lede">On the <a href="index.html">homepage</a>, choose <strong>Copy agent prompt</strong>. Paste into Codex or Claude Code. Your agent can prepare the patch and check it in a separate folder. You review the result.</p>
 <div class="tourplayer">
 <video id="movie" controls playsinline preload="none" width="1280" height="720" poster="walkthrough.png"
        aria-label="Review a hiredis patch, prepare a local contribution and explore the handbook" aria-describedby="sound">
@@ -20,8 +21,12 @@
   <p class="lede">One Redis command went from eleven allocator calls to one. What changed, and what did it cost?</p>
 
   <h2><time datetime="PT4S">00:04</time> Pick an experiment</h2>
-  <p>Open <a href="index.html#pickups">Patches</a> and choose <strong>Copy starter prompt</strong>. Paste it into your coding agent for a read-only review. If the agent can’t reach the site, give it the <a href="patches/hiredis.md">hiredis brief</a> and ask it to explain the benefit, the competing cost and one test that could change its conclusion.</p>
-  <p>You can also <a href="patches/hiredis.html">read the evidence yourself</a>. You don’t need a fork or a running Redis server.</p>
+  <p>Start with hiredis on the <a href="index.html">homepage</a> or choose another project in <a href="index.html#pickups">Patches</a>. For a walkthrough in any chat, choose <strong>Explain only</strong>, then <strong>Copy agent prompt</strong>. Paste it and send. The evidence is in the text, so the agent can explain the trade-off without opening files or running code.</p>
+  <p>Prefer to <a href="patches/hiredis.html">read the evidence yourself</a>? There’s also a <a href="patches/hiredis.md">Markdown brief</a>.</p>
+
+  <h2 id="work"><time datetime="PT8S">00:08</time> Copy and paste</h2>
+  <p>To try the patch, keep <strong>Work locally</strong> selected and choose <strong>Copy agent prompt</strong>. You only need one prompt. From the hosted site, paste it into Codex or Claude Code in an empty folder. From the offline edition, open the Speed Trials folder in your agent or put the matching ZIP in its workspace first.</p>
+  <p>Send the prompt and review any permission requests. Your agent handles the checkout and checks. Expect a diff and a private draft, or a test plan if the evidence is incomplete. You don’t need a skill, a fork or a running Redis server to start.</p>
 
   <h2><time datetime="PT16S">00:16</time> Read the change</h2>
   <p>Open the <a href="index.html#pickup/hiredis">hiredis experiment</a> and expand the patch. For up to eight simple arguments, the proposed formatter keeps pointers and lengths on the stack. It can then allocate the final command in one go. More complex formats take the existing path.</p>
@@ -30,16 +35,16 @@
   <p>In the archived binary <code>SET</code> example, the allocator count fell from <strong>11 to 1</strong>. The compiler reported a larger stack frame, from <strong>160 to 288 bytes</strong>. Each comparison has one observation per version.</p>
   <p>For numeric formatting, the candidate used more CPU time in <strong>8 of 12 matched pairs</strong>. The M4 Pro Mac’s other activity was unverified. These exploratory timings can’t tell us whether a service would respond faster or use less energy.</p>
 
-  <h2><time datetime="PT36S">00:36</time> Continue with your agent</h2>
-  <p>Open the <a href="index.html#pickup/hiredis">hiredis patch</a> and choose <strong>Copy contribution prompt</strong>. Paste it into a coding agent that can work in a new folder. The hosted prompt includes the ZIP link and checksum. Offline, attach the ZIP or point the agent at <a href="patches/hiredis-contribute.md">the full local workflow</a> and the matching download.</p>
-  <p>The prompt asks the agent to check the current project, prepare a comparison and return a private draft. It stops before a commit, fork, push or submission. You can follow the same steps yourself.</p>
+  <h2><time datetime="PT36S">00:36</time> What’s in the prompt?</h2>
+  <p>Before you send, open <strong>Read the prompt</strong> to see the evidence, file checksum and instructions. The hosted prompt includes a ZIP link. The copy button only puts text on your clipboard. Timing, commits and publication need separate approval.</p>
+  <p>The next steps show what your agent does. To try them yourself, follow <a href="patches/hiredis-contribute.md">the full local workflow</a>.</p>
 
-  <h2><time datetime="PT40S">00:40</time> Verify the download</h2>
-  <p>Download the <a href="downloads/pickup_hiredis.zip" download>hiredis ZIP</a>. Compare its full SHA-256 with the value in the <a href="patches/hiredis.md">brief</a>. Stop if they differ. Unpack into an empty folder and read the instructions, patch and scripts before running anything.</p>
+  <h2><time datetime="PT40S">00:40</time> Your agent verifies the download</h2>
+  <p>Your agent compares the full SHA-256 of the <a href="downloads/pickup_hiredis.zip" download>hiredis ZIP</a> with the value in the prompt and <a href="patches/hiredis.md">brief</a>. It should stop if they differ. With a match, it inspects the paths, unpacks into an empty folder and reads the instructions, patch and scripts before running anything.</p>
   <p>For a read-through of earlier observations, use <code>python3 -B take.py archive ../history</code> inside the reviewed kit. Open <code>../history/preview.html</code>. Those charts are labeled as archived.</p>
 
-  <h2><time datetime="PT44S">00:44</time> Prepare the two checkouts</h2>
-  <p>From the extracted folder, use Python 3.10+ and Git 2.23+. One start command fetches the current branch once and stages the patch in <code>trial</code>. Leave <code>baseline</code> alone. Omit <code>--current</code> for the recorded revision.</p>
+  <h2><time datetime="PT44S">00:44</time> Your agent prepares two checkouts</h2>
+  <p>The agent uses Python 3.10+ and Git 2.23+ in the extracted folder. One start command fetches the current branch once and stages the patch in <code>trial</code>. It keeps <code>baseline</code> unchanged. Omit <code>--current</code> for the recorded revision.</p>
   <pre><code>python3 -B take.py verify
 python3 -B take.py start ../work --current
 git -C ../work/trial diff --cached</code></pre>
@@ -55,12 +60,12 @@ python3 -B take.py check ../work --review ../work/review</code></pre>
 
   <h2><time datetime="PT54S">00:54</time> Scan your own code</h2>
   <p>For a project you own, open <a href="project.html">My project</a>. Choose Speed or Memory and use the checkout you already have. Copy an inspection prompt, test one change after approval and keep the decision local. Skip the patch and fork steps above.</p>
-  <p>For a quick source review in <a href="index.html#tools">Toolkit</a>, choose <strong>Copy scan brief</strong>. Give your agent the <a href="scans/own.md">brief</a>, the toolkit and the path to your checkout. Start with read-only inspection. The automatic checks cover Go. For other languages, use the technique guide to trace one candidate and look for a counterexample.</p>
+  <p>For a quick source review in <a href="index.html#tools">Toolkit</a>, choose <strong>Copy scan brief</strong>. Paste the <a href="scans/own.md">brief</a> with your checkout open. Start with read-only inspection. The optional automatic checks cover Go. For other languages, use the technique guide to trace one candidate and look for a counterexample.</p>
   <h2><time datetime="PT57S">00:57</time> Learn a technique</h2>
-  <p>Pick an example in the <a href="learn/index.html">interactive handbook</a>. Move a <a href="learn/allocation.html">temporary to the stack</a> or change how often a <a href="learn/gpu_transfer.html">GPU needs a fresh copy</a>. Change one input, step through the result and use <strong>Copy investigation prompt</strong> to look for that pattern in a real project. The example values are illustrative.</p>
+  <p>Explore <a href="learn/index.html">41 speed lessons</a> and <a href="memory/learn.html">36 memory lessons</a>. Move a <a href="learn/allocation.html">temporary to the stack</a> or change how often a <a href="learn/gpu_transfer.html">GPU needs a fresh copy</a>. Change one input, step through the result and use <strong>Copy investigation prompt</strong> to look for that pattern in a real project. The example values are illustrative.</p>
   <p>Try <strong>Pin for comparison</strong> before changing an input, or open <a href="learn/gpu_transfer.html?inputs=5,8,1&amp;step=5&amp;compare=5,8,8#pinboard">two GPU examples side by side</a>. Only one setting differs. What happens when the table changes on every query?</p>
   <div class="buttons">
     <a class="button primary" href="index.html#pickups">Explore patches →</a>
-    <a class="button" href="llms.txt">Start with an agent</a>
+    <a class="button" href="llms.txt">Agent reference</a>
   </div>
 </section>

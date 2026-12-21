@@ -36,10 +36,22 @@ namespace Memory {
         <div class="plate-title"><span class="eyebrow">${e(lesson(c,id).chapter)}</span><h3>${e(l.title)} <span>→</span></h3></div></a>`
     }
     return Page("Memory footprint","Find the owner of a large allocation, follow a patch or test a smaller design.",
-      `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="llms.txt">For agents</a><a href="methods.html">What counts?</a></span></div>
+      `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="../project.html?goal=memory">My project →</a><a href="methods.html">What counts?</a></span></div>
+      <section class="agent-lead">
+        <div class="agent-story">
+          <div class="eyebrow"><i></i> First experiment / pgx · Go</div>
+          <h1>Try a memory patch with your agent.</h1>
+          <p class="lede">A database connection can hold on to a large result long after the query ends. Can pgx let it go without breaking a reader?</p>
+        </div>
+        ${studyAgent(c,"pgx")}
+        <div class="agent-facts">
+          <p class="agent-caption">In six archived pairs, less data stayed on the heap at idle. Each reader grew from 48 to 56 bytes on that build.</p>
+          <div class="agent-links"><a href="patches.html#pgx">See the evidence</a><a href="patches.html">Both studies →</a></div>
+        </div>
+      </section>
       <section class="feature mem-hero">
         <div class="intro"><div class="eyebrow">Interactive model &nbsp; / &nbsp; Ownership</div>
-          <h1>When does a copy save memory?</h1>
+          <h2>When does a copy save memory?</h2>
           <p class="lede">You need a 32-byte key from an 8 MiB response. A borrowed view keeps the whole response alive. Try copying just the key.</p>
           <div class="mem-mini"><span>Payload held after return</span>
            <div><div>Borrow<b>8,388,608 B</b></div><span>→</span><div>Copy<b id="key-total">32 B</b></div></div>

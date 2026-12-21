@@ -22,7 +22,7 @@ module.exports.checkProject=async function({p,get,profile,layout,docs,addr,issue
     for(const w of widths){
       await layout(w)
       const bad=await p.evaluate(()=>Array.from(document.querySelectorAll<HTMLElement>(
-        ".own-work,.own-row,.own-steps,.own-steps button,.own-goals,.own-agent,.own-kit,.own-setup,.own-fields,.own-file,.own-help,footer,.start-strip,.strip,.case-import,.mem-jump"))
+        ".own-work,.own-row,.own-steps,.own-steps button,.own-goals,.own-agent,.own-kit,.own-setup,.own-fields,.own-file,.own-help,footer,.start-strip,.strip,.case-import,.mem-jump,.agent-lead,.start-agent,.agent-modes,.agent-copy"))
         .filter(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+2).map(x=>x.className||x.tagName))
       assert.deepEqual(bad,[],p.url()+" "+w+" · "+bad.join(","))
       checked++
@@ -58,6 +58,22 @@ module.exports.checkProject=async function({p,get,profile,layout,docs,addr,issue
   await plain.close()
   await visit("index.html")
   await responsive()
+  // A visitor using the keyboard should be able to change the scope, inspect it
+  // and copy without losing the original project or opening any downloads.
+  const workInput=get('.agent-modes input[value="work"]')
+  await workInput.focus()
+  await p.keyboard.press("ArrowRight")
+  await get('.agent-modes input[value="explain"]:checked').waitFor({state:"attached"})
+  await get("[data-agent-copy]").press("Enter")
+  const explanation=await p.evaluate(()=>(window as any).promptText)
+  assert(explanation.includes("redis/hiredis")&&!explanation.includes("take.py"))
+  await get(".agent-preview summary").click()
+  assert.equal(explanation,await read(".agent-preview textarea:visible"))
+  await workInput.check()
+  await get("[data-agent-copy]").press("Enter")
+  const work=await p.evaluate(()=>(window as any).promptText)
+  assert(work.includes("take.py start")&&work.includes("pickup_hiredis.zip")&&!work.includes("file:"))
+  assert.equal(work,await read(".agent-preview textarea:visible"))
   await follow(".start-strip .my-project")
   assert.equal(p.url(),addr("project.html"))
   const start=await copied()

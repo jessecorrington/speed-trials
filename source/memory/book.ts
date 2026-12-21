@@ -1,7 +1,7 @@
 namespace Memory {
   export type Topic={id:string,name:string,chapter:string,test:string,guard:string,metric:string}
   export type Project={id:string,name:string,languages:string[],platforms:string[],upstream:string,area:string,reach:number|null,lesson:string,test:string,guard:string}
-  export type Brief={id:"pgx"|"hiredis",name:string,base:string,repo:string,file:string,sha256:string,route_label:string,focus:string,prompt:string,next:string,invariant:string,date:string,title:string}
+  export type Brief={id:"pgx"|"hiredis",name:string,base:string,repo:string,file:string,sha256:string,route_label:string,focus:string,path:"patch"|"discuss"|"coordinate",next:string,invariant:string,date:string,title:string}
   export type Pair=[number|string,number,number]
   export type Context={
     chapters:[string,string,[string,string,string,string,string][]][],topics:Topic[],projects:Project[],
@@ -26,7 +26,7 @@ namespace Memory {
   export const prompt=(value:string,label:string)=>`<div class="mem-prompt">
     <button class="button needs-js" data-copy>Copy ${e(label)}</button>
     <details><summary>Read prompt</summary><textarea rows="9" readonly aria-label="${e(label)}" spellcheck="false">${e(value)}</textarea></details>
-    <span class="mem-status" role="status"></span></div>`
+    <span class="mem-status needs-js" role="status">Paste into Codex or Claude Code with the project open.</span></div>`
   export function archiveURL(c:Context,file:string,sha:string){
     return (c.origin?"Download "+c.origin+"downloads/"+file:"Ask me for "+file+" or use the supplied Speed Trials downloads folder")+
       " and verify SHA-256 "+sha+" before extracting into a fresh directory. Read the instructions and inspect the source before any authorized check."
@@ -84,7 +84,7 @@ namespace Memory {
     try{
       if(!navigator.clipboard)throw Error("No clipboard")
       await navigator.clipboard.writeText(value.value)
-      status.textContent="Copied. Review before sharing."
+      status.textContent=value.closest(".mem-prompt")?"Copied. Paste into Codex or Claude Code with the project open.":"Copied. Review before sharing."
     }catch{
       const details=value.closest("details")
       if(details)details.open=true
@@ -95,6 +95,7 @@ namespace Memory {
   export function mount(root:HTMLElement){
     Guide.addReadings()
     Guide.useMemoryBook([])
+    AgentStart.bind(root,save)
     if(document.getElementById("offline-files")){
       const assets=embedded<Record<string,string>>("offline-files")
       // The report and its toolkit link can be replaced after a file import.

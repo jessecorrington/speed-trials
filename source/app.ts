@@ -1,4 +1,4 @@
-type Note={id:string,host?:string,scope?:string,runIDs?:number[],source?:string,title:string,project:string,summary:string,stat:string,unit:string,date:string,tag:string,topic:string,status:string,body:string,pack:string}
+type Note={id:string,host?:string,scope?:string,runIDs?:number[],source?:string,title:string,project:string,summary:string,stat:string,unit:string,date:string,tag:string,topic:string,status:string,body:string,details:string,pack:string}
 type Puzzle={id:string,short:string,project:string,language:string,title:string,metric:string,unit:string,scale:number,setup:string,
   question:string,prompt:string,answers:string[],correct:number,reveal:string,second:string,unit2:string,scale2:number,why:string,lesson:string}
 type Pair={before:number,after:number,saved:number}
@@ -75,21 +75,22 @@ function listNotes(){
 function home(){
   const n=notes[0]
   const featured=n.id==="url-encode"
-  main.innerHTML=`<div class="strip start-strip"><span class="eyebrow"><i></i> Field notes <span class="issue-date">&nbsp; / &nbsp; ${shortDate(n.date)}</span></span>
+  main.innerHTML=`<div class="strip start-strip"><span class="eyebrow"><i></i> Performance lab</span>
    <a class="my-project" href="project.html">My project →</a>
    <a class="watch" href="walkthrough.html"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path fill="#fff" d="M8 5.5 15 10 8 14.5Z"/></svg>How it works</a>
    <span class="muted"><a href="#libraries">${DATA.directory.libraries.length} libraries</a> &nbsp; · &nbsp; ${notes.length} findings &nbsp; · &nbsp; <a href="#learn">${catalog.length} techniques</a></span></div>
-  <div class="spotlight"><div><span class="eyebrow">Try an experiment</span><h2>What does a 96&#8209;byte copy protect?</h2><p>A Go loop, three characters and a surprising change in output.</p></div><a class="button primary" href="copy.html">Predict the result →</a></div>
-  <section class="feature">
+  ${startHere()}
+  <section class="feature featured-note">
    <div class="intro"><div class="metas">${tag(n.project)}${tag(n.tag)}<span class="ok">● Exploratory</span></div>
-    <h1>${e(n.title)}</h1>
+    <h2>${e(n.title)}</h2>
     <p class="lede">${featured?"Pre-sizing a query buffer cut allocations on twelve synthetic keys. Repeated HTTP tests pointed in opposite directions.":e(n.summary)}</p>
-    <p class="context">${e(n.host||"Single machine")} · Quiet conditions unverified · No production traffic</p><div class="buttons">${go("read/"+n.id,"Read note",true)}${get(n.pack,"Get replay")}</div>
+    <p class="context">${shortDate(n.date)} · ${e(n.host||"Single machine")} · Quiet conditions unverified · No production traffic</p><div class="buttons">${go("read/"+n.id,"Read note",true)}${get(n.pack,"Get replay")}</div>
    </div>
    ${featured?blocks():`<div class="art plainart"><strong>${e(n.stat)}</strong>${e(n.unit)}</div>`}
   </section>
-  <div class="invite libinvite"><div><h3>Take an experiment further</h3><p>Review ${DATA.pickups.kits.length} patches with tests and data, or start a new scan.</p></div>
-  <div class="buttons">${go("pickups","Browse patches",true)}${go("libraries","Library index")}</div></div>
+  <div class="spotlight"><div><span class="eyebrow">Try a puzzle</span><h2>What does a 96&#8209;byte copy protect?</h2><p>A Go loop, three characters and a surprising change in output.</p></div><a class="button primary" href="copy.html">Predict the result →</a></div>
+  <div class="invite libinvite"><div><h3>Learn the techniques</h3><p>Explore ${catalog.length} interactive lessons or pick a new question from ${DATA.directory.libraries.length} libraries.</p></div>
+  <div class="buttons">${go("learn","Browse lessons",true)}${go("libraries","Library index")}</div></div>
   <div class="sectionhead"><div><h2>Earlier findings</h2><p>Exploratory observations from one Mac. Quiet conditions were unverified.</p></div>
   <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search earlier findings" placeholder="Search findings">
   <select id="filter" aria-label="Filter by outcome">${["all","Promising","Trade-off","No clear gain"].map(k=>`<option value="${k}" ${filter===k?"selected":""}>${k==="all"?"All outcomes":k}</option>`).join("")}</select></div></div>
@@ -107,12 +108,7 @@ function readNote(n:Note){
    ${ready?go("runs/"+n.id,"Inspect the runs"):go("play/"+n.id,"Play this puzzle")}
    <button class="button" id="fork">Try a related case →</button>${indexed?go("library/"+indexed.id,"View library"):""}</div>
    ${n.id==="command"?kitReference(kitFor("hiredis")!):""}</article>`
-  if(ready){
-    const actions=document.createElement("div")
-    actions.className="buttons"
-    actions.innerHTML=get(n.pack,"Get replay",true)+go("runs/"+n.id,"Inspect the runs")
-    main.querySelector(".reader .lede")!.after(actions)
-  }
+  main.querySelector(".reader .lede")!.insertAdjacentHTML("afterend",noteAgent(n))
   el("fork").onclick=()=>{chosen=n.topic; draft=ready?clone(records[n.runIDs![0]].case):blank(n); location.hash="tools/create"}
 }
 function clone(s:Spec):Spec{return JSON.parse(JSON.stringify(s))}
@@ -452,6 +448,7 @@ function route(){
   }
   else if(mode==="runs")runs(id)
   else home()
+  AgentStart.bind(main,save)
   main.dataset.view=base||"home"
   document.title=(main.querySelector("h1")?.textContent||"Performance notes")+" · Speed Trials"
   window.scrollTo(0,0)

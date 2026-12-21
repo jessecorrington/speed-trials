@@ -44,19 +44,17 @@ namespace Memory {
       </details>${data("controls-"+id,pairs)}
     </div>`
   }
+  export function studyAgent(c:Context,id:Brief["id"]){
+    const b=c.briefs[id]
+    const evidence=b.repo+" at "+b.base+" · "+b.title+"\n"+b.focus+"\n\n"+Footprint.markdown(c.studies[id]).trim()
+    return AgentStart.panel(b,evidence,c.origin,`<a href="../downloads/${e(b.file)}" download>Download the ZIP</a>`)
+  }
   function study(c:Context,id:Brief["id"]){
-    const b=c.briefs[id],s=c.studies[id],pg=id==="pgx",ll=pg?"slots":"stacks",archive="../downloads/"+b.file
-    const plan=b.prompt+(c.origin?"":"\n\nOffline copy. Use the supplied package or ask me to attach it. Links in this brief are relative to docs/memory/patches/ in Speed Trials.")
-    const review=`Read the following Speed Trials evidence for ${b.repo}, base ${b.base}. Keep this review read-only. No downloads, code execution, benchmarks or publishing are required.
-
-${Footprint.markdown(s)}
-${b.focus}
-Preserve this behavior · ${b.invariant}
-
-Return a concise explanation, the largest uncertainty, an alternative explanation, what would disprove it, and a plan for the next test. Separate archived observations from facts you verified. ${c.origin?"The source brief is "+c.origin+"memory/patches/"+id+".md.":""}`
+    const b=c.briefs[id],s=c.studies[id],pg=id==="pgx",ll=pg?"slots":"stacks"
     return `<article class="mem-study" id="${id}">
       <div class="mem-line"><div class="eyebrow"><i></i> ${e(b.repo)} &nbsp; / &nbsp; ${e(b.date)}</div><span class="tag">${e(b.route_label)}</span></div>
       <h2>${e(b.title)}</h2><p class="lede">${pg?"A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown.":"A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
+      ${studyAgent(c,id)}
       ${figure(s)}
       <div class="mem-review"><h3>${pg?"A delta can be negative":"Two different memory budgets"}</h3>
       <p>${pg?"The heap comparison used eight pooled connections, each returning a large field followed by a narrow query. The candidate ended 128 B below the warm reference. A 1,024 B control produced the same median change of −128 B on both versions.":"The instrumentation counted requests still live at the same instant. It excludes allocator bookkeeping and transient storage internal to realloc. The compiler’s stack report describes one frame. Subtracting these two observations would give a misleading total."}</p>
@@ -71,15 +69,10 @@ Return a concise explanation, the largest uncertainty, an alternative explanatio
       </details>
       <div class="mem-handoff"><span class="eyebrow">Continue locally</span><h3>${e(b.route_label)}</h3>
         <p>${e(b.next)}</p>
-        <div class="buttons">${btn("../index.html#pickup/"+id,"Review the diff →",true)}${btn(archive,"Get the patch kit ↓",false,true)}
+        <div class="buttons">${btn("../index.html#pickup/"+id,"Review the diff →",true)}
           ${btn("runs.html?study="+id,"Inspect or export chart")}</div>
         ${hash(b.sha256)}
-        <details class="mem-fold"><summary>Give this study to an agent</summary>
-          <h4>Understand the evidence</h4><p>Send the archived numbers and a review question. This prompt asks for an explanation only.</p>
-          ${prompt(review,"review prompt")}
-          <h4>Work on a local patch</h4><p>Use this only when you authorize a fresh workspace, patch inspection and local checks. ${c.origin?"":"Attach the ZIP and the brief when working offline. "}Stop for human review before any submission.</p>
-          ${prompt(plan,"contribution prompt")}<a href="patches/${id}.md" download>Save contribution brief ↓</a>
-        </details>
+        <a href="patches/${id}.md" download>Save contribution brief ↓</a>
         <div class="mem-tail">${goLesson(c,ll)}<a href="../patches/${id}.html">Original evidence ↗</a></div>
       </div>
     </article>`

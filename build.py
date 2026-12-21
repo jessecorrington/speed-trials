@@ -357,15 +357,16 @@ def patch_pages(out,static,logo,pickups,origin,credit):
         contribute.write_text(handoff.linked_brief(k["contribute"],k["file"],k["sha256"],origin),encoding="utf-8")
         name=k["name"]+" · "+k["title"]
         meta=preview_tags(name,k["point"]+" "+k["route_label"]+". Exploratory evidence.",public)
-        actions=('<div class="buttons"><a class="button primary" href="../'+package+'" download>Download ZIP ↓</a>'
-                 '<a class="button" href="'+key+'.md" download>Agent brief ↓</a>'
-                 '<a class="button" href="../index.html#pickup/'+key+'">Review the diff →</a></div>')
+        actions=('<div class="buttons"><a class="button primary" href="../index.html#pickup/'+key+'">Work with your agent →</a>'
+                 '<a class="button" href="../'+package+'" download>Download ZIP ↓</a>'
+                 '<a class="button" href="'+key+'.md" download>Read-only brief ↓</a></div>')
         info=(static+meta+'<title>'+escape(name)+' · Speed Trials</title><body>'
               '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
               '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
               '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
-              '<p><a href="'+key+'-contribute.md">Give an agent the full local workflow →</a></p>'+
+              '<p>Choose <strong>Copy agent prompt</strong> on the interactive patch page. Paste into Codex or Claude Code. '
+              'For a text-only view, see the <a href="'+key+'-contribute.md">local workflow</a>.</p>'+
               '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
               '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
               section("What to check",k["invariant"])+section("What could get worse?",k["cost"])+
@@ -386,7 +387,7 @@ def patch_pages(out,static,logo,pickups,origin,credit):
     return written
 
 def client_scripts():
-    app=("judge","queue","libraries","handoffs","app")
+    app=("judge","queue","libraries","agent","handoffs","app")
     lessons=sorted((SRC/"lessons").glob("*.ts"),key=lambda p:(p.stem!="base",p.stem))
     memory=sorted((SRC/"memory").glob("*.ts"),key=lambda p:(p.stem!="art",p.stem))
     with tempfile.TemporaryDirectory() as tmp:
@@ -404,7 +405,7 @@ def client_scripts():
         check("</script" not in player.lower(),"invalid player script boundary")
         report=(Path(tmp)/"memory"/"report.js").read_text()
         shared=[target/"lessons"/(p+".js") for p in ("base","references","tradeoffs","reader","interaction")]
-        track="\n".join([report,(target/"queue.js").read_text(),*[p.read_text() for p in shared],
+        track="\n".join([report,(target/"queue.js").read_text(),*[p.read_text() for p in shared],(target/"agent.js").read_text(),
                         *[(target/"memory"/(p.stem+".js")).read_text() for p in memory]])
         cli=report+"\n"+(Path(tmp)/"memory"/"cli.js").read_text()
         project=(target/"judge.js").read_text()+"\n"+(target/"project.js").read_text()
@@ -560,7 +561,8 @@ def make():
     extra_pages=patch_pages(out,static,logo,pickups,origin,credit)
     extra_pages.update(handoff.scan_pages(out/"scans",pickups,directory["libraries"],origin))
     extra_pages.update(handbook(out,origin,handbook_css,restrictions,logo,guide,catalog,directory["libraries"],notes,pickups["kits"]))
-    extra_pages.update(memory_track.make(out,origin,handbook_css,restrictions,logo,memory_scripts,directory,
+    app_css=handbook_css+"\n"+(SRC/"agent.css").read_text()
+    extra_pages.update(memory_track.make(out,origin,app_css,restrictions,logo,memory_scripts,directory,
                                         pickups,pack,page_head,preview_tags,script_hash))
     extra_pages.update(project_page(out,origin,css,restrictions,logo,project))
     headline="What does a 96-byte copy protect?"
@@ -595,7 +597,7 @@ def make():
         feed["items"].append(item)
         is_full=n["pack"].endswith(".zip")
         cta="Get the replay pack" if is_full else "Get the evidence"
-        page=static+'<title>'+escape(n["title"])+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader">'+n["body"]+'<div class="buttons"><a class="button primary" download href="../downloads/'+escape(n["pack"])+'">'+cta+' ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div></article></main></body></html>'
+        page=static+'<title>'+escape(n["title"])+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader">'+n["body"]+'<div class="buttons"><a class="button primary" download href="../downloads/'+escape(n["pack"])+'">'+cta+' ↓</a><a class="button" href="../index.html#read/'+aid+'">Explain with an agent →</a></div></article></main></body></html>'
         meta=preview_tags(n["title"],item["summary"],item.get("url",""))
         page=page.replace("<title>",meta+"<title>",1)
         if aid=="command":
@@ -612,21 +614,25 @@ def make():
     for sub in ["","pilot"]:
         files=sorted((ROOT/"samples"/sub).glob("*_*.json"),key=lambda p:read(p)["timestamp"])
         records.extend(read(p) for p in files)
+    # The full Markdown guides already ship in the patch kits and at stable URLs.
+    web_kits=[{name:value for name,value in k.items() if name not in ("agent","contribute")} for k in pickups["kits"]]
     data=dict(guide=(SRC/"guide.html").read_text(),notes=notes,puzzles=puzzles,proofs=proofs,catalog=catalog,records=records,assets=assets,spec=read(ROOT/"starter/case.json"),directory=directory,gpu=gpu,disclosure=TIMING_NOTE,
-              pickups=pickups,suggestion=(ROOT/"suggestion.md").read_text(),repo=repo)
+              pickups=dict(pickups,kits=web_kits),suggestion=(ROOT/"suggestion.md").read_text(),repo=repo)
     code='(()=>{"use strict";const DATA='+dump(data).replace("<",r"\u003c")+";\n"+main_js+"\n})();"
     check("</script" not in code.lower(),"invalid script boundary")
     script=script_tag(out,code,bool(origin))
     security=restrictions+" script-src '"+script_hash(code.encode())+"'"
-    agent_link='<a href="llms.txt" type="text/plain">Start with an agent</a>'
+    agent_link='<a href="llms.txt" type="text/plain">Agent reference</a>'
     final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
-           '<title>Speed Trials · Open experiments in software performance</title><style>'+handbook_css+'</style><body>'
+           '<title>Speed Trials · Open experiments in software performance</title><style>'+app_css+'</style><body>'
            '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
            +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
            '<main class="page" id="main" tabindex="-1"></main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
            +'<a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
            '<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer>'
            '<div role="status" id="status"></div><noscript>Open experiments in software performance. '
+           'Paste the <a href="patches/hiredis.md">hiredis explanation brief</a> into any chat, or use the '
+           '<a href="patches/hiredis-contribute.md">local patch instructions</a> in Codex or Claude Code. '
            '<a href="walkthrough.html">How it works</a> · '
            '<a href="learn/index.html">Optimization handbook</a> · '
            '<a href="memory/index.html">Memory footprint</a> · '

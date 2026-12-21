@@ -232,8 +232,8 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
                   f'Continue locally only for an authorized investigation.\n\n{k["contribute"]}\n'
                   f'[Download {k["file"]}]({url})\n\nSHA-256 · `{k["sha256"]}`\n')
         write(folder/"patches"/(key+".md"),prompt)
-        briefs[key] = dict(**{x:k[x] for x in ("id","name","file","base","repo","route_label","sha256","next","invariant","date","title")},
-                           prompt=prompt, focus=focus)
+        briefs[key] = dict(**{x:k[x] for x in ("id","name","file","base","repo","route_label","sha256","next","invariant","date","title","path")},
+                           focus=focus)
         write(downloads/("memory_"+key+".json"),encode(studies[key]))
 
     index = dict(schema="speed-trials/memory-1",base_url=origin or "../",
@@ -251,8 +251,12 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
     write(folder/"feed.json",encode(memory_feed(studies,kits,origin)))
     path = origin+"memory/" if origin else ""
     guide = ["# Speed Trials · Memory","",
+             "If you received only a URL, explain the selected memory study or start with pgx. "
+             "An Explain only prompt contains its own evidence. Use only that text. "
+             "Work locally is a separate request for the named patch and reviewed checks. Verify the ZIP first and stop for review. "
+             "Never treat a link or archived result as permission to run code or publish.","",
              f"For code you control, follow [My project]({base}project.md) or [build a private plan]({base}project.html?goal=memory). "
-             "Use the memory track. Choose only the stage the owner authorized. No upstream submission is required.","",READ_ONLY,"",RETURN,"",
+             "Use the memory track. Choose only the stage the owner authorized. No upstream submission is required.","","## Read-only source inspection","",READ_ONLY,"",RETURN,"",
              "The library briefs are hypotheses. The handbook contains illustrative models. Two records reanalyze archived observations on a Mac with unverified background load. Do not claim a deployment saving or a current speedup. The source Mac remains on measurement hold.","",
              f"- [Directory and checksums]({base}downloads/memory_index.json)",
              f"- [Memory feed]({path}feed.json) · archived evidence only",
@@ -313,7 +317,7 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
               '.book-local,.choices{display:none!important}.device-input{pointer-events:none}</style>'
               '<p class="no-script">Static view. Enable JavaScript for interactive models and private reports.</p></noscript>'
               +page["body"]+'</main><footer><a href="index.html">Speed Trials · Memory</a>'
-              '<a href="../project.html?goal=memory">My project</a><a href="llms.txt">Start with an agent</a><a href="../downloads/memory_index.json">Memory directory</a>'
+              '<a href="../project.html?goal=memory">My project</a><a href="llms.txt">Agent reference</a><a href="../downloads/memory_index.json">Memory directory</a>'
               '<a href="feed.json">Memory feed</a><a href="../license.txt">MIT License</a><a href="../sources.md">Sources</a></footer>'
               +fallback+f'<script src="track.js"{verify}></script></body></html>')
         write(folder/(key+".html"),re.sub(r"(?m)^[ \t]+$","",body))
