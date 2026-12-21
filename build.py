@@ -23,6 +23,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(ROOT/"starter"))
 import trial
 import study
+import handoff
 sys.path.insert(0,str(ROOT/"library-index"))
 import index as library_index
 
@@ -288,6 +289,50 @@ def copy_example(downloads):
         body=body.replace(token,escape("\n".join(moves)))
     return body
 
+def patch_pages(out,static,logo,pickups,origin,credit):
+    """Give each project its own shareable address without JavaScript or a server."""
+    folder=out/"patches"
+    folder.mkdir(exist_ok=True)
+    written=set()
+    for k in pickups["kits"]:
+        key=k["id"]
+        page=folder/(key+".html")
+        agent=folder/(key+".md")
+        package="downloads/"+k["file"]
+        public=origin+"patches/"+key+".html" if origin else ""
+        agent.write_text(k["agent"]+"\nPackage · "+(origin+package if origin else k["file"])+
+                         "\nSHA-256 · "+k["sha256"]+"\n",encoding="utf-8")
+        name=k["name"]+" · "+k["title"]
+        meta=preview_tags(name,k["point"]+" "+k["route_label"]+". Exploratory evidence.",public)
+        actions=('<div class="buttons"><a class="button primary" href="../'+package+'" download>Download ZIP ↓</a>'
+                 '<a class="button" href="'+key+'.md" download>Agent brief ↓</a>'
+                 '<a class="button" href="../index.html#pickup/'+key+'">Review the diff →</a></div>')
+        evidence=table(["Case","Unit","N per side","Baseline","Candidate"],[
+            [s["case"],s["unit"],s["n"],format(s["base"],",.3f").rstrip("0").rstrip("."),
+             format(s["change"],",.3f").rstrip("0").rstrip(".")] for s in k["summary"]])
+        info=(static+meta+'<title>'+escape(name)+' · Speed Trials</title><body>'
+              '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
+              '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
+              '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
+              '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
+              '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
+              '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
+              section("What to check",k["invariant"])+section("What could get worse?",k["cost"])+
+              '<h3>Archived observations</h3><div class="disclose">'+escape(pickups["disclosure"])+'</div>'
+              '<p>'+escape(k["machine"]+" "+k["dataset"])+'</p>'+evidence+
+              line("Medians or individual counts. The ZIP includes the selected observations, design and ranges. "+
+                   "Use a new comparison to test this in your own caller.")+
+              section("Previous checks",k["verified"])+section("Next question",k["first"])+
+              '<p>'+escape(k["next"])+'</p><p>'+link(k["work"],"Search issues")+' · '+link(k["pulls"],"Search pull requests")+'</p>'
+              '<section class="callout"><h3>Start locally</h3><p>Inspect the ZIP, read its README and review the scripts first. '
+              'Run these offline checks from the unpacked folder with Python 3.10 or newer.</p>'
+              '<pre><code>python3 -B take.py verify\npython3 -B take.py stats</code></pre>'
+              '<p>Use the interactive review to inspect the patch, prepare separate checkouts and draft a contribution.</p>'
+              '</section>'+actions+'</article></main></body></html>')
+        page.write_text(info,encoding="utf-8")
+        written.update({page,agent})
+    return written
+
 def make():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin",default="",help="optional HTTPS site root for feed and canonical links")
@@ -312,6 +357,8 @@ def make():
     tools["catalog.json"]=SRC/"catalog.json"
     tools["study_example.json"]=ROOT/"field-notes/url-encode/study.json"
     tools["README.md"]=ROOT/"TOOLKIT.md"
+    tools["AGENTS.md"]=ROOT/"AGENTS.md"
+    tools["suggestion.md"]=ROOT/"suggestion.md"
     tools["measurement_policy.md"]=ROOT/"measurement_policy.md"
     tools.update(file_table(ROOT/"library-index","library-index",["index.py","registry.json","go_imports.py","go_counts.json","README.md"]))
     tools.update(file_table(ROOT/"library-index"/"snapshot","library-index/snapshot",["observations.json","dependencies.csv.gz"]))
@@ -326,6 +373,7 @@ def make():
     notes+=archive(puzzles,proofs,downloads)
     directory=library_index.load_index(catalog,{n["id"] for n in notes})
     library_index.write(downloads/"library_index.json",directory)
+    pickups=handoff.make(ROOT,downloads,directory,catalog,origin,pack)
     gpu=gpu_example(downloads)
     check(len({n["id"] for n in notes})==len(notes),"duplicate note")
     check(all(n["topic"] in {x[0] for x in catalog} for n in notes),"unknown topic")
@@ -338,6 +386,7 @@ def make():
     static=head+'<meta http-equiv="Content-Security-Policy" content="'+restrictions+'"><style>'+css+'</style>'
     credit=link(repo,"GitHub") if repo else "Field notes"
     report=link(repo+"/issues","Corrections") if repo else ""
+    extra_pages=patch_pages(out,static,logo,pickups,origin,credit)
     headline="What does a 96-byte copy protect?"
     snippet="A three-character change removes a stack copy from a Go loop. Predict when the output changes, then check both compiler targets."
     meta=preview_tags(headline,snippet,origin+"copy.html" if origin else "")
@@ -358,19 +407,23 @@ def make():
         page=static+'<title>'+escape(n["title"])+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader">'+n["body"]+'<div class="buttons"><a class="button primary" download href="../downloads/'+escape(n["pack"])+'">'+cta+' ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div></article></main></body></html>'
         meta=preview_tags(n["title"],item["summary"],item.get("url",""))
         page=page.replace("<title>",meta+"<title>",1)
+        if aid=="command":
+            page=page.replace("</article>",'<p><a href="../index.html#pickup/hiredis">Inspect the hiredis patch and tests →</a></p></article>',1)
         if repo:page=page.replace("</article>",'<p class="small">'+credit+' · '+report+'</p></article>',1)
         (articles/(aid+".html")).write_text(page)
     (out/"feed.json").write_text(json.dumps(feed,indent=2,ensure_ascii=False)+"\n")
-    names={n["pack"] for n in notes}|{"starter.zip","toolkit.zip","library_index.json","gpu_offload.zip"}
+    names={n["pack"] for n in notes}|{"starter.zip","toolkit.zip","library_index.json","gpu_offload.zip","pickups.json"}
+    names.update(k["file"] for k in pickups["kits"])
     assets={name:base64.b64encode((downloads/name).read_bytes()).decode() for name in sorted(names)}
     assets["feed.json"]=base64.b64encode((out/"feed.json").read_bytes()).decode()
     for sub in ["","pilot"]:
         files=sorted((ROOT/"samples"/sub).glob("*_*.json"),key=lambda p:read(p)["timestamp"])
         records.extend(read(p) for p in files)
-    data=dict(guide=(SRC/"guide.html").read_text(),notes=notes,puzzles=puzzles,proofs=proofs,catalog=catalog,records=records,assets=assets,spec=read(ROOT/"starter/case.json"),directory=directory,gpu=gpu,disclosure=TIMING_NOTE)
+    data=dict(guide=(SRC/"guide.html").read_text(),notes=notes,puzzles=puzzles,proofs=proofs,catalog=catalog,records=records,assets=assets,spec=read(ROOT/"starter/case.json"),directory=directory,gpu=gpu,disclosure=TIMING_NOTE,
+              pickups=pickups,suggestion=(ROOT/"suggestion.md").read_text(),repo=repo)
     with tempfile.TemporaryDirectory() as tmp:
         js=Path(tmp)/"app.js"
-        subprocess.run([os.getenv("TSC","tsc"),"--strict","--target","es2021","--module","none","--lib","es2021,dom,dom.iterable","--outFile",str(js),*[str(SRC/p) for p in ("judge.ts","libraries.ts","app.ts")]],check=True)
+        subprocess.run([os.getenv("TSC","tsc"),"--strict","--target","es2021","--module","none","--lib","es2021,dom,dom.iterable","--outFile",str(js),*[str(SRC/p) for p in ("judge.ts","libraries.ts","handoffs.ts","app.ts")]],check=True)
         code='(()=>{"use strict";const DATA='+dump(data).replace("<",r"\u003c")+";\n"+js.read_text()+"\n})();"
         check("</script" not in code.lower(),"invalid script boundary")
         key=base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()
@@ -381,7 +434,8 @@ def make():
         final=final.replace("<title>",meta+"<title>",1)
         (out/"index.html").write_text(final)
     wanted={downloads/name for name in names}|{articles/(n["id"]+".html") for n in notes}|{out/"index.html",out/"feed.json"}
-    wanted.update({out/".nojekyll",out/"copy.html",downloads/"array_copy.zip"})
+    wanted.update(extra_pages)
+    wanted.update({out/".nojekyll",out/"copy.html",out/"llms.txt",downloads/"array_copy.zip"})
     check(wanted=={p for p in out.rglob("*") if p.is_file() and p.name!=".DS_Store"},"unexpected files in output, use --out with a fresh folder")
     print(f"{len(directory['libraries'])} libraries · {len(notes)} notes · {len(records)} run records · {len(catalog)} techniques · {len(final.encode()):,} bytes")
 

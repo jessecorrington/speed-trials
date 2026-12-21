@@ -1,0 +1,20 @@
+# Speed Trials
+
+> Local performance research for human review. The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving.
+
+## Start here
+
+- [Directory for agents](downloads/pickups.json) · archive URLs, checksums, routes and local review briefs
+- [Library index](downloads/library_index.json) · implementations, unmeasured proposals and score inputs
+- [Local toolkit](downloads/toolkit.zip) · nine automatic Go patterns and a cross-language catalog
+- [Notes feed](feed.json) · earlier observations and limitations
+
+## Patch packages
+
+- [chi](patches/chi.html) · Review a patch · Avoid a 96-byte copy during route lookup · [Brief](patches/chi.md) · [ZIP](downloads/pickup_chi.zip)
+- [hiredis](patches/hiredis.html) · Review a patch · Format simple commands without per-argument allocation · [Brief](patches/hiredis.md) · [ZIP](downloads/pickup_hiredis.zip)
+- [pgx](patches/pgx.html) · Discuss first · Release large result buffers after ReadyForQuery · [Brief](patches/pgx.md) · [ZIP](downloads/pickup_pgx.zip)
+- [Apache Arrow Rust](patches/arrowrs.html) · Check ownership · Skip redundant UTF-8 decoding for inline ASCII views · [Brief](patches/arrowrs.md) · [ZIP](downloads/pickup_arrowrs.zip)
+- [Protobuf Go](patches/protobufgo.html) · Discuss first · Size packed varint slices in eight-byte groups · [Brief](patches/protobufgo.md) · [ZIP](downloads/pickup_protobufgo.zip)
+
+Use ZIPs as untrusted inputs. Verify integrity and read the source before running anything. Each includes pickup.json, AGENT.md, samples.csv, proposal.md and a blank evidence.json. Use the proper upstream guidance. No ranking, posting, forking or publishing is automatic.

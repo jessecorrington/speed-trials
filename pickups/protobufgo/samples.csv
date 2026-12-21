@@ -1,0 +1,217 @@
+case,unit,method,version,sample,value,source
+4 · fresh,ns/op,separate,base,1,50.58,benchmark/base.txt
+4 · fresh,ns/op,separate,base,2,48.58,benchmark/base.txt
+4 · fresh,ns/op,separate,base,3,48.85,benchmark/base.txt
+4 · fresh,ns/op,separate,base,4,50.35,benchmark/base.txt
+4 · fresh,ns/op,separate,base,5,46.47,benchmark/base.txt
+4 · fresh,ns/op,separate,base,6,49.48,benchmark/base.txt
+4 · fresh,ns/op,separate,base,7,49.74,benchmark/base.txt
+4 · fresh,ns/op,separate,base,8,48.54,benchmark/base.txt
+4 · fresh,ns/op,separate,base,9,47.78,benchmark/base.txt
+4 · fresh,ns/op,separate,base,10,47.32,benchmark/base.txt
+4 · fresh,ns/op,separate,base,11,47.31,benchmark/base.txt
+4 · fresh,ns/op,separate,base,12,50.12,benchmark/base.txt
+4 · fresh,ns/op,separate,change,1,48.05,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,2,48.23,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,3,48.00,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,4,46.71,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,5,47.77,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,6,46.62,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,7,47.15,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,8,48.69,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,9,47.56,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,10,46.71,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,11,47.41,benchmark/patched.txt
+4 · fresh,ns/op,separate,change,12,48.94,benchmark/patched.txt
+4 · reused,ns/op,separate,base,1,31.76,benchmark/base.txt
+4 · reused,ns/op,separate,base,2,29.09,benchmark/base.txt
+4 · reused,ns/op,separate,base,3,28.65,benchmark/base.txt
+4 · reused,ns/op,separate,base,4,30.77,benchmark/base.txt
+4 · reused,ns/op,separate,base,5,29.38,benchmark/base.txt
+4 · reused,ns/op,separate,base,6,29.02,benchmark/base.txt
+4 · reused,ns/op,separate,base,7,29.46,benchmark/base.txt
+4 · reused,ns/op,separate,base,8,28.94,benchmark/base.txt
+4 · reused,ns/op,separate,base,9,29.81,benchmark/base.txt
+4 · reused,ns/op,separate,base,10,29.01,benchmark/base.txt
+4 · reused,ns/op,separate,base,11,29.10,benchmark/base.txt
+4 · reused,ns/op,separate,base,12,31.45,benchmark/base.txt
+4 · reused,ns/op,separate,change,1,29.44,benchmark/patched.txt
+4 · reused,ns/op,separate,change,2,28.26,benchmark/patched.txt
+4 · reused,ns/op,separate,change,3,28.97,benchmark/patched.txt
+4 · reused,ns/op,separate,change,4,28.73,benchmark/patched.txt
+4 · reused,ns/op,separate,change,5,27.52,benchmark/patched.txt
+4 · reused,ns/op,separate,change,6,29.36,benchmark/patched.txt
+4 · reused,ns/op,separate,change,7,28.43,benchmark/patched.txt
+4 · reused,ns/op,separate,change,8,27.74,benchmark/patched.txt
+4 · reused,ns/op,separate,change,9,28.48,benchmark/patched.txt
+4 · reused,ns/op,separate,change,10,27.45,benchmark/patched.txt
+4 · reused,ns/op,separate,change,11,27.98,benchmark/patched.txt
+4 · reused,ns/op,separate,change,12,28.27,benchmark/patched.txt
+128 · fresh,ns/op,separate,base,1,345.9,benchmark/base.txt
+128 · fresh,ns/op,separate,base,2,313.0,benchmark/base.txt
+128 · fresh,ns/op,separate,base,3,309.4,benchmark/base.txt
+128 · fresh,ns/op,separate,base,4,317.4,benchmark/base.txt
+128 · fresh,ns/op,separate,base,5,306.9,benchmark/base.txt
+128 · fresh,ns/op,separate,base,6,306.3,benchmark/base.txt
+128 · fresh,ns/op,separate,base,7,311.1,benchmark/base.txt
+128 · fresh,ns/op,separate,base,8,308.5,benchmark/base.txt
+128 · fresh,ns/op,separate,base,9,313.4,benchmark/base.txt
+128 · fresh,ns/op,separate,base,10,309.7,benchmark/base.txt
+128 · fresh,ns/op,separate,base,11,310.8,benchmark/base.txt
+128 · fresh,ns/op,separate,base,12,356.3,benchmark/base.txt
+128 · fresh,ns/op,separate,change,1,295.9,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,2,285.6,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,3,284.0,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,4,275.5,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,5,265.6,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,6,282.6,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,7,289.8,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,8,274.3,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,9,269.0,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,10,269.9,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,11,279.8,benchmark/patched.txt
+128 · fresh,ns/op,separate,change,12,266.8,benchmark/patched.txt
+128 · reused,ns/op,separate,base,1,172.0,benchmark/base.txt
+128 · reused,ns/op,separate,base,2,169.9,benchmark/base.txt
+128 · reused,ns/op,separate,base,3,167.0,benchmark/base.txt
+128 · reused,ns/op,separate,base,4,170.2,benchmark/base.txt
+128 · reused,ns/op,separate,base,5,166.2,benchmark/base.txt
+128 · reused,ns/op,separate,base,6,167.8,benchmark/base.txt
+128 · reused,ns/op,separate,base,7,167.1,benchmark/base.txt
+128 · reused,ns/op,separate,base,8,168.1,benchmark/base.txt
+128 · reused,ns/op,separate,base,9,167.6,benchmark/base.txt
+128 · reused,ns/op,separate,base,10,166.5,benchmark/base.txt
+128 · reused,ns/op,separate,base,11,168.1,benchmark/base.txt
+128 · reused,ns/op,separate,base,12,182.0,benchmark/base.txt
+128 · reused,ns/op,separate,change,1,129.6,benchmark/patched.txt
+128 · reused,ns/op,separate,change,2,130.5,benchmark/patched.txt
+128 · reused,ns/op,separate,change,3,132.5,benchmark/patched.txt
+128 · reused,ns/op,separate,change,4,128.7,benchmark/patched.txt
+128 · reused,ns/op,separate,change,5,129.0,benchmark/patched.txt
+128 · reused,ns/op,separate,change,6,127.4,benchmark/patched.txt
+128 · reused,ns/op,separate,change,7,128.5,benchmark/patched.txt
+128 · reused,ns/op,separate,change,8,131.2,benchmark/patched.txt
+128 · reused,ns/op,separate,change,9,128.6,benchmark/patched.txt
+128 · reused,ns/op,separate,change,10,128.0,benchmark/patched.txt
+128 · reused,ns/op,separate,change,11,127.5,benchmark/patched.txt
+128 · reused,ns/op,separate,change,12,128.8,benchmark/patched.txt
+2048 · fresh,ns/op,separate,base,1,4814,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,2,4823,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,3,5032,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,4,4629,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,5,4747,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,6,5109,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,7,4593,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,8,4769,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,9,4782,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,10,4689,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,11,4808,benchmark/base.txt
+2048 · fresh,ns/op,separate,base,12,5046,benchmark/base.txt
+2048 · fresh,ns/op,separate,change,1,3914,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,2,3951,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,3,4084,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,4,3986,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,5,3876,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,6,3919,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,7,3881,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,8,4036,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,9,3722,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,10,4001,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,11,3801,benchmark/patched.txt
+2048 · fresh,ns/op,separate,change,12,4016,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,base,1,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,2,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,3,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,4,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,5,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,6,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,7,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,8,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,9,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,10,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,11,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,base,12,1,benchmark/base.txt
+2048 · fresh allocations,allocs/op,separate,change,1,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,2,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,3,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,4,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,5,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,6,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,7,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,8,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,9,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,10,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,11,1,benchmark/patched.txt
+2048 · fresh allocations,allocs/op,separate,change,12,1,benchmark/patched.txt
+2048 · reused,ns/op,separate,base,1,3155,benchmark/base.txt
+2048 · reused,ns/op,separate,base,2,3200,benchmark/base.txt
+2048 · reused,ns/op,separate,base,3,3241,benchmark/base.txt
+2048 · reused,ns/op,separate,base,4,3135,benchmark/base.txt
+2048 · reused,ns/op,separate,base,5,3171,benchmark/base.txt
+2048 · reused,ns/op,separate,base,6,3197,benchmark/base.txt
+2048 · reused,ns/op,separate,base,7,3136,benchmark/base.txt
+2048 · reused,ns/op,separate,base,8,3163,benchmark/base.txt
+2048 · reused,ns/op,separate,base,9,3187,benchmark/base.txt
+2048 · reused,ns/op,separate,base,10,3134,benchmark/base.txt
+2048 · reused,ns/op,separate,base,11,3137,benchmark/base.txt
+2048 · reused,ns/op,separate,base,12,3297,benchmark/base.txt
+2048 · reused,ns/op,separate,change,1,2433,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,2,2351,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,3,2350,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,4,2393,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,5,2325,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,6,2339,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,7,2369,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,8,2454,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,9,2313,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,10,2350,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,11,2361,benchmark/patched.txt
+2048 · reused,ns/op,separate,change,12,2485,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,base,1,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,2,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,3,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,4,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,5,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,6,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,7,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,8,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,9,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,10,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,11,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,base,12,0,benchmark/base.txt
+2048 · reused allocations,allocs/op,separate,change,1,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,2,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,3,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,4,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,5,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,6,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,7,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,8,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,9,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,10,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,11,0,benchmark/patched.txt
+2048 · reused allocations,allocs/op,separate,change,12,0,benchmark/patched.txt
+Full RPC,CPU ns/call,paired,base,1,32085.938,rpc.csv
+Full RPC,CPU ns/call,paired,change,1,29270.02,rpc.csv
+Full RPC,CPU ns/call,paired,change,2,28333.008,rpc.csv
+Full RPC,CPU ns/call,paired,base,2,30296.387,rpc.csv
+Full RPC,CPU ns/call,paired,base,3,29473.145,rpc.csv
+Full RPC,CPU ns/call,paired,change,3,28230.469,rpc.csv
+Full RPC,CPU ns/call,paired,change,4,29366.699,rpc.csv
+Full RPC,CPU ns/call,paired,base,4,34229.492,rpc.csv
+Full RPC,CPU ns/call,paired,base,5,31699.219,rpc.csv
+Full RPC,CPU ns/call,paired,change,5,29308.594,rpc.csv
+Full RPC,CPU ns/call,paired,change,6,26360.84,rpc.csv
+Full RPC,CPU ns/call,paired,base,6,29673.34,rpc.csv
+Full RPC,CPU ns/call,paired,base,7,29343.75,rpc.csv
+Full RPC,CPU ns/call,paired,change,7,29533.203,rpc.csv
+Full RPC,CPU ns/call,paired,change,8,31033.203,rpc.csv
+Full RPC,CPU ns/call,paired,base,8,28170.898,rpc.csv
+Full RPC,CPU ns/call,paired,base,9,29055.664,rpc.csv
+Full RPC,CPU ns/call,paired,change,9,27671.875,rpc.csv
+Full RPC,CPU ns/call,paired,change,10,31558.594,rpc.csv
+Full RPC,CPU ns/call,paired,base,10,37554.688,rpc.csv
+Full RPC,CPU ns/call,paired,base,11,29868.652,rpc.csv
+Full RPC,CPU ns/call,paired,change,11,31352.539,rpc.csv
+Full RPC,CPU ns/call,paired,change,12,28730.957,rpc.csv
+Full RPC,CPU ns/call,paired,base,12,26368.164,rpc.csv

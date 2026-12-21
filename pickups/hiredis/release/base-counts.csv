@@ -1,0 +1,14 @@
+case,wire_bytes,calls,of_which_realloc,requested_bytes,peak_requested_live
+ping,14,5,3,43,33
+get,31,8,5,106,84
+set16,54,11,7,193,151
+set1k,1064,11,6,3221,3179
+set64k,65577,11,6,196762,196720
+eight,74,26,17,473,211
+nine,81,29,19,562,232
+joined,36,10,7,137,99
+printf,76,17,11,321,215
+percent,23,9,6,88,60
+empty,25,10,5,106,68
+argv_get,31,1,0,32,32
+argv_set,54,1,0,55,55

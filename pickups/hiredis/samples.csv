@@ -1,0 +1,83 @@
+case,unit,method,version,sample,value,source
+GET,allocator calls,count,base,1,8,release/base-counts.csv
+GET,allocator calls,count,change,1,1,release/patched-counts.csv
+SET,allocator calls,count,base,1,11,release/base-counts.csv
+SET,allocator calls,count,change,1,1,release/patched-counts.csv
+Nine arguments,allocator calls,count,base,1,29,release/base-counts.csv
+Nine arguments,allocator calls,count,change,1,29,release/patched-counts.csv
+Direct argv,allocator calls,count,base,1,1,release/base-counts.csv
+Direct argv,allocator calls,count,change,1,1,release/patched-counts.csv
+SET pipeline 64,CPU ns/request,paired,base,0,566.9062,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,0,338.6094,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,1,319.8125,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,1,597.8594,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,2,589.1562,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,2,344.3125,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,3,317.6406,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,3,589.1719,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,4,593.7344,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,4,286.3906,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,5,304.2969,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,5,578.3281,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,6,630.8906,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,6,313.2656,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,7,304.8281,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,7,595.0000,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,8,557.6719,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,8,306.0156,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,9,301.6406,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,9,563.4219,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,10,579.7969,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,10,285.3594,redis.csv
+SET pipeline 64,CPU ns/request,paired,change,11,292.5469,redis.csv
+SET pipeline 64,CPU ns/request,paired,base,11,585.1250,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,0,4395.6250,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,0,4087.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,1,4106.2500,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,1,4534.1250,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,2,4476.7500,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,2,4079.3750,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,3,4004.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,3,4481.3750,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,4,4431.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,4,4069.3750,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,5,4704.2500,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,5,4732.0000,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,6,4296.0000,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,6,4139.1250,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,7,4393.8750,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,7,4518.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,8,4540.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,8,4745.3750,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,9,3851.5000,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,9,4381.6250,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,10,4481.0000,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,10,4623.6250,redis.csv
+SET pipeline 1,CPU ns/request,paired,change,11,5181.6250,redis.csv
+SET pipeline 1,CPU ns/request,paired,base,11,4855.1250,redis.csv
+Numeric fallback,CPU ns/op,paired,base,0,682.186,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,0,701.786,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,1,729.429,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,1,681.457,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,2,687.529,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,2,731.843,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,3,779.671,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,3,752.586,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,4,758.714,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,4,702.886,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,5,773.329,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,5,749.000,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,6,880.214,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,6,766.929,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,7,731.000,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,7,719.229,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,8,669.900,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,8,705.786,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,9,719.100,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,9,746.457,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,10,708.100,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,10,718.343,formatter.csv
+Numeric fallback,CPU ns/op,paired,change,11,709.771,formatter.csv
+Numeric fallback,CPU ns/op,paired,base,11,733.014,formatter.csv
+Formatter stack frame,bytes,count,base,1,160,release/base-stack.txt
+Formatter stack frame,bytes,count,change,1,288,release/patched-stack.txt

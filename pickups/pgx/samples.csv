@@ -1,0 +1,111 @@
+case,unit,method,version,sample,value,source
+Retained heap,delta bytes,paired,base,1,8388480,pool.csv
+Retained heap,delta bytes,paired,change,1,-128,pool.csv
+Retained heap,delta bytes,paired,change,2,-128,pool.csv
+Retained heap,delta bytes,paired,base,2,8388480,pool.csv
+Retained heap,delta bytes,paired,base,3,8388480,pool.csv
+Retained heap,delta bytes,paired,change,3,-128,pool.csv
+Retained heap,delta bytes,paired,change,4,-128,pool.csv
+Retained heap,delta bytes,paired,base,4,8388480,pool.csv
+Retained heap,delta bytes,paired,base,5,8388480,pool.csv
+Retained heap,delta bytes,paired,change,5,-128,pool.csv
+Retained heap,delta bytes,paired,change,6,-128,pool.csv
+Retained heap,delta bytes,paired,base,6,8388480,pool.csv
+Small results,delta bytes,paired,base,1,-128,pool.csv
+Small results,delta bytes,paired,change,1,-128,pool.csv
+Small results,delta bytes,paired,change,2,-128,pool.csv
+Small results,delta bytes,paired,base,2,-128,pool.csv
+Small results,delta bytes,paired,base,3,-128,pool.csv
+Small results,delta bytes,paired,change,3,-128,pool.csv
+Small results,delta bytes,paired,change,4,-128,pool.csv
+Small results,delta bytes,paired,base,4,-128,pool.csv
+Small results,delta bytes,paired,base,5,-128,pool.csv
+Small results,delta bytes,paired,change,5,-128,pool.csv
+Small results,delta bytes,paired,change,6,-128,pool.csv
+Small results,delta bytes,paired,base,6,-128,pool.csv
+After idle,large objects,paired,base,1,8,pressure_small.csv
+After idle,large objects,paired,change,1,0,pressure_small.csv
+After idle,large objects,paired,change,2,0,pressure_small.csv
+After idle,large objects,paired,base,2,8,pressure_small.csv
+After idle,large objects,paired,base,3,8,pressure_small.csv
+After idle,large objects,paired,change,3,0,pressure_small.csv
+After idle,large objects,paired,change,4,0,pressure_small.csv
+After idle,large objects,paired,base,4,8,pressure_small.csv
+After idle,large objects,paired,base,5,8,pressure_small.csv
+After idle,large objects,paired,change,5,0,pressure_small.csv
+After idle,large objects,paired,change,6,0,pressure_small.csv
+After idle,large objects,paired,base,6,8,pressure_small.csv
+After idle,large objects,paired,base,7,8,pressure_small.csv
+After idle,large objects,paired,change,7,0,pressure_small.csv
+After idle,large objects,paired,change,8,0,pressure_small.csv
+After idle,large objects,paired,base,8,8,pressure_small.csv
+After idle,large objects,paired,base,9,8,pressure_small.csv
+After idle,large objects,paired,change,9,0,pressure_small.csv
+After idle,large objects,paired,change,10,0,pressure_small.csv
+After idle,large objects,paired,base,10,8,pressure_small.csv
+Narrow overwrite,large objects,paired,base,1,8,pressure_small.csv
+Narrow overwrite,large objects,paired,change,1,0,pressure_small.csv
+Narrow overwrite,large objects,paired,change,2,0,pressure_small.csv
+Narrow overwrite,large objects,paired,base,2,8,pressure_small.csv
+Narrow overwrite,large objects,paired,base,3,8,pressure_small.csv
+Narrow overwrite,large objects,paired,change,3,0,pressure_small.csv
+Narrow overwrite,large objects,paired,change,4,0,pressure_small.csv
+Narrow overwrite,large objects,paired,base,4,8,pressure_small.csv
+Narrow overwrite,large objects,paired,base,5,8,pressure_small.csv
+Narrow overwrite,large objects,paired,change,5,0,pressure_small.csv
+Narrow overwrite,large objects,paired,change,6,0,pressure_small.csv
+Narrow overwrite,large objects,paired,base,6,8,pressure_small.csv
+Narrow overwrite,large objects,paired,base,7,8,pressure_small.csv
+Narrow overwrite,large objects,paired,change,7,0,pressure_small.csv
+Narrow overwrite,large objects,paired,change,8,0,pressure_small.csv
+Narrow overwrite,large objects,paired,base,8,8,pressure_small.csv
+Narrow overwrite,large objects,paired,base,9,8,pressure_small.csv
+Narrow overwrite,large objects,paired,change,9,0,pressure_small.csv
+Narrow overwrite,large objects,paired,change,10,0,pressure_small.csv
+Narrow overwrite,large objects,paired,base,10,8,pressure_small.csv
+Full overwrite,large objects,paired,base,1,0,pressure_small.csv
+Full overwrite,large objects,paired,change,1,0,pressure_small.csv
+Full overwrite,large objects,paired,change,2,0,pressure_small.csv
+Full overwrite,large objects,paired,base,2,0,pressure_small.csv
+Full overwrite,large objects,paired,base,3,0,pressure_small.csv
+Full overwrite,large objects,paired,change,3,0,pressure_small.csv
+Full overwrite,large objects,paired,change,4,0,pressure_small.csv
+Full overwrite,large objects,paired,base,4,0,pressure_small.csv
+Full overwrite,large objects,paired,base,5,0,pressure_small.csv
+Full overwrite,large objects,paired,change,5,0,pressure_small.csv
+Full overwrite,large objects,paired,change,6,0,pressure_small.csv
+Full overwrite,large objects,paired,base,6,0,pressure_small.csv
+Full overwrite,large objects,paired,base,7,0,pressure_small.csv
+Full overwrite,large objects,paired,change,7,0,pressure_small.csv
+Full overwrite,large objects,paired,change,8,0,pressure_small.csv
+Full overwrite,large objects,paired,base,8,0,pressure_small.csv
+Full overwrite,large objects,paired,base,9,0,pressure_small.csv
+Full overwrite,large objects,paired,change,9,0,pressure_small.csv
+Full overwrite,large objects,paired,change,10,0,pressure_small.csv
+Full overwrite,large objects,paired,base,10,0,pressure_small.csv
+Reader size,bytes,count,base,1,48,variants/size_stock.txt
+Reader size,bytes,count,change,1,56,variants/size_guard.txt
+Single-row replay,ns/op,separate,base,1,20.55,variants/stock.txt
+Single-row replay,ns/op,separate,base,2,20.02,variants/stock.txt
+Single-row replay,ns/op,separate,base,3,20.25,variants/stock.txt
+Single-row replay,ns/op,separate,base,4,19.93,variants/stock.txt
+Single-row replay,ns/op,separate,base,5,20.16,variants/stock.txt
+Single-row replay,ns/op,separate,base,6,20.20,variants/stock.txt
+Single-row replay,ns/op,separate,base,7,20.27,variants/stock.txt
+Single-row replay,ns/op,separate,base,8,20.38,variants/stock.txt
+Single-row replay,ns/op,separate,base,9,20.48,variants/stock.txt
+Single-row replay,ns/op,separate,base,10,20.25,variants/stock.txt
+Single-row replay,ns/op,separate,base,11,20.23,variants/stock.txt
+Single-row replay,ns/op,separate,base,12,20.35,variants/stock.txt
+Single-row replay,ns/op,separate,change,1,22.93,variants/guard.txt
+Single-row replay,ns/op,separate,change,2,22.92,variants/guard.txt
+Single-row replay,ns/op,separate,change,3,22.97,variants/guard.txt
+Single-row replay,ns/op,separate,change,4,24.66,variants/guard.txt
+Single-row replay,ns/op,separate,change,5,22.88,variants/guard.txt
+Single-row replay,ns/op,separate,change,6,22.66,variants/guard.txt
+Single-row replay,ns/op,separate,change,7,22.63,variants/guard.txt
+Single-row replay,ns/op,separate,change,8,22.88,variants/guard.txt
+Single-row replay,ns/op,separate,change,9,22.98,variants/guard.txt
+Single-row replay,ns/op,separate,change,10,23.01,variants/guard.txt
+Single-row replay,ns/op,separate,change,11,22.56,variants/guard.txt
+Single-row replay,ns/op,separate,change,12,22.81,variants/guard.txt

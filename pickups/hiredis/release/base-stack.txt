@@ -1,0 +1,2 @@
+hiredis.c:323:redisvFormatCommand	160	static
+hiredis.c:649:redisFormatCommandArgv	112	static

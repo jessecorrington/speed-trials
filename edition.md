@@ -8,6 +8,11 @@
 - Use a clean source directory. Keep working notes, profiler dumps, compiler objects, raw third-party exports and personal run files outside it. Review the entire repository in addition to `docs/`. A file left out of a site build can still appear in public Git history.
 - For the included version, `source/selection.json` names the full study. `visibility: preview` is the local study selection marker. An unselected note stays out of the site only. The six archive notes, C sample records, library index, array example and GPU experiment have their own inputs. Inspect all archive contents before sharing.
 - Set up a corrections channel. The generated GitHub links assume this repository has Issues enabled.
+- Review the patch selection and the [reproduction procedure](procedure.md#6-make-a-finding-reusable). Inspect `patches/*.html`, `llms.txt` and `downloads/pickups.json`. Confirm that the ZIP digests, agent briefs, project guidance and patch series match. Do not include working checkouts, personal reports or forks.
+
+## Any static host
+
+Keep the complete `docs/` tree together. The default build uses relative paths. To prepare a hosting preview under a path, use `python3 -B build.py --origin https://example.org/performance/ --out ../site-preview` with a fresh folder. This writes site URLs into the feed, canonical tags, agent directory and individual patch pages. The interactive application remains usable without a backend. Use `patches/hiredis.html` or another project page for an address that previews without JavaScript. The GitHub project links appear only when configured. Review source terms for any public release.
 
 ## GitHub Pages
 

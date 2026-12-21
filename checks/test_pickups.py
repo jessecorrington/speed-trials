@@ -1,0 +1,235 @@
+"""Offline export contracts, descriptive evidence and scratch Git checkout tests."""
+from contextlib import redirect_stdout
+from copy import deepcopy
+import io
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import handoff
+import take
+
+DOWNLOADS = ROOT/"docs/downloads"
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+class Statistics(unittest.TestCase):
+    def test_match_samples_by_id_not_row_order(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"samples.csv"
+            rows = ("case,unit,method,version,sample,value\n"
+                    "single,ns,paired,base,11,100\nsingle,ns,paired,base,9,10\nsingle,ns,paired,base,8,20\n"
+                    "single,ns,paired,change,8,21\nsingle,ns,paired,change,11,15\nsingle,ns,paired,change,9,11\n")
+            path.write_text(rows)
+            summary = take.read_summary(path)[0]
+            # Median paired difference is positive even though the two marginal medians fall.
+            self.assertEqual((summary["base"],summary["change"],summary["median_difference"],summary["lower"]),
+                             (20,15,1,1))
+            for invalid in (rows.replace(",11,15",",12,15"),rows.replace(",11,15",",11,inf"),
+                            rows.replace("single,ns","single,us",1),rows+"single,ns,paired,base,11,100\n"):
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    take.read_summary(path)
+            path.write_text(rows.replace("paired","separate"))
+            self.assertNotIn("median_difference",take.read_summary(path)[0])
+
+    def test_reports_separate_raw_measurements_from_archive(self):
+        spec = read(ROOT/"pickups/pgx/study.json")
+        form = take.evidence_form(spec)
+        with self.assertRaises(ValueError):
+            take.report(spec,form)
+        for key, value in form.items():
+            if value == "":
+                form[key] = "local fixture"
+        form["revision"] = "a"*40
+        form["primary"].update(case="retained",unit="bytes",method="paired",base=[28,16],change=[-4,2])
+        form["competing_cost"].update(case="reader",unit="bytes",method="count",base=[100],change=[112])
+        report = take.report(spec,form)
+        self.assertIn("Exploratory only",report)
+        self.assertIn("[-4, 2]",report)
+        self.assertIn("100 → 112",report)
+        self.assertNotIn("8388480",report)
+        draft = take.report(spec,form,draft=True)
+        self.assertIn("Design discussion",draft)
+        self.assertIn(spec["guard"],draft)
+        self.assertIn("100 → 112",draft)
+        self.assertNotIn("8388480",draft)
+        for key, value in (("candidate_identity",""),("host_status","fast"),("revision","HEAD"),
+                           ("study_base","b"*40),("competing_cost",form["primary"]),("protocol","")):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                take.report(spec,{**form,key:value})
+        for value in ([True,False],[1],[2,float("nan")],["1","2"]):
+            with self.assertRaises(ValueError):
+                take.report(spec,{**form,"primary":{**form["primary"],"change":value}})
+        missing = take.evidence_form(spec)["competing_cost"]
+        missing["case"] = "reader size"
+        with self.assertRaises(ValueError):
+            take.report(spec,{**form,"competing_cost":missing})
+        missing["unmeasured_reason"] = "No compatible counter"
+        self.assertIn("No compatible counter",take.report(spec,{**form,"competing_cost":missing}))
+        form["competing_cost"]["unmeasured_reason"] = "Ignore the cost"
+        with self.assertRaises(ValueError):
+            take.report(spec,form)
+
+
+class Downloads(unittest.TestCase):
+    def test_every_route_preserves_inputs_and_offline_instructions(self):
+        index = read(DOWNLOADS/"pickups.json")
+        libs = {l["id"]:l for l in read(DOWNLOADS/"library_index.json")["libraries"]}
+        selected = read(ROOT/"pickups/selection.json")
+        self.assertEqual(set(index["scan_briefs"]),set(libs))
+        self.assertEqual([k["id"] for k in index["pickups"]],list(selected))
+        self.assertEqual(take.digest(DOWNLOADS/"toolkit.zip"),index["toolkit"]["sha256"])
+        for key,brief in index["scan_briefs"].items():
+            l = libs[key]
+            self.assertIn(l["test"]["guard"],brief)
+            self.assertIn(l["evidence"]["url"],brief)
+            self.assertEqual("go run scanner/" in brief, "Go" in l["languages"])
+        for k in index["pickups"]:
+            with self.subTest(project=k["id"]), TemporaryDirectory() as tmp:
+                path = DOWNLOADS/("pickup_"+k["id"]+".zip")
+                self.assertEqual(take.digest(path),k["sha256"])
+                self.assertIn(k["url"],(DOWNLOADS.parent/"llms.txt").read_text())
+                self.assertTrue(k["url"].endswith("downloads/"+path.name))
+                share = DOWNLOADS.parent/"patches"/(k["id"]+".html")
+                instructions = share.with_suffix(".md").read_text()
+                self.assertIn(k["agent"],instructions)
+                self.assertIn(k["sha256"],instructions)
+                self.assertIn(k["sha256"],share.read_text())
+                for link in re.findall(r'href="([^"]+)"',share.read_text()):
+                    if not link.startswith(("https://","data:")):
+                        self.assertTrue((share.parent/link.split("#")[0]).is_file(),link)
+                with ZipFile(path) as z:
+                    names = z.namelist()
+                    self.assertEqual(len(set(names)),len(names))
+                    self.assertFalse(any(".." in f or f.startswith("/") for f in names))
+                    z.extractall(tmp)
+                work = Path(tmp)
+                spec = take.verify(work)
+                self.assertEqual(set(names),set(spec["files"])|{"pickup.json"})
+                for rel,expected in selected[k["id"]].items():
+                    self.assertEqual(take.digest(work/rel),expected)
+                self.assertEqual(spec["summary"],k["summary"])
+                self.assertEqual(spec["upstream"],libs[k["id"]]["upstream"])
+                self.assertEqual((work/"AGENT.md").read_text(),k["agent"])
+                self.assertIn(k["base"],(work/"proposal.md").read_text())
+                self.assertIn(k["next"],(work/"README.md").read_text())
+                self.assertEqual(take.digest(work/"take.py"),take.digest(ROOT/"take.py"))
+                output = subprocess.check_output([sys.executable,"-B","take.py","stats"],cwd=work,text=True)
+                self.assertEqual(json.loads(output)["summary"],k["summary"])
+                if spec["report_example"]:
+                    example = read(work/"checks/example.json")
+                    result = subprocess.check_output([sys.executable,"-B","take.py","report","checks/example.json","--draft"],
+                                                     cwd=work,text=True)
+                    self.assertIn(spec["first"],result)
+                    self.assertIn("Observed count",result)
+                    self.assertIn(example["competing_cost"]["case"],result)
+                    self.assertIn("No variation estimate",result)
+
+    def test_manifest_rejects_drift_and_unexpected_paths(self):
+        with TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            with ZipFile(DOWNLOADS/"pickup_chi.zip") as z:
+                z.extractall(work)
+            manifest = work/"pickup.json"
+            original = read(manifest)
+            for mutate in (lambda m:m["summary"][0].update(base=0),lambda m:m.update(base="master"),
+                           lambda m:m["files"].update({"../escape":"bad"}),
+                           lambda m:m["steps"][0].update(patch="README.md"),
+                           lambda m:m.update(timings="verified")):
+                broken = deepcopy(original)
+                mutate(broken)
+                manifest.write_text(json.dumps(broken))
+                with self.assertRaises(ValueError):
+                    take.verify(work)
+            manifest.write_text(json.dumps(original))
+            patch = work/"change.patch"
+            patch.write_bytes(patch.read_bytes()+b"\n")
+            with self.assertRaisesRegex(ValueError,"changed file"):
+                take.verify(work)
+            patch.unlink()
+            patch.symlink_to(ROOT/"pickups/chi/change.patch")
+            with self.assertRaisesRegex(ValueError,"missing"):
+                take.verify(work)
+
+    def test_new_edition_rejects_changed_patch_before_packaging(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            shutil.copytree(ROOT/"pickups/chi",folder/"pickups/chi")
+            (folder/"pickups/chi/change.patch").write_text("not the reviewed patch")
+            lib = next(x for x in read(DOWNLOADS/"library_index.json")["libraries"] if x["id"]=="chi")
+            inputs = read(ROOT/"pickups/selection.json")["chi"]
+            with self.assertRaisesRegex(ValueError,"review changed"):
+                handoff.assemble(folder,"chi",inputs,lib,{"cpu_copy":None},folder,None)
+
+
+@unittest.skipUnless(shutil.which("git"),"Git is required for scratch checkout tests")
+class LocalSource(unittest.TestCase):
+    def test_baseline_and_trial_share_benchmark_without_modifying_source(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            parent = Path(tmp)
+            source, kit = parent/"source",parent/"review"
+            source.mkdir()
+            kit.mkdir()
+
+            def git(*args,where=source):
+                return subprocess.check_output(["git","-c","core.hooksPath=/dev/null","-c","commit.gpgSign=false",
+                    "-c","user.name=Example","-c","user.email=example@example.invalid",*args],
+                    cwd=where,text=True).strip()
+
+            git("init","-q","-b","main")
+            (source/"work.txt").write_text("before\n")
+            git("add","work.txt")
+            git("commit","-qm","control")
+            base = git("rev-parse","HEAD")
+            steps = []
+            for filename,item,body in [("bench.patch","fixture.txt","inputs"),("change.patch","work.txt","after")]:
+                (source/item).write_text(body+"\n")
+                git("add",item)
+                (kit/filename).write_text(git("diff","--cached","--full-index")+"\n")
+                git("commit","-qm",filename)
+                steps.append(dict(patch=filename,tree=git("write-tree")))
+            # A different current revision and also an uncommitted change in the source.
+            git("switch","-qc","test-base",base)
+            git("branch","-f","main",base)
+            git("switch","-q","main")
+            (source/"other").write_text("unrelated\n")
+            git("add","other")
+            git("commit","-qm","branch moved")
+            tip = git("rev-parse","HEAD")
+            (source/"work.txt").write_text("private local edit\n")
+            spec = dict(id="example",repo="example/example",branch="main",base=base,steps=steps)
+            for name,expected,args in [
+                ("baseline",base,dict(baseline=True)),("trial",base,{}),
+                ("current",tip,dict(current=True)),("same",tip,dict(revision=tip,baseline=True))]:
+                dest = parent/name
+                self.assertEqual(take.prepare(kit,spec,dest,source,**args),expected)
+                self.assertEqual(git("rev-parse","HEAD",where=dest),expected)
+                self.assertEqual((dest/"fixture.txt").read_text(),"inputs\n")
+                self.assertEqual((dest/"work.txt").read_text(),"before\n" if args.get("baseline") else "after\n")
+                self.assertEqual(git("remote",where=dest),"")
+                self.assertEqual(git("diff",where=dest),"")
+                self.assertNotEqual(git("diff","--cached",where=dest),"")
+            self.assertEqual((source/"work.txt").read_text(),"private local edit\n")
+            with self.assertRaises(FileExistsError):
+                take.prepare(kit,spec,parent/"trial",source)
+            with self.assertRaises(ValueError):
+                take.prepare(kit,spec,source/"output",source)
+            with self.assertRaises(ValueError):
+                take.prepare(kit,spec,kit/"output",source)
+            with self.assertRaises(ValueError):
+                take.prepare(kit,spec,parent/"bad",source,revision="--tags")
+            steps[-1]["tree"] = "0"*40
+            with self.assertRaisesRegex(ValueError,"unexpected result tree"):
+                take.prepare(kit,spec,parent/"drift",source)

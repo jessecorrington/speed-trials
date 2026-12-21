@@ -14,6 +14,20 @@ The copy scanner found the value iteration in [chi’s router](https://github.co
 
 The [array example](examples/array-copy/README.md) uses original code. A single host compiled Go 1.27.0 for darwin/arm64 and linux/amd64. The test of callback semantics ran locally on macOS. The two compiler listings show different instruction sequences copying the same 96 bytes into a stack temporary. This is a build observation. No second machine or runtime gain is implied.
 
+## Patch packages
+
+On 21 December 2026 UTC, the five packages restored their pinned source and produced the recorded Git tree after each patch. Each also applied to the upstream branch revision recorded in its manifest. Arrow and Protobuf had moved forward. The files affected by the patches were unchanged between the two tested revisions. This check concerns those specific commits. Future application and acceptance remain open.
+
+| Case | Correctness evidence in this review | Remaining uncertainty |
+|---|---|---|
+| chi | Focused tree and routing tests passed on both versions. | The callback counterexample demonstrates a change of semantics in the teaching example. Check all mutation paths in the intended router build. |
+| hiredis | Identical wire output on 20,018 commands. All 149 original and 74 candidate failure points passed. The nine release reports matched a fresh local build byte for byte. | The SET fixture used 11 allocator calls and then one. The compiler reported a 160-byte formatter frame and then 288 bytes. Neither count estimates latency or total stack depth. |
+| pgx | A small wire test failed on the pin with an expired column retained, then passed on the patch. The focused regression test passed. | No new database experiment. A prior full run had an intermittent pool assertion on both versions. |
+| Apache Arrow Rust | Both patch steps and their tree identities were checked. | The recorded Rust tests are historical. No Rust toolchain was available for a fresh build in this review. Check the non-ASCII case. |
+| Protobuf Go | Selected growth, reservation and malformed-input tests passed on the candidate at the pinned and newer revisions. | Regenerate and check the complete upstream suite and actual message distribution before proposing the change. |
+
+The [agent directory](docs/downloads/pickups.json) links to per-study datasets and limitations. Counts are direct observations. Paired series use the median of within-pair differences. Separate series display separate medians. The listed ranges span the observed samples. They give no confidence level. No new timing, profiling, load testing or independent replication took place in this review.
+
 ## Earlier Go observations
 
 The featured [Go study](docs/notes/url-encode.html) uses Go 1.27.5, one runtime execution slot and two separately seeded schedules for each workload family. The experimental overlay estimates raw output lengths. Stock and candidate passed the Go net/url tests and their paired output checks. Each table entry is the median percent time saved from eight blocks, with the same variant order reversed in the other half of each block. Positive means less time.

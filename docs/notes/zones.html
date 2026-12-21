@@ -175,7 +175,7 @@ pre code{background:none;padding:0}
 [role="alert"]{color:var(--rust);font-weight:540;overflow-wrap:anywhere}
 [role="alert"]:not(:empty){padding:12px;border:1px solid #daae92;border-radius:8px;margin:15px 0}
 .empty{margin:24px 0}
-#status:not(:empty){position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:14px 24px;background:var(--ink);color:white;border-radius:10px}
+#status:not(:empty){position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:14px 24px;background:var(--ink);color:white;border-radius:10px;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
 @media(max-width:1070px){
  .top,.page,footer{width:calc(100% - 64px)}
  .feature{grid-template-columns:1.22fr 1fr}
@@ -509,5 +509,163 @@ footer{flex-wrap:wrap}
  .story pre{font-size:13px;padding:12px}
  .story pre code{font-size:inherit}
  .story details{padding:0 14px}
+}
+
+/* Patch directory, code review and contributor drafts. */
+nav{gap:clamp(17px,2.15vw,31px)}
+.invite .buttons{margin:0}
+.libinvite .buttons,.publicdraft .button{flex:none}
+.publicdraft{background:transparent;border:1px dashed #acbdb5}
+.publicdraft p{max-width:70ch;color:var(--dim)}
+.kithead>div:first-child{max-width:625px}
+.whyactions button.text{color:#a6edd2;font-size:13px}
+.whyactions button.text:hover{color:white}
+.kitlist{border-bottom:1px solid var(--line)}
+.kitrow{display:grid;grid-template-columns:minmax(175px,1fr) minmax(0,3.2fr) 145px 30px;gap:20px;
+ align-items:center;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);padding:23px 8px 23px 0}
+.kitproject{display:flex;gap:14px;align-items:baseline}
+.kitproject span{font:13px var(--mono);color:var(--dim)}
+.kitproject strong{font-size:17px;letter-spacing:-.02em}
+.kitrow h2{font-size:clamp(19px,1.85vw,23px);line-height:1.22;letter-spacing:-.03em;text-wrap:pretty}
+.kitrow p{font-size:15px;color:var(--dim);margin-top:5px}
+.kitrow:hover h2,.kitrow:hover .arrow{color:var(--rust)}
+.routebadge{background:#f8eadb;color:#88360d;padding:5px 10px;line-height:1.35;font-size:13px;font-weight:570;border-radius:6px;justify-self:end}
+.routebadge.patch{background:#dcefe6;color:#155940}
+.routebadge.coordinate{background:#dde9ee;color:#2e5669}
+.kitcaption{margin-top:16px}
+.kitreference{background:#e3f1eb;border-radius:12px;padding:24px;margin:28px 0}
+.libcontent>section.kitreference{border:none;padding:22px 25px;margin:0 0 22px}
+.kitreference .eyebrow,.libcontent .kitreference .eyebrow{color:var(--green)}
+.kitreference h2{font-size:25px;margin:9px 0 6px}
+.kitreference a{font-size:15px;font-weight:550}
+.scanagent>p{font-size:16px;margin:10px 0}
+#tool .scanagent{margin-top:22px;border:1px solid var(--line);background:white;padding:24px;border-radius:12px}
+#tool .scanagent>p{max-width:81ch;color:var(--dim)}
+.agenttools .buttons{margin-top:16px;gap:10px 17px}
+.agenttools textarea{display:block;width:100%;resize:vertical;border:1px solid #c6d2cb;font:14px/1.59 var(--mono);padding:14px;color:var(--ink);border-radius:8px}
+.agenttools summary,.agentpanel summary{font-size:14px;font-weight:550;color:var(--green)}
+.agentpanel .agenttools .buttons{align-items:baseline}
+.agenttools details{border:0}
+.kitintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,31%);gap:clamp(26px,5vw,75px);align-items:center;margin:4px 0 31px}
+.kitintro .eyebrow,.kitmain .eyebrow{color:var(--rust)}
+.kitintro .metas{gap:15px}
+.kitintro h1{margin:14px 0 16px;font-size:clamp(35px,4.1vw,53px);line-height:1.04;text-wrap:pretty}
+.kitintro .lede{font-size:clamp(17px,1.5vw,19px)}
+.twocases{background:var(--navy);color:white;padding:25px 27px;border-radius:16px}
+.twocases .eyebrow{color:#acd7cf;letter-spacing:.12em}
+.twocases section{padding:18px 0}
+.twocases section+section{border-top:1px solid #ffffff30}
+.twocases h3{font-size:17px;font-weight:550;letter-spacing:0;color:white}
+.pairnumbers{font:600 clamp(22px,2vw,26px)/1.28 var(--mono);letter-spacing:-.048em;margin:6px 0;color:#f6faf7}
+.pairnumbers i{font-style:normal;color:#9be4ce}
+.twocases p{font-size:14px;line-height:1.4;color:#c5d9de}
+.twocases>p{font-size:13px;color:#ffc5a7}
+.kitcontent{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,28%);gap:clamp(30px,4vw,62px);align-items:start}
+.kitmain>section{border-top:1px solid var(--line);padding:30px 0}
+.kitmain h2{margin:9px 0 17px}
+.kitmain h3{margin:28px 0 12px}
+.kitmain p{margin:13px 0;max-width:79ch}
+.kitmain .brief{grid-template-columns:minmax(70px,auto) 1fr}
+.kitmain a,.kitside a,.kitmain th,.kitmain dd{overflow-wrap:anywhere}
+.kitmain .disclose{margin:16px 0}
+.kitmain pre{max-width:100%;white-space:pre-wrap;tab-size:4}
+.kitmain .patchread pre{max-height:460px;overflow:auto;white-space:pre;font-size:13px;margin-top:0;padding:16px 0}
+.patchread code{font-size:inherit;padding:0 14px;display:block;width:max-content;min-width:100%}
+.patchread summary{font-family:var(--mono)}
+.patchread summary small{font-size:13px;font-weight:500;float:right}
+.patchread pre span{display:inline-block;min-width:100%}
+.patchread .addition{color:#b2f6d8;background:#23574e}
+.patchread .removal{color:#ffd9c7;background:#583337}
+.patchread .hunk{color:#b0c6ed}
+.measurements th[scope]{font-weight:600;min-width:113px}
+.measurements td{text-align:right;font-variant-numeric:tabular-nums}
+.measurements thead th:not(:first-child){text-align:right}
+.measurements td small{display:block;font-size:12px}
+.measurements :is(th,td){padding:10px}
+.measurements tbody tr:last-child th{border-bottom:none}
+.agentpanel{background:#e3f1eb;padding:23px 21px;border-radius:14px}
+.agentpanel h3{margin:9px 0 11px}
+.agentpanel p{font-size:15px;color:#38524e}
+.agentpanel .eyebrow{color:var(--green)}
+.agentpanel code{margin-top:8px;font-size:13px;display:block;background:#f7fcf7}
+.agentpanel details{border-bottom:1px solid #c1d5cb}
+.agentpanel details:last-child{border-bottom:none}
+.agentpanel details:last-child:not([open]) summary{padding-bottom:0}
+.nextlinks{margin:22px 0;padding:12px 14px}
+.nextlinks h3{font-size:18px}
+.nextlinks a{margin-top:12px;font-size:15px;display:block}
+.comparebox{background:white;border:1px solid var(--line);border-radius:12px;padding:0 20px;margin-top:21px}
+.comparebox summary{font-size:17px;color:var(--green)}
+.comparefields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+.comparefields label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.comparefields input{width:100%}
+.confirmdiff{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:15px;margin:17px 0}
+.confirmdiff input{flex:none;accent-color:var(--green);width:17px;height:17px;margin:3px 0 0}
+#compare-link{color:var(--rust);font-size:15px;font-weight:600}
+@media(max-width:1040px){
+ nav{gap:16px}
+ .kitcontent{grid-template-columns:minmax(0,1fr) 255px}
+ .kitrow{grid-template-columns:145px minmax(0,1fr) 138px;gap:15px;padding-right:0}
+ .kitrow .arrow{display:none}
+ .kitproject{gap:9px}
+ .libinvite .buttons{flex:auto}
+}
+@media(max-width:900px){
+ .kitcontent{grid-template-columns:minmax(0,1fr);gap:10px}
+ .kitside{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+ .kitintro{grid-template-columns:minmax(0,1fr);gap:12px}
+ .twocases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 25px}
+ .twocases section+section{border:none}
+ .twocases>.eyebrow,.twocases>p{grid-column:1/-1}
+ .kithead .whyindex{min-width:260px}
+ .kitintro .buttons{margin-top:18px}
+ .kitintro .context{margin-bottom:8px}
+}
+@media(min-width:701px) and (max-width:815px){nav{gap:12px}nav a{font-size:14px}}
+@media(max-width:760px){
+ .kitrow{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:18px 0}
+ .kitrow>div:nth-child(2){grid-column:1/-1;grid-row:2}
+ .kitproject strong{font-size:15px}
+ .twocases h3{font-size:15px}
+ .kithead .whyindex{min-width:0}
+ .kithead.indexhead>div:first-child>p:last-child{display:block;margin-top:11px;font-size:16px}
+ .kitmain>section{padding:23px 0}
+ .kitside{grid-template-columns:minmax(0,1fr)}
+ .nextlinks{margin:0;padding:10px 0}
+ .comparefields{grid-template-columns:minmax(0,1fr)}
+ .kitmain .brief{grid-template-columns:1fr}
+ .kitmain pre,.kitmain pre code{font-size:13px}
+}
+@media(max-width:700px){nav{gap:3px}}
+@media(max-width:535px){
+ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 0}
+ nav a{flex:0 1 25%;font-size:14px;padding:8px 0}
+ .kitintro .buttons{gap:8px}
+ .kitintro .button{font-size:14px;gap:6px;padding:10px 12px}
+ .twocases{gap:12px;padding:17px}
+ .twocases section{padding:0}
+ .twocases section+section{border-top:none}
+ .twocases p{font-size:13px}
+ .pairnumbers{font-size:17px}
+ .kitmain h2{font-size:26px}
+ .kitmain .patchread pre{padding:13px 0}
+ .kitmain .patchread pre code{font-size:12px}
+ .kitmain .patchread summary{font-size:14px}
+ .routebadge{font-size:12px;padding:5px 7px}
+ .publicdraft,#tool .scanagent,.libcontent>section.kitreference{padding:18px}
+}
+@media(max-width:430px){
+ .twocases{grid-template-columns:1fr}
+ .twocases section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:baseline}
+ .twocases section+section{padding-top:12px;border-top:1px solid #ffffff30}
+ .twocases section p{grid-column:1/-1}
+ .pairnumbers{margin:0}
+}
+@media(max-width:360px){
+ .twocases section{grid-template-columns:1fr}
+ .kitproject span{display:none}
+ .kitintro .button{padding:10px}
+ .kitintro h1{font-size:32px}
+ nav a{font-size:13px}
 }
 </style><meta name="description" content="Exploratory · idle state unverified. The 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="Build the DNS table once per class"><meta property="og:description" content="Exploratory · idle state unverified. The 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path."><title>Build the DNS table once per class · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Speed Trials</span></a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader"><p class="small muted">Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.</p><div class="eyebrow">DNS &nbsp; / &nbsp; Algorithms &nbsp; / &nbsp; 2026-12-17</div><h1>Build the DNS table once per class</h1><p class="lede">The 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path.</p><p class="small muted">Constructed config · caller · One M4 Pro · macOS arm64 · No production traffic</p><section><h3>Setup</h3><p>Each route registration copies the current table to protect readers. A revised server constructor publishes a batch per class when there is more than one zone.</p></section><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Test</th><th scope="col">Baseline</th><th scope="col">Variant</th></tr></thead><tbody><tr><td>Build a server · 4,096 zones</td><td>82.3 ms</td><td>4.28 ms</td></tr><tr><td>Build a server · 128 zones</td><td>228 µs</td><td>135 µs</td></tr></tbody></table></div><p class="small muted">Medians from an Apple M4 Pro on macOS arm64. The second row changes the input, caller or metric. Paired percentages can differ from ratios of medians.</p><section><h3>What happened</h3><p>Repeated copies grow roughly quadratically. As zone count falls, parsing and setup take a larger share. The revised caller skips batching a single zone, where we saw no clear change.</p></section><section><h3>What to test next</h3><p>Plot cost against input size and count how often the operation runs. A faster constructor only helps applications that actually use it.</p></section><section><h3>Limits</h3><p>In-memory server construction excludes file I/O, listener startup, packet handling and reloads. An earlier upstream issue already identifies the problem. This experiment explores an implementation and its boundary.</p></section><section><h3>Dataset and method</h3><p>Go 1.27.5. Generated in-memory configurations with one whoami handler per zone. Eight reversed-order blocks. File reads, listener startup, serving traffic and logging fall outside the measured path.</p></section><p><a href="https://codeberg.org/miekg/dns/src/commit/9e3959c3d1ae080eaec6548b5aa23704aff1c47f/serve_mux.go" target="_blank" rel="noreferrer">DNS · 9e3959c3 ↗</a> · <a href="https://codeberg.org/miekg/dns/issues/1256" target="_blank" rel="noreferrer">Earlier discussion ↗</a></p><p class="small muted">Archive excerpt. The download contains the two measurements and the filters used to select them from the local study. The full harness is outside this edition.</p><div class="buttons"><a class="button primary" download href="../downloads/zones.json">Get the evidence ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div></article></main></body></html>

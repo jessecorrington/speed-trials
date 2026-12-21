@@ -3,7 +3,7 @@ type Puzzle={id:string,short:string,project:string,language:string,title:string,
   question:string,prompt:string,answers:string[],correct:number,reveal:string,second:string,unit2:string,scale2:number,why:string,lesson:string}
 type Pair={before:number,after:number,saved:number}
 type Topic=[string,string,string,string,string]
-declare const DATA:{guide:string,notes:Note[],puzzles:Puzzle[],proofs:Record<string,Pair[]>,catalog:Topic[],records:Trial[],assets:Record<string,string>,spec:Spec,directory:LibraryIndex,gpu:DeviceResult[],disclosure:string}
+declare const DATA:{guide:string,notes:Note[],puzzles:Puzzle[],proofs:Record<string,Pair[]>,catalog:Topic[],records:Trial[],assets:Record<string,string>,spec:Spec,directory:LibraryIndex,gpu:DeviceResult[],disclosure:string,pickups:PickupDirectory,suggestion:string,repo:string}
 const {notes,puzzles,proofs,catalog,records,assets}=DATA
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const main=el("main")
@@ -81,7 +81,8 @@ function home(){
    </div>
    ${featured?blocks():`<div class="art plainart"><strong>${e(n.stat)}</strong>${e(n.unit)}</div>`}
   </section>
-  <div class="invite libinvite"><div><h3>Where should we look next?</h3><p>Explore ${DATA.directory.libraries.length} libraries by scan priority, language and technique.</p></div>${go("libraries","Browse the index")}</div>
+  <div class="invite libinvite"><div><h3>Take an experiment further</h3><p>Review ${DATA.pickups.kits.length} patches with tests and data, or start a new scan.</p></div>
+  <div class="buttons">${go("pickups","Browse patches",true)}${go("libraries","Library index")}</div></div>
   <div class="sectionhead"><div><h2>Earlier findings</h2><p>Exploratory observations from one Mac. Quiet conditions were unverified.</p></div>
   <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search earlier findings" placeholder="Search findings">
   <select id="filter" aria-label="Filter by outcome">${["all","Promising","Trade-off","No clear gain"].map(k=>`<option value="${k}" ${filter===k?"selected":""}>${k==="all"?"All outcomes":k}</option>`).join("")}</select></div></div>
@@ -97,7 +98,8 @@ function readNote(n:Note){
   main.innerHTML=`<article class="reader"><a class="back" href="#home">← All findings</a>${n.body}
    <div class="buttons">${get(n.pack,ready?"Get the replay pack":"Get the evidence",true)}
    ${ready?go("runs/"+n.id,"Inspect the runs"):go("play/"+n.id,"Play this puzzle")}
-   <button class="button" id="fork">Try a related case →</button>${indexed?go("library/"+indexed.id,"View library"):""}</div></article>`
+   <button class="button" id="fork">Try a related case →</button>${indexed?go("library/"+indexed.id,"View library"):""}</div>
+   ${n.id==="command"?kitReference(kitFor("hiredis")!):""}</article>`
   if(ready){
     const actions=document.createElement("div")
     actions.className="buttons"
@@ -180,7 +182,8 @@ python3 play.py</code></pre>
    <div><h2>Nine source checks for Go</h2><p>Spot possible CPU copies, clones, bulk appends, array snapshots, growing buffers, concatenation, formatting and goroutines in loops. Each match needs investigation.</p><p><a href="#libraries?language=Go&amp;sort=go">Explore Go libraries →</a></p></div>
    <div><div class="eyebrow">From the scanner folder · Go 1.22+</div><pre><code>go run scan.go "$(go env GOROOT)/src/net/url"</code></pre>
    <small>Only the scanner runs. Target source is parsed locally.</small></div></div>
-   <div class="lablinks">${go("libraries","Library index")}${go("technique/cpu_copy","CPU copy checks")}${go("gpu","GPU copy experiment")}</div>
+   <div class="lablinks">${go("pickups","Browse patches")}${go("libraries","Library index")}${go("technique/cpu_copy","CPU copy checks")}${go("gpu","GPU copy experiment")}</div>
+   ${scanSection()}
    <div class="sectionhead"><div><h2>Experiment catalog</h2><p>${catalog.length} ways to investigate a bottleneck by hand or with an agent.</p></div><div class="filters">
    <input id="tech" type="search" aria-label="Search techniques" placeholder="Try SIMD or lock" value="${e(catalogTerm)}">
    <select id="area" aria-label="Technique category">${["All",...new Set(catalog.map(x=>x[1]))].map(a=>`<option value="${a}" ${a===area?"selected":""}>${a==="All"?"All areas":a}</option>`).join("")}</select></div></div><div id="topics"></div>`
@@ -375,9 +378,11 @@ function runs(id?:string){
 function route(){
   const [base,query]=location.hash.slice(1).split("?")
   const [path,id]=base.split("/")
-  const mode=["library","libraries","impact","estimate"].includes(path)?"libraries":["technique","gpu"].includes(path)?"tools":["play","tools","runs","methods"].includes(path)?path:"home"
-  el("nav").innerHTML=[["home","Findings"],["libraries","Libraries"],["tools","Toolkit"],["runs","Run log"],["play","Play"],["methods","Methods"]].map(([k,label])=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>${label}</a>`).join("")
+  const mode=["library","libraries","impact","estimate"].includes(path)?"libraries":["pickup","pickups"].includes(path)?"pickups":["technique","gpu"].includes(path)?"tools":["play","tools","runs","methods"].includes(path)?path:"home"
+  el("nav").innerHTML=[["home","Findings"],["pickups","Patches"],["libraries","Libraries"],["tools","Toolkit"],["runs","Run log"],["play","Play"],["methods","Methods"]].map(([k,label])=>`<a href="#${k}" ${mode===k?'aria-current="page"':""}>${label}</a>`).join("")
   if(path==="read" && side(id))readNote(side(id)!)
+  else if(path==="pickup" && kitFor(id))pickupPage(kitFor(id)!)
+  else if(mode==="pickups")board()
   else if(path==="impact")impactMethod(id)
   else if(path==="estimate")estimate(id)
   else if(mode==="libraries")directoryOrEntry(path==="library"?id:undefined,new URLSearchParams(query))

@@ -1,0 +1,3 @@
+all 74 individual allocation failure points passed
+4 encoded length checks passed
+20018 commands plus error cases passed

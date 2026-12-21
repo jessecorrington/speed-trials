@@ -61,10 +61,18 @@ Start with two separately seeded runs on the same host, workload, binary pair an
 
 **The short human review** asks whether the headline names what was measured, whether the representative input and counterexample are both visible, whether the result exceeds observed variation, and whether a reader can reproduce or refute it. Check prior work and explain which contributions are ours. Check rights, source provenance, privacy and upstream status again. Do not publish a speculation as a saving. A brief about a hypothesized bottleneck can remain in the private queue until measured.
 
-## 6. Build a local edition
+## 6. Make a finding reusable
 
-Only an explicitly selected folder whose note says `"visibility": "docs"` enters the local build. Add the reviewed slug to [selection.json](source/selection.json) in display order. Check the output in a **new empty directory** before any potential release. Keep this as a review step. The builder performs no deployment and requires no hosting account.
+Decide whether to offer a research question, a reproducer, a replayable study or a code patch. An index entry can carry a brief before any experiment. A patch requires a known source base and enough detail for a stranger to verify it. See the [contributor workflow](CONTRIBUTING.md).
+
+When shipping a patch, store the reviewed diff, selected samples and upstream notices in `pickups/<id>/`. Use an existing `study.json` to describe scope, costs, prior work, guidance and the route to a contribution. Split any benchmark-only change from the implementation. Record the base commit and `git write-tree` after each staged step. Test against the current branch as a separate checkout. Give the recorded revision for both. Preserve the original sample design and source fingerprints. Mark the limits of what can be replayed.
+
+List only the reviewed patch, samples, source hashes, checks, reports and upstream notices with their SHA-256 digests in [the patch selection](pickups/selection.json). The build reads metadata separately and creates the local report form, instructions, manifest and ZIP. Verify the downloaded package on a clean checkout. Recheck guidance, issue ownership and permissions before sharing. A permanent fork per investigation adds maintenance without improving reproducibility.
+
+## 7. Build a local edition
+
+For a full study, set `"visibility": "preview"` and add the reviewed slug to [selection.json](source/selection.json) in display order. Patch packages have their own selection above. Check the output in a **new empty directory** before any potential release. Keep this as a review step. The builder performs no deployment and requires no hosting account.
 
 For corrections preserve prior results, identify the input or method that changed, link both records and state whether the interpretation changed. A materially different workload gets a new version. Avoid ranking across versions. If maintainers later implement a similar idea, link public evidence precisely and avoid implying they adopted our work unless they say so.
 
-Start with occasional manual scans. After a few issues, judge the effort by whether anyone can rerun or extend a study without support. Protect game-development time by keeping the project useful even if the next issue never arrives.
+Start with occasional manual scans. Judge the effort by whether anyone can rerun or extend a study without support. Retain a reusable archive even when no further work is planned.

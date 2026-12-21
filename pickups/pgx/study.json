@@ -1,0 +1,60 @@
+{
+  "repo": "jackc/pgx",
+  "branch": "master",
+  "base": "e2af963a22aee973e9c4c407c2037c0fb78b65b3",
+  "tip": "e2af963a22aee973e9c4c407c2037c0fb78b65b3",
+  "id": "pgx",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "1132961469c181ac5851492cc1263b33ca0fb1bf"
+    }
+  ],
+  "paths": [
+    "pgproto3/chunkreader.go",
+    "pgproto3/frontend.go",
+    "pgproto3/frontend_internal_test.go"
+  ],
+  "date": "2026-12-21",
+  "title": "Release large result buffers after ReadyForQuery",
+  "label": "Retained heap in pgproto3",
+  "path": "discuss",
+  "topic": "allocation",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "search": "DataRow buffer retention",
+  "related": [
+    [
+      "Earlier ChunkReader report",
+      "https://github.com/jackc/pgx/issues/845"
+    ],
+    [
+      "Different retention case in query parameters",
+      "https://github.com/jackc/pgx/issues/2752"
+    ]
+  ],
+  "pitch": "Reused frontend message slots can retain a large result after a narrow response. Try clearing borrowed slices through capacity at ReadyForQuery only when the reader has grown. Start with the small wire reproducer.",
+  "invariant": "Respect the lifetime of each borrowed message through the next Receive. Verify DataRow, CopyData and FunctionCallResponse, including errors, nil values and connection recovery.",
+  "primary": "Check expired references with the included wire test. Then measure retained heap on eight idle connections after simultaneous large results and a subsequent narrow query.",
+  "guard": "Test small results, a complete column overwrite, ordinary single-row traffic and sequential queries that can reuse the same underlying memory.",
+  "cost": "The reader grew from 48 to 56 bytes on this build, moving from the 48-byte to the 64-byte allocation class. The single-row protocol replay added work. Live latency was variable. Released references need not reduce RSS.",
+  "machine": "Go 1.27.0, PostgreSQL 16.16 over a Unix socket, macOS arm64. Reader sizes are build-specific.",
+  "dataset": "Six trials per result shape used eight pooled connections, a 1,048,448-byte field or 1,024-byte control, then three collections. Live delta is relative to a warm baseline and can be slightly negative. The separate automatic-GC test used ten trials and counted net live objects of at least 32,769 bytes. The single-row replay used 12 samples per build. The full database and latency harnesses are outside the package.",
+  "verified": "The included wire reproducer failed on the original code with an expired column retained and passed with the change. The focused frontend regression test passed on the staged patch. The archived full database run included an intermittent idle-pool assertion on both versions. Check it separately before drawing a conclusion.",
+  "next": "Start with an issue or discussion under pgx’s contribution guidance. Compare #845 and #2752 without assuming they have the same cause. Bring the reduced reproducer, object size cost and alternative cleanup points. Offer code only if the maintainer wants it.",
+  "checks": [
+    "go test -count=1 -short -run '^TestFrontendReleasesLargeResultBuffers$' ./pgproto3"
+  ],
+  "extras": "The commands below copy a standalone reproducer into fresh scratch checkouts only. On the recorded baseline TestExpiredResultBuffer fails because an expired slot remains reachable. On the candidate it should pass. No database is needed. Keep the temporary files out of the proposed commit. Run broader database tests in a disposable environment.",
+  "extra_commands": [
+    "cp checks/expired_test.go ../baseline/pgproto3/expired_test.go",
+    "cp checks/expired_test.go ../trial/pgproto3/expired_test.go",
+    "go -C ../baseline test -count=1 ./pgproto3 -run '^TestExpiredResultBuffer$'",
+    "go -C ../trial test -count=1 ./pgproto3 -run '^TestExpiredResultBuffer$'"
+  ],
+  "benchmark": "cp checks/size_test.go ../baseline/pgproto3/size_test.go\ncp checks/size_test.go ../trial/pgproto3/size_test.go\ngo -C ../baseline test ./pgproto3 -v -run '^TestReaderFootprint$' -bench '^BenchmarkReaderObject$' -benchmem\ngo -C ../trial test ./pgproto3 -v -run '^TestReaderFootprint$' -bench '^BenchmarkReaderObject$' -benchmem",
+  "benchmark_from": "the package directory, using disposable checkouts",
+  "first": "Would an earlier cleanup point or a different field layout release the same memory at lower cost?",
+  "point": "Clearing expired slots can free heap while making each reader larger.",
+  "hit": "Retained heap",
+  "miss": "Reader size"
+}

@@ -1,0 +1,13 @@
+diff --git a/tree.go b/tree.go
+index 33751ddaad4e149169d68710267ab6a2c84765ff..0fc8c1efbe7213f75eec1706ab12388e829f1870 100644
+--- a/tree.go
++++ b/tree.go
+@@ -411,7 +411,7 @@ func (n *node) findRoute(rctx *Context, method methodTyp, path string) *node {
+ 	nn := n
+ 	search := path
+ 
+-	for t, nds := range nn.children {
++	for t, nds := range nn.children[:] {
+ 		ntyp := nodeTyp(t)
+ 		if len(nds) == 0 {
+ 			continue

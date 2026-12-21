@@ -1,0 +1,99 @@
+diff --git a/pgproto3/chunkreader.go b/pgproto3/chunkreader.go
+index fc0fa61e9caa4490823ce4ffb319e1acdfb442d5..18dec3b35eeb386fa44b88d1756f6c4db011ea18 100644
+--- a/pgproto3/chunkreader.go
++++ b/pgproto3/chunkreader.go
+@@ -18,6 +18,7 @@ type chunkReader struct {
+ 	rp, wp int // buf read position and write position
+ 
+ 	minBufSize int
++	grew       bool // Set when Next outgrows the normal buffer. Reset by the caller.
+ }
+ 
+ // newChunkReader creates and returns a new chunkReader for r with default configuration. If minBufSize is <= 0 it uses
+@@ -67,6 +68,7 @@ func (r *chunkReader) Next(n int) (buf []byte, err error) {
+ 		r.rp = 0
+ 		iobufpool.Put(r.buf)
+ 		r.buf = bigBuf
++		r.grew = true
+ 	}
+ 
+ 	// buf is large enough, but need to shift filled area to start to make enough contiguous space
+diff --git a/pgproto3/frontend.go b/pgproto3/frontend.go
+index 9fc85f2c749731be422cf5af8ca3a6437270c3aa..436adba323504a54033d0cfec1ee79006714c802 100644
+--- a/pgproto3/frontend.go
++++ b/pgproto3/frontend.go
+@@ -387,6 +387,14 @@ func (f *Frontend) Receive() (BackendMessage, error) {
+ 	case 'W':
+ 		msg = &f.copyBothResponse
+ 	case 'Z':
++		// Don't let reusable messages retain large read buffers while idle.
++		// A previous row may have had more columns than the last one.
++		if f.cr.grew {
++			clear(f.dataRow.Values[:cap(f.dataRow.Values)])
++			f.copyData.Data = nil
++			f.functionCallResponse.Result = nil
++			f.cr.grew = false
++		}
+ 		msg = &f.readyForQuery
+ 	case 'v':
+ 		msg = &f.negotiateProtocolVersion
+diff --git a/pgproto3/frontend_internal_test.go b/pgproto3/frontend_internal_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..49a602c8f10976a62a2097f9433ca59e8dbfd3e2
+--- /dev/null
++++ b/pgproto3/frontend_internal_test.go
+@@ -0,0 +1,54 @@
++package pgproto3
++
++import (
++	"bytes"
++	"io"
++	"testing"
++
++	"github.com/stretchr/testify/require"
++)
++
++func TestFrontendReleasesLargeResultBuffers(t *testing.T) {
++	payload := bytes.Repeat([]byte("x"), 64<<10)
++	for _, tt := range []struct {
++		name string
++		msg  BackendMessage
++	}{
++		{"DataRow", &DataRow{Values: [][]byte{[]byte("a"), payload}}},
++		{"CopyData", &CopyData{Data: payload}},
++		{"FunctionCallResponse", &FunctionCallResponse{Result: payload}},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			wire, err := tt.msg.Encode(nil)
++			require.NoError(t, err)
++
++			// A narrower result can leave the large column beyond len(Values).
++			if _, ok := tt.msg.(*DataRow); ok {
++				wire, err = (&DataRow{Values: [][]byte{[]byte("b")}}).Encode(wire)
++				require.NoError(t, err)
++			}
++			wire, err = (&ReadyForQuery{TxStatus: 'I'}).Encode(wire)
++			require.NoError(t, err)
++
++			f := NewFrontend(bytes.NewReader(wire), io.Discard)
++			msg, err := f.Receive()
++			require.NoError(t, err)
++			require.Equal(t, tt.msg, msg)
++			if _, ok := msg.(*DataRow); ok {
++				msg, err = f.Receive()
++				require.NoError(t, err)
++				require.Equal(t, &DataRow{Values: [][]byte{[]byte("b")}}, msg)
++			}
++			msg, err = f.Receive()
++			require.NoError(t, err)
++			require.IsType(t, &ReadyForQuery{}, msg)
++
++			// Check the reusable messages, including unused column slots.
++			for _, v := range f.dataRow.Values[:cap(f.dataRow.Values)] {
++				require.Less(t, len(v), len(payload))
++			}
++			require.Zero(t, len(f.copyData.Data))
++			require.Zero(t, len(f.functionCallResponse.Result))
++		})
++	}
++}

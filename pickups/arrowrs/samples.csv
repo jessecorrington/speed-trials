@@ -1,0 +1,145 @@
+case,unit,method,version,sample,value,source
+Fixed ASCII,ns/batch,paired,base,0,76185.15032987214,pairs.csv
+Fixed ASCII,ns/batch,paired,change,0,15891.753796520437,pairs.csv
+Fixed ASCII,ns/batch,paired,change,1,15719.643263749213,pairs.csv
+Fixed ASCII,ns/batch,paired,base,1,75143.58879579956,pairs.csv
+Fixed ASCII,ns/batch,paired,base,2,75683.86771727256,pairs.csv
+Fixed ASCII,ns/batch,paired,change,2,15783.794634208174,pairs.csv
+Fixed ASCII,ns/batch,paired,change,3,16031.397605613001,pairs.csv
+Fixed ASCII,ns/batch,paired,base,3,74060.3317242193,pairs.csv
+Fixed ASCII,ns/batch,paired,base,4,75188.40743674467,pairs.csv
+Fixed ASCII,ns/batch,paired,change,4,15335.398105917782,pairs.csv
+Fixed ASCII,ns/batch,paired,change,5,15448.051151216006,pairs.csv
+Fixed ASCII,ns/batch,paired,base,5,73037.68869731111,pairs.csv
+Fixed ASCII,ns/batch,paired,base,6,73353.41477650803,pairs.csv
+Fixed ASCII,ns/batch,paired,change,6,15569.160857081839,pairs.csv
+Fixed ASCII,ns/batch,paired,change,7,21102.860975248805,pairs.csv
+Fixed ASCII,ns/batch,paired,base,7,76809.58079412518,pairs.csv
+Random lengths,ns/batch,paired,base,0,93471.84674865897,pairs.csv
+Random lengths,ns/batch,paired,change,0,17567.602470428617,pairs.csv
+Random lengths,ns/batch,paired,change,1,17295.43283716671,pairs.csv
+Random lengths,ns/batch,paired,base,1,90049.77313188129,pairs.csv
+Random lengths,ns/batch,paired,base,2,88349.1717860104,pairs.csv
+Random lengths,ns/batch,paired,change,2,17009.10702695119,pairs.csv
+Random lengths,ns/batch,paired,change,3,17865.970177039588,pairs.csv
+Random lengths,ns/batch,paired,base,3,92331.65411856996,pairs.csv
+Random lengths,ns/batch,paired,base,4,87656.87783732497,pairs.csv
+Random lengths,ns/batch,paired,change,4,17851.774817756323,pairs.csv
+Random lengths,ns/batch,paired,change,5,15451.183012421603,pairs.csv
+Random lengths,ns/batch,paired,base,5,91517.18270074375,pairs.csv
+Random lengths,ns/batch,paired,base,6,86701.73778185529,pairs.csv
+Random lengths,ns/batch,paired,change,6,16766.485465674283,pairs.csv
+Random lengths,ns/batch,paired,change,7,26137.478324072472,pairs.csv
+Random lengths,ns/batch,paired,base,7,90560.31345707492,pairs.csv
+Mixed views,ns/batch,paired,base,0,159690.1111201385,pairs.csv
+Mixed views,ns/batch,paired,change,0,96368.66236341723,pairs.csv
+Mixed views,ns/batch,paired,change,1,93844.8636801129,pairs.csv
+Mixed views,ns/batch,paired,base,1,155800.0481298922,pairs.csv
+Mixed views,ns/batch,paired,base,2,156565.47053403917,pairs.csv
+Mixed views,ns/batch,paired,change,2,92411.70166907094,pairs.csv
+Mixed views,ns/batch,paired,change,3,97645.03181257965,pairs.csv
+Mixed views,ns/batch,paired,base,3,151251.79141345504,pairs.csv
+Mixed views,ns/batch,paired,base,4,153128.76838894922,pairs.csv
+Mixed views,ns/batch,paired,change,4,92321.158456609,pairs.csv
+Mixed views,ns/batch,paired,change,5,92749.2500402101,pairs.csv
+Mixed views,ns/batch,paired,base,5,149275.91593913993,pairs.csv
+Mixed views,ns/batch,paired,base,6,149414.66679164034,pairs.csv
+Mixed views,ns/batch,paired,change,6,94861.56123768091,pairs.csv
+Mixed views,ns/batch,paired,change,7,100176.94737753004,pairs.csv
+Mixed views,ns/batch,paired,base,7,152108.35771737783,pairs.csv
+Repeated 東京,ns/batch,paired,base,0,77946.12250492285,pairs.csv
+Repeated 東京,ns/batch,paired,change,0,82908.78661431184,pairs.csv
+Repeated 東京,ns/batch,paired,change,1,83920.6030604607,pairs.csv
+Repeated 東京,ns/batch,paired,base,1,78447.08357104611,pairs.csv
+Repeated 東京,ns/batch,paired,base,2,77389.95918777128,pairs.csv
+Repeated 東京,ns/batch,paired,change,2,82034.09528056541,pairs.csv
+Repeated 東京,ns/batch,paired,change,3,83356.71164755833,pairs.csv
+Repeated 東京,ns/batch,paired,base,3,78788.70180495246,pairs.csv
+Repeated 東京,ns/batch,paired,base,4,77549.13777812841,pairs.csv
+Repeated 東京,ns/batch,paired,change,4,81784.44777123975,pairs.csv
+Repeated 東京,ns/batch,paired,change,5,82075.81170756063,pairs.csv
+Repeated 東京,ns/batch,paired,base,5,76083.03266142284,pairs.csv
+Repeated 東京,ns/batch,paired,base,6,75948.17918167161,pairs.csv
+Repeated 東京,ns/batch,paired,change,6,82381.88310124463,pairs.csv
+Repeated 東京,ns/batch,paired,change,7,98600.48683227644,pairs.csv
+Repeated 東京,ns/batch,paired,base,7,77267.1284380764,pairs.csv
+External values,ns/batch,paired,base,0,152880.99276540757,pairs.csv
+External values,ns/batch,paired,change,0,148635.99852911846,pairs.csv
+External values,ns/batch,paired,change,1,148619.03653317585,pairs.csv
+External values,ns/batch,paired,base,1,150621.82291243298,pairs.csv
+External values,ns/batch,paired,base,2,150250.60747218187,pairs.csv
+External values,ns/batch,paired,change,2,145432.7211309397,pairs.csv
+External values,ns/batch,paired,change,3,152528.14152847623,pairs.csv
+External values,ns/batch,paired,base,3,148808.4510551693,pairs.csv
+External values,ns/batch,paired,base,4,148659.8406704876,pairs.csv
+External values,ns/batch,paired,change,4,144105.9460834917,pairs.csv
+External values,ns/batch,paired,change,5,145877.8923742731,pairs.csv
+External values,ns/batch,paired,base,5,139703.5273777091,pairs.csv
+External values,ns/batch,paired,base,6,141055.70884891954,pairs.csv
+External values,ns/batch,paired,change,6,144759.65527442665,pairs.csv
+External values,ns/batch,paired,change,7,165654.63019573645,pairs.csv
+External values,ns/batch,paired,base,7,145977.0484476593,pairs.csv
+Binary control,ns/batch,paired,base,0,14092.974817356704,pairs.csv
+Binary control,ns/batch,paired,change,0,14077.3472093078,pairs.csv
+Binary control,ns/batch,paired,change,1,14157.754785958625,pairs.csv
+Binary control,ns/batch,paired,base,1,14060.243603365605,pairs.csv
+Binary control,ns/batch,paired,base,2,13961.816201354666,pairs.csv
+Binary control,ns/batch,paired,change,2,14299.538191818452,pairs.csv
+Binary control,ns/batch,paired,change,3,14071.224336732223,pairs.csv
+Binary control,ns/batch,paired,base,3,13976.297736835364,pairs.csv
+Binary control,ns/batch,paired,base,4,14175.273704617062,pairs.csv
+Binary control,ns/batch,paired,change,4,14140.348149192905,pairs.csv
+Binary control,ns/batch,paired,change,5,14076.23781818469,pairs.csv
+Binary control,ns/batch,paired,base,5,13927.256948959373,pairs.csv
+Binary control,ns/batch,paired,base,6,14059.18567688725,pairs.csv
+Binary control,ns/batch,paired,change,6,14240.437597142383,pairs.csv
+Binary control,ns/batch,paired,change,7,19215.770081955703,pairs.csv
+Binary control,ns/batch,paired,base,7,14120.904743628667,pairs.csv
+Full IPC reader,ns/read,paired,base,1,7186276,reader.csv
+Full IPC reader,ns/read,paired,change,1,4861958,reader.csv
+Full IPC reader,ns/read,paired,change,2,4609948,reader.csv
+Full IPC reader,ns/read,paired,base,2,7482859,reader.csv
+Full IPC reader,ns/read,paired,base,3,7020479,reader.csv
+Full IPC reader,ns/read,paired,change,3,4564323,reader.csv
+Full IPC reader,ns/read,paired,change,4,5121562,reader.csv
+Full IPC reader,ns/read,paired,base,4,7181870,reader.csv
+Full IPC reader,ns/read,paired,base,5,7114568,reader.csv
+Full IPC reader,ns/read,paired,change,5,4854490,reader.csv
+Full IPC reader,ns/read,paired,change,6,4975526,reader.csv
+Full IPC reader,ns/read,paired,base,6,7184125,reader.csv
+Full IPC reader,ns/read,paired,base,7,7394938,reader.csv
+Full IPC reader,ns/read,paired,change,7,4819729,reader.csv
+Full IPC reader,ns/read,paired,change,8,4747906,reader.csv
+Full IPC reader,ns/read,paired,base,8,7530297,reader.csv
+Full IPC reader,ns/read,paired,base,9,7492297,reader.csv
+Full IPC reader,ns/read,paired,change,9,4639323,reader.csv
+Full IPC reader,ns/read,paired,change,10,6307495,reader.csv
+Full IPC reader,ns/read,paired,base,10,7721859,reader.csv
+Full IPC reader,ns/read,paired,base,11,7515641,reader.csv
+Full IPC reader,ns/read,paired,change,11,5211693,reader.csv
+Full IPC reader,ns/read,paired,change,12,4635766,reader.csv
+Full IPC reader,ns/read,paired,base,12,7411516,reader.csv
+Full IPC reader,ns/read,paired,base,13,7016724,reader.csv
+Full IPC reader,ns/read,paired,change,13,4594172,reader.csv
+Full IPC reader,ns/read,paired,change,14,4570708,reader.csv
+Full IPC reader,ns/read,paired,base,14,7057365,reader.csv
+Full IPC reader,ns/read,paired,base,15,7119792,reader.csv
+Full IPC reader,ns/read,paired,change,15,4731479,reader.csv
+Full IPC reader,ns/read,paired,change,16,4753781,reader.csv
+Full IPC reader,ns/read,paired,base,16,7131359,reader.csv
+Full IPC reader,ns/read,paired,base,17,7051870,reader.csv
+Full IPC reader,ns/read,paired,change,17,4817734,reader.csv
+Full IPC reader,ns/read,paired,change,18,5120651,reader.csv
+Full IPC reader,ns/read,paired,base,18,7177302,reader.csv
+Full IPC reader,ns/read,paired,base,19,7205224,reader.csv
+Full IPC reader,ns/read,paired,change,19,5092490,reader.csv
+Full IPC reader,ns/read,paired,change,20,5292599,reader.csv
+Full IPC reader,ns/read,paired,base,20,7467401,reader.csv
+Full IPC reader,ns/read,paired,base,21,7181516,reader.csv
+Full IPC reader,ns/read,paired,change,21,7113458,reader.csv
+Full IPC reader,ns/read,paired,change,22,5077886,reader.csv
+Full IPC reader,ns/read,paired,base,22,7604214,reader.csv
+Full IPC reader,ns/read,paired,base,23,9965167,reader.csv
+Full IPC reader,ns/read,paired,change,23,5588568,reader.csv
+Full IPC reader,ns/read,paired,change,24,7813677,reader.csv
+Full IPC reader,ns/read,paired,base,24,8456578,reader.csv

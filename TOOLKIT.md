@@ -4,6 +4,14 @@ Read the [measurement policy](measurement_policy.md) before timing. Collect perf
 
 This toolkit lets you find a lead in Go code, benchmark trusted programs in any language, and record a result that others can examine. Nothing here sends a report, schedules a job or creates a pull request.
 
+## Choose a starting point
+
+- **Existing work.** In the static site, open Patches. Read the project guidance and download the ZIP. For an agent, include the matching brief. Each package has a separate `take.py` helper and its own checks. Use the README in the package for the exact commands.
+- **A new scan.** On a library page, copy the scan brief and give it to an agent with a local checkout and this toolkit. For your own project, use the generic brief under Toolkit. See [agent instructions](AGENTS.md). The first pass reads source and should stop with concrete evidence, a test plan or no useful lead.
+- **A library suggestion.** Start with [the suggestion template](suggestion.md). Share it manually with the project distributing this edition, or use the registry maintenance steps in [the index guide](library-index/README.md). The site stores no submissions.
+
+## Local tools
+
 - To try the idea, start with the [54-byte challenge](starter/README.md) and run `python3 play.py --demo` from `starter/`.
 - Choose a candidate in the [library index](library-index/README.md). Run `python3 -B library-index/index.py list --technique cpu_copy` or `python3 -B library-index/index.py list --go-imports`. The first view shows Debian-based scan priority. The second sorts Go paths by known importing modules, outside that scoring model.
 - To inspect a checkout, use the [source scanner](scanner/README.md). Its nine Go checks include explicit copies, bulk appends, clones and fixed-array value iteration. It cannot tell you what is hot or prove a speedup.

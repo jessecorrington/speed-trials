@@ -1,0 +1,2 @@
+Both outputs match, 3475749 bytes with length framing and final NULs
+SHA-256 5397499741fb88cdbf582f58e7e4dae9ad08b4e9df229cb42cff3106e092b47c

@@ -30,8 +30,13 @@ async function main(){
    await page.waitForFunction((route:string)=>document.querySelector("main")?.getAttribute("data-view")===route,hash.split("?")[0])
    await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>done())))
   }
+  let lastDownload=0
   const grab=async (s:string,file:string,compare=true)=>{
+   // Pace synthetic clicks so Chromium does not drop a burst of blob downloads.
+   const delay=lastDownload+130-Date.now()
+   if(delay>0)await page.waitForTimeout(delay)
    const [dl]=await Promise.all([page.waitForEvent("download"),$(s).first().click()])
+   lastDownload=Date.now()
    assert.equal(dl.suggestedFilename(),file)
    const dest=path.join(scratch,file)
    await dl.saveAs(dest)
@@ -60,8 +65,86 @@ async function main(){
   await $("#filter").selectOption("all")
   const indexed=read("docs/downloads/library_index.json")
   const all=indexed.libraries
+  const directory=read("docs/downloads/pickups.json")
+  const projects=directory.pickups
+  const pickupIds=projects.map((k:any)=>k.id)
+  const noScript=await driver.newContext({offline:true,javaScriptEnabled:false,serviceWorkers:"block"})
+  const staticPage=await noScript.newPage()
+  for(const k of projects){
+    await staticPage.goto(browserFile("patches/"+k.id+".html"))
+    assert.equal(await staticPage.locator("h1").textContent(),k.title)
+    assert.equal(await staticPage.locator("tbody tr").count(),k.summary.length)
+    assert((await staticPage.locator("article").textContent()).includes(k.sha256))
+    assert.equal(await staticPage.locator("a[download]").first().getAttribute("href"),"../downloads/pickup_"+k.id+".zip")
+    for(const width of [320,1024]){
+      await staticPage.setViewportSize({width,height:800})
+      assert.equal(await staticPage.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth),0)
+    }
+  }
+  await noScript.close()
+  await $('nav a[href="#pickups"]').click()
+  await $(".kitlist").waitFor()
+  assert.equal(await $(".kitrow").count(),projects.length)
+  await grab('[data-get="pickups.json"]',"pickups.json")
+  assert.equal(await grab("[data-suggest]","suggestion.md",false),fs.readFileSync(path.join(root,"suggestion.md"),"utf8"))
+  // An offline page may lack clipboard access. Verify both outcomes without touching the user's clipboard.
+  await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined}))
+  await $(".kitrow").first().click()
+  await $("#kit-copy").click()
+  const brief=$(".agenttools textarea")
+  await brief.waitFor()
+  assert(await brief.evaluate((node:HTMLTextAreaElement)=>node.selectionStart===0&&node.selectionEnd===node.value.length))
+  await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+    writeText:async (t:string)=>{(window as any).lastCopy=t}
+  }}))
+  for(const k of projects){
+    await jump("pickup/"+k.id)
+    assert.equal(await $("h1").textContent(),k.title)
+    assert.equal(await $(".measurements tbody tr").count(),k.summary.length)
+    assert((await $(".disclose").textContent()).includes("exploratory"))
+    const file="pickup_"+k.id+".zip"
+    await grab('[data-get="'+file+'"]',file)
+    assert.equal(digest(path.join(scratch,file)),k.sha256)
+    await $("#kit-copy").click()
+    const text=await page.evaluate(()=>(window as any).lastCopy)
+    assert(text.startsWith(k.agent)&&text.includes(k.sha256)&&text.includes(file)&&!text.includes("file:///"))
+    assert.equal(await grab("[data-brief-file]","review_"+k.id+".md",false),text)
+    const src=path.join(root,"pickups",k.id)
+    for(const {patch} of read("pickups/"+k.id+"/study.json").steps){
+      const btn=$('[data-patch="'+patch+'"]')
+      if(!await btn.isVisible())await btn.locator("..").locator("summary").click()
+      assert.equal(await grab('[data-patch="'+patch+'"]',patch,false),fs.readFileSync(path.join(src,patch),"utf8"))
+    }
+    assert.equal(await grab("#kit-csv",k.id+"_samples.csv",false),fs.readFileSync(path.join(src,"samples.csv"),"utf8"))
+    const proposal=await grab("#kit-draft",k.id+"_proposal.md",false)
+    assert(proposal.includes(k.base)&&proposal.includes("Competing cost")&&proposal.includes("AI assistance"))
+    await $(".comparebox summary").click()
+    await $("#fork-owner").fill("demo-user")
+    await $("#fork-branch").fill("test/topic.1")
+    assert.equal(await $("#compare-link a").count(),0)
+    await $("#fork-ready").check()
+    const link=new URL(await $("#compare-link a").getAttribute("href"))
+    assert.equal(link.origin,"https://github.com")
+    assert.equal(link.pathname,"/"+k.repo+"/compare/"+k.branch+"...demo-user:test/topic.1")
+    assert.equal(link.searchParams.get("title"),k.title)
+    assert.deepEqual([...link.searchParams.keys()],["quick_pull","title"])
+    for(const bad of ["../other","x?title=override","branch#url","a.lock/b","a//b","--orphan","x:<img>"]){
+      await $("#fork-branch").fill(bad)
+      assert.equal(await $("#compare-link a").count(),0)
+    }
+    await $("#fork-branch").fill("trial-"+k.id)
+    for(const owner of ["bad@owner",k.repo.split("/")[0].toUpperCase(),"bad.example/evil"]){
+      await $("#fork-owner").fill(owner)
+      assert.equal(await $("#compare-link a").count(),0)
+    }
+  }
+  await jump("pickup/unknown")
+  assert.equal(await $(".kitrow").count(),projects.length)
   await jump("libraries")
   assert.equal(await $(".dirrow").count(),all.length)
+  await $('[data-scope="patch"]').click()
+  assert.equal(await $(".dirrow").count(),projects.length)
+  await $("#lib-clear").click()
   assert.deepEqual(JSON.parse(await grab('[data-get="library_index.json"]',"library_index.json")),indexed)
   await $("#lib-language").selectOption("Go")
   await $("#go-order").click()
@@ -153,6 +236,8 @@ async function main(){
    assert.equal(await $("h1").textContent(),entry.name)
    assert.equal(await $(".references a").first().getAttribute("href"),entry.evidence.url)
    assert.equal(await $(".brief dd").first().textContent(),entry.test.primary)
+   assert.equal(await $(".scanagent textarea").inputValue(),directory.scan_briefs[entry.id])
+   assert.equal(await $(".kitreference a").count(),pickupIds.includes(entry.id)?1:0)
    assert.equal(await $(".basishead").count(),entry.score?1:0)
    if(entry.score)assert((await $(".basishead strong").textContent()).startsWith(""+entry.score.total))
   }
@@ -166,6 +251,7 @@ async function main(){
   }
   await jump("tools")
   await grab('[data-get="toolkit.zip"]',"toolkit.zip")
+  assert.equal(await grab("[data-brief-file]","scan_project.md",false),directory.own_scan)
   assert.equal(await $(".topic").count(),read("source/catalog.json").length)
   await $("#tech").fill("reclamation")
   assert.equal(await $(".topic").count(),1)
@@ -234,10 +320,13 @@ async function main(){
   await jump("runs")
   await upload(read("checks/rehearsal/http_761823.json"))
   assert.equal(await $("#detail .tag").textContent(),"Inconclusive")
+  let viewports=0
   for(const width of [320,390,674,768,1024,1440]){
    await page.setViewportSize({width,height:840})
-   for(const route of ["home","tools","tools/create","tools/code","runs","play","read/url-encode","methods","libraries","libraries?language=Go&sort=go","library/arrowrs","library/protobufgo","library/openblas","impact","estimate","gpu","technique/cpu_copy"]){
+   for(const route of ["home","tools","tools/create","tools/code","runs","play","read/url-encode","methods","libraries","libraries?language=Go&sort=go","library/arrowrs","library/protobufgo","library/openblas","impact","estimate","gpu","technique/cpu_copy","pickups",...pickupIds.map((id:string)=>"pickup/"+id)]){
      await jump(route)
+     viewports++
+     if(route.startsWith("pickup/"))await page.evaluate(()=>{for(const d of document.querySelectorAll("details"))d.open=true})
      assert.equal(await $("h1").count(),1,route)
      const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
      if(spill>0)problems.push(width+"px "+route+" overflow "+spill)
@@ -253,7 +342,7 @@ async function main(){
    }
   }
   assert.deepEqual(problems,[])
-  console.log("Passed offline. All "+all.length+" library pages, filters, queue, plans, score model, estimator, GPU data, articles, downloads, puzzles, run viewer, invalid imports and 102 viewport checks.")
+  console.log("Passed offline. All "+all.length+" library pages, "+projects.length+" patch kits and static pages, briefs, comparisons, filters, queue, plans, score model, estimator, GPU data, articles, downloads, puzzles, run viewer, invalid imports and "+(viewports+2*projects.length)+" viewport checks.")
   await context.close()
  }finally{ await driver.close(); fs.rmSync(scratch,{recursive:true,force:true}) }
 }

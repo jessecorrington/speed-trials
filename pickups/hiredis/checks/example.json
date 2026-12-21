@@ -1,0 +1,42 @@
+{
+  "schema": "speed-trials/evidence-1",
+  "repo": "redis/hiredis",
+  "study_base": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
+  "revision": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
+  "candidate_identity": "Patched Git tree 64882342ed94bf847598bf6fbdeffeade8967966",
+  "scope": "Worked example from the archived formatter fixture. Allocator requests and compiler-reported stack frame size only.",
+  "dataset": "Generated SET %s %b with an 11-byte key and 16 binary value bytes. The encoded command has 54 bytes. See checks/format.c, case set16.",
+  "machine": "One Apple M4 Pro, arm64, macOS 27.0.1, 48 GiB RAM.",
+  "build": "Apple Clang 21, -std=gnu11 -O3 -DNDEBUG -fstack-usage for the library. The harness enables assertions.",
+  "host_status": "unverified",
+  "conditions": "No verified idle window. No timings are used in this example.",
+  "protocol": "Prepare both pinned trees. From this kit run sh checks/build.sh ../baseline ../trial ../formatter-build release and sh checks/check.sh ../formatter-build ../formatter-checks. Compare the set16 row in both counts CSVs and redisvFormatCommand in the stack reports. Reallocations count as requests.",
+  "correctness": "20,018 matching outputs with length framing and final NULs. Both versions passed injected failure checks. See release/comparison.txt and release/*-checks.txt.",
+  "control": "The nine-argument fallback stayed at 29 requests per command. Direct argv SET needed one on both sides. Variation between stock timings was outside the scope of this static and counter check.",
+  "primary": {
+    "case": "SET with 16 binary value bytes",
+    "unit": "allocator calls per command",
+    "method": "count",
+    "base": [
+      11
+    ],
+    "change": [
+      1
+    ],
+    "unmeasured_reason": ""
+  },
+  "competing_cost": {
+    "case": "redisvFormatCommand frame",
+    "unit": "bytes",
+    "method": "count",
+    "base": [
+      160
+    ],
+    "change": [
+      288
+    ],
+    "unmeasured_reason": ""
+  },
+  "limitations": "One compiler, one ABI and generated inputs. A stack frame omits callees and is not peak stack usage. No latency, server throughput or energy conclusion. Broader integration tests remain.",
+  "credit": "Speed Trials. AI-assisted preparation and local verification of an existing experiment. The hiredis authors supplied the original formatter and upstream tests."
+}

@@ -1,0 +1,5 @@
+{
+  "benchmark/base.txt": "09f10fbe1a5904e7fc935b727e642494ed916080a72d2ec44ad0190d1e698679",
+  "benchmark/patched.txt": "9aea000046e5c42a2cdaaf3bdf758ef1f29875af842092a38718ff72813bb7c4",
+  "rpc.csv": "9f88ec90a0d5e56b011bcf0eea6543e44ada41fe5be0f96662cd42a41a611a8e"
+}

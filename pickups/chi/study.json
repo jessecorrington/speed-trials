@@ -1,0 +1,43 @@
+{
+  "repo": "go-chi/chi",
+  "branch": "master",
+  "base": "7a71d40988a63728d8a700c0667325ed29fd3933",
+  "tip": "7a71d40988a63728d8a700c0667325ed29fd3933",
+  "id": "chi",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "b68ff8970155d899ff0c83db782189afd8ac61ee"
+    }
+  ],
+  "paths": [
+    "tree.go"
+  ],
+  "date": "2026-12-21",
+  "title": "Avoid a 96-byte copy during route lookup",
+  "label": "Router traversal",
+  "path": "patch",
+  "topic": "cpu_copy",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "search": "findRoute children",
+  "related": [],
+  "pitch": "Iterate over a slice of the four child groups instead of taking a snapshot of all four headers at each visited node. The inspected 64-bit builds dropped the stack copy. Both versions showed zero heap allocations in the traversal test.",
+  "invariant": "Verify that registration is finished and no callback can replace a child header during lookup. Preserve precedence, named captures, fallback and the routing context. A slice can see mutations that a snapshot hides.",
+  "primary": "Compare BenchmarkTreeGet on an immutable route tree and inspect the generated code. Repeat inside the actual handler.",
+  "guard": "Test missing routes, parameter conflicts, one-node paths and a full HTTP caller. Check the stock-versus-stock control before interpreting any tiny request-level effect.",
+  "cost": "The existing array makes a snapshot. The slice shares the array. Request-level CPU effects in the archived replay were small and sensitive to the route set.",
+  "machine": "Go 1.27.0, darwin/arm64, GOMAXPROCS=1 for the traversal test. The Linux amd64 listing is cross-compiled.",
+  "dataset": "The upstream TreeGet benchmark has 18 samples per side. The separate HTTP experiment used 32 rounds per schema, synthetic parameters, batches of 64 requests over a Unix socket and a 204 response with a checked route ID. It used a test-only selector in the same server. Each stock control compares two calls to unchanged code. The selector and the two route corpora are outside the patch.",
+  "verified": "The patch applied to the pin. Selected tree, walk and mux correctness tests passed on both builds. The four assembly extracts show the stock and changed prologues. No new timings were collected.",
+  "next": "Check open work and chi’s test and formatting guidance. Decide which route behavior deserves a regression test. Read the counterexample before deciding whether this optimization applies to your code.",
+  "checks": [
+    "go test -count=1 -short -run '^Test(Tree|MuxBasic|MuxPlain|MuxNestedNotFound|MethodNotAllowed|MuxMounts|Walk)' .",
+    "go test ./..."
+  ],
+  "extras": "Read the four files in checks/ side by side. Look for the stack destination followed by three pairs of 32-byte moves on ARM64 or six pairs of 16-byte moves on amd64. The generated instructions are evidence about these builds only.",
+  "benchmark": "GOMAXPROCS=1 go test -run '^$' -bench '^BenchmarkTreeGet$' -benchmem -count=1 .",
+  "first": "What happens when the number of routes or depth of the tree changes?",
+  "point": "The assembly changes even with zero heap allocations.",
+  "hit": "Traversal",
+  "miss": "Kubernetes routes"
+}

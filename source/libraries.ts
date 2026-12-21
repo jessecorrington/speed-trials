@@ -79,7 +79,7 @@ function libraryList(initial:URLSearchParams){
     ["try","Try next",[["","All techniques"],...types(false)]],
     ["sort","Sort by",[["","Impact score"],["observations","Data only · /80"],["presence","Survey reports"],["spread","Direct dependents"],["go","Go importers"],["name","Library name"]]]
   ]
-  const scope=[["","All"],["rated","Scored"],["open","Unrated"],["notes","With findings"],["queue","My queue"]]
+  const scope=[["","All"],["rated","Scored"],["open","Unrated"],["notes","With findings"],["patch","With patch"],["queue","My queue"]]
   let tab=scope.find(([k])=>k===initial.get("tab"))?.[0]||""
   main.innerHTML=`<section class="indexhead">
     <div><p class="eyebrow">Scan candidates &nbsp; / &nbsp; ${number(all.length,0)} libraries</p>
@@ -101,13 +101,14 @@ function libraryList(initial:URLSearchParams){
     <button class="text" data-get="library_index.json">Index JSON ↓</button></div>
    <div id="directory"></div>
    <div class="indexfoot"><p>Survey dated ${shortDate(s.date)} · ${number(s.submissions,0)} voluntary stable reports · Debian ${e(s.debian)}. Unrated libraries lack comparable evidence. Save a project to build a private scan queue in this browser.</p>
-    <div class="buttons">${go("impact","See the formula") }${go("estimate","Model CPU savings") }${get("toolkit.zip","Get offline tools")}</div></div>`
+    <div class="buttons">${go("impact","See the formula") }${go("estimate","Model CPU savings") }${get("toolkit.zip","Get offline tools")}</div></div>
+    ${suggestionBox()}`
   const search=el<HTMLInputElement>("lib-search")
   const refine=el("refine")
   refine.onclick=()=>refine.setAttribute("aria-expanded",String(refine.getAttribute("aria-expanded")!=="true"))
   const control=(key:string)=>el<HTMLSelectElement>("lib-"+key)
   const count=(t:string,l:IndexedLibrary)=>!t||t==="rated"&&!!l.score||t==="open"&&!l.score||
-      t==="notes"&&l.notes.length>0||t==="queue"&&savedLibraries.has(l.id)
+      t==="notes"&&l.notes.length>0||t==="patch"&&!!kitFor(l.id)||t==="queue"&&savedLibraries.has(l.id)
   function show(){
     const params=new URLSearchParams()
     const q=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
@@ -121,7 +122,7 @@ function libraryList(initial:URLSearchParams){
     const key=control("sort").value
     const filtered=all.filter(l=>{
       const text=[l.name,l.id,l.area,...l.languages,...l.platforms,topic(l.test.technique)[2],
-        topic(l.evidence.technique)[2],l.proxy.name||"",l.evidence.detail,l.test.goal,l.test.primary].join(" ").toLowerCase()
+        topic(l.evidence.technique)[2],l.proxy.name||"",l.evidence.detail,l.test.goal,l.test.primary,kitFor(l.id)?.title].join(" ").toLowerCase()
       return q.every(k=>text.includes(k)) &&
         (!params.has("language")||l.languages.includes(control("language").value))&&
         (!params.has("platform")||l.platforms.includes(control("platform").value))&&
@@ -155,7 +156,7 @@ function libraryList(initial:URLSearchParams){
       const points=raw?number(weight(l),0):dataOnly?number(l.score?.data_only??0,1):l.score?.total
       const detail=l.proxy.kind==="build"?"Build references only":"Insufficient coverage"
       return `<div class="dirrow"><a href="${entryLink(l,params)}" class="liblink">
-       <div class="libname"><strong>${e(l.name)}</strong><small>${e(l.languages.join(" · "))}</small></div>
+       <div class="libname"><strong>${e(l.name)}</strong><small>${e(l.languages.join(" · "))}${kitFor(l.id)?" · Patch available":""}</small></div>
        <span class="usescol"><small>Uses</small>${e(topic(l.evidence.technique)[2])}</span>
        <span class="trycol"><small>Try</small>${e(topic(l.test.technique)[2])}</span>
        <div class="libscore">${available?`<b>${points}${raw?"":`<span class="pointlimit"> / ${dataOnly?80:100}</span>`}</b>${raw?`<small>${goOrder?"modules":key==="spread"?"projects":"reports"}</small>`:scoreBar(l.score!,dataOnly)}`:`<span title="${e(detail)}">${raw?"Unavailable":"Unrated"}</span>`}</div>
@@ -242,21 +243,24 @@ function libraryDetail(l:IndexedLibrary,params:URLSearchParams){
   const previous=directoryHash(params), proof=l.evidence
   const dataOnly=params.get("sort")==="observations"
   const method=topic(t.technique)
+  const kit=kitFor(l.id)
   const gpu=[t.technique,proof.technique].some(id=>id.startsWith("gpu"))
   main.innerHTML=`<a class="backlink" href="#${e(previous)}">← Library index</a>
     <section class="libtop"><div><div class="eyebrow">${e(l.area)} &nbsp; / &nbsp; ${e(l.languages.join(" · "))}</div>
     <h1>${e(l.name)}</h1><p class="muted">Test platforms &nbsp; ${e(l.platforms.join(" · "))}</p></div>
     <div class="buttons">${queueButton(l)}<button class="button primary" id="make-plan">Design this test →</button></div></section>
     <div class="libbody"><div class="libcontent">
+    ${kit?kitReference(kit):""}
     <section><div class="eyebrow">In the implementation</div>
     <h2>${e(topic(proof.technique)[2])}</h2><p>${e(proof.detail)}</p>
     <div class="references">${referenceLink(proof.url,"Implementation evidence")} ${referenceLink(l.upstream,"Project")}<small>Reviewed ${shortDate(l.checked)}</small></div></section>
-    <section><div class="eyebrow">Proposed experiment · unmeasured</div>
+    <section><div class="eyebrow">${kit?"New scan · verify on your build":"Proposed experiment · unmeasured"}</div>
      <h2>${e(method[2])}</h2><p>${e(t.goal)}</p>
      <dl class="brief">${[["Primary case",t.primary],["Counterexample",t.guard],["Keep fixed",t.contract]].map(([a,b])=>`<dt>${a}</dt><dd>${e(b)}</dd>`).join("")}</dl>
      <p class="small">Pin the revision and confirm the path in your build. Check the caller before making a performance claim.</p>
      <div class="buttons">${go("technique/"+t.technique,"Review the technique") }${get("toolkit.zip","Get the toolkit")}</div>
     </section>
+    ${scanSection(l)}
     ${l.languages.includes("Go")?`<section><h3>Scan a local Go checkout</h3><p>From the toolkit folder, replace the example path. The scanner reads Go files without running them. It covers nine patterns. A match may be unrelated to the proposal above.</p><pre><code>go run scanner/scan.go -json ./path/to/checkout</code></pre></section>`:""}
     ${(l.notes.length||gpu)?`<section><h3>Related work</h3><p class="small">Separate exploratory tests. The index score uses no timings.</p>
     ${l.notes.map(id=>`<a class="related" href="#read/${e(id)}">${e(side(id)!.title)} →</a>`).join("")}

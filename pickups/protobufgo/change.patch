@@ -1,0 +1,191 @@
+diff --git a/internal/cmd/generate-types/impl.go b/internal/cmd/generate-types/impl.go
+index 80b7bc0fd3aaa66e6077f6102a786dee556766cd..de43ee2f6d5f5951fbaaaf2b0f1d659cb5583ac8 100644
+--- a/internal/cmd/generate-types/impl.go
++++ b/internal/cmd/generate-types/impl.go
+@@ -422,12 +422,7 @@ func consume{{.Name}}Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFie
+ 		{{if .WireType.ConstSize -}}
+ 		count := len(b) / {{template "Size" .}}
+ 		{{- else -}}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		{{- end}}
+ 		if count > 0 {
+ 			p.grow{{.GoType.PointerMethod}}Slice(count)
+diff --git a/internal/impl/codec_gen.go b/internal/impl/codec_gen.go
+index e6b182188b7315e6b304cd7d12fd07f79c4f2e9f..597b6d65b49e73bf2cdbfba11649d76cb5dfdd69 100644
+--- a/internal/impl/codec_gen.go
++++ b/internal/impl/codec_gen.go
+@@ -167,12 +167,7 @@ func consumeBoolSlice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldInf
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growBoolSlice(count)
+ 		}
+@@ -746,12 +741,7 @@ func consumeInt32Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldIn
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growInt32Slice(count)
+ 		}
+@@ -1161,12 +1151,7 @@ func consumeSint32Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldI
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growInt32Slice(count)
+ 		}
+@@ -1576,12 +1561,7 @@ func consumeUint32Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldI
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growUint32Slice(count)
+ 		}
+@@ -1991,12 +1971,7 @@ func consumeInt64Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldIn
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growInt64Slice(count)
+ 		}
+@@ -2406,12 +2381,7 @@ func consumeSint64Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldI
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growInt64Slice(count)
+ 		}
+@@ -2821,12 +2791,7 @@ func consumeUint64Slice(b []byte, p pointer, wtyp protowire.Type, f *coderFieldI
+ 		if n < 0 {
+ 			return out, errDecode
+ 		}
+-		count := 0
+-		for _, v := range b {
+-			if v < 0x80 {
+-				count++
+-			}
+-		}
++		count := packedVarintGrowth(b, cap(*sp)-len(*sp))
+ 		if count > 0 {
+ 			p.growUint64Slice(count)
+ 		}
+diff --git a/internal/impl/decode.go b/internal/impl/decode.go
+index 0923f5f726e6884f03c977d6844281373f7810f0..32ee290d1c96fba3fd8fbcc86d31c6bd6cba8660 100644
+--- a/internal/impl/decode.go
++++ b/internal/impl/decode.go
+@@ -5,6 +5,7 @@
+ package impl
+ 
+ import (
++	"encoding/binary"
+ 	"math/bits"
+ 
+ 	"google.golang.org/protobuf/encoding/protowire"
+@@ -19,6 +20,27 @@ import (
+ var errDecode = errors.New("cannot parse invalid wire-format data")
+ var errRecursionDepth = errors.ErrRecursionDepth
+ 
++// packedVarintGrowth returns the number of elements to pass to slices.Grow,
++// or zero if the destination already has room. Each varint ends with one
++// byte whose high bit is clear. The decoder still validates each varint.
++func packedVarintGrowth(b []byte, spare int) int {
++	if len(b) <= spare {
++		return 0
++	}
++	n := len(b)
++	for len(b) >= 8 {
++		n -= bits.OnesCount64(binary.LittleEndian.Uint64(b) & 0x8080808080808080)
++		b = b[8:]
++	}
++	for _, v := range b {
++		n -= int(v >> 7)
++	}
++	if n <= spare {
++		return 0
++	}
++	return n
++}
++
+ type unmarshalOptions struct {
+ 	flags    protoiface.UnmarshalInputFlags
+ 	resolver interface {
+diff --git a/internal/impl/decode_test.go b/internal/impl/decode_test.go
+index b6872ae522dd98ddea22f236d9d9cbfd5e00e3e1..19a5a75a254f6f1721f727f71748ad322b06594c 100644
+--- a/internal/impl/decode_test.go
++++ b/internal/impl/decode_test.go
+@@ -16,6 +16,26 @@ import (
+ 	"google.golang.org/protobuf/reflect/protoregistry"
+ )
+ 
++func TestPackedVarintGrowth(t *testing.T) {
++	// Exercise varints that cross word boundaries and every tail length.
++	for padding := 0; padding < 8; padding++ {
++		b := make([]byte, padding)
++		for i, v := range []uint64{0, 127, 128, 1 << 28, 1 << 63, 42} {
++			b = protowire.AppendVarint(b, v)
++			n := padding + i + 1
++			for _, spare := range []int{0, n - 1, n, len(b)} {
++				want := n
++				if spare >= n {
++					want = 0
++				}
++				if got := packedVarintGrowth(b, spare); got != want {
++					t.Errorf("packedVarintGrowth(%x, %d) = %d, want %d", b, spare, got, want)
++				}
++			}
++		}
++	}
++}
++
+ func TestUnmarshalPointerGroupNotLazy(t *testing.T) {
+ 	type msg struct {
+ 		lazy     *protolazy.XXX_lazyUnmarshalInfo

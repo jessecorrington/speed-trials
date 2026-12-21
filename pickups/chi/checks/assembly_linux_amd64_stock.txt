@@ -1,0 +1,35 @@
+TEXT github.com/go-chi/chi/v5.(*node).findRoute(SB) tree.go
+  tree.go:410		0x6dd320		4c8da424d8feffff	LEAQ 0xfffffed8(SP), R12
+  tree.go:410		0x6dd328		4d3b6610		CMPQ R12, 0x10(R14)
+  tree.go:410		0x6dd32c		0f86940d0000		JBE 0x6de0c6
+  tree.go:410		0x6dd332		55			PUSHQ BP
+  tree.go:410		0x6dd333		4889e5			MOVQ SP, BP
+  tree.go:410		0x6dd336		4881eca0010000		SUBQ $0x1a0, SP
+  tree.go:414		0x6dd33d		48899c24b8010000	MOVQ BX, 0x1b8(SP)
+  tree.go:414		0x6dd345		48898c24c0010000	MOVQ CX, 0x1c0(SP)
+  tree.go:414		0x6dd34d		4889bc24c8010000	MOVQ DI, 0x1c8(SP)
+  tree.go:414		0x6dd355		4889b424d0010000	MOVQ SI, 0x1d0(SP)
+  tree.go:414		0x6dd35d		8400			TESTB AL, 0(AX)
+  tree.go:414		0x6dd35f		488d5030		LEAQ 0x30(AX), DX
+  tree.go:414		0x6dd363		4c8d842420010000	LEAQ 0x120(SP), R8
+  tree.go:414		0x6dd36b		440f1032		MOVUPS 0(DX), X14
+  tree.go:414		0x6dd36f		450f1130		MOVUPS X14, 0(R8)
+  tree.go:414		0x6dd373		440f107210		MOVUPS 0x10(DX), X14
+  tree.go:414		0x6dd378		450f117010		MOVUPS X14, 0x10(R8)
+  tree.go:414		0x6dd37d		440f107220		MOVUPS 0x20(DX), X14
+  tree.go:414		0x6dd382		450f117020		MOVUPS X14, 0x20(R8)
+  tree.go:414		0x6dd387		440f107230		MOVUPS 0x30(DX), X14
+  tree.go:414		0x6dd38c		450f117030		MOVUPS X14, 0x30(R8)
+  tree.go:414		0x6dd391		440f107240		MOVUPS 0x40(DX), X14
+  tree.go:414		0x6dd396		450f117040		MOVUPS X14, 0x40(R8)
+  tree.go:414		0x6dd39b		440f107250		MOVUPS 0x50(DX), X14
+  tree.go:414		0x6dd3a0		450f117050		MOVUPS X14, 0x50(R8)
+  tree.go:414		0x6dd3a5		31d2			XORL DX, DX
+  tree.go:414		0x6dd3a7		eb07			JMP 0x6dd3b0
+  tree.go:414		0x6dd3a9		4983c018		ADDQ $0x18, R8
+  tree.go:414		0x6dd3ad		48ffc2			INCQ DX
+  tree.go:414		0x6dd3b0		4883fa04		CMPQ DX, $0x4
+  tree.go:414		0x6dd3b4		0f8d5b020000		JGE 0x6dd615
+  tree.go:414		0x6dd3ba		4d8b4808		MOVQ 0x8(R8), R9
+  tree.go:414		0x6dd3be		6690			NOPW
+  tree.go:416		0x6dd3c0		4d85c9			TESTQ R9, R9

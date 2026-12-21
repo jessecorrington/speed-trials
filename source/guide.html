@@ -9,6 +9,8 @@
   <div class="buttons"><a class="button" href="#technique/cpu_copy">CPU copies →</a><a class="button" href="#gpu">GPU example →</a></div>
   <h3>How do we pick a library?</h3>
   <p>The <a href="#libraries">library index</a> uses a Debian survey, direct dependency relationships and a proposed unit of work. Our <a href="#impact">impact formula and source records</a> explain the assumptions. No timing result affects those points. You can <a href="#estimate">model CPU time</a> from your own inputs.</p>
+  <h3>What can I take upstream?</h3>
+  <p>Open <a href="#pickups">Patches</a> for the original diff and the evidence it needs. Restore the exact base, check project guidance and repeat the work on the current branch. Use your own observations. Include a competing cost or explain what you could not measure. The <a href="#pickup/hiredis">hiredis example</a> compares allocator calls and stack space without relying on timing.</p>
   <h3>Read a finding in three dimensions</h3>
   <div class="contextbox"><div class="tablewrap" tabindex="0"><table>
   <thead><tr><th>Question</th><th>What to look for</th></tr></thead><tbody>

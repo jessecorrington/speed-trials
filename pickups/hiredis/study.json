@@ -1,0 +1,53 @@
+{
+  "repo": "redis/hiredis",
+  "branch": "master",
+  "base": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
+  "tip": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
+  "id": "hiredis",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "64882342ed94bf847598bf6fbdeffeade8967966"
+    }
+  ],
+  "paths": [
+    "hiredis.c",
+    "test.c"
+  ],
+  "date": "2026-12-21",
+  "title": "Format simple commands without per-argument allocation",
+  "label": "Redis command formatting",
+  "path": "patch",
+  "topic": "allocation",
+  "guide": "blob/master/README.md",
+  "search": "redisvFormatCommand",
+  "related": [
+    [
+      "Nearby formatter work",
+      "https://github.com/redis/hiredis/pull/1419"
+    ]
+  ],
+  "pitch": "For up to eight literal words or standalone %s and %b arguments, keep pointers and lengths on the stack and let the argv formatter allocate the final RESP command. A copied argument list preserves the fallback for more complex formats.",
+  "invariant": "Match every byte including binary values and the final terminator. Keep empty arguments, length limits, return values, cleanup, allocator hooks and late fallbacks correct. Review va_list portability on the target ABI.",
+  "primary": "Count allocator calls for GET and a binary SET. Then measure client CPU per verified request with realistic pipeline depths.",
+  "guard": "Try nine arguments, a literal percent sign, joined words, numeric formatting after a binary value and a caller already using the argv API. Exercise each allocation failure path.",
+  "cost": "The compiler reported a 160-byte formatter frame for the original and 288 bytes for the candidate. This excludes callees. Unsupported commands can incur another partial scan. The argv control already used one allocation.",
+  "machine": "Apple Clang 21, macOS arm64. Historical release build at -O3 with NDEBUG. Redis 8.12.2 ran on the same machine over a Unix socket.",
+  "dataset": "Separate instrumented calls count allocation requests including reallocations, with an 11-byte key and a 16-byte SET value. CPU series use the normal allocator, 12 alternating pairs and verified responses at depths 1 and 64. The download includes the formatter fixture and correctness harness. The Redis client series is an archived extract, with no live server harness in this kit.",
+  "verified": "Both versions produced identical bytes for 20,018 commands. The archived allocator traces and compiler frame sizes matched a fresh build from the package. The fixture checked all 149 original and 74 candidate allocation failure points, plus four length limits on the candidate. Run the full upstream tests separately.",
+  "next": "Review recent formatter changes and the project’s current tests. Inspect both the successful path and fallback with a second compiler or ABI. Use a disposable Redis instance for integration checks.",
+  "checks": [
+    "make -j1"
+  ],
+  "extras": "Use the following checks from the package folder after preparing both checkouts. Review the C and shell sources first. They compare formatted commands without a server. Use release in place of portable to reproduce the build flags with a compiler supporting -fstack-usage. See release/ for the original reports. Follow the project instructions for integration tests.",
+  "extra_commands": [
+    "sh checks/build.sh ../baseline ../trial ../formatter-build portable",
+    "sh checks/check.sh ../formatter-build ../formatter-checks"
+  ],
+  "benchmark": "../formatter-build/base/format time\n../formatter-build/patched/format time",
+  "benchmark_from": "the package directory, after the formatter checks",
+  "first": "Which real command shapes spend time on the fallback, and is the additional stack space acceptable?",
+  "point": "SET went from 11 allocator calls to one. The stack frame grew by 128 bytes.",
+  "hit": "SET",
+  "miss": "Formatter stack frame"
+}

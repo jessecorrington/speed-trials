@@ -1,0 +1,52 @@
+diff --git a/arrow-data/src/byte_view.rs b/arrow-data/src/byte_view.rs
+index 26855ff27630e5cb99df344df291af7730f4501a..00a6dd50c554c7bca3ba01a7be19ac9b4ac0afe5 100644
+--- a/arrow-data/src/byte_view.rs
++++ b/arrow-data/src/byte_view.rs
+@@ -160,7 +160,12 @@ where
+                     "View at index {idx} contained non-zero padding for string of length {len}",
+                 )));
+             }
+-            f(idx, &v.to_le_bytes()[4..4 + len as usize])?;
++            // Both view types accept ASCII. The length (at most 12) and zero
++            // padding are ASCII too, so we can check the entire fixed-size view.
++            let bytes = v.to_le_bytes();
++            if !bytes.is_ascii() {
++                f(idx, &bytes[4..4 + len as usize])?;
++            }
+         } else {
+             let view = ByteView::from(*v);
+             let data = buffers.get(view.buffer_index as usize).ok_or_else(|| {
+@@ -192,3 +197,33 @@ where
+     }
+     Ok(())
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn validate_inline_utf8() {
++        fn inline(value: &[u8]) -> u128 {
++            let mut bytes = [0; 16];
++            bytes[0] = value.len() as u8;
++            bytes[4..4 + value.len()].copy_from_slice(value);
++            u128::from_le_bytes(bytes)
++        }
++
++        let valid = inline("abcdefgh🦀".as_bytes());
++        assert!(validate_string_view(&[0, valid], &[]).is_ok());
++
++        for len in 1..=MAX_INLINE_VIEW_LEN as usize {
++            let mut value = vec![b'a'; len];
++            let ascii = inline(&value);
++            assert!(validate_string_view(&[ascii], &[]).is_ok());
++
++            // A truncated multibyte character in the last byte must still be checked.
++            value[len - 1] = 0xc2;
++            let views = [ascii, inline(&value)];
++            assert!(validate_binary_view(&views, &[]).is_ok());
++            assert!(validate_string_view(&views, &[]).is_err());
++        }
++    }
++}

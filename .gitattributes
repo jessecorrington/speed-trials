@@ -1,0 +1,5 @@
+# Keep reviewed inputs byte-exact, including diff context and hashes.
+pickups/** -text
+pickups/*/*.patch -whitespace
+*.zip binary
+*.gz binary

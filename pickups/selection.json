@@ -1,0 +1,59 @@
+{
+  "chi": {
+    "change.patch": "b1aafc1ad102fc00465fa2c1d39b01537ad69942d0d73f4ceabfa2b8c911ebcb",
+    "checks/assembly_linux_amd64_slice.txt": "fc3c6ac803fa38605c37e786ea396588041c500e7581925e2a5ffa1d7822878a",
+    "checks/assembly_linux_amd64_stock.txt": "c648eab22a5e06eb7d58ded1f47ed055702d1cd50d1271d915816c077f8c47b1",
+    "checks/assembly_slice.txt": "7aeb38c0081ef93b3f0b1598cb8251f00ce19c1e8a4f437265c97cbcf0ad48bb",
+    "checks/assembly_stock.txt": "df337fa3789f55d8ac23643002b0a1650110e01dc3a81c758333eb437ea0eae3",
+    "samples.csv": "d74d7d08caa05695f9f948972a484530d6dcdda9b9ba8de71db10f91180f4c98",
+    "sources.json": "f0c6f92f2d12b0172fabc2f972ce6ab431d0afd1931a2e1d796a8a7d30168d5f",
+    "upstream/LICENSE": "a2d51b7515acfaff2f7a88688650f2fc4fd99561383e72bba2305e3db59a1647"
+  },
+  "hiredis": {
+    "change.patch": "c110946545399cd34608155a469b3c43aa722d6bec25fae9c8e40a7fbf03b300",
+    "checks/build.sh": "7e574b12c86c591e20078ebb47e96f9613e208b0798bfef20ce75c16081add44",
+    "checks/check.sh": "ad36e53c5b6b471a198a8c30d1ddf3a1ab315bac4d71d0a7e073b19270ef9642",
+    "checks/example.json": "0ec999585032c4121433a89275981b9a65eb218714324c174ab68243d23e9463",
+    "checks/format.c": "68cc58c078c5c1b5366d597a7da02ac791331ed3e4f225c129ca8b9738407139",
+    "checks/tracking.h": "7454976ab1e46ba713f93c8e130b44930f82b556b9ddfdee6eb0ff9070ca0d17",
+    "checks/upstream.c": "f883830b0645e76075ab20d5429bcc5798bbc01faab9d885d439eed51a6f1c35",
+    "release/base-checks.txt": "5c5385468e70c8af3dbb0b10f38a2591c67904b91a1bf828a6acc7fa431582a6",
+    "release/base-counts.csv": "db558024c774ed49ceec977ebe6d89ed5a3e3c518debbc6ea6945eee1781ebeb",
+    "release/base-stack.txt": "abb843ccd81086078d2c6093efbcc039cfb91e42762df85c5d885a425a3aa0f5",
+    "release/base-upstream.txt": "6167752aaac6d071679fe322d06f2447cfc6d873daf67a2ed9f836c46f9221e4",
+    "release/comparison.txt": "3363b493c0434c852391b799d731e376341d1514bb3d003fad1ff740eb058755",
+    "release/patched-checks.txt": "a65409c87ad2d8d28c1a9c3d615a341162764ef6780169747719520afb1cc41c",
+    "release/patched-counts.csv": "4d4776051cb1fb0e7d44b72eb093cae9bb9600032d1f60e8f798385f28b79623",
+    "release/patched-stack.txt": "27fd59c39981fae4733de17be9d6b051e5e9bb023218339be8707318d4ce9746",
+    "release/patched-upstream.txt": "fd59b92052ccf1beef90b6ecf8d17db4aeb362027779ade21cc5933c75c06847",
+    "samples.csv": "fed9cdb4e0d3cde828764e5bda865cfa2c9a5522c8a68e695fa5d505ebbbfb9c",
+    "sources.json": "ed49d2eaf7e57c4f16faa7a37a43ea2535fee2ddbb4ada3db2f0ae52e6b90a68",
+    "upstream/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb"
+  },
+  "pgx": {
+    "change.patch": "1111f5e0d49b0ec3bbf9768c0d94f178a564396296e2007f962b43dc680d94b7",
+    "checks/expired_test.go": "da43f73a8fa0c2be564eb6d0b2fbef7ebaa7a68792dfb149ef2fb4a4b18fa393",
+    "checks/size_test.go": "bad827ea3e39f603f7d9153ccaa559c708dd8d18d700b7dfbac9d7678924b4a2",
+    "samples.csv": "9515ccbe88020cc35862262d9cf7eab207f7c0b5cf665d8d66e6745d0dfbed2e",
+    "sources.json": "b67aa75ceef0036fb7e6a00d7db4711db9cc2d5a189cd575ff9a59dcf56d545a",
+    "upstream/LICENSE": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507"
+  },
+  "arrowrs": {
+    "bench.patch": "2cda9301f573f0e8c502a73b376c3e5fd4b6796fb4089fd3d8c54a8b4d4f095e",
+    "change.patch": "871a84617a931436eeb7cff8da050129c54ee60b63f19a7f22fb2093593f21b7",
+    "samples.csv": "4ffa793fcfb71320243ec9e5d98405b61576ed98f12a33d5f608168a36607a81",
+    "sources.json": "917534ba2d5f06055be9788d9086639739942a7c5a8690ae9c45309aab30d0cc",
+    "upstream/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "upstream/NOTICE.txt": "d3b527365d81aada51b295726a6fe239f6d93a0b3b4719cc5e7e5c33e55aa7ab"
+  },
+  "protobufgo": {
+    "bench.patch": "2cd7f92dd5e470f214194305b13b4b0b01af370612cff54f9b7d44212f6c076b",
+    "change.patch": "172d3cad32f21bec865d092b2c0395e1e591722f2371d0e469396ef9df5306cd",
+    "checks/invalid_test.go": "0fcef23a08188784a14b192ea833b0c631c26899319a98939bfb453151ec5878",
+    "checks/packed_growth_test.go": "3b527256c9c4083d4ad59277db44b6db1a0bbd26d03ae8257f1dc1bd6f0fea8b",
+    "samples.csv": "d5ffe5e9084604d3b7df20bc91f32288dee3bcfcc5efd14dc44d4edf556d3619",
+    "sources.json": "fcb3f5dc3acd2900b7d569bfa1b60489f333e388e1f3ed4adcf1b95956c3f012",
+    "upstream/LICENSE": "4835612df0098ca95f8e7d9e3bffcb02358d435dbb38057c844c99d7f725eb20",
+    "upstream/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+  }
+}

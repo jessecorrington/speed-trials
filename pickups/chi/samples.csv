@@ -1,0 +1,329 @@
+case,unit,method,version,sample,value,source
+Traversal,ns/op,separate,base,1,56.69,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,2,55.73,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,3,55.85,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,4,55.20,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,5,54.89,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,6,55.86,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,7,56.29,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,8,55.33,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,9,55.71,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,10,55.02,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,11,55.62,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,12,55.19,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,13,55.16,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,14,54.82,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,15,55.41,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,16,54.97,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,17,55.28,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,base,18,55.13,benchmarks/bare_stock.txt
+Traversal,ns/op,separate,change,1,52.53,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,2,52.84,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,3,53.21,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,4,52.77,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,5,51.23,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,6,50.65,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,7,51.29,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,8,51.40,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,9,52.30,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,10,51.73,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,11,51.19,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,12,52.33,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,13,50.54,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,14,50.52,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,15,52.76,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,16,53.74,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,17,50.30,benchmarks/bare_slice.txt
+Traversal,ns/op,separate,change,18,50.39,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,base,1,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,2,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,3,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,4,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,5,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,6,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,7,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,8,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,9,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,10,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,11,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,12,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,13,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,14,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,15,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,16,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,17,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,base,18,0,benchmarks/bare_stock.txt
+Traversal allocations,allocs/op,separate,change,1,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,2,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,3,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,4,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,5,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,6,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,7,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,8,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,9,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,10,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,11,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,12,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,13,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,14,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,15,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,16,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,17,0,benchmarks/bare_slice.txt
+Traversal allocations,allocs/op,separate,change,18,0,benchmarks/bare_slice.txt
+GitHub routes,CPU ns/request,paired,base,1,3983.48999,within.csv
+GitHub routes,CPU ns/request,paired,change,1,3865.58533,within.csv
+GitHub routes,CPU ns/request,paired,change,2,3809.64661,within.csv
+GitHub routes,CPU ns/request,paired,base,2,3855.02625,within.csv
+GitHub routes,CPU ns/request,paired,base,3,3817.65747,within.csv
+GitHub routes,CPU ns/request,paired,change,3,3780.31921,within.csv
+GitHub routes,CPU ns/request,paired,change,4,3747.78748,within.csv
+GitHub routes,CPU ns/request,paired,base,4,3850.76904,within.csv
+GitHub routes,CPU ns/request,paired,change,5,4919.06738,within.csv
+GitHub routes,CPU ns/request,paired,base,5,4793.25867,within.csv
+GitHub routes,CPU ns/request,paired,base,6,3838.34839,within.csv
+GitHub routes,CPU ns/request,paired,change,6,3915.42053,within.csv
+GitHub routes,CPU ns/request,paired,change,7,3809.78394,within.csv
+GitHub routes,CPU ns/request,paired,base,7,3819.96155,within.csv
+GitHub routes,CPU ns/request,paired,base,8,3943.32886,within.csv
+GitHub routes,CPU ns/request,paired,change,8,3780.96008,within.csv
+GitHub routes,CPU ns/request,paired,change,9,3805.11475,within.csv
+GitHub routes,CPU ns/request,paired,base,9,3817.88635,within.csv
+GitHub routes,CPU ns/request,paired,base,10,3810.92834,within.csv
+GitHub routes,CPU ns/request,paired,change,10,3800.46082,within.csv
+GitHub routes,CPU ns/request,paired,change,11,3814.27002,within.csv
+GitHub routes,CPU ns/request,paired,base,11,3822.37244,within.csv
+GitHub routes,CPU ns/request,paired,base,12,4533.81348,within.csv
+GitHub routes,CPU ns/request,paired,change,12,4329.40674,within.csv
+GitHub routes,CPU ns/request,paired,change,13,4270.46204,within.csv
+GitHub routes,CPU ns/request,paired,base,13,4300.33875,within.csv
+GitHub routes,CPU ns/request,paired,base,14,6398.89526,within.csv
+GitHub routes,CPU ns/request,paired,change,14,6713.62305,within.csv
+GitHub routes,CPU ns/request,paired,base,15,4151.79443,within.csv
+GitHub routes,CPU ns/request,paired,change,15,4417.16003,within.csv
+GitHub routes,CPU ns/request,paired,change,16,4141.89148,within.csv
+GitHub routes,CPU ns/request,paired,base,16,4293.15186,within.csv
+GitHub routes,CPU ns/request,paired,base,17,4352.69165,within.csv
+GitHub routes,CPU ns/request,paired,change,17,4146.86584,within.csv
+GitHub routes,CPU ns/request,paired,change,18,3993.2251,within.csv
+GitHub routes,CPU ns/request,paired,base,18,4243.4082,within.csv
+GitHub routes,CPU ns/request,paired,change,19,4211.04431,within.csv
+GitHub routes,CPU ns/request,paired,base,19,3993.72864,within.csv
+GitHub routes,CPU ns/request,paired,base,20,4295.70007,within.csv
+GitHub routes,CPU ns/request,paired,change,20,3956.35986,within.csv
+GitHub routes,CPU ns/request,paired,change,21,3775.84839,within.csv
+GitHub routes,CPU ns/request,paired,base,21,3981.8573,within.csv
+GitHub routes,CPU ns/request,paired,base,22,3903.80859,within.csv
+GitHub routes,CPU ns/request,paired,change,22,3803.31421,within.csv
+GitHub routes,CPU ns/request,paired,base,23,4055.52673,within.csv
+GitHub routes,CPU ns/request,paired,change,23,3851.53198,within.csv
+GitHub routes,CPU ns/request,paired,change,24,3870.95642,within.csv
+GitHub routes,CPU ns/request,paired,base,24,3974.09058,within.csv
+GitHub routes,CPU ns/request,paired,base,25,3936.69128,within.csv
+GitHub routes,CPU ns/request,paired,change,25,3846.42029,within.csv
+GitHub routes,CPU ns/request,paired,change,26,3959.77783,within.csv
+GitHub routes,CPU ns/request,paired,base,26,4092.57507,within.csv
+GitHub routes,CPU ns/request,paired,change,27,3981.01807,within.csv
+GitHub routes,CPU ns/request,paired,base,27,3975.46387,within.csv
+GitHub routes,CPU ns/request,paired,base,28,3864.19678,within.csv
+GitHub routes,CPU ns/request,paired,change,28,3816.42151,within.csv
+GitHub routes,CPU ns/request,paired,base,29,4002.05994,within.csv
+GitHub routes,CPU ns/request,paired,change,29,4002.24304,within.csv
+GitHub routes,CPU ns/request,paired,change,30,4011.71875,within.csv
+GitHub routes,CPU ns/request,paired,base,30,4119.90356,within.csv
+GitHub routes,CPU ns/request,paired,base,31,4009.3689,within.csv
+GitHub routes,CPU ns/request,paired,change,31,4371.82617,within.csv
+GitHub routes,CPU ns/request,paired,change,32,3891.05225,within.csv
+GitHub routes,CPU ns/request,paired,base,32,3940.87219,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,1,3983.48999,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,1,3879.80652,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,2,3836.25793,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,2,3855.02625,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,3,3817.65747,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,3,3846.05408,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,4,3781.89087,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,4,3850.76904,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,5,5002.39563,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,5,4793.25867,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,6,3838.34839,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,6,3856.1554,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,7,3819.96155,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,7,3817.0929,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,8,3886.07788,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,8,3943.32886,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,9,3817.88635,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,9,3817.26074,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,10,3843.73474,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,10,3810.92834,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,11,3822.37244,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,11,3846.35925,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,12,3903.01514,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,12,4533.81348,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,13,4504.24194,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,13,4300.33875,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,14,6398.89526,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,14,4121.99402,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,15,4151.79443,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,15,5018.34106,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,16,4481.5979,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,16,4293.15186,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,17,4352.69165,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,17,4347.64099,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,18,4278.80859,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,18,4243.4082,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,19,3993.72864,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,19,4039.99329,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,20,4183.83789,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,20,4295.70007,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,21,3864.24255,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,21,3981.8573,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,22,3903.80859,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,22,3957.30591,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,23,4055.52673,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,23,3881.91223,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,24,3828.36914,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,24,3974.09058,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,25,4039.09302,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,25,3936.69128,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,26,4092.57507,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,26,3850.23499,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,27,3848.20557,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,27,3975.46387,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,28,3864.19678,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,28,3939.72778,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,29,4002.05994,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,29,3851.86768,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,30,3801.36108,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,30,4119.90356,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,31,4109.80225,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,31,4009.3689,within.csv
+GitHub routes · stock control,CPU ns/request,paired,base,32,3940.87219,within.csv
+GitHub routes · stock control,CPU ns/request,paired,change,32,3857.94067,within.csv
+Kubernetes routes,CPU ns/request,paired,base,1,4502.39563,within.csv
+Kubernetes routes,CPU ns/request,paired,change,1,3973.57178,within.csv
+Kubernetes routes,CPU ns/request,paired,change,2,3612.76245,within.csv
+Kubernetes routes,CPU ns/request,paired,base,2,3814.28528,within.csv
+Kubernetes routes,CPU ns/request,paired,base,3,3775.93994,within.csv
+Kubernetes routes,CPU ns/request,paired,change,3,3657.18079,within.csv
+Kubernetes routes,CPU ns/request,paired,change,4,3651.62659,within.csv
+Kubernetes routes,CPU ns/request,paired,base,4,3661.11755,within.csv
+Kubernetes routes,CPU ns/request,paired,change,5,3705.96313,within.csv
+Kubernetes routes,CPU ns/request,paired,base,5,3628.09753,within.csv
+Kubernetes routes,CPU ns/request,paired,base,6,3626.96838,within.csv
+Kubernetes routes,CPU ns/request,paired,change,6,3630.17273,within.csv
+Kubernetes routes,CPU ns/request,paired,change,7,3630.56946,within.csv
+Kubernetes routes,CPU ns/request,paired,base,7,3633.63647,within.csv
+Kubernetes routes,CPU ns/request,paired,base,8,3651.85547,within.csv
+Kubernetes routes,CPU ns/request,paired,change,8,3614.10522,within.csv
+Kubernetes routes,CPU ns/request,paired,change,9,3643.79883,within.csv
+Kubernetes routes,CPU ns/request,paired,base,9,3648.92578,within.csv
+Kubernetes routes,CPU ns/request,paired,base,10,3608.32214,within.csv
+Kubernetes routes,CPU ns/request,paired,change,10,3595.2301,within.csv
+Kubernetes routes,CPU ns/request,paired,change,11,3572.8302,within.csv
+Kubernetes routes,CPU ns/request,paired,base,11,3679.00085,within.csv
+Kubernetes routes,CPU ns/request,paired,base,12,3609.54285,within.csv
+Kubernetes routes,CPU ns/request,paired,change,12,3586.80725,within.csv
+Kubernetes routes,CPU ns/request,paired,change,13,3655.33447,within.csv
+Kubernetes routes,CPU ns/request,paired,base,13,3642.22717,within.csv
+Kubernetes routes,CPU ns/request,paired,base,14,3659.74426,within.csv
+Kubernetes routes,CPU ns/request,paired,change,14,3612.70142,within.csv
+Kubernetes routes,CPU ns/request,paired,base,15,4140.85388,within.csv
+Kubernetes routes,CPU ns/request,paired,change,15,4739.4104,within.csv
+Kubernetes routes,CPU ns/request,paired,change,16,4666.16821,within.csv
+Kubernetes routes,CPU ns/request,paired,base,16,3661.8042,within.csv
+Kubernetes routes,CPU ns/request,paired,base,17,3809.37195,within.csv
+Kubernetes routes,CPU ns/request,paired,change,17,3648.02551,within.csv
+Kubernetes routes,CPU ns/request,paired,change,18,3665.90881,within.csv
+Kubernetes routes,CPU ns/request,paired,base,18,3635.16235,within.csv
+Kubernetes routes,CPU ns/request,paired,change,19,3651.55029,within.csv
+Kubernetes routes,CPU ns/request,paired,base,19,3610.10742,within.csv
+Kubernetes routes,CPU ns/request,paired,base,20,3659.36279,within.csv
+Kubernetes routes,CPU ns/request,paired,change,20,3663.48267,within.csv
+Kubernetes routes,CPU ns/request,paired,change,21,3604.99573,within.csv
+Kubernetes routes,CPU ns/request,paired,base,21,3650.31433,within.csv
+Kubernetes routes,CPU ns/request,paired,base,22,3642.3645,within.csv
+Kubernetes routes,CPU ns/request,paired,change,22,3636.65771,within.csv
+Kubernetes routes,CPU ns/request,paired,base,23,3633.13293,within.csv
+Kubernetes routes,CPU ns/request,paired,change,23,3610.26001,within.csv
+Kubernetes routes,CPU ns/request,paired,change,24,3620.52917,within.csv
+Kubernetes routes,CPU ns/request,paired,base,24,3689.59045,within.csv
+Kubernetes routes,CPU ns/request,paired,base,25,3610.48889,within.csv
+Kubernetes routes,CPU ns/request,paired,change,25,3658.90503,within.csv
+Kubernetes routes,CPU ns/request,paired,change,26,3683.57849,within.csv
+Kubernetes routes,CPU ns/request,paired,base,26,3666.33606,within.csv
+Kubernetes routes,CPU ns/request,paired,change,27,3623.47412,within.csv
+Kubernetes routes,CPU ns/request,paired,base,27,3633.98743,within.csv
+Kubernetes routes,CPU ns/request,paired,base,28,3625.97656,within.csv
+Kubernetes routes,CPU ns/request,paired,change,28,3671.84448,within.csv
+Kubernetes routes,CPU ns/request,paired,base,29,3676.49841,within.csv
+Kubernetes routes,CPU ns/request,paired,change,29,3650.54321,within.csv
+Kubernetes routes,CPU ns/request,paired,change,30,3676.54419,within.csv
+Kubernetes routes,CPU ns/request,paired,base,30,3677.71912,within.csv
+Kubernetes routes,CPU ns/request,paired,base,31,3633.0719,within.csv
+Kubernetes routes,CPU ns/request,paired,change,31,3618.07251,within.csv
+Kubernetes routes,CPU ns/request,paired,change,32,3605.43823,within.csv
+Kubernetes routes,CPU ns/request,paired,base,32,3620.94116,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,1,4502.39563,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,1,3918.67065,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,2,3620.59021,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,2,3814.28528,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,3,3775.93994,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,3,3950.11902,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,4,3713.88245,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,4,3661.11755,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,5,3690.07874,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,5,3628.09753,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,6,3626.96838,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,6,3701.11084,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,7,3633.63647,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,7,3632.14111,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,8,3657.62329,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,8,3651.85547,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,9,3648.92578,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,9,3688.76648,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,10,3600.14343,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,10,3608.32214,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,11,3679.00085,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,11,3680.99976,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,12,3650.19226,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,12,3609.54285,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,13,3652.72522,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,13,3642.22717,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,14,3659.74426,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,14,3626.8158,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,15,4140.85388,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,15,4635.36072,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,16,3758.80432,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,16,3661.8042,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,17,3809.37195,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,17,3696.42639,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,18,3680.52673,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,18,3635.16235,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,19,3610.10742,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,19,3615.1886,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,20,3775.75684,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,20,3659.36279,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,21,3629.05884,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,21,3650.31433,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,22,3642.3645,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,22,3685.95886,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,23,3633.13293,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,23,3697.54028,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,24,3761.94763,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,24,3689.59045,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,25,3602.0813,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,25,3610.48889,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,26,3666.33606,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,26,3617.17224,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,27,3635.34546,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,27,3633.98743,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,28,3625.97656,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,28,3752.0752,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,29,3676.49841,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,29,3624.67957,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,30,3672.56165,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,30,3677.71912,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,31,3644.08875,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,31,3633.0719,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,base,32,3620.94116,within.csv
+Kubernetes routes · stock control,CPU ns/request,paired,change,32,3661.51428,within.csv

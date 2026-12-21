@@ -1,0 +1,30 @@
+TEXT github.com/go-chi/chi/v5.(*node).findRoute(SB) tree.go
+  tree.go:410		0x100287370		f9400b90		MOVD 16(R28), R16
+  tree.go:410		0x100287374		d10383f1		SUB $224, RSP, R17
+  tree.go:410		0x100287378		eb10023f		CMP R16, R17
+  tree.go:410		0x10028737c		54005089		BLS 644(PC)
+  tree.go:410		0x100287380		d10583f4		SUB $352, RSP, R20
+  tree.go:410		0x100287384		a93ffa9d		STP (R29, R30), -8(R20)
+  tree.go:410		0x100287388		9100029f		MOVD R20, RSP
+  tree.go:410		0x10028738c		d10023fd		SUB $8, RSP, R29
+  tree.go:414		0x100287390		f900bbe1		MOVD R1, 368(RSP)
+  tree.go:414		0x100287394		f900bfe2		MOVD R2, 376(RSP)
+  tree.go:414		0x100287398		f900c7e4		MOVD R4, 392(RSP)
+  tree.go:414		0x10028739c		f900c3e3		MOVD R3, 384(RSP)
+  tree.go:414		0x1002873a0		3980001b		MOVB (R0), R27
+  tree.go:414		0x1002873a4		9100c005		ADD $48, R0, R5
+  tree.go:414		0x1002873a8		aa1f03e6		MOVD ZR, R6
+  tree.go:414		0x1002873ac		14000003		JMP 3(PC)
+  tree.go:414		0x1002873b0		910060a5		ADD $24, R5, R5
+  tree.go:414		0x1002873b4		910004c6		ADD $1, R6, R6
+  tree.go:414		0x1002873b8		f10010df		CMP $4, R6
+  tree.go:414		0x1002873bc		54000eca		BGE 118(PC)
+  tree.go:414		0x1002873c0		a94020a7		LDP (R5), (R7, R8)
+  tree.go:416		0x1002873c4		b4ffff68		CBZ R8, -5(PC)
+  tree.go:424		0x1002873c8		b4000064		CBZ R4, 3(PC)
+  tree.go:425		0x1002873cc		39400069		MOVBU (R3), R9
+  tree.go:425		0x1002873d0		14000002		JMP 2(PC)
+  tree.go:428		0x1002873d4		aa1f03e9		MOVD ZR, R9
+  tree.go:414		0x1002873d8		f90047e6		MOVD R6, 136(RSP)
+  tree.go:414		0x1002873dc		f900abe5		MOVD R5, 336(RSP)
+  tree.go:429		0x1002873e0		d3401cca		UBFX $0, R6, $8, R10

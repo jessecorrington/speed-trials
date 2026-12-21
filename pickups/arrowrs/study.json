@@ -1,0 +1,63 @@
+{
+  "repo": "apache/arrow-rs",
+  "branch": "main",
+  "base": "45163a5a177c2bda191b10d8876abdd4628d0e87",
+  "tip": "84c8e82d859f9aeaf864a6bbde946d971b3f7c80",
+  "id": "arrowrs",
+  "steps": [
+    {
+      "patch": "bench.patch",
+      "tree": "e14a487357d5192652965bc97d70924d8c4b7b0a"
+    },
+    {
+      "patch": "change.patch",
+      "tree": "5844b92b7e6f7c895a35135eaf89144c3843fb90"
+    }
+  ],
+  "paths": [
+    "arrow-data/src/byte_view.rs",
+    "arrow/benches/array_data_validate.rs"
+  ],
+  "date": "2026-12-21",
+  "title": "Skip redundant UTF-8 decoding for inline ASCII views",
+  "label": "Arrow StringView validation",
+  "path": "coordinate",
+  "topic": "simd",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "search": "inline ASCII StringView validation",
+  "related": [
+    [
+      "Related issue #7014",
+      "https://github.com/apache/arrow-rs/issues/7014"
+    ],
+    [
+      "Agent and ownership rules",
+      "https://github.com/apache/arrow-rs/blob/main/AGENTS.md"
+    ],
+    [
+      "Fork CI",
+      "https://github.com/apache/arrow-rs/blob/main/CONTRIBUTING.md#pull-requests-from-forks"
+    ]
+  ],
+  "pitch": "Check the full 16-byte inline view for ASCII after verifying length and zero padding. The length field is at most 12 and padding is zero. Continue through the existing payload validation on non-ASCII input.",
+  "invariant": "Never skip the padding check. Preserve UTF-8 rejection, validation errors, BinaryView behavior, non-inline bounds and prefix checks. Verify that every caller of the shared helper can safely skip the ASCII callback.",
+  "primary": "Test fixed and random inline lengths, then compare full in-memory IPC reads on a disclosed mix of values.",
+  "guard": "Include truncated UTF-8, repeated short non-Latin names, a 12-to-13-byte boundary, external values and a BinaryView control.",
+  "cost": "The extra branch can cost time for short non-ASCII strings. The repeated 東京 case went in the wrong direction in the archived run.",
+  "machine": "rustc 1.100.1, release benchmarking on macOS arm64. All comparisons are from one host.",
+  "dataset": "Eight paired runs of Criterion means per validation case over 20,000 views, with deterministic random lengths and a mixed distribution. The reader series is 24 paired full-batch runs on 86,581 OurAirports records with 15 text columns. Construction was excluded. The reader corpus and harness are outside this kit.",
+  "verified": "The benchmark step and resulting implementation reproduce the recorded Git trees. Both changed files also matched on the later tested main commit. Historical library and documentation tests passed. They were not rerun during the packaging check.",
+  "next": "Check issue ownership, comments and related PRs under AGENTS.md before taking work. Issue #7014 concerns a different SIMD strategy. Do not claim or close it based on this example. Coordinate first. Keep the benchmark as the first commit. Follow the current fork Actions instructions and disclose AI assistance.",
+  "checks": [
+    "git submodule update --init",
+    "cargo test -p arrow-data validate_inline_utf8",
+    "cargo test -p arrow-data",
+    "cargo fmt --all -- --check"
+  ],
+  "extras": "Review the submodules before fetching. Read the workspace guide for the other checks. The author should benchmark the benchmark-only commit against the implementation commit before submitting. Pass the actual new benchmark commit SHA as baseline.ref where requested.",
+  "benchmark": "cargo bench -p arrow --bench array_data_validate -- validate_view",
+  "first": "Are short ASCII columns frequent enough in the intended reader to justify the added branch on non-ASCII input?",
+  "point": "The extra test can help one string distribution and hurt another.",
+  "hit": "Fixed ASCII",
+  "miss": "Repeated 東京"
+}

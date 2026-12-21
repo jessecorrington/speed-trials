@@ -1,0 +1,47 @@
+diff --git a/proto/bench_test.go b/proto/bench_test.go
+index 9e9a9c1b5d1cb4852dbd0b2e8b668336125adb02..bc46466de39a37703c401757af02cbf73ad237aa 100644
+--- a/proto/bench_test.go
++++ b/proto/bench_test.go
+@@ -10,6 +10,7 @@ import (
+ 	"reflect"
+ 	"testing"
+ 
++	testpb "google.golang.org/protobuf/internal/testprotos/test"
+ 	"google.golang.org/protobuf/proto"
+ )
+ 
+@@ -59,3 +60,34 @@ func BenchmarkDecode(b *testing.B) {
+ 		}
+ 	}
+ }
++
++func BenchmarkDecodePackedUint32(b *testing.B) {
++	for _, n := range []int{4, 128, 2048} {
++		values := make([]uint32, n)
++		for i := range values {
++			values[i] = uint32(i)
++		}
++		wire, err := proto.Marshal(&testpb.TestPackedTypes{PackedUint32: values})
++		if err != nil {
++			b.Fatal(err)
++		}
++		for _, reuse := range []bool{false, true} {
++			b.Run(fmt.Sprintf("n=%d/reuse=%t", n, reuse), func(b *testing.B) {
++				var dst testpb.TestPackedTypes
++				opts := proto.UnmarshalOptions{Merge: true}
++				b.ReportAllocs()
++				b.SetBytes(int64(len(wire)))
++				for b.Loop() {
++					if reuse {
++						dst.PackedUint32 = dst.PackedUint32[:0]
++					} else {
++						dst.PackedUint32 = nil
++					}
++					if err := opts.Unmarshal(wire, &dst); err != nil {
++						b.Fatal(err)
++					}
++				}
++			})
++		}
++	}
++}

@@ -1,0 +1,8 @@
+{
+  "release/base-counts.csv": "db558024c774ed49ceec977ebe6d89ed5a3e3c518debbc6ea6945eee1781ebeb",
+  "release/patched-counts.csv": "4d4776051cb1fb0e7d44b72eb093cae9bb9600032d1f60e8f798385f28b79623",
+  "redis.csv": "3d25edbac27cb175923a655593fb4ec767bccf239b8e772802f3f2b4de927de5",
+  "formatter.csv": "96c8c68ed0af0143428d1a49688397697f0219d379d0b2f0422dbd4df21c6e32",
+  "release/base-stack.txt": "abb843ccd81086078d2c6093efbcc039cfb91e42762df85c5d885a425a3aa0f5",
+  "release/patched-stack.txt": "27fd59c39981fae4733de17be9d6b051e5e9bb023218339be8707318d4ce9746"
+}

@@ -1,0 +1,35 @@
+TEXT github.com/go-chi/chi/v5.(*node).findRoute(SB) tree.go
+  tree.go:410		0x6dd320		4c8da42438ffffff	LEAQ 0xffffff38(SP), R12
+  tree.go:410		0x6dd328		4d3b6610		CMPQ R12, 0x10(R14)
+  tree.go:410		0x6dd32c		0f86540d0000		JBE 0x6de086
+  tree.go:410		0x6dd332		55			PUSHQ BP
+  tree.go:410		0x6dd333		4889e5			MOVQ SP, BP
+  tree.go:410		0x6dd336		4881ec40010000		SUBQ $0x140, SP
+  tree.go:414		0x6dd33d		48899c2458010000	MOVQ BX, 0x158(SP)
+  tree.go:414		0x6dd345		48898c2460010000	MOVQ CX, 0x160(SP)
+  tree.go:414		0x6dd34d		4889bc2468010000	MOVQ DI, 0x168(SP)
+  tree.go:414		0x6dd355		4889b42470010000	MOVQ SI, 0x170(SP)
+  tree.go:414		0x6dd35d		8400			TESTB AL, 0(AX)
+  tree.go:414		0x6dd35f		488d5030		LEAQ 0x30(AX), DX
+  tree.go:414		0x6dd363		4531c0			XORL R8, R8
+  tree.go:414		0x6dd366		eb07			JMP 0x6dd36f
+  tree.go:414		0x6dd368		4883c218		ADDQ $0x18, DX
+  tree.go:414		0x6dd36c		49ffc0			INCQ R8
+  tree.go:414		0x6dd36f		4983f804		CMPQ R8, $0x4
+  tree.go:414		0x6dd373		0f8d5c020000		JGE 0x6dd5d5
+  tree.go:414		0x6dd379		4c8b4a08		MOVQ 0x8(DX), R9
+  tree.go:414		0x6dd37d		0f1f00			NOPL 0(AX)
+  tree.go:416		0x6dd380		4d85c9			TESTQ R9, R9
+  tree.go:416		0x6dd383		74e3			JE 0x6dd368
+  tree.go:424		0x6dd385		4885f6			TESTQ SI, SI
+  tree.go:424		0x6dd388		7406			JE 0x6dd390
+  tree.go:425		0x6dd38a		440fb617		MOVZX 0(DI), R10
+  tree.go:425		0x6dd38e		eb03			JMP 0x6dd393
+  tree.go:425		0x6dd390		4531d2			XORL R10, R10
+  tree.go:414		0x6dd393		4c89442470		MOVQ R8, 0x70(SP)
+  tree.go:414		0x6dd398		4889942438010000	MOVQ DX, 0x138(SP)
+  tree.go:414		0x6dd3a0		4c8b1a			MOVQ 0(DX), R11
+  tree.go:429		0x6dd3a3		4584c0			TESTL R8, R8
+  tree.go:429		0x6dd3a6		750f			JNE 0x6dd3b7
+  tree.go:855		0x6dd3a8		4d8d61ff		LEAQ -0x1(R9), R12
+  tree.go:856		0x6dd3ac		4531ed			XORL R13, R13
