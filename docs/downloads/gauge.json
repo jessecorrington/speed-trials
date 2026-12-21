@@ -1,0 +1,79 @@
+{
+  "puzzle": {
+    "id": "gauge",
+    "short": "The quiet writer",
+    "project": "Prometheus",
+    "language": "Go",
+    "topic": "atomics",
+    "title": "The quiet writer",
+    "metric": "Time per add · 8 busy writers",
+    "unit": "ns",
+    "scale": 1,
+    "setup": "Eight workers add 0.5 to a shared gauge. A new version yields whenever another writer wins the race. With all eight running flat out, throughput jumps.",
+    "question": "What happens to the quiet writer?",
+    "prompt": "One worker now writes every 10 µs. Its p99 delay was 3.16 ms, measured from scheduled arrival to completion. Predict its new p99.",
+    "answers": [
+      "Under 1 ms",
+      "1 to 10 ms",
+      "Over 10 ms"
+    ],
+    "correct": 2,
+    "reveal": "It waits almost 60 ms.",
+    "second": "Scheduled delay · p99",
+    "unit2": "ms",
+    "scale2": 1000000,
+    "why": "The busy workers benefit from fewer retries. The paced writer can fall behind, and the delay includes that backlog. Time per add in the first test is the inverse of total throughput.",
+    "lesson": "Test a quiet participant next to the busiest one. A fast total can hide long waits for individual writers.",
+    "limit": "The second experiment has seven busy writers and one paced writer. Background work varies. This compares an experimental cell with the stock gauge for one operation, without implementing the full API.",
+    "pin": "5f7da297f39afa63ccc3fff54652cfc82ae1daa9",
+    "repo": "prometheus/client_golang",
+    "source": "https://github.com/prometheus/client_golang/blob/5f7da297f39afa63ccc3fff54652cfc82ae1daa9/prometheus/gauge.go#L127-L136",
+    "prior": "https://github.com/prometheus/client_golang/issues/1760"
+  },
+  "method": [
+    "Synthetic contention · primitive",
+    "Go 1.27.5. The fixed-work test uses eight busy workers, each adding exactly 0.5. The lag test offers 4,096 jittered updates at 10 µs intervals against seven busy writers. Delay starts at scheduled arrival. Both use eight reversed-order blocks. A second stock run moved p99 substantially."
+  ],
+  "comparisons": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "fair",
+        "case": "plainadd",
+        "n": 0,
+        "workers": 8,
+        "method": "yield",
+        "metric": "wall_ns_op"
+      },
+      "before": 198.330957413,
+      "after": 13.2382698059,
+      "saved": 92.9533961631,
+      "low": 86.050159411,
+      "high": 94.4793708488
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "fair",
+        "case": "contender",
+        "n": 10000,
+        "workers": 8,
+        "method": "yield",
+        "metric": "offered_p99"
+      },
+      "before": 3161165.5,
+      "after": 59352580.0,
+      "saved": -1328.38091606,
+      "low": -3661.29288143,
+      "high": -720.909276983
+    }
+  ],
+  "host": "Apple M4 Pro / macOS arm64",
+  "scope": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence. Archived summary. Times in nanoseconds in the raw before and after fields. Positive saved values mean less cost."
+}

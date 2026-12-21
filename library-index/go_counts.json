@@ -1,0 +1,51 @@
+{
+  "golang": {
+    "path": "net/url",
+    "modules": 274526,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/net/url?imported-by-counts=true",
+    "response_sha256": "cdad0db963ca2ce1286e59706020aeb4d518f375620387f6950676306c4eb481"
+  },
+  "grpcgo": {
+    "path": "google.golang.org/grpc",
+    "modules": 87092,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/google.golang.org/grpc?imported-by-counts=true",
+    "response_sha256": "6686e52b2aa3a5f5b2d1c742d63f8fa134537c712a507e7b8709f8f11498666f"
+  },
+  "prometheus": {
+    "path": "github.com/prometheus/client_golang/prometheus",
+    "modules": 38448,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/github.com/prometheus/client_golang/prometheus?imported-by-counts=true",
+    "response_sha256": "d84f700bb72dab42999c0a47d9db39385c53cf2c77eaa6b9835554c5e4ca7807"
+  },
+  "protobufgo": {
+    "path": "google.golang.org/protobuf/proto",
+    "modules": 23079,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/google.golang.org/protobuf/proto?imported-by-counts=true",
+    "response_sha256": "4098d8497071f010be2aadd819426369bd4e311f847c05c42a66c530ae4e8a66"
+  },
+  "chi": {
+    "path": "github.com/go-chi/chi/v5",
+    "modules": 17260,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/github.com/go-chi/chi/v5?imported-by-counts=true",
+    "response_sha256": "cb499abae5fc93a0459a185a7a8d7625f1177699d2f61c46c92e2fc99532b6d7"
+  },
+  "pgx": {
+    "path": "github.com/jackc/pgx/v5",
+    "modules": 12108,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/github.com/jackc/pgx/v5?imported-by-counts=true",
+    "response_sha256": "b63fb7dbb2564f7f995e1dc97ced27a4a7c9fc5060cb955acd9d668faf9e5c6d"
+  },
+  "dns": {
+    "path": "github.com/miekg/dns",
+    "modules": 8877,
+    "date": "2026-12-21",
+    "url": "https://pkg.go.dev/v1/package/github.com/miekg/dns?imported-by-counts=true",
+    "response_sha256": "0f8e241004d01bd9d5f1b5414270f9648e092aab2c19a9c779f3578530fd22f9"
+  }
+}

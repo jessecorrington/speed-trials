@@ -1,0 +1,67 @@
+{
+  "id": "url-encode",
+  "date": "2026-12-20",
+  "project": "Go · net/url",
+  "version": "go1.27.5",
+  "topic": "allocation",
+  "tag": "Allocation",
+  "title": "Fewer allocations in Go, no clear HTTP speedup",
+  "summary": "For twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster.",
+  "status": "Trade-off",
+  "stat": "7 → 2",
+  "unit": "allocations per encode",
+  "source": "https://github.com/golang/go/blob/go1.27.5/src/net/url/url.go#L1015",
+  "approach": "While collecting the keys for sorting, sum the lengths of each raw key and value plus the two separators. Subtract the first ampersand. Reserve that much space once if the estimate is positive and at most 1 MiB. Keep sorting and escaping unchanged.",
+  "sections": [
+    [
+      "The clue",
+      "The encoder already walks the input map to collect keys. It writes the sorted result into a string builder that starts empty. For a simple ASCII query, the raw lengths tell us exactly how much room the output needs."
+    ],
+    [
+      "Where the time went",
+      "The twelve-key example allocated about 696 bytes per encode before the change and 368 bytes after it. The caller parsed an existing URL, changed its page parameter, encoded the query and rendered a string. Its allocations dropped from 27 to 22. No network requests were made."
+    ],
+    [
+      "Why we stopped at a local result",
+      "We set a 3% target for the loopback test before running it. Neither schedule reached it. A small change could be hidden by noise, and larger changes at other loads remain possible. The encoder improvement alone gives us no reason to predict a service-level saving."
+    ],
+    [
+      "What could reverse it",
+      "Escaping can expand the output. Our escaped workload saved three allocations but almost no time. A single key and a one-character value still took one allocation either way, and the estimate cost about 2.6% in both runs. An all-empty map of twelve keys gave no clear gain."
+    ],
+    [
+      "How to use this result",
+      "Profile the query shapes your service actually emits. The next useful test is a mixed distribution with short keys, repeated values and escaped characters. Compare a threshold for skipping small cases. Check allocator size classes, output lifetime and the extra pass over value lengths."
+    ],
+    [
+      "Provenance",
+      "Manual inspection suggested the hypothesis. The syntax scanner also identified the encoding loop and a build-only table generator. We timed only the encoder. This is an independently prepared experiment. Upstream review, adoption and priority are unclaimed."
+    ]
+  ],
+  "scope": "One Apple M4 Pro, macOS arm64. A second schedule on the same machine tests repeatability. There was no production trial or independent replication.",
+  "checks": "The original and overlaid net/url suites passed. Both binaries produced matching output digests over 4,101 differential cases per seed, including empty lists, invalid UTF-8, repeated keys and a large value. Timed fixtures were checked separately. Tests cover a sample of inputs.",
+  "runs": [
+    "encode_751028.json",
+    "encode_620109.json"
+  ],
+  "resources": [
+    "allocations_751028.json",
+    "allocations_620109.json"
+  ],
+  "extra": [
+    "leads.json"
+  ],
+  "files": [
+    "case.json",
+    "replay.py",
+    "workload.go",
+    "README.md"
+  ],
+  "replay": "python3 replay.py --out fresh --seed 751028",
+  "requires": "Python 3.10+ and an installed Go 1.27.5 toolchain on macOS or Linux. Inspect the scripts before running them.",
+  "visibility": "preview",
+  "corpus_runs": [
+    "http_719114.json",
+    "http_3901163.json"
+  ]
+}

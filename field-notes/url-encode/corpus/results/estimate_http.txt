@@ -1,0 +1,40 @@
+File: estimate
+Type: cpu
+Time: 2026-12-20 15:56:09 PST
+Duration: 4.20s, Total samples = 3070ms (73.03%)
+Showing nodes accounting for 2970ms, 96.74% of 3070ms total
+Dropped 56 nodes (cum <= 15.35ms)
+Showing top 32 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     2340ms 76.22%  internal/poll.ignoringEINTRIO (inline)
+    2340ms 76.22% 76.22%     2340ms 76.22%  syscall.rawsyscalln
+         0     0% 76.22%     2340ms 76.22%  syscall.syscall
+         0     0% 76.22%     2340ms 76.22%  syscall.syscalln
+         0     0% 76.22%     1310ms 42.67%  bufio.(*Writer).Flush
+         0     0% 76.22%     1310ms 42.67%  internal/poll.(*FD).Write
+         0     0% 76.22%     1310ms 42.67%  net.(*conn).Write
+         0     0% 76.22%     1310ms 42.67%  net.(*netFD).Write
+         0     0% 76.22%     1310ms 42.67%  syscall.Write (inline)
+         0     0% 76.22%     1310ms 42.67%  syscall.write
+         0     0% 76.22%     1150ms 37.46%  net/http.(*conn).serve
+         0     0% 76.22%     1030ms 33.55%  bufio.(*Reader).Peek
+         0     0% 76.22%     1030ms 33.55%  bufio.(*Reader).fill
+         0     0% 76.22%     1030ms 33.55%  internal/poll.(*FD).Read
+         0     0% 76.22%     1030ms 33.55%  net.(*conn).Read
+         0     0% 76.22%     1030ms 33.55%  net.(*netFD).Read
+         0     0% 76.22%     1030ms 33.55%  syscall.Read (inline)
+         0     0% 76.22%     1030ms 33.55%  syscall.read
+         0     0% 76.22%      720ms 23.45%  net/http.(*response).finishRequest
+         0     0% 76.22%      710ms 23.13%  net/http.checkConnErrorWriter.Write
+         0     0% 76.22%      650ms 21.17%  net/http.(*persistConn).Read
+         0     0% 76.22%      650ms 21.17%  net/http.(*persistConn).readLoop
+     630ms 20.52% 96.74%      630ms 20.52%  runtime.kevent
+         0     0% 96.74%      630ms 20.52%  runtime.netpoll
+         0     0% 96.74%      600ms 19.54%  net/http.(*persistConn).writeLoop
+         0     0% 96.74%      600ms 19.54%  net/http.persistConnWriter.Write
+         0     0% 96.74%      570ms 18.57%  runtime.findRunnable
+         0     0% 96.74%      570ms 18.57%  runtime.mcall
+         0     0% 96.74%      570ms 18.57%  runtime.park_m
+         0     0% 96.74%      570ms 18.57%  runtime.schedule
+         0     0% 96.74%      380ms 12.38%  net/http.(*connReader).Read
+         0     0% 96.74%      100ms  3.26%  runtime.systemstack

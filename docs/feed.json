@@ -1,0 +1,97 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Speed Trials · Performance notes",
+  "items": [
+    {
+      "id": "speed-trials/url-encode",
+      "title": "Fewer allocations in Go, no clear HTTP speedup",
+      "summary": "Exploratory · idle state unverified. For twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nFor twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster.\n\nOne Apple M4 Pro, macOS arm64. A second schedule on the same machine tests repeatability. There was no production trial or independent replication.\n\nWhile collecting the keys for sorting, sum the lengths of each raw key and value plus the two separators. Subtract the first ampersand. Reserve that much space once if the estimate is positive and at most 1 MiB. Keep sorting and escaping unchanged.\n\nThe encoder already walks the input map to collect keys. It writes the sorted result into a string builder that starts empty. For a simple ASCII query, the raw lengths tell us exactly how much room the output needs.\n\nThe twelve-key example allocated about 696 bytes per encode before the change and 368 bytes after it. The caller parsed an existing URL, changed its page parameter, encoded the query and rendered a string. Its allocations dropped from 27 to 22. No network requests were made.\n\nWe set a 3% target for the loopback test before running it. Neither schedule reached it. A small change could be hidden by noise, and larger changes at other loads remain possible. The encoder improvement alone gives us no reason to predict a service-level saving.\n\nEscaping can expand the output. Our escaped workload saved three allocations but almost no time. A single key and a one-character value still took one allocation either way, and the estimate cost about 2.6% in both runs. An all-empty map of twelve keys gave no clear gain.\n\nProfile the query shapes your service actually emits. The next useful test is a mixed distribution with short keys, repeated values and escaped characters. Compare a threshold for skipping small cases. Check allocator size classes, output lifetime and the extra pass over value lengths.\n\nManual inspection suggested the hypothesis. The syntax scanner also identified the encoding loop and a build-only table generator. We timed only the encoder. This is an independently prepared experiment. Upstream review, adoption and priority are unclaimed.",
+      "tags": [
+        "Go · net/url",
+        "Allocation",
+        "Trade-off"
+      ],
+      "_study_date": "2026-12-20",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/gauge",
+      "title": "A faster gauge made a quiet writer wait",
+      "summary": "Exploratory · idle state unverified. The total throughput improved by about 15×. One paced writer’s p99 delay rose from 3.16 to 59.4 ms.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nThe total throughput improved by about 15×. One paced writer’s p99 delay rose from 3.16 to 59.4 ms.\n\nSynthetic contention · primitive · One Apple M4 Pro, macOS arm64 · No production traffic. Go 1.27.5. The fixed-work test uses eight busy workers, each adding exactly 0.5. The lag test offers 4,096 jittered updates at 10 µs intervals against seven busy writers. Delay starts at scheduled arrival. Both use eight reversed-order blocks. A second stock run moved p99 substantially.\n\nEight workers add 0.5 to a shared gauge. A new version yields whenever another writer wins the race. With all eight running flat out, throughput jumps.\n\nThe busy workers benefit from fewer retries. The paced writer can fall behind, and the delay includes that backlog. Time per add in the first test is the inverse of total throughput.\n\nThe second experiment has seven busy writers and one paced writer. Background work varies. This compares an experimental cell with the stock gauge for one operation, without implementing the full API.",
+      "tags": [
+        "Prometheus",
+        "Concurrency",
+        "Trade-off"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/command",
+      "title": "The small SET command that needed one allocation",
+      "summary": "Exploratory · idle state unverified. Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nInline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy.\n\nSynthetic commands · local client · One Apple M4 Pro, macOS arm64 · No production traffic. Apple Clang -O3. The SET fixture uses an 11-byte key and a 16-byte value. Redis 8.12.2 ran on the same machine over a Unix socket. Twelve alternating pairs per comparison. CPU is measured on the client. Allocator calls were counted separately, including reallocations.\n\nA Redis client keeps temporary argument descriptions on the stack. A small SET command now takes one allocation instead of eleven requests. Formatting alone gets cheaper.\n\nPipelining spreads other costs over many commands, so formatting still matters. The measured paired saving was 46.9%. Existing calls with ready-made argument arrays showed little change.\n\nOne local Redis 8.12.2 server, 12 paired observations. The single-command result was noisy. These timings cover client CPU only. The exercise in Code is independently written.",
+      "tags": [
+        "hiredis",
+        "Allocation",
+        "Promising"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/zones",
+      "title": "Build the DNS table once per class",
+      "summary": "Exploratory · idle state unverified. The 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nThe 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path.\n\nConstructed config · caller · One Apple M4 Pro, macOS arm64 · No production traffic. Go 1.27.5. Generated in-memory configurations with one whoami handler per zone. Eight reversed-order blocks. File reads, listener startup, serving traffic and logging fall outside the measured path.\n\nEach route registration copies the current table to protect readers. A revised server constructor publishes a batch per class when there is more than one zone.\n\nRepeated copies grow roughly quadratically. As zone count falls, parsing and setup take a larger share. The revised caller skips batching a single zone, where we saw no clear change.\n\nIn-memory server construction excludes file I/O, listener startup, packet handling and reloads. An earlier upstream issue already identifies the problem. This experiment explores an implementation and its boundary.",
+      "tags": [
+        "DNS",
+        "Algorithms",
+        "Promising"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/decode",
+      "title": "When a few wide integers undo an ARM64 speedup",
+      "summary": "Exploratory · idle state unverified. A short-integer decoder saved 67.5% on one token array and lost 6.3% on an input with scattered five-byte values.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nA short-integer decoder saved 67.5% on one token array and lost 6.3% on an input with scattered five-byte values.\n\nToken corpus · decoder · One Apple M4 Pro, macOS arm64 · No production traffic. Go 1.27.5 on ARM64. The 2,048-ID excerpt contains 343 one-byte, 1,484 two-byte and 221 three-byte values. The second input adds up to 32 wide values at random positions. Ten reversed-order blocks. Both reuse output storage. No live RPCs in these two measurements.\n\nA hand-written ARM64 routine decodes a prefix of short integers. Remaining values take a scalar fallback. Most token IDs in this test take two bytes.\n\nAn early wide integer shortens the prefix. Setup and fallback costs can outweigh the remaining gain. Moving one wide value to the end preserved most of the improvement.\n\nGenerated message, reused output, one token corpus on an M4 Pro. The comparison begins with a portable patch on top of the pinned upstream commit. This says little about other instruction sets.",
+      "tags": [
+        "Protobuf",
+        "Assembly",
+        "Trade-off"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/lookup",
+      "title": "The counter lookup the HTTP client barely noticed",
+      "summary": "Exploratory · idle state unverified. Resolving a counter once saved 90.8% in isolation. Across a local socket, the evidence was consistent with no improvement.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nResolving a counter once saved 90.8% in isolation. Across a local socket, the evidence was consistent with no improvement.\n\nSynthetic requests · local service · One Apple M4 Pro, macOS arm64 · No production traffic. Go 1.27.5. The first test updates 64 label handles with eight workers. The second serves a fixed small JSON response across 16 routes using eight clients over Unix sockets. Eight and ten reversed-order blocks respectively. The two rates have different units of work.\n\nEach request updates a labeled counter. Looking up the counter once when a route is registered removes a shared lock from the hot path.\n\nThe update was a tiny part of the full request. Paired savings ranged from −8.3% to +1.3% in this sample. Even omitting the metric barely moved the result.\n\nThe isolated test has 64 labels. The service has 16 routes, a separate client process and local Unix sockets. Bound handles require stable lifetimes across resets and deletion.",
+      "tags": [
+        "Prometheus",
+        "Caching",
+        "No clear gain"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    },
+    {
+      "id": "speed-trials/logger",
+      "title": "The delay hiding inside a batch of eight",
+      "summary": "Exploratory · idle state unverified. Sparse logging used less CPU. The p99 delay to the consumer went from 11.5 microseconds to 5.32 milliseconds.",
+      "content_text": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.\n\nSparse logging used less CPU. The p99 delay to the consumer went from 11.5 microseconds to 5.32 milliseconds.\n\nSynthetic stream · queue · One Apple M4 Pro, macOS arm64 · No production traffic. Apple Clang 21, C++20, -O3. One producer requests 500 µs sleep before each 64-byte message. One consumer, 64 queue slots. Eight reversed-order blocks. The second measurement is time to receipt. It excludes a durable logging sink.\n\nA producer sends a log message roughly every 0.75 ms. Grouping eight messages per queue operation cuts the CPU cost. There is no deadline to flush a partial group.\n\nThe first message can wait for seven more arrivals. At roughly 0.75 ms between messages, that alone can cost about 5.25 ms. The measured p99 reached 5.32 ms.\n\nA single producer and consumer transfer 64-byte messages. Partial groups affect visible capacity and delivery. This is a queue experiment, separate from a full logging service.",
+      "tags": [
+        "spdlog",
+        "Queues",
+        "Trade-off"
+      ],
+      "_study_date": "2026-12-17",
+      "_timing_status": "exploratory_unverified_host"
+    }
+  ]
+}

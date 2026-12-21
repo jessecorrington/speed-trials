@@ -1,0 +1,40 @@
+File: stock
+Type: cpu
+Time: 2026-12-20 15:56:05 PST
+Duration: 4.20s, Total samples = 2970ms (70.64%)
+Showing nodes accounting for 2900ms, 97.64% of 2970ms total
+Dropped 18 nodes (cum <= 14.85ms)
+Showing top 32 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     2320ms 78.11%  internal/poll.ignoringEINTRIO (inline)
+    2320ms 78.11% 78.11%     2320ms 78.11%  syscall.rawsyscalln
+         0     0% 78.11%     2320ms 78.11%  syscall.syscall
+         0     0% 78.11%     2320ms 78.11%  syscall.syscalln
+         0     0% 78.11%     1410ms 47.47%  bufio.(*Writer).Flush
+         0     0% 78.11%     1390ms 46.80%  internal/poll.(*FD).Write
+         0     0% 78.11%     1390ms 46.80%  net.(*conn).Write
+         0     0% 78.11%     1390ms 46.80%  net.(*netFD).Write
+         0     0% 78.11%     1390ms 46.80%  syscall.Write (inline)
+         0     0% 78.11%     1390ms 46.80%  syscall.write
+         0     0% 78.11%     1270ms 42.76%  net/http.(*conn).serve
+         0     0% 78.11%      930ms 31.31%  bufio.(*Reader).Peek
+         0     0% 78.11%      930ms 31.31%  bufio.(*Reader).fill
+         0     0% 78.11%      930ms 31.31%  internal/poll.(*FD).Read
+         0     0% 78.11%      930ms 31.31%  net.(*conn).Read
+         0     0% 78.11%      930ms 31.31%  net.(*netFD).Read
+         0     0% 78.11%      930ms 31.31%  syscall.Read (inline)
+         0     0% 78.11%      930ms 31.31%  syscall.read
+         0     0% 78.11%      900ms 30.30%  net/http.(*response).finishRequest
+         0     0% 78.11%      880ms 29.63%  net/http.checkConnErrorWriter.Write
+     580ms 19.53% 97.64%      580ms 19.53%  runtime.kevent
+         0     0% 97.64%      580ms 19.53%  runtime.netpoll
+         0     0% 97.64%      570ms 19.19%  net/http.(*persistConn).Read
+         0     0% 97.64%      570ms 19.19%  net/http.(*persistConn).readLoop
+         0     0% 97.64%      520ms 17.51%  runtime.findRunnable
+         0     0% 97.64%      520ms 17.51%  runtime.mcall
+         0     0% 97.64%      520ms 17.51%  runtime.park_m
+         0     0% 97.64%      520ms 17.51%  runtime.schedule
+         0     0% 97.64%      510ms 17.17%  net/http.(*persistConn).writeLoop
+         0     0% 97.64%      510ms 17.17%  net/http.persistConnWriter.Write
+         0     0% 97.64%      360ms 12.12%  net/http.(*connReader).Read
+         0     0% 97.64%       90ms  3.03%  runtime.systemstack

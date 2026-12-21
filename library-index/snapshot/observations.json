@@ -1,0 +1,529 @@
+{
+  "format": "speed-trials/debian-observations-1",
+  "date": "2026-12-19",
+  "retrieved": "2026-12-21",
+  "submissions": 173101,
+  "survey_version": "1.78",
+  "debian": "13.8",
+  "scope": "trixie main amd64",
+  "binary_records": 68829,
+  "release_date": "2026-11-21",
+  "sha256": {
+    "Release": "4a04448a82727a76452dbe2473b50f3d1f9ec5421fe7f3457b2b03b8673b1e8d",
+    "Packages.xz": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+    "stable.html": "0f81f70f5554f966bc1437b8b87a7fd9f6dcfa93bdccbcc98ea2bf5c2b5c077e",
+    "stable.gz": "0ebe18af081a1f6d841ad497989ce3194ebb45d126edb66cfe418b4fbdea32dd"
+  },
+  "witness_sha256": "670a2014e2a8edf51296000096a510207c161fe3f7190259c64dde1020805f89",
+  "observations": {
+    "ajv": {
+      "kind": "runtime",
+      "package": "node-ajv",
+      "source": "node-ajv",
+      "version": "8.12.0~ds+~2.1.1-5",
+      "aliases": [
+        "node-ajv-formats"
+      ],
+      "reports": 12961,
+      "consumers": 5
+    },
+    "apr": {
+      "kind": "runtime",
+      "package": "libapr1t64",
+      "source": "apr",
+      "version": "1.7.5-1",
+      "aliases": [
+        "libapr1"
+      ],
+      "reports": 73689,
+      "consumers": 33
+    },
+    "brotli": {
+      "kind": "runtime",
+      "package": "libbrotli1",
+      "source": "brotli",
+      "version": "1.1.0-2+deb13u1",
+      "aliases": [],
+      "reports": 172806,
+      "consumers": 33
+    },
+    "cares": {
+      "kind": "runtime",
+      "package": "libcares2",
+      "source": "c-ares",
+      "version": "1.34.9-1~deb13u1",
+      "aliases": [],
+      "reports": 40502,
+      "consumers": 26
+    },
+    "chi": {
+      "kind": "build",
+      "package": "golang-github-go-chi-chi",
+      "source": "golang-github-go-chi-chi",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 9
+    },
+    "curl": {
+      "kind": "runtime",
+      "package": "libcurl4t64",
+      "source": "curl",
+      "version": "8.14.1-2+deb13u7",
+      "aliases": [
+        "libcurl4"
+      ],
+      "reports": 163014,
+      "consumers": 197
+    },
+    "dns": {
+      "kind": "build",
+      "package": "golang-github-miekg-dns",
+      "source": "golang-github-miekg-dns",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 19
+    },
+    "expat": {
+      "kind": "runtime",
+      "package": "libexpat1",
+      "source": "expat",
+      "version": "2.9.0-1~deb13u1",
+      "aliases": [],
+      "reports": 172824,
+      "consumers": 155
+    },
+    "ffmpeg": {
+      "kind": "runtime",
+      "package": "libavcodec61",
+      "source": "ffmpeg",
+      "version": "7:7.1.5-0+deb13u1",
+      "aliases": [],
+      "reports": 103708,
+      "consumers": 111
+    },
+    "fmt": {
+      "kind": "runtime",
+      "package": "libfmt10",
+      "source": "fmtlib",
+      "version": "10.1.1+ds1-4",
+      "aliases": [],
+      "reports": 52814,
+      "consumers": 60
+    },
+    "glibc": {
+      "kind": "runtime",
+      "package": "libc6",
+      "source": "glibc",
+      "version": "2.41-12+deb13u5",
+      "aliases": [],
+      "reports": 173076,
+      "consumers": 14126
+    },
+    "grpcgo": {
+      "kind": "build",
+      "package": "golang-google-grpc",
+      "source": "golang-google-grpc",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 48
+    },
+    "hiredis": {
+      "kind": "runtime",
+      "package": "libhiredis1.1.0",
+      "source": "hiredis",
+      "version": "1.2.0-6+b3",
+      "aliases": [],
+      "reports": 9867,
+      "consumers": 25
+    },
+    "icu": {
+      "kind": "runtime",
+      "package": "libicu76",
+      "source": "icu",
+      "version": "76.1-4",
+      "aliases": [],
+      "reports": 134875,
+      "consumers": 145
+    },
+    "jackson": {
+      "kind": "runtime",
+      "package": "libjackson2-core-java",
+      "source": "jackson-core",
+      "version": "2.14.1-2~deb13u1",
+      "aliases": [],
+      "reports": 4659,
+      "consumers": 25
+    },
+    "jemalloc": {
+      "kind": "runtime",
+      "package": "libjemalloc2",
+      "source": "jemalloc",
+      "version": "5.3.0-3",
+      "aliases": [],
+      "reports": 166543,
+      "consumers": 17
+    },
+    "jpeg": {
+      "kind": "runtime",
+      "package": "libjpeg62-turbo",
+      "source": "libjpeg-turbo",
+      "version": "1:2.1.5-4",
+      "aliases": [
+        "libjpeg62"
+      ],
+      "reports": 134730,
+      "consumers": 324
+    },
+    "jsonc": {
+      "kind": "runtime",
+      "package": "libjson-c5",
+      "source": "json-c",
+      "version": "0.18+ds-1",
+      "aliases": [],
+      "reports": 169314,
+      "consumers": 78
+    },
+    "libdeflate": {
+      "kind": "runtime",
+      "package": "libdeflate0",
+      "source": "libdeflate",
+      "version": "1.23-2",
+      "aliases": [],
+      "reports": 133114,
+      "consumers": 10
+    },
+    "libevent": {
+      "kind": "runtime",
+      "package": "libevent-core-2.1-7t64",
+      "source": "libevent",
+      "version": "2.1.13-stable-1~deb13u1",
+      "aliases": [
+        "libevent-core-2.1-7"
+      ],
+      "reports": 58093,
+      "consumers": 14
+    },
+    "libpng": {
+      "kind": "runtime",
+      "package": "libpng16-16t64",
+      "source": "libpng1.6",
+      "version": "1.6.48-1+deb13u6",
+      "aliases": [
+        "libpng16-16"
+      ],
+      "reports": 172151,
+      "consumers": 449
+    },
+    "libpq": {
+      "kind": "runtime",
+      "package": "libpq5",
+      "source": "postgresql-17",
+      "version": "17.12-0+deb13u1",
+      "aliases": [],
+      "reports": 59102,
+      "consumers": 124
+    },
+    "libuv": {
+      "kind": "runtime",
+      "package": "libuv1t64",
+      "source": "libuv1",
+      "version": "1.50.0-2",
+      "aliases": [
+        "libuv1"
+      ],
+      "reports": 166950,
+      "consumers": 27
+    },
+    "libxml2": {
+      "kind": "runtime",
+      "package": "libxml2",
+      "source": "libxml2",
+      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "aliases": [],
+      "reports": 172247,
+      "consumers": 477
+    },
+    "lmdb": {
+      "kind": "runtime",
+      "package": "liblmdb0",
+      "source": "lmdb",
+      "version": "0.9.31-1+b2",
+      "aliases": [],
+      "reports": 167706,
+      "consumers": 24
+    },
+    "lodash": {
+      "kind": "runtime",
+      "package": "node-lodash",
+      "source": "node-lodash",
+      "version": "4.17.21+dfsg+~cs8.31.198.20210220-9+deb13u1",
+      "aliases": [
+        "node-lodash-es"
+      ],
+      "reports": 13118,
+      "consumers": 36
+    },
+    "lz4": {
+      "kind": "runtime",
+      "package": "liblz4-1",
+      "source": "lz4",
+      "version": "1.10.0-4",
+      "aliases": [],
+      "reports": 173089,
+      "consumers": 85
+    },
+    "lzma": {
+      "kind": "runtime",
+      "package": "liblzma5",
+      "source": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "aliases": [],
+      "reports": 173086,
+      "consumers": 110
+    },
+    "netty": {
+      "kind": "runtime",
+      "package": "libnetty-java",
+      "source": "netty",
+      "version": "1:4.1.48-10+deb13u1",
+      "aliases": [],
+      "reports": 435,
+      "consumers": 6
+    },
+    "nghttp2": {
+      "kind": "runtime",
+      "package": "libnghttp2-14",
+      "source": "nghttp2",
+      "version": "1.64.0-1.1+deb13u2",
+      "aliases": [],
+      "reports": 172124,
+      "consumers": 14
+    },
+    "numpy": {
+      "kind": "runtime",
+      "package": "python3-numpy",
+      "source": "numpy",
+      "version": "1:2.2.4+ds-1",
+      "aliases": [
+        "python3-f2py",
+        "python3-numpy-api19",
+        "python3-numpy2-abi0"
+      ],
+      "reports": 31429,
+      "consumers": 560
+    },
+    "openblas": {
+      "kind": "runtime",
+      "package": "libopenblas0-pthread",
+      "source": "openblas",
+      "version": "0.3.29+ds-3",
+      "aliases": [],
+      "reports": 9903,
+      "consumers": 0
+    },
+    "pandas": {
+      "kind": "runtime",
+      "package": "python3-pandas",
+      "source": "pandas",
+      "version": "2.2.3+dfsg-9",
+      "aliases": [],
+      "reports": 4792,
+      "consumers": 107
+    },
+    "pcre2": {
+      "kind": "runtime",
+      "package": "libpcre2-8-0",
+      "source": "pcre2",
+      "version": "10.46-1~deb13u3",
+      "aliases": [],
+      "reports": 173078,
+      "consumers": 168
+    },
+    "pgx": {
+      "kind": "build",
+      "package": "golang-github-jackc-pgx",
+      "source": "golang-github-jackc-pgx",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 1
+    },
+    "prometheus": {
+      "kind": "build",
+      "package": "golang-github-prometheus-client-golang",
+      "source": "golang-github-prometheus-client-golang",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 74
+    },
+    "prost": {
+      "kind": "build",
+      "package": "rust-prost",
+      "source": "rust-prost",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 2
+    },
+    "protobuf": {
+      "kind": "runtime",
+      "package": "libprotobuf32t64",
+      "source": "protobuf",
+      "version": "3.21.12-11+deb13u1",
+      "aliases": [
+        "libprotobuf32"
+      ],
+      "reports": 106169,
+      "consumers": 54
+    },
+    "protobufgo": {
+      "kind": "build",
+      "package": "golang-google-protobuf",
+      "source": "golang-google-protobuf",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 125
+    },
+    "re2": {
+      "kind": "runtime",
+      "package": "libre2-11",
+      "source": "re2",
+      "version": "20240702-3+b1",
+      "aliases": [
+        "libre2-11-absl20240722"
+      ],
+      "reports": 95703,
+      "consumers": 14
+    },
+    "regex": {
+      "kind": "build",
+      "package": "rust-regex",
+      "source": "rust-regex",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 74
+    },
+    "rocksdb": {
+      "kind": "runtime",
+      "package": "librocksdb9.10",
+      "source": "rocksdb",
+      "version": "9.10.0-1+b1",
+      "aliases": [],
+      "reports": 225,
+      "consumers": 4
+    },
+    "serde": {
+      "kind": "build",
+      "package": "rust-serde-json",
+      "source": "rust-serde-json",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 63
+    },
+    "simdjson": {
+      "kind": "runtime",
+      "package": "libsimdjson25",
+      "source": "simdjson",
+      "version": "3.12.3-1",
+      "aliases": [],
+      "reports": 87,
+      "consumers": 1
+    },
+    "spdlog": {
+      "kind": "runtime",
+      "package": "libspdlog1.15",
+      "source": "spdlog",
+      "version": "1:1.15.2+ds-2",
+      "aliases": [
+        "libspdlog1.15-fmt10"
+      ],
+      "reports": 28880,
+      "consumers": 21
+    },
+    "sqlite": {
+      "kind": "runtime",
+      "package": "libsqlite3-0",
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "aliases": [],
+      "reports": 173084,
+      "consumers": 343
+    },
+    "tbb": {
+      "kind": "runtime",
+      "package": "libtbb12",
+      "source": "onetbb",
+      "version": "2022.1.0-1+deb13u1",
+      "aliases": [],
+      "reports": 47748,
+      "consumers": 39
+    },
+    "tokio": {
+      "kind": "build",
+      "package": "rust-tokio",
+      "source": "rust-tokio",
+      "version": null,
+      "aliases": [],
+      "reports": null,
+      "consumers": 35
+    },
+    "undici": {
+      "kind": "runtime",
+      "package": "node-undici",
+      "source": "node-undici",
+      "version": "7.3.0+dfsg1+~cs24.12.11-1",
+      "aliases": [
+        "node-binary-search",
+        "node-fastify-busboy",
+        "node-undici-types"
+      ],
+      "reports": 19892,
+      "consumers": 1
+    },
+    "urllib3": {
+      "kind": "runtime",
+      "package": "python3-urllib3",
+      "source": "python-urllib3",
+      "version": "2.3.0-3+deb13u2",
+      "aliases": [],
+      "reports": 168019,
+      "consumers": 89
+    },
+    "webp": {
+      "kind": "runtime",
+      "package": "libwebp7",
+      "source": "libwebp",
+      "version": "1.5.0-0.1",
+      "aliases": [],
+      "reports": 133293,
+      "consumers": 60
+    },
+    "zlib": {
+      "kind": "runtime",
+      "package": "zlib1g",
+      "source": "zlib",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "aliases": [
+        "libz1"
+      ],
+      "reports": 173085,
+      "consumers": 1414
+    },
+    "zstd": {
+      "kind": "runtime",
+      "package": "libzstd1",
+      "source": "libzstd",
+      "version": "1.5.7+dfsg-1",
+      "aliases": [],
+      "reports": 173086,
+      "consumers": 242
+    }
+  }
+}

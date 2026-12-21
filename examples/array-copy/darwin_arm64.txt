@@ -1,0 +1,88 @@
+go1.27.0 · darwin/arm64 · go tool compile -S copy.go
+Source line, instruction and operands. Addresses, machine code, metadata and paths omitted.
+
+Snapshot
+  9  TEXT       Snapshot(SB), ABIInternal, $160-16
+  9  MOVD       16(g), R16
+  9  SUB        $32, RSP, R17
+  9  CMP        R16, R17
+  9  BLS        152
+  9  MOVD.W     R30, -160(RSP)
+  9  MOVD       R29, -8(RSP)
+  9  SUB        $8, RSP, R29
+ 10  MOVD       R1, visit+8(FP)
+ 10  MOVB       (R0), R27
+ 10  MOVD       $.autotmp_3-104(SP), R3
+ 10  FLDPQ      (R0), (F16, F17)
+ 10  FSTPQ      (F16, F17), (R3)
+ 10  FLDPQ      32(R0), (F16, F17)
+ 10  FSTPQ      (F16, F17), 32(R3)
+ 10  FLDPQ      64(R0), (F16, F17)
+ 10  FSTPQ      (F16, F17), 64(R3)
+ 10  MOVD       ZR, R4
+ 10  JMP        80
+ 10  ADD        $24, R3, R3
+ 10  ADD        $1, R4, R4
+ 10  CMP        $4, R4
+ 10  BGE        140
+ 10  LDP        (R3), (R0, R5)
+ 11  CBZ        R5, 72
+ 10  MOVD       R4, .autotmp_12-112(SP)
+ 10  MOVD       R3, .autotmp_13-8(SP)
+ 10  MOVD       16(R3), R2
+ 12  MOVD       (R1), R3
+ 12  MOVD       R1, R26
+ 12  MOVD       R5, R1
+ 12  CALL       (R3)
+ 12  MOVD       visit+8(FP), R1
+ 10  MOVD       .autotmp_13-8(SP), R3
+ 10  MOVD       .autotmp_12-112(SP), R4
+ 12  JMP        72
+ 15  MOVD       -8(RSP), R29
+ 15  MOVD.P     160(RSP), R30
+ 15  RET        (R30)
+ 15  NOP
+  9  STP        (R0, R1), 8(RSP)
+  9  MOVD       R30, R3
+  9  CALL       runtime.morestack_noctxt(SB)
+  9  LDP        8(RSP), (R0, R1)
+  9  JMP        0
+View
+ 17  TEXT       View(SB), ABIInternal, $64-16
+ 17  MOVD       16(g), R16
+ 17  CMP        R16, RSP
+ 17  BLS        124
+ 17  MOVD.W     R30, -64(RSP)
+ 17  MOVD       R29, -8(RSP)
+ 17  SUB        $8, RSP, R29
+ 18  MOVD       R1, visit+8(FP)
+ 18  MOVB       (R0), R27
+ 18  MOVD       ZR, R3
+ 18  JMP        48
+ 18  ADD        $24, R0, R0
+ 18  ADD        $1, R3, R3
+ 18  CMP        $4, R3
+ 18  BGE        112
+ 18  LDP        (R0), (R4, R5)
+ 19  CBZ        R5, 40
+ 18  MOVD       R3, .autotmp_13-16(SP)
+ 18  MOVD       R0, .autotmp_14-8(SP)
+ 18  MOVD       16(R0), R2
+ 20  MOVD       (R1), R3
+ 20  MOVD       R4, R0
+ 20  MOVD       R1, R26
+ 20  MOVD       R5, R1
+ 20  CALL       (R3)
+ 18  MOVD       .autotmp_14-8(SP), R0
+ 20  MOVD       visit+8(FP), R1
+ 18  MOVD       .autotmp_13-16(SP), R3
+ 20  JMP        40
+ 23  MOVD       -8(RSP), R29
+ 23  MOVD.P     64(RSP), R30
+ 23  RET        (R30)
+ 23  NOP
+ 17  STP        (R0, R1), 8(RSP)
+ 17  MOVD       R30, R3
+ 17  CALL       runtime.morestack_noctxt(SB)
+ 17  LDP        8(RSP), (R0, R1)
+ 17  JMP        0

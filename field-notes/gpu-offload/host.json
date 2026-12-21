@@ -1,0 +1,85 @@
+{
+  "architecture": "arm64",
+  "macOS": "27.0.1",
+  "build": "26A434",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "sdk": "27.2",
+  "search_sha256": "1d51718ce8447ec6cb71210be4c182d65e0f2f8ebeddf529c470337aaf025813",
+  "build_arguments": [
+    "xcrun",
+    "clang",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "Accelerate",
+    "-framework",
+    "MetalPerformanceShaders",
+    "search.m"
+  ],
+  "sysctl": {
+    "machdep.cpu.brand_string": "Apple M4 Pro",
+    "hw.memsize": "51539607552",
+    "hw.physicalcpu": "14",
+    "hw.perflevel0.physicalcpu": "10",
+    "hw.perflevel1.physicalcpu": "4"
+  },
+  "runs": [
+    {
+      "width": 128,
+      "seed": 819127,
+      "binary_sha256": "c49649cb15f791d1aa2aedbf652dd9919a43258ec7357615c8e8816be6ff7f0d",
+      "extra_flags": [],
+      "raw_file": "data/first.csv",
+      "raw_sha256": "cd33e8b990fa372ace89b5dbde41b20a124a73caac85055301c266ee028415e2",
+      "calls": 8064
+    },
+    {
+      "width": 128,
+      "seed": 6493519,
+      "binary_sha256": "c49649cb15f791d1aa2aedbf652dd9919a43258ec7357615c8e8816be6ff7f0d",
+      "extra_flags": [],
+      "raw_file": "data/repeat.csv",
+      "raw_sha256": "ca842ea423584e0d06ccae2def4eac7e98903a99bddd354f350383040bd6ef46",
+      "calls": 8064
+    },
+    {
+      "width": 768,
+      "seed": 819127,
+      "binary_sha256": "03add57dbfc70b4d55e247421288cb46270fbb1e150a50560fee8140001a6696",
+      "extra_flags": [
+        "-DWIDTH=768"
+      ],
+      "raw_file": "wide/first.csv",
+      "raw_sha256": "7fedcb1bf63b4f5e325eec4d06ab8214d341c76a6b9ea259cbe1bbdd168f2b21",
+      "calls": 8064
+    },
+    {
+      "width": 768,
+      "seed": 6493519,
+      "binary_sha256": "03add57dbfc70b4d55e247421288cb46270fbb1e150a50560fee8140001a6696",
+      "extra_flags": [
+        "-DWIDTH=768"
+      ],
+      "raw_file": "wide/repeat.csv",
+      "raw_sha256": "610d6bf11d76317cf44ee6bf6e24bf2487f113e1151c85268941901af3a4cffe",
+      "calls": 8064
+    }
+  ],
+  "gpu": {
+    "device": "Apple M4 Pro",
+    "cores": 20,
+    "unified_memory": true
+  },
+  "date_utc": "2026-12-21",
+  "power": "AC before the runs, no locked clocks or affinity",
+  "profile": "No hardware profiles. Per-batch wall clock and Metal command-buffer device timestamps only.",
+  "notes": "The width selector was added after the 128-dimensional run. The bundled source rebuilt both original binaries byte for byte on this host, including the original default build.",
+  "timing_status": "exploratory_busy_host",
+  "post_run_disclosure": "The owner reported competing work. Quiet conditions were not verified. Do not use these samples for performance claims."
+}

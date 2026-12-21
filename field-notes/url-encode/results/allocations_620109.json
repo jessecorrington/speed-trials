@@ -1,0 +1,393 @@
+{
+  "seed": 620109,
+  "tests": [
+    "ok  \tnet/url\t0.097s",
+    "ok  \tnet/url\t0.096s"
+  ],
+  "rows": [
+    {
+      "id": "plain",
+      "round": 0,
+      "base": {
+        "allocated": 17104912,
+        "check": "ea166df05f50f96c0f3c4ec9fd8a8183a46d4c146544c58d72332f6cb981e0e7",
+        "mallocs": 172032,
+        "ops": 24576
+      },
+      "candidate": {
+        "allocated": 9043968,
+        "check": "ea166df05f50f96c0f3c4ec9fd8a8183a46d4c146544c58d72332f6cb981e0e7",
+        "mallocs": 49152,
+        "ops": 24576
+      }
+    },
+    {
+      "id": "plain",
+      "round": 1,
+      "candidate": {
+        "allocated": 9043968,
+        "check": "ce95d215a62cf1d08d2bc6e8743a8cbd1013c051abc79483fdfc08bb942ab077",
+        "mallocs": 49152,
+        "ops": 24576
+      },
+      "base": {
+        "allocated": 17104928,
+        "check": "ce95d215a62cf1d08d2bc6e8743a8cbd1013c051abc79483fdfc08bb942ab077",
+        "mallocs": 172032,
+        "ops": 24576
+      }
+    },
+    {
+      "id": "plain",
+      "round": 2,
+      "base": {
+        "allocated": 17104912,
+        "check": "38f0ce8d15f8247e2c0f631c24a8ac740554875f424ac71a10d7ef5090c86a21",
+        "mallocs": 172032,
+        "ops": 24576
+      },
+      "candidate": {
+        "allocated": 9043968,
+        "check": "38f0ce8d15f8247e2c0f631c24a8ac740554875f424ac71a10d7ef5090c86a21",
+        "mallocs": 49152,
+        "ops": 24576
+      }
+    },
+    {
+      "id": "plain",
+      "round": 3,
+      "candidate": {
+        "allocated": 9043968,
+        "check": "186f379a8b537d380b3aa799c42e56840ecfa9125e8f9f8ac444f19e53556ee1",
+        "mallocs": 49152,
+        "ops": 24576
+      },
+      "base": {
+        "allocated": 17104928,
+        "check": "186f379a8b537d380b3aa799c42e56840ecfa9125e8f9f8ac444f19e53556ee1",
+        "mallocs": 172032,
+        "ops": 24576
+      }
+    },
+    {
+      "id": "tiny",
+      "round": 0,
+      "base": {
+        "allocated": 2621440,
+        "check": "219c25ec8892f983960f35c21af51ed509b2aa61a354cd98303b7492960e5f77",
+        "mallocs": 327680,
+        "ops": 327680
+      },
+      "candidate": {
+        "allocated": 2621440,
+        "check": "219c25ec8892f983960f35c21af51ed509b2aa61a354cd98303b7492960e5f77",
+        "mallocs": 327680,
+        "ops": 327680
+      }
+    },
+    {
+      "id": "tiny",
+      "round": 1,
+      "candidate": {
+        "allocated": 2621440,
+        "check": "7889b425024e84a32a5a7f62823b868fa511a2409e8d5739d5b485d3ef3eda5f",
+        "mallocs": 327680,
+        "ops": 327680
+      },
+      "base": {
+        "allocated": 2621440,
+        "check": "7889b425024e84a32a5a7f62823b868fa511a2409e8d5739d5b485d3ef3eda5f",
+        "mallocs": 327680,
+        "ops": 327680
+      }
+    },
+    {
+      "id": "tiny",
+      "round": 2,
+      "base": {
+        "allocated": 2621440,
+        "check": "07c67559255f2e2b15130522f8db98c0a788fac48c4587367a92154b8a72a255",
+        "mallocs": 327680,
+        "ops": 327680
+      },
+      "candidate": {
+        "allocated": 2621440,
+        "check": "07c67559255f2e2b15130522f8db98c0a788fac48c4587367a92154b8a72a255",
+        "mallocs": 327680,
+        "ops": 327680
+      }
+    },
+    {
+      "id": "tiny",
+      "round": 3,
+      "candidate": {
+        "allocated": 2621440,
+        "check": "f9e2434c3ba375a6a70c8b96507506c808392970a855d8142c23dc0996e7e2cc",
+        "mallocs": 327680,
+        "ops": 327680
+      },
+      "base": {
+        "allocated": 2621440,
+        "check": "f9e2434c3ba375a6a70c8b96507506c808392970a855d8142c23dc0996e7e2cc",
+        "mallocs": 327680,
+        "ops": 327680
+      }
+    },
+    {
+      "id": "escaped",
+      "round": 0,
+      "base": {
+        "allocated": 15237136,
+        "check": "619d729cb2bac9f7f9fbdc6f2ca6ec8a25fe6fe7c8f9a6b05a8fed8f3505d3a1",
+        "mallocs": 172032,
+        "ops": 12288
+      },
+      "candidate": {
+        "allocated": 15138816,
+        "check": "619d729cb2bac9f7f9fbdc6f2ca6ec8a25fe6fe7c8f9a6b05a8fed8f3505d3a1",
+        "mallocs": 135168,
+        "ops": 12288
+      }
+    },
+    {
+      "id": "escaped",
+      "round": 1,
+      "candidate": {
+        "allocated": 15138816,
+        "check": "50f8373178930fb9402e2e55521fad9926cdd6723cfe1c565d716a21b1bb388d",
+        "mallocs": 135168,
+        "ops": 12288
+      },
+      "base": {
+        "allocated": 15237152,
+        "check": "50f8373178930fb9402e2e55521fad9926cdd6723cfe1c565d716a21b1bb388d",
+        "mallocs": 172032,
+        "ops": 12288
+      }
+    },
+    {
+      "id": "escaped",
+      "round": 2,
+      "base": {
+        "allocated": 15237136,
+        "check": "359bdcee119ebd1e1cde6ff77ba7d746b08f7be0717764495d9912d4348a73fc",
+        "mallocs": 172032,
+        "ops": 12288
+      },
+      "candidate": {
+        "allocated": 15138816,
+        "check": "359bdcee119ebd1e1cde6ff77ba7d746b08f7be0717764495d9912d4348a73fc",
+        "mallocs": 135168,
+        "ops": 12288
+      }
+    },
+    {
+      "id": "escaped",
+      "round": 3,
+      "candidate": {
+        "allocated": 15138816,
+        "check": "00b089be915f3bba56299d709a125116fde2090f9c672dd5a18b6556ae630e54",
+        "mallocs": 135168,
+        "ops": 12288
+      },
+      "base": {
+        "allocated": 15237136,
+        "check": "00b089be915f3bba56299d709a125116fde2090f9c672dd5a18b6556ae630e54",
+        "mallocs": 172032,
+        "ops": 12288
+      }
+    },
+    {
+      "id": "many",
+      "round": 0,
+      "base": {
+        "allocated": 16646176,
+        "check": "c43e6d0e5dbe07c8638aabbf59d72cd5c71ec73b3064fe3d5cce688a7427a09c",
+        "mallocs": 114688,
+        "ops": 16384
+      },
+      "candidate": {
+        "allocated": 6291456,
+        "check": "c43e6d0e5dbe07c8638aabbf59d72cd5c71ec73b3064fe3d5cce688a7427a09c",
+        "mallocs": 16384,
+        "ops": 16384
+      }
+    },
+    {
+      "id": "many",
+      "round": 1,
+      "candidate": {
+        "allocated": 6291456,
+        "check": "9586fe5e1f5177357d430f232c22cee387c93d89b2f8b7a5df59d66793f083d9",
+        "mallocs": 16384,
+        "ops": 16384
+      },
+      "base": {
+        "allocated": 16646176,
+        "check": "9586fe5e1f5177357d430f232c22cee387c93d89b2f8b7a5df59d66793f083d9",
+        "mallocs": 114688,
+        "ops": 16384
+      }
+    },
+    {
+      "id": "many",
+      "round": 2,
+      "base": {
+        "allocated": 16646176,
+        "check": "3901f9cd449b592c72f88fc081e386f17af7a13e5809097927015c50fba74e5f",
+        "mallocs": 114688,
+        "ops": 16384
+      },
+      "candidate": {
+        "allocated": 6291456,
+        "check": "3901f9cd449b592c72f88fc081e386f17af7a13e5809097927015c50fba74e5f",
+        "mallocs": 16384,
+        "ops": 16384
+      }
+    },
+    {
+      "id": "many",
+      "round": 3,
+      "candidate": {
+        "allocated": 6291456,
+        "check": "fcf2f23628872edbe02c6bca2d556a875b993b75cca1f900791b627089e3bc44",
+        "mallocs": 16384,
+        "ops": 16384
+      },
+      "base": {
+        "allocated": 16646176,
+        "check": "fcf2f23628872edbe02c6bca2d556a875b993b75cca1f900791b627089e3bc44",
+        "mallocs": 114688,
+        "ops": 16384
+      }
+    },
+    {
+      "id": "omitted",
+      "round": 0,
+      "base": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      },
+      "candidate": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      }
+    },
+    {
+      "id": "omitted",
+      "round": 1,
+      "candidate": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      },
+      "base": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      }
+    },
+    {
+      "id": "omitted",
+      "round": 2,
+      "base": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      },
+      "candidate": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      }
+    },
+    {
+      "id": "omitted",
+      "round": 3,
+      "candidate": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      },
+      "base": {
+        "allocated": 6291456,
+        "check": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "mallocs": 32768,
+        "ops": 32768
+      }
+    },
+    {
+      "id": "rewrite",
+      "round": 0,
+      "base": {
+        "allocated": 19660816,
+        "check": "3331351b3412669701e439b7661ea53a28a9d32b0ce89329706c0c7a35d40a8d",
+        "mallocs": 221184,
+        "ops": 8192
+      },
+      "candidate": {
+        "allocated": 16973824,
+        "check": "3331351b3412669701e439b7661ea53a28a9d32b0ce89329706c0c7a35d40a8d",
+        "mallocs": 180224,
+        "ops": 8192
+      }
+    },
+    {
+      "id": "rewrite",
+      "round": 1,
+      "candidate": {
+        "allocated": 16973824,
+        "check": "232f863115bfed5a62e81383be6562890bbb30a64f88f4478f7129f5e2422ad5",
+        "mallocs": 180224,
+        "ops": 8192
+      },
+      "base": {
+        "allocated": 19660832,
+        "check": "232f863115bfed5a62e81383be6562890bbb30a64f88f4478f7129f5e2422ad5",
+        "mallocs": 221184,
+        "ops": 8192
+      }
+    },
+    {
+      "id": "rewrite",
+      "round": 2,
+      "base": {
+        "allocated": 19660816,
+        "check": "34286f9660052e49c9c0411c44b54779383b4e460d1722e164cf9337b7bb93c9",
+        "mallocs": 221184,
+        "ops": 8192
+      },
+      "candidate": {
+        "allocated": 16973824,
+        "check": "34286f9660052e49c9c0411c44b54779383b4e460d1722e164cf9337b7bb93c9",
+        "mallocs": 180224,
+        "ops": 8192
+      }
+    },
+    {
+      "id": "rewrite",
+      "round": 3,
+      "candidate": {
+        "allocated": 16973824,
+        "check": "8ebcd5d8f0694fe7bac537cc1470a7f8d338a69e580cefc74c165efd158db8a5",
+        "mallocs": 180224,
+        "ops": 8192
+      },
+      "base": {
+        "allocated": 19660816,
+        "check": "8ebcd5d8f0694fe7bac537cc1470a7f8d338a69e580cefc74c165efd158db8a5",
+        "mallocs": 221184,
+        "ops": 8192
+      }
+    }
+  ]
+}

@@ -1,0 +1,1455 @@
+{
+  "format": "speed-trials/result-1",
+  "case": {
+    "format": "speed-trials/case-1",
+    "project": "Binary command encoder",
+    "revision": "exercise-1",
+    "goal": "Format a three-part SET command faster, preserving every byte.",
+    "contract": "Produce one owned RESP array of binary bulk strings for 0–64 fields of at most 65,536 bytes each. Keep the input unchanged and write only the exact wire bytes. Use a single result allocation.",
+    "workloads": [
+      {
+        "id": "set",
+        "label": "Three fields · 16-byte value",
+        "role": "target"
+      },
+      {
+        "id": "nine",
+        "label": "Nine fields · empty and binary",
+        "role": "guard"
+      },
+      {
+        "id": "large",
+        "label": "Three fields · 64 KiB value",
+        "role": "guard"
+      }
+    ],
+    "min_save_pct": 10,
+    "max_slowdown_pct": 5,
+    "limit_bytes": true,
+    "topics": [
+      "allocation",
+      "copies",
+      "algorithm"
+    ],
+    "prior": "Inspired by the temporary-allocation question in redis/hiredis. This is a new exercise with a separate interface and implementation.",
+    "credit": {
+      "problem": "",
+      "benchmark": "Speed Trials · local prototype"
+    }
+  },
+  "label": "My candidate",
+  "author": "",
+  "note": "",
+  "host": "Darwin arm64",
+  "environment": "Apple clang version 21.0.0 (clang-2100.4.1.1) -std=c11 -O3 -Wall -Wextra -pedantic",
+  "timestamp": "2026-12-20T23:37:42+00:00",
+  "binaries": {
+    "base": "ac815f6f05ba5c2a8b5b0d666550055e029cd9bdd0453c18c47b5a3f793ef311",
+    "candidate": "3d17ac8e05126e1545db3956392be21059ad1daa24441fe45d9861850f94b6ad"
+  },
+  "sources": {
+    "codec.h": "29e21a9f083b9459f96917680c02c70f516076c3133f133ec5aab9458adf4d04",
+    "baseline.c": "0dd2b2e4300c7fdec672d6907aaab5f4529cb15519872ddd2431a18217432ed3",
+    "driver.c": "107a47a359498b366783f8fd946eb6f8fcb56bfa86a2c6c2cbeb2d705e0d615d",
+    "trial.py": "91297c4553fc0f88cea67cb9e194c592e20a25500a1aa06b549a08750ad871e7",
+    "play.py": "c3e9a94120623607a29dcf18c3be4842e3ed1a92f1ae46a1de42571b1bdd8d04",
+    "case.json": "d6b917b4b5f566bf97fdd6bcf1a388b0316b026202b136fa2f00fabab23b2cde",
+    "candidate.c": "47b256ec711ed343cd7414724c2fec03b37acf71f09e7245dd71f6cee3c466a5"
+  },
+  "seed": 417631,
+  "checked": "wire-1026",
+  "rows": [
+    {
+      "workload": "large",
+      "block": 0,
+      "half": 0,
+      "seed": 3463199765,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 14672000,
+        "bytes": 786924000,
+        "check": "788479033"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 20657000,
+        "bytes": 786924000,
+        "check": "788479033"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 12810000,
+        "bytes": 786924000,
+        "check": "788479033"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 0,
+      "half": 1,
+      "seed": 1229499013,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 12000,
+        "ns": 14535000,
+        "bytes": 786924000,
+        "check": "788459361"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 13052000,
+        "bytes": 786924000,
+        "check": "788459361"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 12616000,
+        "bytes": 786924000,
+        "check": "788459361"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 0,
+      "half": 0,
+      "seed": 1310325275,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 96000,
+        "ns": 29743000,
+        "bytes": 5184000,
+        "check": "12682945"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 28229000,
+        "bytes": 5184000,
+        "check": "12682945"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 29510000,
+        "bytes": 5184000,
+        "check": "12682945"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 0,
+      "half": 1,
+      "seed": 1229007846,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 29215000,
+        "bytes": 5184000,
+        "check": "12701069"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 29084000,
+        "bytes": 5184000,
+        "check": "12701069"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 28870000,
+        "bytes": 5184000,
+        "check": "12701069"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 0,
+      "half": 0,
+      "seed": 1808502866,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 27727000,
+        "bytes": 15217568,
+        "check": "19049958"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28416000,
+        "bytes": 15217568,
+        "check": "19049958"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28321000,
+        "bytes": 15217568,
+        "check": "19049958"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 0,
+      "half": 1,
+      "seed": 3963896234,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 36000,
+        "ns": 27681000,
+        "bytes": 14414228,
+        "check": "18158841"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28824000,
+        "bytes": 14414228,
+        "check": "18158841"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28514000,
+        "bytes": 14414228,
+        "check": "18158841"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 1,
+      "half": 0,
+      "seed": 1325559606,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 28515000,
+        "bytes": 5184000,
+        "check": "13335063"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29285000,
+        "bytes": 5184000,
+        "check": "13335063"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 29093000,
+        "bytes": 5184000,
+        "check": "13335063"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 1,
+      "half": 1,
+      "seed": 3857436875,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 28795000,
+        "bytes": 5184000,
+        "check": "12903844"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 28286000,
+        "bytes": 5184000,
+        "check": "12903844"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 30517000,
+        "bytes": 5184000,
+        "check": "12903844"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 1,
+      "half": 0,
+      "seed": 2652121670,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 28006000,
+        "bytes": 14577920,
+        "check": "18593853"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28099000,
+        "bytes": 14577920,
+        "check": "18593853"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 27976000,
+        "bytes": 14577920,
+        "check": "18593853"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 1,
+      "half": 1,
+      "seed": 4022779810,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 27280000,
+        "bytes": 14124811,
+        "check": "17951778"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28311000,
+        "bytes": 14124811,
+        "check": "17951778"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 27865000,
+        "bytes": 14124811,
+        "check": "17951778"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 1,
+      "half": 0,
+      "seed": 684089591,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 12000,
+        "ns": 13145000,
+        "bytes": 786924000,
+        "check": "788465531"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 13019000,
+        "bytes": 786924000,
+        "check": "788465531"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 13369000,
+        "bytes": 786924000,
+        "check": "788465531"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 1,
+      "half": 1,
+      "seed": 3042025176,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 15687000,
+        "bytes": 786924000,
+        "check": "788461979"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 14663000,
+        "bytes": 786924000,
+        "check": "788461979"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 13065000,
+        "bytes": 786924000,
+        "check": "788461979"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 2,
+      "half": 0,
+      "seed": 1159450597,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 28232000,
+        "bytes": 14168312,
+        "check": "17881688"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 29075000,
+        "bytes": 14168312,
+        "check": "17881688"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 27888000,
+        "bytes": 14168312,
+        "check": "17881688"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 2,
+      "half": 1,
+      "seed": 930989846,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 28076000,
+        "bytes": 14386156,
+        "check": "18355001"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28143000,
+        "bytes": 14386156,
+        "check": "18355001"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28079000,
+        "bytes": 14386156,
+        "check": "18355001"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 2,
+      "half": 0,
+      "seed": 557049847,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 29099000,
+        "bytes": 5184000,
+        "check": "12913059"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29601000,
+        "bytes": 5184000,
+        "check": "12913059"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 30061000,
+        "bytes": 5184000,
+        "check": "12913059"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 2,
+      "half": 1,
+      "seed": 1955966173,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 30054000,
+        "bytes": 5184000,
+        "check": "12662789"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29383000,
+        "bytes": 5184000,
+        "check": "12662789"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 29324000,
+        "bytes": 5184000,
+        "check": "12662789"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 2,
+      "half": 0,
+      "seed": 3852090654,
+      "order": [
+        "control",
+        "candidate",
+        "base"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 13029000,
+        "bytes": 786924000,
+        "check": "788458312"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 15271000,
+        "bytes": 786924000,
+        "check": "788458312"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 13284000,
+        "bytes": 786924000,
+        "check": "788458312"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 2,
+      "half": 1,
+      "seed": 909551327,
+      "order": [
+        "base",
+        "candidate",
+        "control"
+      ],
+      "base": {
+        "ops": 12000,
+        "ns": 13325000,
+        "bytes": 786924000,
+        "check": "788470151"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 14418000,
+        "bytes": 786924000,
+        "check": "788470151"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 15013000,
+        "bytes": 786924000,
+        "check": "788470151"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 3,
+      "half": 0,
+      "seed": 2178831898,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 28530000,
+        "bytes": 14645733,
+        "check": "18834638"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28692000,
+        "bytes": 14645733,
+        "check": "18834638"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28801000,
+        "bytes": 14645733,
+        "check": "18834638"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 3,
+      "half": 1,
+      "seed": 4170531227,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 28798000,
+        "bytes": 14377365,
+        "check": "18438691"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28286000,
+        "bytes": 14377365,
+        "check": "18438691"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28069000,
+        "bytes": 14377365,
+        "check": "18438691"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 3,
+      "half": 0,
+      "seed": 602008677,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 12000,
+        "ns": 12892000,
+        "bytes": 786924000,
+        "check": "788454305"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 14945000,
+        "bytes": 786924000,
+        "check": "788454305"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 13325000,
+        "bytes": 786924000,
+        "check": "788454305"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 3,
+      "half": 1,
+      "seed": 2220199923,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 12935000,
+        "bytes": 786924000,
+        "check": "788457418"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 12865000,
+        "bytes": 786924000,
+        "check": "788457418"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 13305000,
+        "bytes": 786924000,
+        "check": "788457418"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 3,
+      "half": 0,
+      "seed": 254779245,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 28982000,
+        "bytes": 5184000,
+        "check": "11883671"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29389000,
+        "bytes": 5184000,
+        "check": "11883671"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 28664000,
+        "bytes": 5184000,
+        "check": "11883671"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 3,
+      "half": 1,
+      "seed": 1530660128,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 28779000,
+        "bytes": 5184000,
+        "check": "12179179"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 28784000,
+        "bytes": 5184000,
+        "check": "12179179"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 29957000,
+        "bytes": 5184000,
+        "check": "12179179"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 4,
+      "half": 0,
+      "seed": 967587151,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 28238000,
+        "bytes": 13666291,
+        "check": "17613261"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28096000,
+        "bytes": 13666291,
+        "check": "17613261"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 27661000,
+        "bytes": 13666291,
+        "check": "17613261"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 4,
+      "half": 1,
+      "seed": 3605162034,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 29780000,
+        "bytes": 15503160,
+        "check": "19499701"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 29184000,
+        "bytes": 15503160,
+        "check": "19499701"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28406000,
+        "bytes": 15503160,
+        "check": "19499701"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 4,
+      "half": 0,
+      "seed": 1758607912,
+      "order": [
+        "control",
+        "candidate",
+        "base"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 12602000,
+        "bytes": 786924000,
+        "check": "788472730"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 12970000,
+        "bytes": 786924000,
+        "check": "788472730"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 12925000,
+        "bytes": 786924000,
+        "check": "788472730"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 4,
+      "half": 1,
+      "seed": 3991798581,
+      "order": [
+        "base",
+        "candidate",
+        "control"
+      ],
+      "base": {
+        "ops": 12000,
+        "ns": 12851000,
+        "bytes": 786924000,
+        "check": "788461578"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 12888000,
+        "bytes": 786924000,
+        "check": "788461578"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 13306000,
+        "bytes": 786924000,
+        "check": "788461578"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 4,
+      "half": 0,
+      "seed": 4234433624,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 28583000,
+        "bytes": 5184000,
+        "check": "12542288"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 28890000,
+        "bytes": 5184000,
+        "check": "12542288"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 29939000,
+        "bytes": 5184000,
+        "check": "12542288"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 4,
+      "half": 1,
+      "seed": 3075247747,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 28329000,
+        "bytes": 5184000,
+        "check": "12446002"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 28996000,
+        "bytes": 5184000,
+        "check": "12446002"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 29554000,
+        "bytes": 5184000,
+        "check": "12446002"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 5,
+      "half": 0,
+      "seed": 963457860,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 28285000,
+        "bytes": 5184000,
+        "check": "13442975"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29132000,
+        "bytes": 5184000,
+        "check": "13442975"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 29597000,
+        "bytes": 5184000,
+        "check": "13442975"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 5,
+      "half": 1,
+      "seed": 1194521001,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 29230000,
+        "bytes": 5184000,
+        "check": "12710554"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29589000,
+        "bytes": 5184000,
+        "check": "12710554"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 31349000,
+        "bytes": 5184000,
+        "check": "12710554"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 5,
+      "half": 0,
+      "seed": 69183690,
+      "order": [
+        "control",
+        "candidate",
+        "base"
+      ],
+      "control": {
+        "ops": 36000,
+        "ns": 29468000,
+        "bytes": 14319224,
+        "check": "18259156"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28093000,
+        "bytes": 14319224,
+        "check": "18259156"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28594000,
+        "bytes": 14319224,
+        "check": "18259156"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 5,
+      "half": 1,
+      "seed": 357208086,
+      "order": [
+        "base",
+        "candidate",
+        "control"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 28631000,
+        "bytes": 14216604,
+        "check": "18115167"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28488000,
+        "bytes": 14216604,
+        "check": "18115167"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 30260000,
+        "bytes": 14216604,
+        "check": "18115167"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 5,
+      "half": 0,
+      "seed": 700257166,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 12000,
+        "ns": 14602000,
+        "bytes": 786924000,
+        "check": "788432437"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 14635000,
+        "bytes": 786924000,
+        "check": "788432437"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 12929000,
+        "bytes": 786924000,
+        "check": "788432437"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 5,
+      "half": 1,
+      "seed": 1487321900,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 12933000,
+        "bytes": 786924000,
+        "check": "788448369"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 13053000,
+        "bytes": 786924000,
+        "check": "788448369"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 14840000,
+        "bytes": 786924000,
+        "check": "788448369"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 6,
+      "half": 0,
+      "seed": 235600487,
+      "order": [
+        "control",
+        "candidate",
+        "base"
+      ],
+      "control": {
+        "ops": 12000,
+        "ns": 12950000,
+        "bytes": 786924000,
+        "check": "788452323"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 13070000,
+        "bytes": 786924000,
+        "check": "788452323"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 13022000,
+        "bytes": 786924000,
+        "check": "788452323"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 6,
+      "half": 1,
+      "seed": 3592364,
+      "order": [
+        "base",
+        "candidate",
+        "control"
+      ],
+      "base": {
+        "ops": 12000,
+        "ns": 15301000,
+        "bytes": 786924000,
+        "check": "788451616"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 13311000,
+        "bytes": 786924000,
+        "check": "788451616"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 14950000,
+        "bytes": 786924000,
+        "check": "788451616"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 6,
+      "half": 0,
+      "seed": 1757096154,
+      "order": [
+        "base",
+        "candidate",
+        "control"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 29466000,
+        "bytes": 5184000,
+        "check": "12646030"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 28897000,
+        "bytes": 5184000,
+        "check": "12646030"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29263000,
+        "bytes": 5184000,
+        "check": "12646030"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 6,
+      "half": 1,
+      "seed": 1270798581,
+      "order": [
+        "control",
+        "candidate",
+        "base"
+      ],
+      "control": {
+        "ops": 96000,
+        "ns": 29299000,
+        "bytes": 5184000,
+        "check": "13045894"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 29290000,
+        "bytes": 5184000,
+        "check": "13045894"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 28988000,
+        "bytes": 5184000,
+        "check": "13045894"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 6,
+      "half": 0,
+      "seed": 37060185,
+      "order": [
+        "candidate",
+        "base",
+        "control"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 28216000,
+        "bytes": 14876264,
+        "check": "18860560"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28409000,
+        "bytes": 14876264,
+        "check": "18860560"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28511000,
+        "bytes": 14876264,
+        "check": "18860560"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 6,
+      "half": 1,
+      "seed": 90099107,
+      "order": [
+        "control",
+        "base",
+        "candidate"
+      ],
+      "control": {
+        "ops": 36000,
+        "ns": 28470000,
+        "bytes": 13453791,
+        "check": "17436462"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28464000,
+        "bytes": 13453791,
+        "check": "17436462"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28505000,
+        "bytes": 13453791,
+        "check": "17436462"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 7,
+      "half": 0,
+      "seed": 2764919484,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 36000,
+        "ns": 27661000,
+        "bytes": 14399960,
+        "check": "18582082"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28100000,
+        "bytes": 14399960,
+        "check": "18582082"
+      },
+      "base": {
+        "ops": 36000,
+        "ns": 28211000,
+        "bytes": 14399960,
+        "check": "18582082"
+      }
+    },
+    {
+      "workload": "nine",
+      "block": 7,
+      "half": 1,
+      "seed": 370700196,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 36000,
+        "ns": 28808000,
+        "bytes": 14345125,
+        "check": "18396457"
+      },
+      "control": {
+        "ops": 36000,
+        "ns": 28369000,
+        "bytes": 14345125,
+        "check": "18396457"
+      },
+      "candidate": {
+        "ops": 36000,
+        "ns": 28407000,
+        "bytes": 14345125,
+        "check": "18396457"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 7,
+      "half": 0,
+      "seed": 99707150,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 12000,
+        "ns": 12768000,
+        "bytes": 786924000,
+        "check": "788445778"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 16565000,
+        "bytes": 786924000,
+        "check": "788445778"
+      },
+      "base": {
+        "ops": 12000,
+        "ns": 14327000,
+        "bytes": 786924000,
+        "check": "788445778"
+      }
+    },
+    {
+      "workload": "large",
+      "block": 7,
+      "half": 1,
+      "seed": 4167936119,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 12000,
+        "ns": 13781000,
+        "bytes": 786924000,
+        "check": "788455556"
+      },
+      "control": {
+        "ops": 12000,
+        "ns": 14290000,
+        "bytes": 786924000,
+        "check": "788455556"
+      },
+      "candidate": {
+        "ops": 12000,
+        "ns": 13145000,
+        "bytes": 786924000,
+        "check": "788455556"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 7,
+      "half": 0,
+      "seed": 2266647820,
+      "order": [
+        "candidate",
+        "control",
+        "base"
+      ],
+      "candidate": {
+        "ops": 96000,
+        "ns": 28673000,
+        "bytes": 5184000,
+        "check": "12484475"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 29142000,
+        "bytes": 5184000,
+        "check": "12484475"
+      },
+      "base": {
+        "ops": 96000,
+        "ns": 29398000,
+        "bytes": 5184000,
+        "check": "12484475"
+      }
+    },
+    {
+      "workload": "set",
+      "block": 7,
+      "half": 1,
+      "seed": 880043474,
+      "order": [
+        "base",
+        "control",
+        "candidate"
+      ],
+      "base": {
+        "ops": 96000,
+        "ns": 28185000,
+        "bytes": 5184000,
+        "check": "12756083"
+      },
+      "control": {
+        "ops": 96000,
+        "ns": 31618000,
+        "bytes": 5184000,
+        "check": "12756083"
+      },
+      "candidate": {
+        "ops": 96000,
+        "ns": 28299000,
+        "bytes": 5184000,
+        "check": "12756083"
+      }
+    }
+  ]
+}

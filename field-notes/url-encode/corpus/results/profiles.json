@@ -1,0 +1,42 @@
+[
+  {
+    "check": "411979f283ebfec3222e8e73c387e558312a2a7d2cf07298ea1533f2a86071ea",
+    "profile_ops": 3208192,
+    "workload": "rewrite",
+    "executable": "stock",
+    "binary_sha256": "4732621ecb72109e77dcd8ca6852da16ecca03202fcddafdcf899c7ea71ca42d",
+    "profile_sha256": "27d1e3a3cd12f1da63ad2c634b447666a84ed27b296aec27c5913b47fdfb2835",
+    "seed": 719114,
+    "file": "stock_rewrite.pb.gz"
+  },
+  {
+    "check": "411979f283ebfec3222e8e73c387e558312a2a7d2cf07298ea1533f2a86071ea",
+    "profile_ops": 3364864,
+    "workload": "rewrite",
+    "executable": "estimate",
+    "binary_sha256": "563743bff3bf153e17b8d2242df71a289a978ec1bd27bf7e033cb443e0f800e0",
+    "profile_sha256": "6beead8a7274a792f1acb5fec9278601a9fb9f0a083e94fd372f8613c986c750",
+    "seed": 719114,
+    "file": "estimate_rewrite.pb.gz"
+  },
+  {
+    "check": "411979f283ebfec3222e8e73c387e558312a2a7d2cf07298ea1533f2a86071ea",
+    "profile_ops": 136192,
+    "workload": "http",
+    "executable": "stock",
+    "binary_sha256": "4732621ecb72109e77dcd8ca6852da16ecca03202fcddafdcf899c7ea71ca42d",
+    "profile_sha256": "3b1128fca4182bf2bfbe5e43db6b1a3cc407fd5c78f0738372db9e267fa8ba39",
+    "seed": 719114,
+    "file": "stock_http.pb.gz"
+  },
+  {
+    "check": "411979f283ebfec3222e8e73c387e558312a2a7d2cf07298ea1533f2a86071ea",
+    "profile_ops": 134144,
+    "workload": "http",
+    "executable": "estimate",
+    "binary_sha256": "563743bff3bf153e17b8d2242df71a289a978ec1bd27bf7e033cb443e0f800e0",
+    "profile_sha256": "6ba6e80e1039564cbeca099fdf96e2b973459a1be4e301df8a2f25c19ac3e900",
+    "seed": 719114,
+    "file": "estimate_http.pb.gz"
+  }
+]

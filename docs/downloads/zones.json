@@ -1,0 +1,79 @@
+{
+  "puzzle": {
+    "id": "zones",
+    "short": "The DNS rebuild",
+    "project": "DNS",
+    "language": "Go",
+    "topic": "locks",
+    "title": "A table copied 4,096 times",
+    "metric": "Build a server · 4,096 zones",
+    "unit": "ms",
+    "scale": 1000000,
+    "setup": "Each route registration copies the current table to protect readers. A revised server constructor publishes a batch per class when there is more than one zone.",
+    "question": "What about a smaller server?",
+    "prompt": "Use the same constructor with just 128 zones. How much startup work, measured as elapsed constructor time, does the batch still save?",
+    "answers": [
+      "Less than 10%",
+      "10% to 60%",
+      "Over 60%"
+    ],
+    "correct": 1,
+    "reveal": "It still saves about 41%.",
+    "second": "Build a server · 128 zones",
+    "unit2": "µs",
+    "scale2": 1000,
+    "why": "Repeated copies grow roughly quadratically. As zone count falls, parsing and setup take a larger share. The revised caller skips batching a single zone, where we saw no clear change.",
+    "lesson": "Plot cost against input size and count how often the operation runs. A faster constructor only helps applications that actually use it.",
+    "limit": "In-memory server construction excludes file I/O, listener startup, packet handling and reloads. An earlier upstream issue already identifies the problem. This experiment explores an implementation and its boundary.",
+    "pin": "9e3959c3d1ae080eaec6548b5aa23704aff1c47f",
+    "repo": "miekg/dns",
+    "source": "https://codeberg.org/miekg/dns/src/commit/9e3959c3d1ae080eaec6548b5aa23704aff1c47f/serve_mux.go",
+    "prior": "https://codeberg.org/miekg/dns/issues/1256"
+  },
+  "method": [
+    "Constructed config · caller",
+    "Go 1.27.5. Generated in-memory configurations with one whoami handler per zone. Eight reversed-order blocks. File reads, listener startup, serving traffic and logging fall outside the measured path."
+  ],
+  "comparisons": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "guard",
+        "case": "new",
+        "n": 4096,
+        "workers": 1,
+        "method": "guard",
+        "metric": "wall_ns_op"
+      },
+      "before": 82293541.5,
+      "after": 4280300.1,
+      "saved": 94.7795795263,
+      "low": 94.2488924102,
+      "high": 95.0637019897
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "guard",
+        "case": "new",
+        "n": 128,
+        "workers": 1,
+        "method": "guard",
+        "metric": "wall_ns_op"
+      },
+      "before": 228199.964286,
+      "after": 134506.526667,
+      "saved": 41.2114370103,
+      "low": 39.09503409,
+      "high": 41.5484463185
+    }
+  ],
+  "host": "Apple M4 Pro / macOS arm64",
+  "scope": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence. Archived summary. Times in nanoseconds in the raw before and after fields. Positive saved values mean less cost."
+}

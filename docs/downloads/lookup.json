@@ -1,0 +1,78 @@
+{
+  "puzzle": {
+    "id": "lookup",
+    "short": "The HTTP request",
+    "project": "Prometheus",
+    "language": "Go",
+    "topic": "cache",
+    "title": "The vanishing win",
+    "metric": "Counter update · 8 workers",
+    "unit": "ns",
+    "scale": 1,
+    "setup": "Each request updates a labeled counter. Looking up the counter once when a route is registered removes a shared lock from the hot path.",
+    "question": "Will the client notice?",
+    "prompt": "Eight clients request small JSON responses over persistent local sockets. What happens to elapsed time per completed request across all clients?",
+    "answers": [
+      "Falls by at least 5%",
+      "Rises by at least 5%",
+      "Changes by less than 5%"
+    ],
+    "correct": 2,
+    "reveal": "The difference disappears in noise.",
+    "second": "Aggregate time per request",
+    "unit2": "µs",
+    "scale2": 1000,
+    "why": "The update was a tiny part of the full request. Paired savings ranged from −8.3% to +1.3% in this sample. Even omitting the metric barely moved the result.",
+    "lesson": "Measure the caller as well as the kernel. If removing the work entirely does little, spend time elsewhere.",
+    "limit": "The isolated test has 64 labels. The service has 16 routes, a separate client process and local Unix sockets. Bound handles require stable lifetimes across resets and deletion.",
+    "pin": "5f7da297f39afa63ccc3fff54652cfc82ae1daa9",
+    "repo": "prometheus/client_golang",
+    "source": "https://github.com/prometheus/client_golang/blob/5f7da297f39afa63ccc3fff54652cfc82ae1daa9/prometheus/vec.go"
+  },
+  "method": [
+    "Synthetic requests · local service",
+    "Go 1.27.5. The first test updates 64 label handles with eight workers. The second serves a fixed small JSON response across 16 routes using eight clients over Unix sockets. Eight and ten reversed-order blocks respectively. The two rates have different units of work."
+  ],
+  "comparisons": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "labels",
+        "case": "route",
+        "n": 64,
+        "workers": 8,
+        "method": "bound",
+        "metric": "wall_ns_op"
+      },
+      "before": 100.750486667,
+      "after": 10.2647134375,
+      "saved": 90.8497882716,
+      "low": 87.233937831,
+      "high": 91.5294927549
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "socket",
+        "case": "socket",
+        "n": 16,
+        "workers": 8,
+        "method": "bound",
+        "metric": "wall_ns_op"
+      },
+      "before": 4584.47045139,
+      "after": 4648.24795139,
+      "saved": -1.91671759295,
+      "low": -8.33211400466,
+      "high": 1.30897126344
+    }
+  ],
+  "host": "Apple M4 Pro / macOS arm64",
+  "scope": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence. Archived summary. Times in nanoseconds in the raw before and after fields. Positive saved values mean less cost."
+}

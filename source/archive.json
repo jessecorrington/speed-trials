@@ -1,0 +1,8 @@
+{
+ "gauge":["A faster gauge made a quiet writer wait","Concurrency","Trade-off","The total throughput improved by about 15×. One paced writer’s p99 delay rose from 3.16 to 59.4 ms.","3.16 → 59.4 ms","scheduled p99"],
+ "command":["The small SET command that needed one allocation","Allocation","Promising","Inline argument descriptions cut client CPU per command by 46.9% with 64 commands in flight. Single-command measurements were noisy.","−46.9%","client CPU"],
+ "zones":["Build the DNS table once per class","Algorithms","Promising","The 4,096-zone constructor took 4.28 ms instead of 82.3 ms. The caller has to opt in. Serving DNS packets is a separate path.","82.3 → 4.28 ms","constructor time"],
+ "decode":["When a few wide integers undo an ARM64 speedup","Assembly","Trade-off","A short-integer decoder saved 67.5% on one token array and lost 6.3% on an input with scattered five-byte values.","+6.3%","time on scattered input"],
+ "lookup":["The counter lookup the HTTP client barely noticed","Caching","No clear gain","Resolving a counter once saved 90.8% in isolation. Across a local socket, the evidence was consistent with no improvement.","−90.8%","isolated update time"],
+ "logger":["The delay hiding inside a batch of eight","Queues","Trade-off","Sparse logging used less CPU. The p99 delay to the consumer went from 11.5 microseconds to 5.32 milliseconds.","5.32 ms","batched p99"]
+}

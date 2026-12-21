@@ -1,0 +1,18 @@
+{
+  "format": "speed-trials/case-1",
+  "project": "Binary command encoder",
+  "revision": "exercise-1",
+  "goal": "Format a three-part SET command faster, preserving every byte.",
+  "contract": "Produce one owned RESP array of binary bulk strings for 0–64 fields of at most 65,536 bytes each. Keep the input unchanged and write only the exact wire bytes. Use a single result allocation.",
+  "workloads": [
+    {"id": "set", "label": "Three fields · 16-byte value", "role": "target"},
+    {"id": "nine", "label": "Nine fields · empty and binary", "role": "guard"},
+    {"id": "large", "label": "Three fields · 64 KiB value", "role": "guard"}
+  ],
+  "min_save_pct": 10,
+  "max_slowdown_pct": 5,
+  "limit_bytes": true,
+  "topics": ["allocation", "copies", "algorithm"],
+  "prior": "Inspired by the temporary-allocation question in redis/hiredis. This is a new exercise with a separate interface and implementation.",
+  "credit": {"problem": "", "benchmark": "Speed Trials · local prototype"}
+}

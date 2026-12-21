@@ -1,0 +1,2053 @@
+[
+  {
+    "id": "glibc",
+    "name": "GNU libc",
+    "area": "Runtime",
+    "languages": [
+      "C",
+      "Assembly"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64"
+    ],
+    "upstream": "https://www.gnu.org/software/libc/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "simd",
+      "detail": "The x86-64 memory move path mixes vector loads and stores with size-specific strategies.",
+      "url": "https://github.com/bminor/glibc/blob/glibc-2.41/sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S#L19-L47"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Check whether a producer can write into its final buffer instead of moving a complete payload twice.",
+      "contract": "Keep overlap semantics, boundaries, output and ownership unchanged.",
+      "primary": "Mixed payload sizes from a streaming response writer",
+      "guard": "Short overlapping moves and unaligned starts",
+      "tier": 4,
+      "why": "Copy volume grows with the number of bytes moved in a buffer-heavy request."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libc6",
+      "limit": "libc6 is a system dependency. Presence tells us very little about the time spent in this particular routine."
+    },
+    "notes": []
+  },
+  {
+    "id": "zlib",
+    "name": "zlib",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://zlib.net/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "algorithm",
+      "detail": "DEFLATE links candidate matches through chains indexed by a hash of input bytes.",
+      "url": "https://github.com/madler/zlib/blob/v1.3.1/deflate.c#L130-L159"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Can an input producer fill the next block directly and eliminate a staging copy on the way into compression?",
+      "contract": "Preserve the chosen level, stream boundaries, decompressed bytes and required output format.",
+      "primary": "Streaming responses at a fixed compression level",
+      "guard": "Tiny writes, flushes and incompressible input",
+      "tier": 4,
+      "why": "The input window is filled as bytes arrive on a compressed stream."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "zlib1g",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "zstd",
+    "name": "Zstandard",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/facebook/zstd",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "codec",
+      "detail": "A trained dictionary can supply context for short messages.",
+      "url": "https://github.com/facebook/zstd"
+    },
+    "test": {
+      "technique": "lifetime",
+      "goal": "Compare a bounded per-worker context with a new context per message. Track retained memory after the burst.",
+      "contract": "Keep frame settings, dictionary identity, isolation and decoded bytes fixed.",
+      "primary": "An independent set of short messages and a fixed dictionary",
+      "guard": "Large outliers, idle workers and a dictionary change",
+      "tier": 2,
+      "why": "The caller may allocate a context for every message in a request stream."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libzstd1",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "brotli",
+    "name": "Brotli",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/google/brotli",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "codec",
+      "detail": "The Brotli format can encode references into a static dictionary.",
+      "url": "https://www.rfc-editor.org/rfc/rfc7932.html"
+    },
+    "test": {
+      "technique": "allocation",
+      "goal": "Test a bounded output reservation based on the caller’s trusted size hint.",
+      "contract": "Preserve decompressed bytes, stream limits and malformed input handling.",
+      "primary": "A mixture of compressed text assets split across input buffers",
+      "guard": "Missing size hint and a nearly empty response",
+      "tier": 3,
+      "why": "A streaming decoder replenishes its output in chunks."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libbrotli1",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "lz4",
+    "name": "LZ4",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/lz4/lz4",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "fastpath",
+      "detail": "The fast encoder exposes an acceleration factor that trades match search for speed.",
+      "url": "https://github.com/lz4/lz4/blob/v1.10.0/lib/lz4.h#L225-L238"
+    },
+    "test": {
+      "technique": "tiles",
+      "goal": "Vary the number of independent blocks decoded together at a fixed block format.",
+      "contract": "Keep block order, decoded contents, input validation and memory cap.",
+      "primary": "Column chunks processed in order from a memory-resident table",
+      "guard": "One small block and a working set larger than cache",
+      "tier": 3,
+      "why": "A block-oriented reader repeatedly submits compressed blocks."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "liblz4-1",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "lzma",
+    "name": "liblzma",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://tukaani.org/xz/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "queues",
+      "detail": "The multi-threaded stream configuration exposes block size and worker count.",
+      "url": "https://tukaani.org/xz/liblzma-api/structlzma__mt.html"
+    },
+    "test": {
+      "technique": "queues",
+      "goal": "Can bounded work queues reduce idle time when blocks differ in cost?",
+      "contract": "Preserve output order, compression settings, memory limits and shutdown semantics.",
+      "primary": "A long mixed-compressibility archive with multiple workers",
+      "guard": "One block, a slow consumer and a fixed memory ceiling",
+      "tier": 3,
+      "why": "An archive job distributes blocks across its workers."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "liblzma5",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "libdeflate",
+    "name": "libdeflate",
+    "area": "Compression",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/ebiggers/libdeflate",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "dispatch",
+      "detail": "The library selects accelerated implementations at runtime for whole-buffer compression.",
+      "url": "https://github.com/ebiggers/libdeflate/blob/master/README.md#L98-L109"
+    },
+    "test": {
+      "technique": "lifetime",
+      "goal": "Measure whether a small bounded pool of compressor instances reduces repeated setup.",
+      "contract": "Match compression level, output contract, error handling and allocator limits.",
+      "primary": "Many small independent buffers at a fixed level",
+      "guard": "Concurrent requests after an unusually large buffer",
+      "tier": 2,
+      "why": "Applications can create a new encoder for each independent payload."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libdeflate0",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "pcre2",
+    "name": "PCRE2",
+    "area": "Text",
+    "languages": [
+      "C",
+      "Assembly"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://www.pcre.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "specialize",
+      "detail": "The standard matching interface can compile eligible patterns to native code with its JIT.",
+      "url": "https://www.pcre.org/current/doc/html/pcre2jit.html"
+    },
+    "test": {
+      "technique": "cache",
+      "goal": "Compare recompilation with a bounded cache keyed by pattern and options, including first-use cost.",
+      "contract": "Preserve flags, captures, errors, resource limits and release of old patterns.",
+      "primary": "A known recurring set of routing expressions",
+      "guard": "Unique patterns, cache eviction and builds without JIT support",
+      "tier": 2,
+      "why": "Request rules may compile or fetch a pattern on each match operation."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libpcre2-8-0",
+      "limit": "Only the 8-bit runtime is counted. The JIT is a build and runtime choice."
+    },
+    "notes": []
+  },
+  {
+    "id": "icu",
+    "name": "ICU",
+    "area": "Text",
+    "languages": [
+      "C++",
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://icu.unicode.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "fastpath",
+      "detail": "The normalization API can skip a prefix that already passes a quick check.",
+      "url": "https://unicode-org.github.io/icu/userguide/transforms/normalization/"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Avoid materializing an unchanged prefix twice when a suffix needs normalization.",
+      "contract": "Preserve normalization form, combining sequences, encoding and invalid-input handling.",
+      "primary": "Mostly normalized text with occasional combining suffixes",
+      "guard": "Combining marks across the split and fully changed text",
+      "tier": 4,
+      "why": "Normalization examines sequences of Unicode code units."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libicu76",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "libxml2",
+    "name": "libxml2",
+    "area": "Parsing",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://gitlab.gnome.org/GNOME/libxml2",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "stream",
+      "detail": "The XML reader advances through a stream a node at a time.",
+      "url": "https://gnome.pages.gitlab.gnome.org/libxml2/html/xmlreader_8h.html"
+    },
+    "test": {
+      "technique": "pushdown",
+      "goal": "Can a streaming consumer avoid constructing values for nodes it will ignore?",
+      "contract": "Keep validation, namespaces, entity settings, output order and error positions.",
+      "primary": "Large XML documents with a few requested fields",
+      "guard": "All fields requested and failures near end of input",
+      "tier": 3,
+      "why": "A typical extraction visits many nodes for each document."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libxml2",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "expat",
+    "name": "Expat",
+    "area": "Parsing",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/libexpat/libexpat",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "copies",
+      "detail": "XML_GetBuffer and XML_ParseBuffer let a producer fill storage owned by the parser.",
+      "url": "https://github.com/libexpat/libexpat/blob/master/expat/lib/expat.h#L795-L817"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Count copies when an input reader writes directly to parser storage instead of a temporary array.",
+      "contract": "Keep event order, encoding, callback lifetimes and errors identical.",
+      "primary": "A chunked input stream with ordinary element sizes",
+      "guard": "One-byte chunks and a token spanning many input buffers",
+      "tier": 3,
+      "why": "An adapter can stage each XML chunk before parsing it."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libexpat1",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "simdjson",
+    "name": "simdjson",
+    "area": "Parsing",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/simdjson/simdjson",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "simd",
+      "detail": "The parser uses SIMD instructions and exposes an on-demand interface.",
+      "url": "https://github.com/simdjson/simdjson/blob/master/README.md#L10-L19"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Compare an already padded input buffer with copying into a fresh padded string.",
+      "contract": "Preserve required padding, buffer lifetime, immutable input and the same validation contract.",
+      "primary": "Pre-owned padded network messages with a few selected fields",
+      "guard": "Unpadded tiny input, invalid data and values that outlive the parser",
+      "tier": 4,
+      "why": "An adapter may copy every JSON byte before it reaches the vectorized parser."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libsimdjson25",
+      "limit": "Header-only, embedded and private builds can be absent from the shared library count."
+    },
+    "notes": []
+  },
+  {
+    "id": "jsonc",
+    "name": "json-c",
+    "area": "Parsing",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/json-c/json-c",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "stream",
+      "detail": "Its tokener can resume parsing after receiving an incomplete fragment.",
+      "url": "https://github.com/json-c/json-c/blob/master/json_tokener.h#L270-L292"
+    },
+    "test": {
+      "technique": "lifetime",
+      "goal": "Try reusing a reset tokener for consecutive messages within a connection.",
+      "contract": "Keep input boundaries, error state, output lifetimes and nesting limits.",
+      "primary": "Many short documents on a persistent connection",
+      "guard": "An incomplete document followed by a fresh valid request",
+      "tier": 2,
+      "why": "The caller can create a parser for every incoming JSON document."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libjson-c5",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "re2",
+    "name": "RE2",
+    "area": "Text",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/google/re2",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "The DFA implementation manages a state cache protected by a lock.",
+      "url": "https://github.com/google/re2/blob/main/re2/dfa.cc#L150-L210"
+    },
+    "test": {
+      "technique": "shard",
+      "goal": "Compare a shared matcher with a small number of worker-local instances under a fixed total memory budget.",
+      "contract": "Keep match results, captures, pattern set, concurrency and total capacity fixed.",
+      "primary": "Parallel matching with a small reused set of patterns",
+      "guard": "Single-worker calls and a workload with many distinct patterns",
+      "tier": 2,
+      "why": "Many requests can match against the same compiled rule."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libre2-11",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "jpeg",
+    "name": "libjpeg-turbo",
+    "area": "Media",
+    "languages": [
+      "C",
+      "Assembly"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "simd",
+      "detail": "Its JPEG codec accelerates selected operations with SIMD instructions.",
+      "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/README.md#L3-L13"
+    },
+    "test": {
+      "technique": "gpu_transfer",
+      "goal": "Compare decoding into a reusable staging area with a fresh host buffer and upload for every image. Include the next device operation.",
+      "contract": "Keep pixel format, orientation, output accuracy and CPU fallback behavior.",
+      "primary": "A ready batch of images consumed by the same GPU filter",
+      "guard": "One thumbnail returned to the CPU and a busy GPU",
+      "tier": 4,
+      "why": "A downstream model or filter may consume every pixel after decode."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libjpeg62-turbo",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "libpng",
+    "name": "libpng",
+    "area": "Media",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://www.libpng.org/pub/png/libpng.html",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "stream",
+      "detail": "The read API can deliver rows of an image incrementally.",
+      "url": "https://www.libpng.org/pub/png/libpng-manual.txt"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Compare direct decoding into padded destination rows with copying out of a scratch row.",
+      "contract": "Preserve row stride, pixel order, interlacing, transforms and error handling.",
+      "primary": "Rows of ordinary RGBA images written into a destination surface",
+      "guard": "Interlaced input and narrow rows with extra padding",
+      "tier": 3,
+      "why": "Each decoded row can be moved again before reaching its destination."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libpng16-16t64",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "webp",
+    "name": "libwebp",
+    "area": "Media",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/webmproject/libwebp",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "pushdown",
+      "detail": "The decoder exposes crop and scale settings and an option for threaded decoding.",
+      "url": "https://github.com/webmproject/libwebp/blob/main/src/webp/decode.h#L485-L502"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Compare worker-level image parallelism with threaded per-image decoding under the same core budget.",
+      "contract": "Preserve pixel output, resize settings, queue bounds and cancellation.",
+      "primary": "A mixed-size queue of independently decoded thumbnails",
+      "guard": "An isolated large image and a queue dominated by tiny icons",
+      "tier": 2,
+      "why": "The service issues one thumbnail job for each image."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libwebp7",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "ffmpeg",
+    "name": "FFmpeg libavcodec",
+    "area": "Media",
+    "languages": [
+      "C",
+      "Assembly"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/FFmpeg/FFmpeg",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "gpu",
+      "detail": "The codec API includes a bridge for hardware acceleration.",
+      "url": "https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/avcodec.h#L76-L105"
+    },
+    "test": {
+      "technique": "gpu_transfer",
+      "goal": "Compare a decoder and filter that share hardware frames with a readback and upload between them.",
+      "contract": "Use the same input, filter, output quality, timestamps and color metadata. Account for unsupported formats.",
+      "primary": "A sustained video stream consumed by a compatible hardware filter",
+      "guard": "Short clips, format changes and a CPU-only consumer",
+      "tier": 4,
+      "why": "A host round trip can touch every pixel of every decoded frame."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libavcodec61",
+      "limit": "The codec runtime does not indicate that hardware decoding or a GPU is available."
+    },
+    "notes": []
+  },
+  {
+    "id": "curl",
+    "name": "libcurl",
+    "area": "Networking",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://curl.se/libcurl/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "libcurl keeps recently used connections in a pool.",
+      "url": "https://everything.curl.dev/transfers/conn/reuse.html"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Compare a bounded group of transfers on a shared multi handle with independent submissions at equal concurrency.",
+      "contract": "Preserve request headers, timeouts, isolation, response handling and cancellation.",
+      "primary": "Many short responses from a small host set",
+      "guard": "A slow peer, disjoint hosts and one request at a time",
+      "tier": 2,
+      "why": "Each outbound request can pay for handle setup and a separate event-loop handoff."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libcurl4t64",
+      "limit": "This is one libcurl package and excludes alternative builds and other HTTP clients."
+    },
+    "notes": []
+  },
+  {
+    "id": "libuv",
+    "name": "libuv",
+    "area": "Networking",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "Windows",
+      "macOS"
+    ],
+    "upstream": "https://libuv.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "io",
+      "detail": "The event loop uses platform-specific facilities including epoll, kqueue and IOCP.",
+      "url": "https://docs.libuv.org/en/v1.x/design.html"
+    },
+    "test": {
+      "technique": "queues",
+      "goal": "Test a bounded callback batch that returns to timers after a fixed amount of work.",
+      "contract": "Preserve callback order, timer semantics, fairness and closure handling.",
+      "primary": "Many ready sockets sharing an event loop",
+      "guard": "Sparse wakeups and a single long-running callback",
+      "tier": 3,
+      "why": "A loop iteration may process many ready handles and callbacks."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libuv1t64",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "cares",
+    "name": "c-ares",
+    "area": "Networking",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://c-ares.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "The resolver exposes a TTL limit for its query cache.",
+      "url": "https://github.com/c-ares/c-ares/blob/main/docs/ares_init_options.3#L328-L351"
+    },
+    "test": {
+      "technique": "locks",
+      "goal": "Profile concurrent cache hits before considering per-worker lookup state.",
+      "contract": "Keep TTL, negative results, resolver settings, cancellation and memory limits.",
+      "primary": "A burst of lookups over a stable set of names",
+      "guard": "Expiry at the same instant and a burst of distinct names",
+      "tier": 2,
+      "why": "A shared channel can be used on each name lookup."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libcares2",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "libevent",
+    "name": "Libevent",
+    "area": "Networking",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/libevent/libevent",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "scatter",
+      "detail": "evbuffer_peek exposes segments without requiring a contiguous buffer.",
+      "url": "https://github.com/libevent/libevent/blob/master/include/event2/buffer.h#L58-L78"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Compare peeking at segments with coalescing data for a frame header.",
+      "contract": "Match partial input handling, frame lengths, segment ownership and output bytes.",
+      "primary": "A stream with headers split across a few buffer segments",
+      "guard": "A header spread over many tiny chunks and an incomplete final frame",
+      "tier": 3,
+      "why": "A framing parser may flatten each fragmented input before reading its header."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libevent-core-2.1-7t64",
+      "limit": "The core runtime is one of several Debian Libevent binaries."
+    },
+    "notes": []
+  },
+  {
+    "id": "nghttp2",
+    "name": "nghttp2",
+    "area": "Networking",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/nghttp2/nghttp2",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "scatter",
+      "detail": "Header name and value flags can request that the caller retain ownership and avoid a library copy.",
+      "url": "https://github.com/nghttp2/nghttp2/blob/master/lib/includes/nghttp2/nghttp2.h#L552-L577"
+    },
+    "test": {
+      "technique": "lifetime",
+      "goal": "Check whether a bounded per-stream arena simplifies header ownership without retaining large response buffers.",
+      "contract": "Keep exact headers, ownership until completion, stream reuse and cancellation semantics.",
+      "primary": "Several concurrent streams with repeated small headers",
+      "guard": "A single oversized header and a cancelled stream",
+      "tier": 3,
+      "why": "A request may stage a distinct temporary allocation for each header."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libnghttp2-14",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "hiredis",
+    "name": "hiredis",
+    "area": "Data clients",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/redis/hiredis",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocation",
+      "detail": "The inspected command formatter reserves room in an SDS buffer using a computed total length.",
+      "url": "https://github.com/redis/hiredis/blob/19a4db2a35f566e1d3f515b11d031020e090bd2f/hiredis.c#L579-L649"
+    },
+    "test": {
+      "technique": "allocation",
+      "goal": "Compare bounded inline argument metadata with a heap array and retain the large-command fallback.",
+      "contract": "Keep RESP bytes, binary-safe lengths, allocator hooks and allocation failures identical.",
+      "primary": "Small SET commands in a bounded pipeline",
+      "guard": "Commands beyond the inline threshold and very large values",
+      "tier": 3,
+      "why": "Formatting uses argument metadata for each command field."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libhiredis1.1.0",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": [
+      "command"
+    ]
+  },
+  {
+    "id": "libpq",
+    "name": "PostgreSQL libpq",
+    "area": "Data clients",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://www.postgresql.org/docs/current/libpq.html",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "batching",
+      "detail": "Pipeline mode lets a caller send several operations before consuming their results.",
+      "url": "https://www.postgresql.org/docs/current/libpq-pipeline-mode.html"
+    },
+    "test": {
+      "technique": "stream",
+      "goal": "Test incremental result consumption with a bounded pipeline and include time to the final row.",
+      "contract": "Preserve transaction boundaries, row order, errors, cancellation and recovery.",
+      "primary": "A sequence of medium-sized result sets on one connection",
+      "guard": "An error in the middle and a slow consumer",
+      "tier": 3,
+      "why": "A client may materialize many rows per query before its consumer can begin."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libpq5",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "sqlite",
+    "name": "SQLite",
+    "area": "Storage",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://sqlite.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocator",
+      "detail": "SQLite supports a per-connection lookaside allocator for small allocations.",
+      "url": "https://www.sqlite.org/malloc.html"
+    },
+    "test": {
+      "technique": "cache",
+      "goal": "Compare a bounded per-connection statement cache with preparing on every call. Include resets and parameter binding.",
+      "contract": "Preserve parameter isolation, schema changes, transactions and errors.",
+      "primary": "Repeated point reads with a stable schema",
+      "guard": "Unique SQL text, schema churn and rare large parameters",
+      "tier": 2,
+      "why": "A repeated query may rebuild and destroy a statement on every execution."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libsqlite3-0",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "rocksdb",
+    "name": "RocksDB",
+    "area": "Storage",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/facebook/rocksdb",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "A configurable block cache keeps data for reads in memory.",
+      "url": "https://github.com/facebook/rocksdb/wiki/Block-Cache"
+    },
+    "test": {
+      "technique": "shard",
+      "goal": "Compare cache shard counts at fixed capacity, including CPU spent on misses.",
+      "contract": "Keep the database image, read options, consistency and total cache capacity identical.",
+      "primary": "Concurrent point lookups under reproducible key skew",
+      "guard": "A single hot key and a large sequential scan",
+      "tier": 3,
+      "why": "A read or scan can consult the cache once per candidate block."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "librocksdb9.10",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "lmdb",
+    "name": "LMDB",
+    "area": "Storage",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/LMDB/lmdb",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "mapping",
+      "detail": "Read access can return values backed by the memory-mapped database.",
+      "url": "https://github.com/LMDB/lmdb/blob/mdb.master3/libraries/liblmdb/lmdb.h#L4-L20"
+    },
+    "test": {
+      "technique": "prefetch",
+      "goal": "Check whether limited look-ahead on an ordered scan helps cold readers without penalizing point reads.",
+      "contract": "Preserve snapshot semantics, value lifetime and cursor position.",
+      "primary": "An ordered scan over a database larger than the file cache",
+      "guard": "Random point reads and warm repeated scans",
+      "tier": 3,
+      "why": "A cursor can visit a large sequence of records within one transaction."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "liblmdb0",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "apr",
+    "name": "Apache APR",
+    "area": "Runtime",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://apr.apache.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "lifetime",
+      "detail": "Clearing a pool runs cleanup handlers and makes its storage reusable.",
+      "url": "https://apr.apache.org/docs/apr/1.7/group__apr__pools.html"
+    },
+    "test": {
+      "technique": "allocator",
+      "goal": "Compare a bounded reuse policy for scratch pools with destroying pools after each request. Track retained pages.",
+      "contract": "Respect cleanup order, child pools, ownership and failed requests.",
+      "primary": "Short requests with similarly sized scratch data",
+      "guard": "One large request, error cleanup and an extended idle interval",
+      "tier": 2,
+      "why": "A server can create and clear a temporary pool per request."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libapr1t64",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "jemalloc",
+    "name": "jemalloc",
+    "area": "Runtime",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://jemalloc.net/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocator",
+      "detail": "Arenas and thread-specific caches can satisfy many small allocation requests locally.",
+      "url": "https://jemalloc.net/jemalloc.3.html"
+    },
+    "test": {
+      "technique": "shard",
+      "goal": "Compare the deployed arena layout with an alternative matched to worker ownership. Measure cross-thread frees and retained memory.",
+      "contract": "Preserve allocation sizes, alignment, lifetime and the actual memory cap.",
+      "primary": "Producer and consumer threads exchanging short-lived messages",
+      "guard": "Single-threaded allocation and a burst followed by idle time",
+      "tier": 2,
+      "why": "Each allocation or release touches allocator state."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libjemalloc2",
+      "limit": "Installing an allocator does not mean any given process uses it."
+    },
+    "notes": []
+  },
+  {
+    "id": "tbb",
+    "name": "oneTBB",
+    "area": "Runtime",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/uxlfoundation/oneTBB",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "queues",
+      "detail": "Workers can take tasks from other workers’ deques.",
+      "url": "https://github.com/uxlfoundation/oneTBB/blob/master/doc/main/tbb_userguide/How_Task_Scheduler_Works.rst#L31-L70"
+    },
+    "test": {
+      "technique": "tiles",
+      "goal": "Sweep task grain and tile sizes under fixed parallelism and measure the final merge.",
+      "contract": "Preserve coverage, reductions, cancellation and deterministic outputs where required.",
+      "primary": "A regular parallel loop over many small independent items",
+      "guard": "An uneven tail and one thread sharing the machine with other work",
+      "tier": 3,
+      "why": "A job can spawn many tasks over separate ranges of a collection."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libtbb12",
+      "limit": "One Debian binary package. Embedded copies, other releases and other package channels are outside this count."
+    },
+    "notes": []
+  },
+  {
+    "id": "spdlog",
+    "name": "spdlog",
+    "area": "Observability",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/gabime/spdlog",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "queues",
+      "detail": "The asynchronous mode queues messages for a logging thread pool.",
+      "url": "https://github.com/gabime/spdlog/blob/c8143c8df9ba3c3034be0e8f7b0a48409d1914d1/include/spdlog/details/thread_pool.h#L58-L114"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Test a batch size and a strict maximum age together. Report producer CPU and time to the actual sink.",
+      "contract": "Keep order, formatting, loss policy, flush, durability and shutdown behavior.",
+      "primary": "Concurrent producers writing short records to the same sink",
+      "guard": "One sparse event and a flush during shutdown",
+      "tier": 2,
+      "why": "Each log invocation can enqueue and awaken a consumer."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libspdlog1.15",
+      "limit": "Header-only use does not require this shared library."
+    },
+    "notes": [
+      "logger"
+    ]
+  },
+  {
+    "id": "fmt",
+    "name": "fmt",
+    "area": "Text",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/fmtlib/fmt",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocation",
+      "detail": "basic_memory_buffer stores an initial sequence of characters inline.",
+      "url": "https://github.com/fmtlib/fmt/blob/main/include/fmt/format.h#L1959-L1989"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Try formatting directly into reserved output instead of joining temporary strings.",
+      "contract": "Match text, locale, rounding, width, errors and iterator behavior.",
+      "primary": "Ordinary structured records with mixed numeric and text fields",
+      "guard": "Long locale-sensitive values that cross the inline capacity",
+      "tier": 3,
+      "why": "Formatting several fields can build and copy a separate temporary for each."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libfmt10",
+      "limit": "Header-only and vendored variants are outside this package count."
+    },
+    "notes": []
+  },
+  {
+    "id": "protobuf",
+    "name": "Protobuf C++",
+    "area": "Serialization",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://github.com/protocolbuffers/protobuf",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "lifetime",
+      "detail": "Generated messages support arena-based allocation.",
+      "url": "https://protobuf.dev/reference/cpp/arenas/"
+    },
+    "test": {
+      "technique": "allocation",
+      "goal": "Test a bounded size hint for repeated fields against the unmodified parser with the same arena policy.",
+      "contract": "Preserve field order where observable, unknown fields, limits, malformed data behavior and message lifetime.",
+      "primary": "Packed numeric fields with a known ordinary size distribution",
+      "guard": "Many tiny messages, truncated fields and unusually large lengths",
+      "tier": 3,
+      "why": "Parsing a repeated field can grow backing storage as elements arrive."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libprotobuf32t64",
+      "limit": "This is the full C++ runtime package. Lite, other languages and embedded copies are separate."
+    },
+    "notes": []
+  },
+  {
+    "id": "openblas",
+    "name": "OpenBLAS",
+    "area": "Numerics",
+    "languages": [
+      "C",
+      "Fortran",
+      "Assembly"
+    ],
+    "platforms": [
+      "Linux",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://www.openmathlib.org/OpenBLAS/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "dispatch",
+      "detail": "A DYNAMIC_ARCH build can include kernels for multiple processor targets.",
+      "url": "https://www.openmathlib.org/OpenBLAS/docs/build_system/"
+    },
+    "test": {
+      "technique": "gpu",
+      "goal": "Measure where a GPU matrix product plus selection beats tuned CPU BLAS for queries that are already available together.",
+      "contract": "Keep dimensions, precision, accumulation tolerance, returned IDs and readiness of input fixed.",
+      "primary": "Batches of dense queries against a reused reference matrix",
+      "guard": "One query, a newly copied table and an unavailable device",
+      "tier": 4,
+      "why": "Each output entry of a dense product draws on many input elements."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libopenblas0-pthread",
+      "limit": "Only the pthread build is counted. Other variants and system alternatives can handle the same calls."
+    },
+    "notes": []
+  },
+  {
+    "id": "numpy",
+    "name": "NumPy",
+    "area": "Numerics",
+    "languages": [
+      "Python",
+      "C",
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "Python",
+      "x86-64",
+      "ARM64"
+    ],
+    "upstream": "https://numpy.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "dispatch",
+      "detail": "The CPU dispatcher can select SIMD implementations built for different instruction sets.",
+      "url": "https://numpy.org/doc/stable/reference/simd/index.html"
+    },
+    "test": {
+      "technique": "copies",
+      "goal": "Compare operations using a caller-owned output array with fresh temporaries. Include input conversions.",
+      "contract": "Keep dtype promotion, floating-point behavior, strides and overlapping view semantics.",
+      "primary": "Large contiguous arrays passed through two elementwise operations",
+      "guard": "Small non-contiguous views that overlap an input",
+      "tier": 4,
+      "why": "Chained array expressions can write an intermediate for every element."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "python3-numpy",
+      "limit": "This count omits standalone Python environments, wheels, Conda and most application bundles."
+    },
+    "notes": []
+  },
+  {
+    "id": "pandas",
+    "name": "pandas",
+    "area": "Analytics",
+    "languages": [
+      "Python",
+      "Cython"
+    ],
+    "platforms": [
+      "Linux",
+      "Python"
+    ],
+    "upstream": "https://github.com/pandas-dev/pandas",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "sparse",
+      "detail": "Categorical arrays represent repeated values with categories and integer codes.",
+      "url": "https://github.com/pandas-dev/pandas/blob/main/pandas/core/arrays/categorical.py#L120-L176"
+    },
+    "test": {
+      "technique": "pushdown",
+      "goal": "Select required columns before a costly filter or grouping and count materialized bytes.",
+      "contract": "Preserve index, category order, nulls, grouping semantics and returned types.",
+      "primary": "Group a wide table by a low-cardinality key and return two columns",
+      "guard": "High-cardinality values and a result needing every column",
+      "tier": 3,
+      "why": "Filtering a table can copy values for many rows and columns that are later dropped."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "python3-pandas",
+      "limit": "The packaged Python distribution excludes many independent data environments."
+    },
+    "notes": []
+  },
+  {
+    "id": "urllib3",
+    "name": "urllib3",
+    "area": "Networking",
+    "languages": [
+      "Python"
+    ],
+    "platforms": [
+      "Linux",
+      "Python"
+    ],
+    "upstream": "https://urllib3.readthedocs.io/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "A host connection pool allows connections to be reused across requests.",
+      "url": "https://urllib3.readthedocs.io/en/stable/reference/urllib3.connectionpool.html"
+    },
+    "test": {
+      "technique": "stream",
+      "goal": "Try incremental delivery into a reusable downstream buffer while charging for connection release.",
+      "contract": "Preserve response bytes, decompression, exceptions, timeouts and pool behavior.",
+      "primary": "Large compressed responses read by a streaming consumer",
+      "guard": "A partial read, a tiny response and cancellation",
+      "tier": 3,
+      "why": "Reading a large body can create and combine many byte chunks."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "python3-urllib3",
+      "limit": "Only the Debian Python package is visible. Application virtual environments can be missing."
+    },
+    "notes": []
+  },
+  {
+    "id": "netty",
+    "name": "Netty",
+    "area": "Networking",
+    "languages": [
+      "Java"
+    ],
+    "platforms": [
+      "Linux",
+      "JVM"
+    ],
+    "upstream": "https://netty.io/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocator",
+      "detail": "The pooled byte buffer allocator exposes arenas and thread-local caches.",
+      "url": "https://netty.io/4.1/api/io/netty/buffer/PooledByteBufAllocator.html"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Compare retaining slices with copying decoded message bodies, including storage held by slow consumers.",
+      "contract": "Preserve reference counts, buffer ownership, ordering and failure cleanup.",
+      "primary": "Small messages decoded from pooled receive buffers",
+      "guard": "A small slice pinned in a very large parent and cross-thread release",
+      "tier": 3,
+      "why": "Message framing can combine or duplicate segments into new buffers."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libnetty-java",
+      "limit": "System JAR packages exclude Maven or Gradle application bundles."
+    },
+    "notes": []
+  },
+  {
+    "id": "jackson",
+    "name": "Jackson Core",
+    "area": "Serialization",
+    "languages": [
+      "Java"
+    ],
+    "platforms": [
+      "Linux",
+      "JVM"
+    ],
+    "upstream": "https://github.com/FasterXML/jackson-core",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "lifetime",
+      "detail": "BufferRecycler supports reuse of byte and character arrays.",
+      "url": "https://github.com/FasterXML/jackson-core/blob/2.18/src/main/java/com/fasterxml/jackson/core/util/BufferRecycler.java#L6-L24"
+    },
+    "test": {
+      "technique": "stream",
+      "goal": "Compare consuming a token stream in place with building temporary field strings for every token.",
+      "contract": "Preserve field order, duplicate keys, numeric precision and error locations.",
+      "primary": "Structured JSON objects with a few selected string fields",
+      "guard": "Escaped text and a caller retaining every field",
+      "tier": 3,
+      "why": "A streaming parser visits many fields per object."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "libjackson2-core-java",
+      "limit": "Counts only the Jackson Core Debian package. Bundled JARs are outside the sample."
+    },
+    "notes": []
+  },
+  {
+    "id": "ajv",
+    "name": "Ajv",
+    "area": "Parsing",
+    "languages": [
+      "TypeScript",
+      "JavaScript"
+    ],
+    "platforms": [
+      "Linux",
+      "Node.js"
+    ],
+    "upstream": "https://ajv.js.org/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "specialize",
+      "detail": "Ajv compiles a schema into a validation function and caches it by schema object.",
+      "url": "https://ajv.js.org/guide/getting-started.html"
+    },
+    "test": {
+      "technique": "cache",
+      "goal": "Measure reusing stable schema objects with a bounded lifecycle versus constructing them repeatedly.",
+      "contract": "Preserve formats, defaults, transformations and complete validation errors.",
+      "primary": "Many requests using a small set of versioned schemas",
+      "guard": "Unique schemas and frequently changing versions",
+      "tier": 2,
+      "why": "A caller can reconstruct an equivalent schema each time it validates a request."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "node-ajv",
+      "limit": "The survey misses npm and application-local installations. This is the system package only."
+    },
+    "notes": []
+  },
+  {
+    "id": "lodash",
+    "name": "Lodash",
+    "area": "Runtime",
+    "languages": [
+      "JavaScript"
+    ],
+    "platforms": [
+      "Linux",
+      "Node.js"
+    ],
+    "upstream": "https://lodash.com/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "algorithm",
+      "detail": "Some lazy chains can fuse several operations into fewer iterations.",
+      "url": "https://lodash.com/docs/4.17.15"
+    },
+    "test": {
+      "technique": "copies",
+      "goal": "Compare eligible lazy chains with eager intermediate arrays, including the final consumer.",
+      "contract": "Keep result order and callback semantics. Only combine pure callbacks where work may be skipped.",
+      "primary": "Large arrays filtered and mapped before taking a few items",
+      "guard": "Short arrays and an operation that must inspect every value",
+      "tier": 4,
+      "why": "Array transforms can materialize one or more intermediates per element."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "node-lodash",
+      "limit": "Node projects can bundle this package or use npm independently of Debian."
+    },
+    "notes": []
+  },
+  {
+    "id": "undici",
+    "name": "Undici",
+    "area": "Networking",
+    "languages": [
+      "JavaScript"
+    ],
+    "platforms": [
+      "Linux",
+      "Node.js"
+    ],
+    "upstream": "https://github.com/nodejs/undici",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "batching",
+      "detail": "The HTTP client supports configurable pipelining on a connection.",
+      "url": "https://github.com/nodejs/undici/blob/main/README.md"
+    },
+    "test": {
+      "technique": "queues",
+      "goal": "Sweep per-connection pipeline depth at a fixed concurrency and track waiting behind slow responses.",
+      "contract": "Preserve retries, cancellation, response order and connection lifecycle.",
+      "primary": "Many independent short requests to one origin",
+      "guard": "A slow response followed by urgent requests",
+      "tier": 2,
+      "why": "Scheduling occurs on each dispatched request."
+    },
+    "proxy": {
+      "kind": "runtime",
+      "name": "node-undici",
+      "limit": "This system package cannot count Node’s bundled HTTP implementation or private npm installations."
+    },
+    "notes": []
+  },
+  {
+    "id": "golang",
+    "name": "Go net/url",
+    "area": "Parsing",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://pkg.go.dev/net/url",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "allocation",
+      "detail": "The escape code sizes string builder storage for a known output length.",
+      "url": "https://go.dev/src/net/url/url.go#L166"
+    },
+    "test": {
+      "technique": "allocation",
+      "goal": "Check a bounded size estimate for Values.Encode, including the full HTTP caller.",
+      "contract": "Preserve sorting, duplicate values, escaping and the exact query bytes.",
+      "primary": "A set of typed keys, repeated values and a local HTTP caller",
+      "guard": "One tiny key, a single large value and heavy escaping",
+      "tier": 3,
+      "why": "Query encoding can issue multiple writes per key and value."
+    },
+    "proxy": {
+      "kind": "unmapped",
+      "name": null,
+      "limit": "The standard library is compiled into many Go binaries. The toolchain package cannot measure use of net/url."
+    },
+    "notes": [
+      "url-encode"
+    ]
+  },
+  {
+    "id": "protobufgo",
+    "name": "Protobuf Go",
+    "area": "Serialization",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/protocolbuffers/protobuf-go",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "fastpath",
+      "detail": "ConsumeVarint expands the byte checks into a sequence of short paths for different widths.",
+      "url": "https://github.com/protocolbuffers/protobuf-go/blob/f523cf3c589e22c9961bcb2833871a881321d747/encoding/protowire/wire.go#L265-L345"
+    },
+    "test": {
+      "technique": "simd",
+      "goal": "Compare a scalar decoder with a vector path on packed integer fields. Include dispatch cost and the whole message.",
+      "contract": "Keep overflow detection, consumed lengths, unknown fields, truncation behavior and portable fallback.",
+      "primary": "Realistic sequences dominated by one- and two-byte values",
+      "guard": "Mixed-width tails with scattered five-byte values",
+      "tier": 3,
+      "why": "A repeated numeric field can contain many variable-length integers."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-google-protobuf",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": [
+      "decode"
+    ]
+  },
+  {
+    "id": "prometheus",
+    "name": "Prometheus Go client",
+    "area": "Observability",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/prometheus/client_golang",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "locks",
+      "detail": "Metric vectors keep a hash-indexed map guarded by a reader-writer mutex.",
+      "url": "https://github.com/prometheus/client_golang/blob/5f7da297f39afa63ccc3fff54652cfc82ae1daa9/prometheus/vec.go#L407-L448"
+    },
+    "test": {
+      "technique": "cache",
+      "goal": "Compare cached handles against repeated vector lookups, including reset and scrape behavior.",
+      "contract": "Preserve visibility, label identity, deletion, reset and concurrent scrape semantics.",
+      "primary": "Concurrent updates to a small stable set of label values",
+      "guard": "Changing label values, occasional writes and a concurrent scrape",
+      "tier": 2,
+      "why": "Instrumented requests may resolve the same label set once per call."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-github-prometheus-client-golang",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": [
+      "lookup",
+      "gauge"
+    ]
+  },
+  {
+    "id": "dns",
+    "name": "miekg/dns",
+    "area": "Networking",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/miekg/dns",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "locks",
+      "detail": "The inspected multiplexer uses a read lock while looking up a handler.",
+      "url": "https://github.com/miekg/dns/blob/master/serve_mux.go#L18-L44"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Check whether publishing routes in one batch reduces repeated work while serving continues.",
+      "contract": "Keep longest suffix selection, ordering, mutation semantics and safe concurrent reads.",
+      "primary": "Repeated configuration reloads with thousands of zones",
+      "guard": "One changed zone while requests are in flight",
+      "tier": 1,
+      "why": "Bulk setup walks the configured zone set for a reload job."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-github-miekg-dns",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": [
+      "zones"
+    ]
+  },
+  {
+    "id": "chi",
+    "name": "chi",
+    "area": "Networking",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/go-chi/chi",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "algorithm",
+      "detail": "The inspected router selects a child group at each step of its route tree.",
+      "url": "https://github.com/go-chi/chi/blob/7a71d40988a63728d8a700c0667325ed29fd3933/tree.go#L410-L438"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Inspect optimized assembly for fixed-array range copies and compare a bounded slice view on an immutable route tree.",
+      "contract": "Preserve route precedence, captures, context and fallback. Establish that the child list stays stable during lookup.",
+      "primary": "In-process requests over a varied route set plus the enclosing HTTP handler",
+      "guard": "One-node routes, missing paths and ambiguous parameter matches",
+      "tier": 3,
+      "why": "Route matching can snapshot a fixed array at every node it visits."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-github-go-chi-chi",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "grpcgo",
+    "name": "gRPC Go",
+    "area": "Networking",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/grpc/grpc-go",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "lifetime",
+      "detail": "The HTTP/2 client transport holds a buffer pool and configurable read and write buffer sizes.",
+      "url": "https://github.com/grpc/grpc-go/blob/master/internal/transport/http2_client.go#L159-L185"
+    },
+    "test": {
+      "technique": "cpu_copy",
+      "goal": "Trace logical copies across encoding, framing and writes before trying segmented output.",
+      "contract": "Keep wire bytes, backpressure, stream cancellation and buffer ownership.",
+      "primary": "Streaming small messages over several concurrent RPCs",
+      "guard": "One unary message and a stream cancelled mid-write",
+      "tier": 3,
+      "why": "An RPC can carry many data frames through application and transport buffers."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-google-grpc",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "pgx",
+    "name": "pgx",
+    "area": "Data clients",
+    "languages": [
+      "Go"
+    ],
+    "platforms": [
+      "Linux",
+      "Go",
+      "macOS"
+    ],
+    "upstream": "https://github.com/jackc/pgx",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cache",
+      "detail": "The connection configuration supports a bounded statement cache.",
+      "url": "https://github.com/jackc/pgx/blob/master/conn.go#L23-L45"
+    },
+    "test": {
+      "technique": "allocation",
+      "goal": "Check whether a bounded row-level scratch allocation reduces per-column temporaries in a decoder.",
+      "contract": "Preserve nulls, decoding errors, ownership of retained values and connection recovery.",
+      "primary": "A row stream with many small scalar columns",
+      "guard": "One large binary column and a caller retaining row values",
+      "tier": 3,
+      "why": "Decoding a result can create temporary storage for each field."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "golang-github-jackc-pgx",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "prost",
+    "name": "prost",
+    "area": "Serialization",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Linux",
+      "Rust",
+      "macOS"
+    ],
+    "upstream": "https://github.com/tokio-rs/prost",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "fastpath",
+      "detail": "A varint path in prost uses an unrolled decoding loop.",
+      "url": "https://github.com/tokio-rs/prost/blob/master/prost/src/encoding/varint.rs#L59-L95"
+    },
+    "test": {
+      "technique": "dispatch",
+      "goal": "Compare a short-slice fast path with wider decoding only above a measured length threshold.",
+      "contract": "Preserve consumed bytes, errors and precise behavior at buffer boundaries.",
+      "primary": "A packed integer field spanning several contiguous buffers",
+      "guard": "Tiny fields, fragmented input and long tail values",
+      "tier": 3,
+      "why": "Packed protobuf fields repeat the decoding path for each integer."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "rust-prost",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "serde",
+    "name": "serde_json",
+    "area": "Parsing",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Linux",
+      "Rust",
+      "macOS"
+    ],
+    "upstream": "https://github.com/serde-rs/json",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "cpu_copy",
+      "detail": "The slice reader can return borrowed text for a string requiring no transformation.",
+      "url": "https://github.com/serde-rs/json/blob/master/src/read.rs#L534-L555"
+    },
+    "test": {
+      "technique": "lifetime",
+      "goal": "Compare borrowed and owned strings including the cost of retaining the source until consumers finish.",
+      "contract": "Preserve escaping, UTF-8 checks, ownership guarantees and object lifetimes.",
+      "primary": "JSON messages with many small unescaped fields",
+      "guard": "An escaped string and a tiny retained field inside a large document",
+      "tier": 3,
+      "why": "A decoder may keep a buffer alive for every returned string view."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "rust-serde-json",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "regex",
+    "name": "Rust regex",
+    "area": "Text",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Linux",
+      "Rust",
+      "macOS"
+    ],
+    "upstream": "https://github.com/rust-lang/regex",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "fastpath",
+      "detail": "The matcher can use literals from the pattern to narrow the search.",
+      "url": "https://docs.rs/regex/latest/regex/"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Compare repeated independent searches with a grouped matcher when only matching pattern IDs are needed.",
+      "contract": "Keep Unicode behavior, matching pattern IDs, order and configuration identical.",
+      "primary": "Log lines classified with a stable set of filter expressions",
+      "guard": "One expression and lines matching most filters",
+      "tier": 2,
+      "why": "A request classifier may evaluate multiple expressions for the same input."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "rust-regex",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "tokio",
+    "name": "Tokio",
+    "area": "Runtime",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Linux",
+      "Rust",
+      "macOS"
+    ],
+    "upstream": "https://tokio.rs/",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "queues",
+      "detail": "The multi-thread scheduler can steal tasks between worker threads.",
+      "url": "https://docs.rs/tokio/latest/tokio/runtime/index.html"
+    },
+    "test": {
+      "technique": "batching",
+      "goal": "Try bounded draining per wakeup with a time limit and check fairness for other tasks.",
+      "contract": "Keep ordering, cancellation, deadline behavior and backpressure.",
+      "primary": "Several producers feeding a shared receiver in bursts",
+      "guard": "Rare messages arriving just before a timer expires",
+      "tier": 2,
+      "why": "A receiver can be awakened for each arriving message."
+    },
+    "proxy": {
+      "kind": "build",
+      "name": "rust-tokio",
+      "limit": "A source reference during a build cannot tell us how many installed programs execute this path."
+    },
+    "notes": []
+  },
+  {
+    "id": "arrowrs",
+    "name": "Apache Arrow Rust",
+    "area": "Analytics",
+    "languages": [
+      "Rust"
+    ],
+    "platforms": [
+      "Linux",
+      "Rust",
+      "macOS"
+    ],
+    "upstream": "https://github.com/apache/arrow-rs",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "packing",
+      "detail": "Byte view arrays can keep values of up to 12 bytes inside the view itself.",
+      "url": "https://github.com/apache/arrow-rs/blob/main/arrow-array/src/array/byte_view_array.rs#L63-L83"
+    },
+    "test": {
+      "technique": "simd",
+      "goal": "Test a vectorized ASCII check on inline values while preserving the general path.",
+      "contract": "Keep nulls, UTF-8 behavior, slice offsets and out-of-line values accurate.",
+      "primary": "A column of short codes with a known distribution of lengths",
+      "guard": "Lengths on both sides of 12 and occasional multi-byte text",
+      "tier": 3,
+      "why": "A column operation can inspect millions of short string views."
+    },
+    "proxy": {
+      "kind": "unmapped",
+      "name": null,
+      "limit": "A runtime ABI does not identify users of this Rust implementation. Arrow format adoption alone cannot provide a count."
+    },
+    "notes": []
+  },
+  {
+    "id": "duckdb",
+    "name": "DuckDB",
+    "area": "Analytics",
+    "languages": [
+      "C++"
+    ],
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Python"
+    ],
+    "upstream": "https://github.com/duckdb/duckdb",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "sparse",
+      "detail": "The execution vector exposes a dictionary representation through a selection vector.",
+      "url": "https://github.com/duckdb/duckdb/blob/main/src/include/duckdb/common/types/vector.hpp#L79-L121"
+    },
+    "test": {
+      "technique": "pushdown",
+      "goal": "Test delaying materialization of dictionary vectors through a selective filter.",
+      "contract": "Preserve ordering where required, nulls, expression results and errors.",
+      "primary": "A selective query over repeated values with few output columns",
+      "guard": "All rows selected and a consumer requiring dense output",
+      "tier": 3,
+      "why": "Query operators visit blocks of selected rows."
+    },
+    "proxy": {
+      "kind": "unmapped",
+      "name": null,
+      "limit": "Embedded engines and client bindings do not share one reliable installation count in this survey."
+    },
+    "notes": []
+  },
+  {
+    "id": "faiss",
+    "name": "Faiss",
+    "area": "Numerics",
+    "languages": [
+      "C++",
+      "CUDA",
+      "Python"
+    ],
+    "platforms": [
+      "Linux",
+      "CUDA",
+      "Python"
+    ],
+    "upstream": "https://github.com/facebookresearch/faiss",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "gpu",
+      "detail": "The GPU implementation can process searches in batches and keep the index on a device.",
+      "url": "https://github.com/facebookresearch/faiss/wiki/Faiss-on-the-GPU"
+    },
+    "test": {
+      "technique": "gpu_transfer",
+      "goal": "Compare a resident index and a full refresh with a tuned CPU under the same arrival trace. Include forming batches and reading results.",
+      "contract": "Keep metric, index type, precision, recall and tie policy fixed. Separate approximate search.",
+      "primary": "Many ready queries over a stable dense reference table",
+      "guard": "One query, a full index refresh and CPU-only fallback",
+      "tier": 4,
+      "why": "A dense exact search can score every vector component against a query batch."
+    },
+    "proxy": {
+      "kind": "unmapped",
+      "name": null,
+      "limit": "A development package or Python binding cannot establish GPU deployment or reuse of a device index."
+    },
+    "notes": []
+  },
+  {
+    "id": "cudf",
+    "name": "RAPIDS cuDF",
+    "area": "Analytics",
+    "languages": [
+      "C++",
+      "Python",
+      "CUDA"
+    ],
+    "platforms": [
+      "Linux",
+      "CUDA",
+      "Python"
+    ],
+    "upstream": "https://github.com/rapidsai/cudf",
+    "checked": "2026-12-21",
+    "evidence": {
+      "technique": "gpu",
+      "detail": "The pandas accelerator can run supported operations on a GPU and fall back to CPU execution.",
+      "url": "https://docs.rapids.ai/api/cudf/stable/cudf_pandas/how-it-works/"
+    },
+    "test": {
+      "technique": "gpu_fusion",
+      "goal": "Keep adjacent supported transforms on the device. Compare intermediate traffic, fallback and the time until the final output is consumed.",
+      "contract": "Preserve types, missing values, ordering, precision and the same pandas-visible behavior.",
+      "primary": "A batch of columns processed by multiple consecutive transforms",
+      "guard": "One unsupported operation in the middle and a small CPU-resident table",
+      "tier": 4,
+      "why": "A chain of operations can create an intermediate column covering every element."
+    },
+    "proxy": {
+      "kind": "unmapped",
+      "name": null,
+      "limit": "System package reports do not represent deployments in GPU images, Conda or private environments."
+    },
+    "notes": []
+  }
+]

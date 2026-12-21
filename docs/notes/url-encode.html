@@ -1,0 +1,513 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" href="data:,"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';"><style>:root{
+ --paper:#f8f8f3;--white:#fff;--ink:#17272e;--dim:#55656a;--quiet:#6b7779;
+ --navy:#122935;--navy2:#193946;--line:#d6dcd8;--orange:#eb592a;--green:#126652;--rust:#ae3610;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-padding-top:16px}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,p,ul,article{margin:0}
+h1,h2,h3,.brand{line-height:1.09;text-wrap:balance}
+h1{font-weight:690;letter-spacing:-.055em;font-size:clamp(36px,4.2vw,58px)}
+h2{font-size:clamp(28px,2.65vw,36px);letter-spacing:-.044em}
+h3{font-size:22px;line-height:1.23;letter-spacing:-.032em}
+p,li{line-height:1.57;overflow-wrap:anywhere}
+a{text-decoration-thickness:1px;text-underline-offset:3px;color:var(--green)}
+a:hover{color:var(--rust)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.button{cursor:pointer}
+button{background:none;border:0;padding:0}
+button:disabled{opacity:.45;cursor:default}
+button.text,.text{font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+button.text:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #28818a;outline-offset:4px}
+.skip{position:absolute;top:-150px;left:1rem;background:var(--white);padding:12px;z-index:3}
+.skip:focus{top:1rem}
+.top,.page,footer{width:min(1140px,calc(100% - 100px));margin:auto}
+.top{display:flex;gap:34px;min-height:83px;align-items:center;border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;gap:10px;align-items:center;color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.06em;text-decoration:none;white-space:nowrap}
+.symbol{display:inline-flex;gap:3px;align-items:flex-end;transform:skewX(-20deg);margin:0 4px}
+.symbol i{position:relative;width:7px;height:23px;background:var(--orange)}
+.symbol i:first-child{height:12px}
+.symbol i:nth-child(2){height:18px}
+nav{margin:auto;align-self:stretch;display:flex;gap:35px}
+nav a,.switches a,.switches button{display:inline-flex;align-items:center;justify-content:center;position:relative;color:var(--dim);font-weight:540;font-size:15px;text-decoration:none;white-space:nowrap}
+nav a[aria-current],.switches .on{color:var(--ink);font-weight:700}
+nav a[aria-current]:after,.switches .on:after{content:"";position:absolute;bottom:-1px;left:0;right:0;background:var(--orange);height:3px}
+.edition,.eyebrow,.fine,.rowmeta span,.tag,.session{font-family:var(--mono);font-weight:550}
+.edition{color:var(--quiet);font-size:11px;letter-spacing:.095em}
+.eyebrow,.rowmeta span{font-size:12px;text-transform:uppercase;letter-spacing:.105em;line-height:1.6}
+.eyebrow i{display:inline-block;background:var(--orange);width:7px;height:7px;margin-right:5px;vertical-align:1px}
+.strip,.sectionhead,.inline,footer,.switches,.invite,.buttons,.metas{display:flex;align-items:center;gap:12px}
+.strip,.sectionhead,.invite,footer{justify-content:space-between}
+.strip{min-height:74px;font-size:14px}
+.muted,.small,.sectionhead p,.fine,small,.rowmeta span{color:var(--dim)}
+.small,.sectionhead p,.invite p{font-size:15px}
+.feature{background:var(--white);border:1px solid var(--line);display:grid;grid-template-columns:1.36fr 1fr;border-radius:19px;overflow:hidden}
+.feature .intro{padding:clamp(30px,3.4vw,47px) clamp(28px,3.55vw,50px)}
+.feature h1{margin:21px 0 16px;font-size:clamp(36px,4vw,55px);line-height:1.03}
+.lede{font-size:clamp(17px,1.48vw,20px);line-height:1.5;color:#43555a;letter-spacing:-.012em}
+.context{margin:14px 0;color:var(--dim);font-weight:500;font-size:13px}
+.metas{flex-wrap:wrap;gap:8px}
+.tag{background:#edf1ee;border-radius:5px;padding:5px 9px;font-size:12px;color:#2b474d;letter-spacing:.01em}
+.ok{font-size:13px;font-weight:570;color:var(--green);padding:3px 2px}
+.art{background:var(--navy);color:white;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate}
+.art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(21.8deg,transparent 49%,#ffffff09 49%,#ffffff09 50%,transparent 50%),linear-gradient(-21.8deg,transparent 49%,#ffffff09 49%,#ffffff09 50%,transparent 50%);background-size:clamp(66px,7vw,91px) clamp(26px,2.8vw,36.4px);z-index:-1}
+.art svg{display:block;width:100%;height:auto;background:var(--navy);margin:auto}
+.plainart{font:16px var(--mono);padding:60px 22px}
+.plainart strong{font-size:52px}
+.button{border:1px solid #cbd2ce;display:inline-flex;text-decoration:none;align-items:center;justify-content:center;gap:15px;padding:12px 17px;color:var(--ink);background:white;border-radius:8px;font-size:15px;line-height:1.28;font-weight:600;min-height:46px;transition:background .12s,border-color .12s}
+.button span{font-size:19px;line-height:1}
+.button:hover,.answer:hover,.entry:hover{background:#eef3ef;border-color:#9baea7;color:var(--ink)}
+.button.primary{background:var(--ink);border-color:var(--ink);color:white}
+.button.primary:hover{background:#304650}
+.buttons{margin-top:24px;flex-wrap:wrap}
+.sectionhead{align-items:end;margin:47px 0 19px}
+.sectionhead p,.invite p{margin-top:8px}
+.filters{display:flex;gap:10px;font-size:14px}
+.filters input{width:177px}
+.filters select{width:151px}
+input,select{min-width:0;border:1px solid #cbd3ce;border-radius:7px;padding:10px 12px;background:white;font-weight:430;font-size:15px;color:var(--ink)}
+input::placeholder{color:#667676}
+.filters>*{padding:9px 11px;height:42px}
+.row{display:grid;grid-template-columns:1fr 3.3fr 1.3fr 25px;gap:26px;align-items:center;padding:22px 7px 22px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.rowtitle{font-size:20px;font-weight:620;letter-spacing:-.025em;line-height:1.28;max-width:520px}
+.rowmeta strong,.rowmeta span,.rowtitle small,.rowmetric b,.rowmetric small,.entry small,.readout small{display:block}
+.rowmeta strong{font-size:15px}
+.rowmeta span{font-size:11px;letter-spacing:.06em;margin-top:2px}
+.rowmetric b{font:600 18px/1.4 var(--mono);letter-spacing:-.045em}
+.rowmetric small,.rowtitle small,.entry small,.readout small{font-size:13px;letter-spacing:0;font-weight:450;line-height:1.45}
+.rowtitle small{margin-top:5px}
+.arrow{font-size:23px;color:var(--dim);text-align:right}
+.row:hover .arrow,.row:hover .rowtitle{color:var(--rust)}
+.invite,.lesson,.callout{background:#e6efe9;padding:26px 30px;border-radius:12px;margin:28px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0 28px;margin:55px auto 0;font-size:13px;color:var(--dim)}
+.standalone{justify-content:space-between}
+.reader{max-width:790px;margin:42px auto 72px;font-size:18px;line-height:1.6}
+.reader h1{margin:17px 0 19px;line-height:1.04}
+.reader .lede{font-size:22px}
+.reader p{margin:12px 0}
+.reader h3{margin-top:33px;font-size:25px}
+.reader .small{font-size:14px}
+.reader .back{display:inline-block;margin-bottom:29px;font-size:15px}
+.reader .callout h3{margin-top:0}
+.reader ul{margin:16px 0}
+.reader section,.reader p,.reader li{overflow-wrap:anywhere}
+.reader .eyebrow,.guess .eyebrow,#tool .eyebrow,.tophead .eyebrow{color:var(--rust)}
+.tablewrap{overflow-x:auto;max-width:100%;margin:17px 0 8px;border:1px solid var(--line);border-radius:9px;background:white}
+table{font-size:14px;line-height:1.52;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left}
+th,td{padding:12px 13px;border-bottom:1px solid #e0e4e1}
+th{background:#eaf0ed;font-size:13px}
+td:not(:first-child),th:not(:first-child){white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+.contextbox td:nth-child(2){white-space:normal}
+summary{cursor:pointer;font-size:15px;font-weight:610;padding:16px 0}
+summary:hover{color:var(--rust)}
+details{border-bottom:1px solid var(--line)}
+details:not(.topic)>:last-child:not(summary){margin-bottom:16px}
+code,pre{font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+code{background:#e9eeeb;padding:3px 5px;border-radius:4px}
+pre{padding:16px;white-space:pre-wrap;background:var(--navy);color:#ecf8ed;overflow-wrap:anywhere;border-radius:8px}
+pre code{background:none;padding:0}
+.dark,.guess{padding:clamp(24px,3.6vw,48px)}
+.duo{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:white}
+.duo h1,.duo h2{margin:18px 0}
+.dark,.dark .eyebrow{background:var(--navy);color:#f5faf5}
+.duo p,.duo li{font-size:17px;line-height:1.52;color:#47585f}
+.dark p,.dark li{color:#d3e3e8}
+.dark .eyebrow{color:#a6ebcf!important}
+.dark .primary{background:#b5eed4;color:var(--ink);border-color:#b5eed4}
+.dark .primary:hover{background:#cdf6e3;color:var(--ink)}
+.dark ul{margin:20px auto;padding-left:20px}
+.chart{margin:28px 0 18px;border-top:1px solid #829a9e64;padding:22px 0 0}
+.series{display:grid;grid-template-columns:65px 1fr minmax(94px,auto);gap:12px;font-size:14px;align-items:center;margin:14px 0}
+.series strong{font:600 14px var(--mono);text-align:right}
+.bar{height:12px;background:#78909040}
+.bar div{height:100%;background:#fc7146}
+.series:last-child .bar div{background:#35a189}
+.dark .series:last-child .bar div{background:#a1e9cc}
+.choices,.entries{display:grid;gap:10px}
+.choices{margin-top:20px}
+.answer,.entry{border:1px solid var(--line);border-radius:9px;text-align:left;background:#fcfcfa;padding:13px 16px}
+.answer{display:flex;align-items:center;gap:15px;font-size:16px;font-weight:570}
+.answer span{font:14px var(--mono);background:#e9efed;border-radius:4px;padding:6px 9px}
+.lesson{font-size:16px}
+.lesson strong{margin-right:12px}
+.puzzlelist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.puzzlelist a{border:1px solid var(--line);border-radius:8px;padding:14px 12px;font-weight:550;text-decoration:none;color:var(--ink)}
+.puzzlelist a:hover,.puzzlelist a.selected{border-color:var(--ink);background:white}
+.puzzlelist span{display:inline-block;width:28px;color:var(--rust);font:14px var(--mono)}
+.fine{margin-top:24px;font-size:12px;line-height:1.6}
+.tophead h1{font-size:clamp(35px,4vw,49px);margin-top:9px}
+.switches{gap:28px;border-bottom:1px solid var(--line);margin:20px 0 27px;flex-wrap:wrap;row-gap:0}
+.switches a,.switches button{padding:14px 0}
+.scanintro{background:#ecf0eb;border-radius:12px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:28px}
+.scanintro h2{font-size:26px;margin-bottom:12px}
+.scanintro>div,.duo>div,.log>div,#designer>*{min-width:0}
+.topic summary{font-size:18px}
+.topic summary small{display:inline-block;font:13px var(--mono);width:145px;padding-left:10px}
+.topic>div{padding:2px 0 18px 162px;max-width:900px}
+.topic p,#designer aside p{margin-bottom:13px}
+#designer{display:grid;grid-template-columns:1fr 1.65fr;gap:36px;align-items:start}
+#designer aside{padding:26px 0}
+#designer h2{font-size:30px;margin:15px 0}
+#question{margin:18px 0;color:#395157}
+.formfields,#detail{border:1px solid var(--line);background:white;border-radius:12px;padding:30px}
+.formfields h3:not(:first-child){margin-top:28px}
+.formfields p{margin:20px 0 0}
+#designer label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;margin:16px 0 0}
+#designer label.inline{flex-direction:row;align-items:center}
+.gridtwo,.gridwork{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.gridwork{grid-template-columns:minmax(78px,1fr) 2.4fr}
+.inline{margin-top:12px}
+.gridtwo label,.gridwork label{min-width:0}
+.log{display:grid;grid-template-columns:minmax(215px,1fr) 3fr;gap:24px;align-items:start}
+.entry{padding:18px;color:var(--ink);overflow-wrap:anywhere}
+.entry.active{border-color:var(--green);background:#e7f1eb}
+.entry span{display:block;margin-top:6px;font-size:13px;font-weight:570}
+.entry strong{font-size:17px;letter-spacing:-.018em}
+#detail{overflow-wrap:anywhere}
+#detail h2{margin:16px 0}
+#detail p{margin:10px 0}
+#detail li{margin:5px 0}
+.readout{display:flex;align-items:center;gap:18px;background:#edf2ed;padding:20px;margin:18px 0;border-radius:10px}
+.readout strong{font:650 34px var(--mono);letter-spacing:-.06em}
+[role="alert"]{color:var(--rust);font-weight:540;overflow-wrap:anywhere}
+[role="alert"]:not(:empty){padding:12px;border:1px solid #daae92;border-radius:8px;margin:15px 0}
+.empty{margin:24px 0}
+#status:not(:empty){position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:14px 24px;background:var(--ink);color:white;border-radius:10px}
+@media(max-width:1070px){
+ .top,.page,footer{width:calc(100% - 64px)}
+ .feature{grid-template-columns:1.22fr 1fr}
+ .row{grid-template-columns:1fr 2.7fr 1.45fr 20px;gap:18px}
+ .feature .buttons{gap:9px}
+ .button{padding:11px 14px;gap:10px;font-size:14px}
+ .scanintro{padding:24px;gap:22px}
+ .sectionhead{gap:24px}
+}
+@media(max-width:855px){
+ .top,.page,footer{width:calc(100% - 44px)}
+ .top{gap:17px;min-height:72px}
+ .brand{font-size:23px}
+ nav{gap:22px;margin-left:auto;margin-right:0}
+ .edition{display:none}
+ .feature{grid-template-columns:1fr 38%}
+ .feature .intro{padding:27px}
+ .feature h1{font-size:35px}
+ .sectionhead{flex-direction:column;align-items:start;gap:15px;margin-top:35px}
+ .row{grid-template-columns:1fr 2.25fr 1.45fr;gap:10px}
+ .arrow{display:none}
+ .rowtitle{font-size:18px}
+ .invite{align-items:flex-start;flex-direction:column;gap:15px}
+ .duo,.scanintro,#designer,.log{grid-template-columns:1fr}
+ .duo>div{padding:30px}
+ .puzzlelist{grid-template-columns:repeat(2,1fr)}
+ .entries{display:flex;max-width:100%;overflow-x:auto;padding:5px 5px 10px}
+ .entry{flex:0 0 190px;padding:14px}
+ .entries:has(:only-child){flex-wrap:wrap}
+ #designer{gap:0}
+ #designer aside{padding-top:0}
+ .tophead{flex-direction:row;align-items:end}
+ .tophead .button{flex-shrink:0}
+}
+@media(max-width:675px){
+ .top,.page,footer{width:calc(100% - 34px)}
+ .top{display:grid;grid-template-columns:1fr auto;padding-top:18px;gap:6px 10px}
+ .standalone{padding:18px 0;font-size:14px}
+ .edition{display:block;grid-column:2;grid-row:1;font-size:10px}
+ nav{grid-column:1/-1;margin:0;gap:8px;justify-content:space-between}
+ nav a{padding:13px 2px;font-size:14px}
+ .strip{min-height:58px;line-height:1.4;font-size:13px}
+ .strip .muted{display:none}
+ .eyebrow{font-size:11px;letter-spacing:.065em}
+ .feature{grid-template-columns:1fr;position:relative;border-radius:14px}
+ .feature .intro{padding:24px 21px}
+ .feature h1{font-size:clamp(32px,7.9vw,40px);margin:16px 0 13px}
+ .lede{font-size:17px;line-height:1.48}
+ .art{height:236px}
+ .art svg{height:100%;width:auto;max-width:100%;position:absolute}
+ .button{font-size:14px;padding:10px 12px;gap:9px;min-height:44px}
+ .buttons{gap:8px;margin-top:16px}
+ .feature .buttons .button{flex:1}
+ .intro .tag,.ok{font-size:12px}
+ .filters{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+ .filters input,.filters select{width:100%;font-size:15px}
+ .row{grid-template-columns:1fr;gap:7px;padding:19px 1px}
+ .rowmeta,.rowmetric{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+ .rowtitle{font-size:20px;line-height:1.22}
+ .rowtitle small{margin-top:6px}
+ .rowmetric b{font-size:17px}
+ .rowmeta strong{font-size:14px}
+ .sectionhead.tophead{flex-direction:column;align-items:start}
+ .sectionhead p{font-size:15px}
+ .invite,.lesson,.callout,.scanintro{padding:20px}
+ .reader{font-size:17px;margin:23px 0 28px}
+ .reader h1{font-size:36px}
+ .reader .lede{font-size:19px}
+ .reader h3{font-size:23px}
+ .tablewrap{border-radius:6px}
+ th,td{padding:10px}
+ .contextbox td:first-child{min-width:auto}
+ .duo>div,#detail,.formfields{padding:21px 17px}
+ .dark h1{font-size:34px}
+ .duo p,.duo li{font-size:16px}
+ .series{gap:6px;grid-template-columns:60px 1fr minmax(84px,auto);font-size:13px}
+ .series strong{font-size:13px}
+ .puzzlelist{grid-template-columns:1fr 1fr;gap:7px}
+ .puzzlelist a{font-size:14px;padding:11px}
+ .puzzlelist span{display:block}
+ .topic>div{padding:0 0 16px}
+ .topic summary small{width:100px;font-size:12px}
+ .topic summary{font-size:16px;line-height:1.45}
+ .switches{gap:0 18px;margin:13px 0 22px}
+ .switches a,.switches button{font-size:14px;padding:12px 0}
+ .gridtwo{grid-template-columns:1fr;gap:0}
+ .gridwork{gap:8px}
+ #designer input,#designer select{font-size:16px;padding:10px}
+ .readout{flex-direction:column;align-items:start;gap:6px;padding:15px}
+ footer{margin-top:35px;font-size:12px}
+}
+@media(max-width:380px){
+ .buttons .button{flex:1 1 100%}
+ .strip{flex-wrap:wrap;gap:5px;padding:13px 0}
+ .puzzlelist{grid-template-columns:1fr}
+ .puzzlelist span{display:inline-block}
+}
+@media print{.top,footer,.back,button,.button{display:none}body{background:white} .page{width:100%} .tablewrap{overflow:visible} table{font-size:11px}td,th{white-space:normal!important}}
+nav{margin:0 auto}
+.art svg{background:transparent}
+.art:before{display:none}
+.art{background-color:var(--navy);background-image:radial-gradient(#96b2ba1b .9px,transparent 1px);background-size:14px 14px}
+@media(max-width:855px){nav{gap:19px;margin:0 0 0 auto}.entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding:0}.entry{padding:13px 12px}.entry strong{font-size:15px}}
+@media(max-width:675px){nav{margin:0;gap:5px}nav a{font-size:13px;letter-spacing:-.02em}.buttons,.feature .buttons{align-items:stretch}.strip>span:last-child{white-space:nowrap}.tophead h1{line-height:1.05}.art svg{width:100%}.entry{padding:12px 10px}.entry span,.entry small{font-size:12px}.topic summary small{display:inline-block}.tophead p{font-size:15px}}
+@media(max-width:380px){.strip{flex-direction:row}nav a{font-size:12px}.strip strong,.strip .text{font-size:12px}}
+/* Library directory and experiment worksheets */
+:root{--reach:#117764;--breadth:#529da8;--repeat:#ed7544}
+[hidden]{display:none!important}
+.indexhead,.libtop,.indexsearch,.listbar,.libbody,.references,.scorekey,.basishead,.lablinks,.labcontrols,.estcompare,.chooser,.dirrow,.liblink,.directoryhead{display:flex}
+.indexhead,.libtop{align-items:center;justify-content:space-between;gap:28px;margin:39px 0 28px}
+.indexhead h1,.libtop h1,.methodhead h1{margin:7px 0 12px;font-size:clamp(40px,4.1vw,54px)}
+.indexhead>div:first-child>p:last-child{font-size:17px;color:var(--dim)}
+.indexhead .eyebrow,.libtop .eyebrow,.libcontent .eyebrow,.methodhead .eyebrow,.scorecard .eyebrow{color:var(--rust)}
+.whyindex{padding:18px 24px;border-radius:12px;background:var(--navy);color:white;max-width:380px;font-size:15px}
+.whyindex strong{font-size:17px;letter-spacing:-.02em}
+.whyindex p{margin:5px 0 9px;line-height:1.4;color:#d7e6e7;font-size:14px}
+.whyindex a{color:#a6edd2;font-weight:550;font-size:14px}
+.indexsearch{padding:19px 21px 20px;border:1px solid var(--line);border-radius:12px;background:white;align-items:center;gap:15px 24px;flex-wrap:wrap}
+.query{display:block;position:relative;flex:1 1 315px;min-width:0}
+.query input{padding-left:38px;min-height:43px;width:100%;background:var(--paper)}
+.query svg{position:absolute;width:19px;left:12px;top:12px;stroke:#596e70;fill:none;stroke-width:2;pointer-events:none}
+.indextabs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tabbtn{display:inline-flex;align-items:center;gap:7px;border-radius:6px;padding:9px 10px;font-size:14px;color:var(--dim);font-weight:550}
+.tabbtn span{font:12px var(--mono);font-variant-numeric:tabular-nums}
+.tabbtn:hover{background:var(--paper);color:var(--ink)}
+.tabbtn[aria-pressed=true]{background:#e3f1eb;color:#0c5c4b}
+.selectgrid{display:grid;grid-template-columns:1fr 1fr 1.33fr 1.33fr 1fr;gap:14px;width:100%}
+.chooser{flex-direction:column;gap:6px;color:var(--dim);font-size:13px;font-weight:540;min-width:0;line-height:1.4}
+.chooser select,.chooser input{color:var(--ink);height:42px;min-width:0;max-width:100%;text-overflow:ellipsis}
+.chooser select{padding:8px 9px;font-size:14px}
+.listbar{font-size:14px;padding:21px 0 16px;gap:14px;align-items:center;flex-wrap:wrap}
+.listbar #lib-count{font-weight:600}.listbar [data-get]{margin-left:auto}
+.directoryhead,.dirrow{align-items:center;gap:15px;border-bottom:1px solid var(--line)}
+.directoryhead,.liblink{display:grid;grid-template-columns:1.08fr 1.35fr 1.4fr 148px;gap:18px}
+.directoryhead{grid-template-columns:1.08fr 1.35fr 1.4fr 148px 42px;background:#e9efeb;color:#42575a;font:550 11px/1.5 var(--mono);letter-spacing:.055em;text-transform:uppercase;padding:12px 10px 12px 16px;border-radius:8px 8px 0 0}
+.directoryhead span:last-child{text-align:center}
+.dirrow{padding:0 10px 0 16px;gap:18px}
+.dirrow:hover,.dirrow:focus-within{background:white}
+.liblink{flex:1;align-items:center;color:var(--ink);text-decoration:none;min-height:81px;padding:14px 0;line-height:1.35;font-size:15px;min-width:0}
+.liblink:hover{color:var(--ink)}.liblink:hover strong{color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+.liblink>*{min-width:0;overflow-wrap:anywhere}
+.libname strong{font-size:18px;letter-spacing:-.025em}
+.liblink small{display:block;font-size:13px;margin-top:3px}
+.usescol small,.trycol small{display:none}
+.usescol{color:#42555c}.trycol{font-weight:525}
+.libscore{display:flex;gap:10px;align-items:center}
+.libscore b{font:600 19px var(--mono);min-width:33px;letter-spacing:-.035em}
+.libscore span{color:var(--dim);font-size:13px}
+.pointsbar{height:9px;background:#e3e8e6;display:flex;overflow:hidden;border-radius:2px;flex:1}
+.pointsbar i{display:block;height:100%}
+.pointsbar i:nth-child(1),.scorekey span:nth-child(1):before,.basissteps>div:nth-child(1) b:before{background:var(--reach)}
+.pointsbar i:nth-child(2),.scorekey span:nth-child(2):before,.basissteps>div:nth-child(2) b:before{background:var(--breadth)}
+.pointsbar i:nth-child(3),.scorekey span:nth-child(3):before,.basissteps>div:nth-child(3) b:before{background:var(--repeat)}
+.scorekey{flex-wrap:wrap;gap:10px 19px;color:var(--dim);font-size:13px;margin:14px 0}
+.scorekey span:before,.basissteps b:before{content:"";display:inline-block;vertical-align:1px;width:8px;height:8px;border-radius:2px;margin-right:7px}
+.saveplace{width:42px;height:42px;display:grid;place-items:center;color:#596d70;border-radius:7px;flex:none}
+.saveplace[aria-pressed=true],.keep[aria-pressed=true]{color:var(--green);background:#e3f1eb}
+.saveplace:hover{background:#e7ece8;color:var(--ink)}
+.indexfoot{margin:21px 0;color:var(--dim);font-size:15px}
+.indexfoot p{max-width:770px}
+.nolist{text-align:center;padding:50px 20px;border:1px dashed #a7b9b6;border-radius:12px}.nolist p{margin:10px 0 20px;color:var(--dim)}
+.backlink{font-size:15px;margin:31px 0 22px;display:inline-block}
+.libtop{margin-top:4px;align-items:end}.libtop p{font-size:15px}
+.libtop .buttons{margin:0;flex:none}
+.libbody{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:clamp(26px,5vw,64px);align-items:start}
+.libcontent>section{border-top:1px solid var(--line);padding:25px 0 28px}
+.libcontent h2{margin:9px 0 14px;font-size:clamp(25px,2.55vw,32px)}
+.libcontent p{margin:11px 0;color:#36494e;font-size:17px}
+.libcontent .small{color:var(--dim);font-size:15px}
+.libcontent h3:not(:first-child){margin:26px 0 8px}
+.references,.lablinks,.labcontrols{align-items:center;gap:11px 19px;flex-wrap:wrap}
+.references{font-size:15px;margin-top:18px}.references small{font-size:13px}
+.outside span{font-size:.84em}
+.brief{margin:19px 0;display:grid;grid-template-columns:122px 1fr;gap:12px 15px;border-left:3px solid #6f9c8c;padding:4px 0 5px 18px}
+.brief dt,.brief dd{margin:0}.brief dt{color:var(--green);font-size:14px;font-weight:600}.brief dd{font-size:16px}
+.scorecard,.srcbox{padding:24px;border:1px solid var(--line);border-radius:13px;background:white}
+.scorecard p,.srcbox p{font-size:15px;color:var(--dim);margin:12px 0;line-height:1.53}
+.scorecard a,.srcbox a{font-size:15px;font-weight:530}
+.scorecard .pointsbar{height:14px;margin-top:13px;border-radius:3px}
+.basishead{justify-content:space-between;align-items:center;gap:8px}
+.basishead strong{font-size:42px;letter-spacing:-.06em;line-height:1.15}
+.basishead small{font-size:17px;font-weight:500;letter-spacing:-.025em}
+.basishead span{font-size:12px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.basissteps>div{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);gap:5px 6px;padding:17px 0}
+.basissteps b{font-size:14px;font-weight:600}
+.basissteps strong{font:560 14px/1.5 var(--mono);letter-spacing:-.045em}
+.basissteps small{grid-column:1/-1;font-size:14px;line-height:1.47}
+.srcbox{background:transparent;margin-top:18px;border:none;padding-top:8px}
+.srcbox h3{font-size:20px}
+.related{display:block;line-height:1.48;margin:14px 0}
+.unscored h2{font-size:30px;margin:12px 0}
+.methodhead{max-width:800px;margin:6px 0 31px}
+.equation{font:14px/1.7 var(--mono);overflow-wrap:anywhere;background:var(--navy);color:#e0f5ec;border-radius:7px;padding:17px}
+.fixedexample{position:sticky;top:21px}.fixedexample .chooser{margin-bottom:22px}
+.tiers>div,.estcompare>span{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:9px 0;font-size:15px}
+.tiers>div span:last-child,.estcompare b{margin-left:auto;font-family:var(--mono)}
+.estimate .chooser{margin-top:16px;font-size:14px}
+.estimate .dark{display:flex;justify-content:center;flex-direction:column}
+.estcompare{flex-direction:column;margin:20px 0 30px}
+.estcompare>span{border-color:#b2d4cf66;padding:14px 0}
+#est-number{font:600 clamp(32px,5vw,58px)/1.1 var(--mono);letter-spacing:-.05em;overflow-wrap:anywhere}
+.disclose{background:#fff0df;color:#6e361b;padding:16px 20px;border-radius:9px;margin:20px 0;font-size:15px;line-height:1.55}
+.lablinks{margin:17px 0 20px;gap:10px}
+.labcontrols{align-items:end;margin-top:26px}
+.labcontrols .chooser{flex:1 1 185px}
+.deviceplot{border:1px solid var(--line);border-radius:14px;background:white;padding:25px 30px;margin:17px 0 32px}
+.deviceplot .series{grid-template-columns:100px 1fr 105px;margin:18px 0;font-size:15px}
+.deviceplot .series .bar{height:18px;background:#ebefed;border-radius:3px;overflow:hidden}
+.deviceplot .series:first-of-type .bar div,.deviceplot .series .bar div{background:#376776}
+.deviceplot .series:nth-child(3) .bar div{background:var(--reach)}
+.deviceplot .series:nth-child(4) .bar div{background:var(--repeat)}
+.deviceplot .series strong{text-align:right;font-size:15px}
+.picked{background:#e3f1eb}
+@media(max-width:1020px){
+  .top{gap:16px}nav{gap:21px}.edition{font-size:10px}
+  .selectgrid{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .directoryhead,.liblink{grid-template-columns:1.15fr 1fr 1fr 100px;gap:12px}
+  .directoryhead{grid-template-columns:1.15fr 1fr 1fr 100px 42px}
+  .dirrow{gap:12px}
+  .indexsearch{display:grid;grid-template-columns:minmax(0,1fr)}
+  .whyindex{max-width:325px}
+  .scorecard,.srcbox{padding:19px}
+  .brief{grid-template-columns:1fr;gap:6px}.brief dt:not(:first-child){margin-top:10px}
+}
+@media(max-width:900px){
+  .top{width:calc(100% - 64px)}.edition{display:none}nav{gap:19px}
+  .libbody{grid-template-columns:1fr}.scoreaside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .srcbox{margin-top:0}.libtop{align-items:start;flex-direction:column;gap:14px}
+  .libcontent,.libbody>aside{min-width:0}.fixedexample{position:static}
+  .libbody>aside:not(.scoreaside){grid-row:1}.libbody>aside:not(.scoreaside) .scorecard{max-width:570px}
+}
+@media(max-width:760px){
+  .page,.top,footer{width:calc(100% - 34px)}.indexhead{align-items:stretch;flex-direction:column;gap:17px;margin:28px 0 20px}
+  .whyindex{max-width:none;padding:15px 17px}.whyindex p{margin:4px 0}
+  .indexhead>div:first-child>p:last-child{font-size:16px}
+  .directoryhead{display:none}.dirrow{padding:0;gap:5px;align-items:start;border-top:1px solid var(--line);border-bottom:none}
+  .saveplace{margin-top:10px}.liblink{grid-template-columns:minmax(0,1fr) 80px;gap:6px 12px;padding:17px 0 20px}
+  .libname{grid-column:1}.libscore{grid-column:2;grid-row:1;flex-wrap:wrap;gap:5px;justify-content:flex-end;text-align:right}
+  .libscore .pointsbar{flex-basis:100%;height:6px}
+  .usescol,.trycol{grid-column:1/-1;display:flex;align-items:baseline;gap:7px}
+  .liblink .usescol small,.liblink .trycol small{display:inline-block;min-width:33px;margin-top:0}
+  .libname strong{font-size:20px}.libname small{margin:2px 0 5px}
+  .selectgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .selectgrid .chooser:last-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px}
+  .selectgrid .chooser:last-child select{flex:1}
+  .indexsearch{padding:15px;gap:12px}.indextabs{gap:3px 6px}.tabbtn{padding:7px 5px;font-size:13px;gap:5px}
+  .listbar{gap:9px 13px;padding:17px 0 13px}.listbar,.listbar .text{font-size:13px}
+  .libtop h1,.indexhead h1,.methodhead h1{font-size:39px}
+  .scoreaside{grid-template-columns:minmax(0,1fr)}.srcbox{padding:12px 0}
+  .libbody{gap:10px}.libcontent p{font-size:16px}.libtop{margin-bottom:21px}
+  .backlink{margin:22px 0 15px}.labcontrols{gap:7px;display:grid;grid-template-columns:1fr 1fr}.labcontrols .chooser:last-child{grid-column:1/-1}
+  .deviceplot{padding:19px 15px}.deviceplot .series{grid-template-columns:84px 1fr 78px;gap:6px;font-size:13px}
+  .deviceplot .series strong{font-size:13px}.deviceplot .series .bar{height:13px}
+}
+@media(max-width:700px){
+  .top:not(.standalone){display:grid;grid-template-columns:1fr auto;padding-top:16px;gap:7px}
+  nav{margin:0;grid-column:1/-1;justify-content:space-between;gap:4px}
+  nav a{font-size:14px;letter-spacing:-.02em;padding:12px 1px}
+  .edition{grid-column:2;grid-row:1;display:block}
+}
+@media(max-width:425px){
+  nav a{font-size:12px;letter-spacing:-.02em}
+  .selectgrid .chooser select{font-size:13px}
+  .query input{font-size:14px}
+  .tabbtn{font-size:13px}
+  .indexsearch{padding:12px}
+  .libtop .buttons{flex-wrap:wrap}
+}
+@media(max-width:360px){
+  nav{display:grid;grid-template-columns:repeat(3,1fr);row-gap:1px}
+  nav a{padding:8px 0;font-size:13px}
+  .basissteps strong,.basissteps b{font-size:13px}.basishead strong{font-size:33px}
+  .labcontrols{grid-template-columns:1fr}
+}
+.whyactions{display:flex;gap:8px 15px;flex-wrap:wrap}
+.whyactions a{font-size:13px}
+#bar-legend{margin-left:auto}#bar-legend .scorekey{margin:0;gap:16px}
+#bar-legend.no-tier span:last-child,.libscore .pointlimit,#refine{display:none}
+@media(max-width:760px){
+  #bar-legend{display:none}
+  .libscore .pointlimit{display:inline;font:12px var(--mono)}
+  .libscore b{font-size:17px}
+  .whyindex strong{display:none}.whyindex p{font-size:14px;line-height:1.4;margin:0 0 7px}
+  .whyindex{padding:12px 15px}.whyactions{justify-content:flex-start}
+  .indexhead{margin:22px 0 16px;gap:12px}
+  .indexhead>div:first-child>p:last-child{display:none}
+  .indexhead h1{margin-bottom:0}
+  #refine{display:flex;align-items:center;justify-content:space-between;color:var(--green);border-top:1px solid var(--line);padding:10px 2px 0;min-height:34px;font-weight:550;font-size:14px;text-align:left}
+  #refine:after{content:"+";font-size:20px;line-height:1}
+  #refine[aria-expanded=true]:after{content:"−"}
+  #refine[aria-expanded=false]+.selectgrid{display:none}
+  .indextabs{gap:5px 8px}
+  .query input{font-size:16px}
+}
+@media(max-width:360px){
+  .whyactions{gap:6px 10px}.whyactions a{font-size:12px}
+  .query input{font-size:14px}
+}
+.go-hint{margin-top:16px;padding:13px 16px;line-height:1.55;color:#264f48;font-size:15px;background:#e6efe9;border-radius:8px}
+.go-figure{border:solid var(--line);border-width:1px 0;padding:15px 0 0;margin:17px 0;font-size:14px}
+.go-figure strong{font:600 23px var(--mono);letter-spacing:-.045em;display:block}
+.libscore:has(small){gap:5px;flex-wrap:wrap}
+.libscore small{font-size:12px}
+@media(max-width:760px){.query input{font-size:14px}.libscore small{margin-top:0}.libscore:has(small){gap:0}}
+
+/* The short standalone experiment can be read with scripting disabled. */
+.spotlight{display:flex;justify-content:space-between;gap:24px;align-items:center;padding:25px 32px;margin:0 0 24px;background:#e3f1eb;border:1px solid #bfd9ce;border-radius:16px}
+.spotlight h2{font-size:clamp(25px,3vw,33px);margin:5px 0}
+.spotlight p{color:#39554e}
+.spotlight .eyebrow{color:#126652}
+.spotlight .button{flex:none}
+.story>h2{font-size:clamp(25px,3vw,32px);margin:38px 0 14px}
+.copy-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.copy-pair section{padding:21px;background:var(--navy);color:white;border-radius:11px}
+.copy-pair h2{font:550 12px var(--mono);color:#adc1c1;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.copy-pair p{font-size:15px;color:#d4e1e3;margin:7px 0 0}
+.copy-pair code{font:600 clamp(16px,2vw,21px) var(--mono);padding:0;background:none}
+.copy-pair b,.copy-pair strong{color:#a6edd2}
+.copy-pair b{background:#284d53;border-radius:4px;padding:1px 2px}
+.copy-pair strong{font:600 35px var(--mono);letter-spacing:.12em}
+.copy-pair section:first-child strong{color:#ff9265}
+.story details{border:1px solid #cbdad1;background:#fff;border-radius:10px;padding:0 20px;margin:18px 0}
+.story summary{color:var(--green);font-size:17px}
+.story details h3{font-size:19px}
+.story pre{white-space:pre;overflow:auto;max-width:100%}
+footer{flex-wrap:wrap}
+@media(max-width:720px){
+ .spotlight{align-items:start;flex-direction:column;gap:15px;padding:20px}
+ .copy-pair{grid-template-columns:1fr;gap:8px}
+ .copy-pair section{padding:15px 17px}
+ .story pre{font-size:13px;padding:12px}
+ .story pre code{font-size:inherit}
+ .story details{padding:0 14px}
+}
+</style><meta name="description" content="Exploratory · idle state unverified. For twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="Fewer allocations in Go, no clear HTTP speedup"><meta property="og:description" content="Exploratory · idle state unverified. For twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster."><title>Fewer allocations in Go, no clear HTTP speedup · Speed Trials</title><body><header class="top standalone"><a class="brand" href="../index.html"><span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Speed Trials</span></a><a href="../index.html">All findings ↗</a></header><main class="page"><article class="reader"><p class="small muted">Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence.</p><div class="eyebrow">Go · net/url &nbsp; / &nbsp; Allocation &nbsp; / &nbsp; 2026-12-20</div><h1>Fewer allocations in Go, no clear HTTP speedup</h1><p class="lede">For twelve synthetic ASCII keys, encoding went from seven allocations to two. With public airport values on a local HTTP connection, one run was 2.0% slower and another 1.7% faster.</p><p class="small muted">One Apple M4 Pro, macOS arm64. A second schedule on the same machine tests repeatability. There was no production trial or independent replication.</p><section><h3>Hypothesis</h3><p>Counting raw lengths during key collection can avoid reallocating the output buffer. The extra value scan also costs time. The balance depends on shape and escaping.</p></section><section><h3>What changed</h3><p>While collecting the keys for sorting, sum the lengths of each raw key and value plus the two separators. Subtract the first ampersand. Reserve that much space once if the estimate is positive and at most 1 MiB. Keep sorting and escaping unchanged.</p></section><section><h3>The clue</h3><p>The encoder already walks the input map to collect keys. It writes the sorted result into a string builder that starts empty. For a simple ASCII query, the raw lengths tell us exactly how much room the output needs.</p></section><h3>First test · Generated queries</h3><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Workload</th><th scope="col">Saved · 1</th><th scope="col">Saved · 2</th><th scope="col">ns/op · 2</th><th scope="col">Allocs · 2</th><th scope="col">B/op · 2</th></tr></thead><tbody><tr><td>Twelve ASCII keys</td><td>+14.5%</td><td>+14.7%</td><td>628 → 536</td><td>7 → 2</td><td>696 → 368</td></tr><tr><td>One 3-byte result</td><td>-2.6%</td><td>-2.6%</td><td>48 → 50</td><td>1 → 1</td><td>8 → 8</td></tr><tr><td>Eight keys with escaped values</td><td>+0.8%</td><td>+1.1%</td><td>727 → 718</td><td>14 → 11</td><td>1240 → 1232</td></tr><tr><td>One key with 32 repeated values</td><td>+14.9%</td><td>+14.9%</td><td>541 → 464</td><td>7 → 1</td><td>1016 → 384</td></tr><tr><td>Twelve keys with no values</td><td>-0.2%</td><td>+0.0%</td><td>359 → 359</td><td>1 → 1</td><td>192 → 192</td></tr><tr><td>Parse, edit page, encode and render URL</td><td>+7.9%</td><td>+8.9%</td><td>1765 → 1598</td><td>27 → 22</td><td>2400 → 2072</td></tr></tbody></table></div><p class="small muted">Positive savings mean less elapsed time. Cost columns show baseline → candidate medians from the second schedule. The percentages use paired ratios. They can differ from a ratio of medians.</p><details><summary>Check all block ranges and baseline variation</summary><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Case · run</th><th scope="col">Saved</th><th scope="col">Observed range</th><th scope="col">A/A</th><th scope="col">Faster</th></tr></thead><tbody><tr><td>plain · 1</td><td>+14.5%</td><td>+12.1 to +15.1%</td><td>0.3%</td><td>8 of 8</td></tr><tr><td>tiny · 1</td><td>-2.6%</td><td>-3.8 to +6.9%</td><td>0.9%</td><td>1 of 8</td></tr><tr><td>escaped · 1</td><td>+0.8%</td><td>-2.8 to +3.9%</td><td>0.9%</td><td>5 of 8</td></tr><tr><td>many · 1</td><td>+14.9%</td><td>+12.7 to +16.7%</td><td>1.4%</td><td>8 of 8</td></tr><tr><td>omitted · 1</td><td>-0.2%</td><td>-3.0 to +2.6%</td><td>0.9%</td><td>3 of 8</td></tr><tr><td>rewrite · 1</td><td>+7.9%</td><td>+6.1 to +11.1%</td><td>0.7%</td><td>8 of 8</td></tr><tr><td>plain · 2</td><td>+14.7%</td><td>+12.4 to +15.9%</td><td>0.8%</td><td>8 of 8</td></tr><tr><td>tiny · 2</td><td>-2.6%</td><td>-3.7 to -1.3%</td><td>0.8%</td><td>0 of 8</td></tr><tr><td>escaped · 2</td><td>+1.1%</td><td>-2.7 to +4.8%</td><td>1.6%</td><td>5 of 8</td></tr><tr><td>many · 2</td><td>+14.9%</td><td>+10.9 to +15.9%</td><td>0.9%</td><td>8 of 8</td></tr><tr><td>omitted · 2</td><td>+0.0%</td><td>-3.3 to +5.6%</td><td>1.4%</td><td>4 of 8</td></tr><tr><td>rewrite · 2</td><td>+8.9%</td><td>-12.6 to +12.5%</td><td>1.7%</td><td>7 of 8</td></tr></tbody></table></div><p class="small muted">A/A measures variation between two stock runs. These ranges span the eight observed block effects. They are not confidence intervals.</p></details><section><h3>Where the time went</h3><p>The twelve-key example allocated about 696 bytes per encode before the change and 368 bytes after it. The caller parsed an existing URL, changed its page parameter, encoded the query and rendered a string. Its allocations dropped from 27 to 22. No network requests were made.</p></section><h3>Does this reach an HTTP request?</h3><p>We built search requests from 1,024 public OurAirports records. A single client sends GET requests to a local HTTP/1.1 server over TCP. Both run in one process with one Go execution slot. The clock includes reading and checking each response. There is no TLS, remote network or production traffic.</p><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Public values · synthetic traffic</th><th scope="col">Saved · 1</th><th scope="col">Saved · 2</th><th scope="col">A/A · 1 / 2</th></tr></thead><tbody><tr><td>HTTP/1.1 over TCP loopback</td><td>-2.0%</td><td>+1.7%</td><td>8.1% / 4.7%</td></tr><tr><td>Parse and rewrite a request URI</td><td>+6.8%</td><td>+5.9%</td><td>1.2% / 3.4%</td></tr><tr><td>Six public airport fields</td><td>+17.8%</td><td>+16.6%</td><td>2.0% / 1.1%</td></tr><tr><td>Airport name only</td><td>-1.4%</td><td>-0.7%</td><td>0.9% / 1.5%</td></tr></tbody></table></div><p class="small muted">Positive values mean less elapsed time. A/A shows stock-to-stock variation. In the HTTP row it exceeds the estimated change in both runs.</p><details><summary>Check all block ranges and baseline variation</summary><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Case · run</th><th scope="col">Saved</th><th scope="col">Observed range</th><th scope="col">A/A</th><th scope="col">Faster</th></tr></thead><tbody><tr><td>http · 1</td><td>-2.0%</td><td>-7.8 to +7.6%</td><td>8.1%</td><td>2 of 8</td></tr><tr><td>rewrite · 1</td><td>+6.8%</td><td>+3.9 to +11.2%</td><td>1.2%</td><td>8 of 8</td></tr><tr><td>fields · 1</td><td>+17.8%</td><td>+15.3 to +23.9%</td><td>2.0%</td><td>8 of 8</td></tr><tr><td>single · 1</td><td>-1.4%</td><td>-3.5 to +1.2%</td><td>0.9%</td><td>1 of 8</td></tr><tr><td>http · 2</td><td>+1.7%</td><td>-8.6 to +11.1%</td><td>4.7%</td><td>6 of 8</td></tr><tr><td>rewrite · 2</td><td>+5.9%</td><td>+1.9 to +9.4%</td><td>3.4%</td><td>8 of 8</td></tr><tr><td>fields · 2</td><td>+16.6%</td><td>+12.9 to +18.5%</td><td>1.1%</td><td>8 of 8</td></tr><tr><td>single · 2</td><td>-0.7%</td><td>-2.0 to +2.8%</td><td>1.5%</td><td>2 of 8</td></tr></tbody></table></div><p class="small muted">A/A measures variation between two stock runs. These ranges span the eight observed block effects. They are not confidence intervals.</p></details><p>For this separate test, open the corpus folder in the replay pack. The command starts a server limited to 127.0.0.1 and also records the optional CPU profiles.</p><pre><code>python3 repeat.py --out fresh --profiles</code></pre><section><h3>Why we stopped at a local result</h3><p>We set a 3% target for the loopback test before running it. Neither schedule reached it. A small change could be hidden by noise, and larger changes at other loads remain possible. The encoder improvement alone gives us no reason to predict a service-level saving.</p></section><section><h3>What could reverse it</h3><p>Escaping can expand the output. Our escaped workload saved three allocations but almost no time. A single key and a one-character value still took one allocation either way, and the estimate cost about 2.6% in both runs. An all-empty map of twelve keys gave no clear gain.</p></section><section><h3>How to use this result</h3><p>Profile the query shapes your service actually emits. The next useful test is a mixed distribution with short keys, repeated values and escaped characters. Compare a threshold for skipping small cases. Check allocator size classes, output lifetime and the extra pass over value lengths.</p></section><section><h3>Provenance</h3><p>Manual inspection suggested the hypothesis. The syntax scanner also identified the encoding loop and a build-only table generator. We timed only the encoder. This is an independently prepared experiment. Upstream review, adoption and priority are unclaimed.</p></section><section><h3>Correctness checks</h3><p>The original and overlaid net/url suites passed. Both binaries produced matching output digests over 4,101 differential cases per seed, including empty lists, invalid UTF-8, repeated keys and a large value. Timed fixtures were checked separately. Tests cover a sample of inputs.</p></section><section class="contextbox"><h3>What was measured</h3><div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Context</th><th scope="col">Conditions</th></tr></thead><tbody><tr><td>Hardware</td><td>MacBook Pro · Apple M4 Pro · 14 cores (10 performance, 4 efficiency) · 48 GiB · 128-byte cache line</td></tr><tr><td>System</td><td>macOS 27.0.1, build 26A434 · arm64</td></tr><tr><td>Build</td><td>Go 1.27.5 · GOARM64=v8.0 · CGO off · GOMAXPROCS=1 · GOGC=100 · -trimpath</td></tr><tr><td>Control</td><td>Native, one development laptop. Core placement, frequency, thermal state and background activity were uncontrolled. One Go execution slot does not pin an OS thread.</td></tr><tr><td>Replication</td><td>One physical host · no independent rerun</td></tr><tr><td>Measurement</td><td>Timed wall nanoseconds per completed operation. Allocation figures come from separate process-wide runtime memory counters. No per-request latency percentiles, server-only CPU, power or fleet impact measured.</td></tr></tbody></table></div></section><section><h3>Decision rule</h3><p>This is an exploratory study. The simple-query screen used a 10% target. After seeing it, we chose a separate HTTP test with a 3% minimum elapsed-time saving in both schedules before timing that workload. A 5% budget applied to control slowdowns. No independent preregistration.</p></section><section><h3>Variation</h3><p>Each schedule has eight blocks per workload. We average two candidate-to-stock ratios in each reversed-order block, subtract from one and take the median percentage. We show observed block ranges, wins and median absolute stock-to-stock differences (A/A). These are descriptive, not confidence bounds or a test of equivalence.</p></section><section><h3>Excluded work</h3><p>All four planned comparison schedules are shown. A separate download rehearsal using seed 761823 also found the HTTP test inconclusive. Its timing records stay separate from the original analysis. The socket test, compilation, input checks, warm-up, profiles and allocation counters are outside the timed windows.</p></section><section><h3>Limits</h3><p>A lower allocation count on these fixtures does not predict a deployment-wide speedup. Recheck the actual query distribution, compiler, hardware and request bottleneck before adopting this idea.</p></section><section><h3>Generated queries</h3><p>64 prepared fixtures per workload per timed process. Cases cover twelve ASCII keys, three-byte output, eight escaped values, 32 values under one key, omitted values and an in-memory full URL edit. Some fixtures are intentionally identical. No captured traffic. Seeds 751028 and 620109. Every half-block uses one fresh shared sub-seed across stock, control and variant. Fixed operation counts, warm output checks and a GC before each timed window.</p></section><p>workload.go in the replay pack</p><section><h3>Public values in constructed requests</h3><p>1,024 of 86,581 OurAirports records, six fields each. We constructed search queries. There are 86 non-ASCII names and 63 missing municipality values. This is a sample of airports, not a sample of real searches or users. The 1,024 lowest hashes of a fixed prefix and each airport ID. A seeded shuffle changes order, not membership. Seeds 719114 and 3901163. The corpus is reused for all HTTP, caller and name-only runs.</p></section><p><a href="https://ourairports.com/data/" target="_blank" rel="noreferrer">Dataset source ↗</a></p><section><h3>Profiling</h3><p>Go runtime/pprof CPU samples · go tool pprof -top -cum. Separate four-second runs for stock and candidate, using the public sample, seed 719114. Both local HTTP endpoints share the same process. The rewrite profiles also include the runtime. Top stacks are diagnostic. Runtime activity dominates some samples, including kevent in the rewrite profiles. They cannot isolate server CPU or establish the cause of a small timing change. corpus/results/profiles.json, four text summaries and the commands to regenerate profiles. Raw pprof files stay out of the replay pack because they contain local paths.</p></section><section><h3>Attribution</h3><p>Local AI-assisted benchmark and implementation experiment. The Go project owns the baseline. OurAirports supplied the public values. No claim of first discovery or independent reproduction.</p></section><p><a href="https://github.com/golang/go/blob/go1.27.5/src/net/url/url.go#L1015" target="_blank" rel="noreferrer">Go · net/url · go1.27.5 ↗</a></p><section class="callout"><h3>Run it locally</h3><p>Python 3.10+ and an installed Go 1.27.5 toolchain on macOS or Linux. Inspect the scripts before running them.</p><pre><code>python3 replay.py --out fresh --seed 751028</code></pre></section><div class="buttons"><a class="button primary" download href="../downloads/url-encode.zip">Get the replay pack ↓</a><a class="button" href="../index.html#tools">Explore the toolkit</a></div></article></main></body></html>

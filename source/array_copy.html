@@ -1,0 +1,46 @@
+<div class="eyebrow">Go &nbsp; / &nbsp; CPU copies &nbsp; / &nbsp; 21 Dec 2026</div>
+<h1>What does a 96&#8209;byte copy protect?</h1>
+<p class="lede">Three characters removed a stack copy from a Go loop. In one small example, those same characters changed what the program printed.</p>
+<div class="copy-pair">
+  <section><h2>Array</h2><code>range t.Buckets</code><p>A snapshot of four slice headers</p></section>
+  <section><h2>Slice</h2><code>range t.Buckets<b>[:]</b></code><p>A view of the same four entries</p></section>
+</div>
+<p>The question came from <a href="https://github.com/go-chi/chi/blob/7a71d40988a63728d8a700c0667325ed29fd3933/tree.go#L414">a loop in the chi router</a>. It walks an array of four slices. We built a small example that adds a callback, so you can see why the caller matters. The example takes no dependencies and runs no benchmark.</p>
+<h2>Predict the second letter</h2>
+<p>Start with <code>A</code> and <code>B</code> in the first two buckets. The remaining buckets are empty. Print each nonempty bucket and replace the second entry with a new slice containing <code>C</code>. Everything runs on one thread.</p>
+<pre><code>for _, bucket := range t.Buckets {
+    if len(bucket) != 0 {
+        fmt.Print(string(bucket))
+        t.Buckets[1] = []byte("C")
+    }
+}</code></pre>
+<p>Does the loop print <strong>AB</strong> or <strong>AC</strong>? What happens if you add <code>[:]</code> after <code>t.Buckets</code> in the loop header?</p>
+<details id="result">
+<summary>Reveal both answers</summary>
+<div class="copy-pair answers">
+<section><h2>Array</h2><strong>AB</strong><p>The saved second header still points to B.</p></section>
+<section><h2>Slice</h2><strong>AC</strong><p>The next iteration reads the replacement header.</p></section>
+</div>
+<p>Now try overwriting the byte in place with <code>t.Buckets[1][0] = 'C'</code>. Both versions print <b>AC</b>. The copy preserves the headers. They still point at the same underlying bytes.</p>
+</details>
+<h2>Where the 96 bytes went</h2>
+<p>A slice header in these builds holds a pointer, length and capacity. Four headers × three words × eight bytes gives <strong>96 bytes</strong>. You can miss all of it by counting heap allocations.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead><tr><th>Go 1.27.0 target</th><th>Array loop, before iteration</th><th>Slice loop</th></tr></thead>
+<tbody><tr><td>macOS ARM64</td><td>3 × 32-byte copies</td><td>No array snapshot</td></tr>
+<tr><td>Linux x86-64</td><td>6 × 16-byte copies</td><td>No array snapshot</td></tr></tbody></table></div>
+<p class="small">One Mac compiled both targets. Behavioral tests ran on macOS. The Linux target was cross-compiled only. No claim about elapsed time, DRAM traffic or energy follows from these instructions.</p>
+<details><summary>Inspect the instructions in both builds</summary>
+<p>Each sequence starts with a stack destination. Compare the bulk moves below with the loop named <code>View</code> in the download.</p>
+<h3>macOS ARM64</h3><pre><code>{ARM}</code></pre>
+<h3>Linux x86-64</h3><pre><code>{AMD}</code></pre>
+</details>
+<h2>When is the change safe?</h2>
+<p>The loops agreed on all 16 combinations of empty and occupied buckets in the stable-table tests. If a callback can replace a later header, the original copy may be doing useful work. Check that first. The router inspired the example. The callback is ours.</p>
+<p>This is a known optimization. <a href="https://github.com/go-critic/go-critic/blob/master/checkers/rangeExprCopy_checker.go">Go Critic’s rangeExprCopy</a> check has a configurable threshold of 512 bytes by default. Our scanner also flags smaller arrays. Both leave the correctness question to you.</p>
+<section class="callout"><h3>Try it on your compiler</h3>
+<p>Unpack the example and open its <code>array-copy</code> folder. Run the tests or read the included compiler output. Can you find a build that preserves the behavior without copying the array?</p>
+<pre><code>go test -v copy.go copy_test.go</code></pre>
+<div class="buttons"><a class="button primary" download href="downloads/array_copy.zip">Get the Go example ↓</a><a class="button" href="index.html#technique/cpu_copy">Inspect other copies →</a></div>
+</section>
+<p class="small">Read the <a href="https://go.dev/ref/spec#For_statements">Go specification</a> and <a href="https://go.dev/blog/slices-intro">slice internals</a>. For a different question, see our <a href="notes/url-encode.html">exploratory HTTP experiment</a> or <a href="index.html#libraries">browse the library index</a>.</p>

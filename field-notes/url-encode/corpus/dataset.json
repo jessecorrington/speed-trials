@@ -1,0 +1,23 @@
+{
+  "source": "https://ourairports.com/data/",
+  "source_sha256": "b5fc2447cbf57fcf6ab90c8008ccfa7af33d0bd995d0cd0d17d0ab13e0fbb363",
+  "total_records": 86581,
+  "source_file": "airports.csv",
+  "fields": [
+    "name",
+    "municipality",
+    "iso_country",
+    "iso_region",
+    "type",
+    "ident"
+  ],
+  "sampling": "Lowest 1024 SHA-256 digests of UTF-8 go-url-corpus-1/ concatenated with row id. Digest order.",
+  "sample_sha256": "0cfcc2cdfbceb4c41403c8ba84d30a487795bb37de477137d1b1bf22f480464a",
+  "n": 1024,
+  "non_ascii_name": 86,
+  "empty_municipality": 63,
+  "generated_six_key_query_bytes_approx": [
+    112.0,
+    208
+  ]
+}

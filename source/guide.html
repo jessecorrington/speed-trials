@@ -1,0 +1,39 @@
+<article class="reader">
+  <div class="eyebrow">Methods</div>
+  <h1>How far does a result travel?</h1>
+  <p class="lede">A fast loop, a faster client and a lower electricity bill are three different claims. Look at where the timer starts, what the inputs represent and which machines did the work.</p>
+  <div class="disclose"><b>Wait for a free machine.</b> The Mac was busy during the GPU investigation. Existing Mac timings lack verified quiet conditions. They are exploratory and cannot support a performance claim.</div>
+  <h3>Before you record a number</h3>
+  <p>Wait for a free window. Record the interval, CPU and GPU activity, memory pressure, power and thermal conditions before, during and after each session. If other work resumes, set aside the full interrupted comparison and repeat later. Keep the raw observations. Never pool them with quiet sessions. Treat deliberate controlled load as its own experiment.</p>
+  <p>Separate heap bytes and allocation counts from logical bytes copied, temporary storage and hardware traffic. A CPU can copy data on the stack without allocating. A GPU can spend time on staging and synchronization even with shared memory.</p>
+  <div class="buttons"><a class="button" href="#technique/cpu_copy">CPU copies →</a><a class="button" href="#gpu">GPU example →</a></div>
+  <h3>How do we pick a library?</h3>
+  <p>The <a href="#libraries">library index</a> uses a Debian survey, direct dependency relationships and a proposed unit of work. Our <a href="#impact">impact formula and source records</a> explain the assumptions. No timing result affects those points. You can <a href="#estimate">model CPU time</a> from your own inputs.</p>
+  <h3>Read a finding in three dimensions</h3>
+  <div class="contextbox"><div class="tablewrap" tabindex="0"><table>
+  <thead><tr><th>Question</th><th>What to look for</th></tr></thead><tbody>
+    <tr><td>What ran?</td><td>A hypothesis has no measured saving. An isolated function, a caller, a controlled service and a production deployment each support claims only at that boundary.</td></tr>
+    <tr><td>Whose data?</td><td>Generated inputs, public records transformed into synthetic requests, recorded traffic replay and live traffic convey different information. Real values can appear in synthetic requests.</td></tr>
+    <tr><td>Who repeated it?</td><td>One machine can run the same test twice. A VM shares physical hardware. A second physical host tests portability. Independent replication also requires a separate investigator.</td></tr>
+  </tbody></table></div></div>
+  <p>The Go query study used one MacBook Pro with an Apple M4 Pro, 14 cores, 48 GiB of memory and macOS 27.0.1. No production deployment or independent replication is represented in this edition.</p>
+  <h3>A useful result can be inconclusive</h3>
+  <p>When we put a faster query encoder into a local HTTP request, the measured change was smaller than variation between repeated stock runs. The experiment cannot tell us whether a real service would benefit. The result gives someone a precise next question and the data to pursue it.</p>
+  <h3>How the new runner works</h3>
+  <p>Designate a primary workload and at least one case that could regress. Compare equivalent work. Run stock twice and the candidate once in randomized order. Reverse that order with a second input seed. This makes one block. Repeat for eight blocks per workload.</p>
+  <p>Compute the candidate time divided by the first stock time in each half. Average those two ratios, subtract from one, then express as a percentage. The median of the eight percentages estimates time saved. Positive values mean faster. A/A is the median absolute effect when the second stock run takes the candidate’s place.</p>
+  <p>We show individual results and the observed span. The span is descriptive. It carries no statistical coverage guarantee. Many operations in one process share conditions, and many blocks on one machine still represent one machine.</p>
+  <details><summary>What qualifies for a local pass?</summary>
+  <p>Clear the chosen target in the median, win at least seven of eight blocks and save more than twice the target’s A/A variation. No measured window may be shorter than 1 ms. No workload may exceed 5% A/A variation. Reject extra reported bytes when constrained or guard cases exceeding their slowdown budgets. These are prototype screening thresholds. They do not establish statistical significance, equivalence or safety.</p>
+  <p>All runs in the log include raw observations. The six archive excerpts came from earlier studies using their own methods. Their evidence downloads hold selected summary rows. This edition does not provide full reruns for those excerpts.</p></details>
+  <h3>What we require with a new finding</h3>
+  <ul>
+    <li>A pinned version, baseline, implementation, hypothesis and behavior that must stay fixed.</li>
+    <li>The input source, sample selection, distribution, generator or data hash, and test cases likely to turn the result around.</li>
+    <li>Hardware, OS, runtime, flags, concurrency, uncontrolled factors and independent replication status.</li>
+    <li>Checks for equivalent results, separate profiles, raw timing runs, baseline variation, exclusions and negative results.</li>
+    <li>Earlier reports and credit for the people who did the measurement, implementation or independent follow-up. The project can use the finding without involving us in a patch.</li>
+  </ul>
+  <p>The build checks for missing evidence. It cannot verify an author's identity, assess whether a benchmark represents customers or prove a program correct. A review is still required. Wall time alone does not measure CPU, cost or energy.</p>
+  <div class="buttons"><a class="button primary" href="#read/url-encode">Read the Go study →</a><a class="button" href="#tools/create">Design a test →</a></div>
+</article>

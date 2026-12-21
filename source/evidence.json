@@ -1,0 +1,224 @@
+{
+  "gauge": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "fair",
+        "case": "plainadd",
+        "n": 0,
+        "workers": 8,
+        "method": "yield",
+        "metric": "wall_ns_op"
+      },
+      "before": 198.330957413,
+      "after": 13.2382698059,
+      "saved": 92.9533961631,
+      "low": 86.050159411,
+      "high": 94.4793708488
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "fair",
+        "case": "contender",
+        "n": 10000,
+        "workers": 8,
+        "method": "yield",
+        "metric": "offered_p99"
+      },
+      "before": 3161165.5,
+      "after": 59352580.0,
+      "saved": -1328.38091606,
+      "low": -3661.29288143,
+      "high": -720.909276983
+    }
+  ],
+  "command": [
+    {
+      "path": "performance-prs/evidence/hiredis/formatter_summary.csv",
+      "file_sha256": "151c25704d0be595195f2052a73c578286f95ec7e68dd9d228151c32d76df185",
+      "query": {
+        "case": "set16",
+        "metric": "cpu_ns"
+      },
+      "before": 465.339,
+      "after": 172.195,
+      "saved": 62.478,
+      "low": 61.831,
+      "high": 64.783
+    },
+    {
+      "path": "performance-prs/evidence/hiredis/redis_summary.csv",
+      "file_sha256": "9e85f554a664ad197eb72f7af9688c13ec06b9ec2ac396afda56dd3aa18c6c1c",
+      "query": {
+        "case": "set_format_64",
+        "metric": "cpu_ns"
+      },
+      "before": 587.141,
+      "after": 305.422,
+      "saved": 46.945,
+      "low": 45.126,
+      "high": 50.345
+    }
+  ],
+  "decode": [
+    {
+      "path": "assembly-study/evidence/decode/chunk/repeat/comparisons.csv",
+      "file_sha256": "36da359dad9cea8e54f17a1f5af21ed1bee2dcaf0fe8bdd62f937c860c882e90",
+      "query": {
+        "suite": "decode.direct",
+        "case": "ids_reuse",
+        "n": 2048,
+        "baseline": "portable",
+        "candidate": "chunk"
+      },
+      "before": 2779.0,
+      "after": 899.4,
+      "saved": 67.508502,
+      "low": 67.0431,
+      "high": 68.1280597
+    },
+    {
+      "path": "assembly-study/evidence/decode/chunk/repeat/comparisons.csv",
+      "file_sha256": "36da359dad9cea8e54f17a1f5af21ed1bee2dcaf0fe8bdd62f937c860c882e90",
+      "query": {
+        "suite": "decode.direct",
+        "case": "several_reuse",
+        "n": 2048,
+        "baseline": "portable",
+        "candidate": "chunk"
+      },
+      "before": 3767.5,
+      "after": 3967.0,
+      "saved": -6.2645853,
+      "low": -9.7650942,
+      "high": -3.4616555
+    }
+  ],
+  "lookup": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "labels",
+        "case": "route",
+        "n": 64,
+        "workers": 8,
+        "method": "bound",
+        "metric": "wall_ns_op"
+      },
+      "before": 100.750486667,
+      "after": 10.2647134375,
+      "saved": 90.8497882716,
+      "low": 87.233937831,
+      "high": 91.5294927549
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "socket",
+        "case": "socket",
+        "n": 16,
+        "workers": 8,
+        "method": "bound",
+        "metric": "wall_ns_op"
+      },
+      "before": 4584.47045139,
+      "after": 4648.24795139,
+      "saved": -1.91671759295,
+      "low": -8.33211400466,
+      "high": 1.30897126344
+    }
+  ],
+  "zones": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "guard",
+        "case": "new",
+        "n": 4096,
+        "workers": 1,
+        "method": "guard",
+        "metric": "wall_ns_op"
+      },
+      "before": 82293541.5,
+      "after": 4280300.1,
+      "saved": 94.7795795263,
+      "low": 94.2488924102,
+      "high": 95.0637019897
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "guard",
+        "case": "new",
+        "n": 128,
+        "workers": 1,
+        "method": "guard",
+        "metric": "wall_ns_op"
+      },
+      "before": 228199.964286,
+      "after": 134506.526667,
+      "saved": 41.2114370103,
+      "low": 39.09503409,
+      "high": 41.5484463185
+    }
+  ],
+  "logger": [
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "queue",
+        "case": "sparse",
+        "n": 64,
+        "workers": 2,
+        "method": "batch8",
+        "metric": "cpu_ns_op"
+      },
+      "before": 8084.50704225,
+      "after": 5570.42253521,
+      "saved": 34.5023034848,
+      "low": 5.28890920012,
+      "high": 51.9959650325
+    },
+    {
+      "path": "synchronization/results/comparisons.csv",
+      "file_sha256": "3537fa00edac425b93424e102e6314684419f73f982e691084176e13f7542121",
+      "query": {
+        "platform": "macos-arm64",
+        "series": "repeat",
+        "suite": "queue",
+        "case": "sparse",
+        "n": 64,
+        "workers": 2,
+        "method": "batch8",
+        "metric": "receipt_p99"
+      },
+      "before": 11500.0,
+      "after": 5323354.0,
+      "saved": -46829.4896523,
+      "low": -58431.4216838,
+      "high": -27393.1120042
+    }
+  ]
+}

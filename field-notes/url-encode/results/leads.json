@@ -1,0 +1,23 @@
+{
+  "Files": 3,
+  "Leads": [
+    {
+      "File": "gen_encoding_table.go",
+      "Line": 84,
+      "Function": "generateTable",
+      "Rule": "buffer-growth",
+      "Topic": "allocation",
+      "Test": "Test a size hint. Count allocations for tiny, typical and expanding input.",
+      "Build": "ignore"
+    },
+    {
+      "File": "url.go",
+      "Line": 1034,
+      "Function": "Encode",
+      "Rule": "buffer-growth",
+      "Topic": "allocation",
+      "Test": "Test a size hint. Count allocations for tiny, typical and expanding input.",
+      "Build": ""
+    }
+  ]
+}

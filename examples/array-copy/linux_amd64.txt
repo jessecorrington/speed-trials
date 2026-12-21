@@ -1,0 +1,99 @@
+go1.27.0 · linux/amd64 · go tool compile -S copy.go
+Source line, instruction and operands. Addresses, machine code, metadata and paths omitted.
+
+Snapshot
+  9  TEXT       Snapshot(SB), ABIInternal, $144-16
+  9  LEAQ       -16(SP), R12
+  9  CMPQ       R12, 16(R14)
+  9  JLS        188
+  9  PUSHQ      BP
+  9  MOVQ       SP, BP
+  9  SUBQ       $136, SP
+ 10  MOVQ       BX, visit+160(SP)
+ 10  TESTB      AL, (AX)
+ 10  LEAQ       .autotmp_3+32(SP), SI
+ 10  MOVUPS     (AX), X14
+ 10  MOVUPS     X14, (SI)
+ 10  MOVUPS     16(AX), X14
+ 10  MOVUPS     X14, 16(SI)
+ 10  MOVUPS     32(AX), X14
+ 10  MOVUPS     X14, 32(SI)
+ 10  MOVUPS     48(AX), X14
+ 10  MOVUPS     X14, 48(SI)
+ 10  MOVUPS     64(AX), X14
+ 10  MOVUPS     X14, 64(SI)
+ 10  MOVUPS     80(AX), X14
+ 10  MOVUPS     X14, 80(SI)
+ 10  XORL       DI, DI
+ 10  JMP        110
+ 10  ADDQ       $24, SI
+ 10  INCQ       DI
+ 10  CMPQ       DI, $4
+ 10  JGE        179
+ 10  MOVQ       8(SI), R8
+ 11  TESTQ      R8, R8
+ 11  JEQ        103
+ 10  MOVQ       DI, .autotmp_12+24(SP)
+ 10  MOVQ       SI, .autotmp_13+128(SP)
+ 10  MOVQ       (SI), AX
+ 10  MOVQ       16(SI), CX
+ 12  MOVQ       (BX), SI
+ 12  MOVQ       BX, DX
+ 12  MOVQ       R8, BX
+ 12  CALL       SI
+ 12  MOVQ       visit+160(SP), BX
+ 10  MOVQ       .autotmp_13+128(SP), SI
+ 10  MOVQ       .autotmp_12+24(SP), DI
+ 12  JMP        103
+ 15  ADDQ       $136, SP
+ 15  POPQ       BP
+ 15  RET
+ 15  NOP
+  9  MOVQ       AX, 8(SP)
+  9  MOVQ       BX, 16(SP)
+  9  CALL       runtime.morestack_noctxt(SB)
+  9  MOVQ       8(SP), AX
+  9  MOVQ       16(SP), BX
+  9  JMP        0
+View
+ 17  TEXT       View(SB), ABIInternal, $48-16
+ 17  CMPQ       SP, 16(R14)
+ 17  JLS        104
+ 17  PUSHQ      BP
+ 17  MOVQ       SP, BP
+ 17  SUBQ       $40, SP
+ 18  MOVQ       BX, visit+64(SP)
+ 18  TESTB      AL, (AX)
+ 18  XORL       SI, SI
+ 18  JMP        32
+ 18  ADDQ       $24, AX
+ 18  INCQ       SI
+ 18  CMPQ       SI, $4
+ 18  JGE        98
+ 18  MOVQ       8(AX), DI
+ 19  TESTQ      DI, DI
+ 19  JEQ        25
+ 18  MOVQ       SI, .autotmp_13+24(SP)
+ 18  MOVQ       AX, .autotmp_14+32(SP)
+ 18  MOVQ       (AX), SI
+ 18  MOVQ       16(AX), CX
+ 20  MOVQ       (BX), R8
+ 20  MOVQ       SI, AX
+ 20  MOVQ       BX, DX
+ 20  MOVQ       DI, BX
+ 20  CALL       R8
+ 18  MOVQ       .autotmp_14+32(SP), AX
+ 20  MOVQ       visit+64(SP), BX
+ 18  MOVQ       .autotmp_13+24(SP), SI
+ 18  NOP
+ 20  JMP        25
+ 23  ADDQ       $40, SP
+ 23  POPQ       BP
+ 23  RET
+ 23  NOP
+ 17  MOVQ       AX, 8(SP)
+ 17  MOVQ       BX, 16(SP)
+ 17  CALL       runtime.morestack_noctxt(SB)
+ 17  MOVQ       8(SP), AX
+ 17  MOVQ       16(SP), BX
+ 17  JMP        0

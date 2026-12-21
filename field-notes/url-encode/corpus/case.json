@@ -1,0 +1,19 @@
+{
+  "format":"speed-trials/case-1",
+  "project":"Go · net/url in a local HTTP handler",
+  "revision":"go1.27.5 / airport-1",
+  "goal":"Test whether the allocation change saves at least 3% elapsed time per completed loopback request on both schedules.",
+  "contract":"Keep query bytes, status, request mix and all response bodies identical. One client and one server in a single process, one Go execution slot, no TLS or external network.",
+  "workloads":[
+    {"id":"http","label":"HTTP/1.1 over TCP loopback","role":"target"},
+    {"id":"rewrite","label":"Parse and rewrite a request URI","role":"guard"},
+    {"id":"fields","label":"Six public airport fields","role":"guard"},
+    {"id":"single","label":"Airport name only","role":"guard"}
+  ],
+  "min_save_pct":3,
+  "max_slowdown_pct":5,
+  "limit_bytes":false,
+  "topics":["allocation","io"],
+  "prior":"https://github.com/golang/go/blob/go1.27.5/src/net/url/url.go#L1015",
+  "credit":{"problem":"","benchmark":"Speed Trials · local prototype"}
+}

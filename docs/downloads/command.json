@@ -1,0 +1,66 @@
+{
+  "puzzle": {
+    "id": "command",
+    "short": "One allocation",
+    "project": "hiredis",
+    "language": "C",
+    "topic": "allocation",
+    "title": "One allocation",
+    "metric": "Formatting CPU · 16-byte value",
+    "unit": "ns",
+    "scale": 1,
+    "setup": "A Redis client keeps temporary argument descriptions on the stack. A small SET command now takes one allocation instead of eleven requests. Formatting alone gets cheaper.",
+    "question": "Does it survive a real client?",
+    "prompt": "The client now sends SET commands in pipelines of 64 to a local Redis server. How much client CPU per command did it save?",
+    "answers": [
+      "More than 30%",
+      "10% to 30%",
+      "Less than 10%"
+    ],
+    "correct": 0,
+    "reveal": "Almost half the client CPU.",
+    "second": "Client CPU per SET · depth 64",
+    "unit2": "ns",
+    "scale2": 1,
+    "why": "Pipelining spreads other costs over many commands, so formatting still matters. The measured paired saving was 46.9%. Existing calls with ready-made argument arrays showed little change.",
+    "lesson": "Test the real caller across the boundary where your fast path matters. Compare different pipeline depths and a caller that already avoids formatting.",
+    "limit": "One local Redis 8.12.2 server, 12 paired observations. The single-command result was noisy. These timings cover client CPU only. The exercise in Code is independently written.",
+    "pin": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
+    "repo": "redis/hiredis",
+    "source": "https://github.com/redis/hiredis/blob/19a4db2a35f566e1d3f515b11d031020e090bd2f/hiredis.c#L323"
+  },
+  "method": [
+    "Synthetic commands · local client",
+    "Apple Clang -O3. The SET fixture uses an 11-byte key and a 16-byte value. Redis 8.12.2 ran on the same machine over a Unix socket. Twelve alternating pairs per comparison. CPU is measured on the client. Allocator calls were counted separately, including reallocations."
+  ],
+  "comparisons": [
+    {
+      "path": "performance-prs/evidence/hiredis/formatter_summary.csv",
+      "file_sha256": "151c25704d0be595195f2052a73c578286f95ec7e68dd9d228151c32d76df185",
+      "query": {
+        "case": "set16",
+        "metric": "cpu_ns"
+      },
+      "before": 465.339,
+      "after": 172.195,
+      "saved": 62.478,
+      "low": 61.831,
+      "high": 64.783
+    },
+    {
+      "path": "performance-prs/evidence/hiredis/redis_summary.csv",
+      "file_sha256": "9e85f554a664ad197eb72f7af9688c13ec06b9ec2ac396afda56dd3aa18c6c1c",
+      "query": {
+        "case": "set_format_64",
+        "metric": "cpu_ns"
+      },
+      "before": 587.141,
+      "after": 305.422,
+      "saved": 46.945,
+      "low": 45.126,
+      "high": 50.345
+    }
+  ],
+  "host": "Apple M4 Pro / macOS arm64",
+  "scope": "Exploratory Mac timings. Quiet conditions were not verified. Wait for a free machine and document background load before collecting performance evidence. Archived summary. Times in nanoseconds in the raw before and after fields. Positive saved values mean less cost."
+}

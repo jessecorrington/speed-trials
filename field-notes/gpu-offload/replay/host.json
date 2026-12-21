@@ -1,0 +1,76 @@
+{
+  "utc_started": "2026-12-21T00:28:23.672023+00:00",
+  "smoke": false,
+  "architecture": "arm64",
+  "macOS": "27.0.1",
+  "build": "26A434",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "sdk": "27.2",
+  "search_sha256": "1d51718ce8447ec6cb71210be4c182d65e0f2f8ebeddf529c470337aaf025813",
+  "build_arguments": [
+    "xcrun",
+    "clang",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-fobjc-arc",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Metal",
+    "-framework",
+    "Accelerate",
+    "-framework",
+    "MetalPerformanceShaders",
+    "search.m"
+  ],
+  "sysctl": {
+    "machdep.cpu.brand_string": "Apple M4 Pro",
+    "hw.memsize": "51539607552",
+    "hw.physicalcpu": "14",
+    "hw.perflevel0.physicalcpu": "10",
+    "hw.perflevel1.physicalcpu": "4"
+  },
+  "runs": [
+    {
+      "width": 128,
+      "seed": 819127,
+      "device": "device=Apple M4 Pro unified=1 seed=819127",
+      "binary_sha256": "c49649cb15f791d1aa2aedbf652dd9919a43258ec7357615c8e8816be6ff7f0d",
+      "extra_flags": [],
+      "raw_sha256": "5bd7c8638041a91be405ee7bbb0251e3e8d027ab8e8a78d0d711552b3be92ed9",
+      "calls": 8064
+    },
+    {
+      "width": 128,
+      "seed": 6493519,
+      "device": "device=Apple M4 Pro unified=1 seed=6493519",
+      "binary_sha256": "c49649cb15f791d1aa2aedbf652dd9919a43258ec7357615c8e8816be6ff7f0d",
+      "extra_flags": [],
+      "raw_sha256": "78315dfc87b39cd7a34b43e18df21b9c7dd454c6ec142ced390eebe8b368dced",
+      "calls": 8064
+    },
+    {
+      "width": 768,
+      "seed": 819127,
+      "device": "device=Apple M4 Pro unified=1 seed=819127",
+      "binary_sha256": "03add57dbfc70b4d55e247421288cb46270fbb1e150a50560fee8140001a6696",
+      "extra_flags": [
+        "-DWIDTH=768"
+      ],
+      "raw_sha256": "cb7270e7b489ba250b34b34b77b9794e0914023c5871a73922b2cabe34abbe0e",
+      "calls": 8064
+    },
+    {
+      "width": 768,
+      "seed": 6493519,
+      "device": "device=Apple M4 Pro unified=1 seed=6493519",
+      "binary_sha256": "03add57dbfc70b4d55e247421288cb46270fbb1e150a50560fee8140001a6696",
+      "extra_flags": [
+        "-DWIDTH=768"
+      ],
+      "raw_sha256": "b6de3acfaac98e66a40b86ae92c173699d9b37b5f9a190f8f8a788b3ddb36a4e",
+      "calls": 8064
+    }
+  ]
+}

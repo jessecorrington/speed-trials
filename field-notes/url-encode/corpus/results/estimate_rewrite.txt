@@ -1,0 +1,40 @@
+File: estimate
+Type: cpu
+Time: 2026-12-20 15:56:00 PST
+Duration: 4.09s, Total samples = 3630ms (88.74%)
+Showing nodes accounting for 2920ms, 80.44% of 3630ms total
+Dropped 61 nodes (cum <= 18.15ms)
+Showing top 32 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     2740ms 75.48%  runtime.systemstack
+    2540ms 69.97% 69.97%     2540ms 69.97%  runtime.kevent
+         0     0% 69.97%     2540ms 69.97%  runtime.netpoll
+         0     0% 69.97%     2540ms 69.97%  runtime.startTheWorldWithSema
+         0     0% 69.97%     1660ms 45.73%  runtime.gcStart.func4
+         0     0% 69.97%      970ms 26.72%  main.main
+         0     0% 69.97%      970ms 26.72%  main.operation.func2
+         0     0% 69.97%      970ms 26.72%  runtime.main
+         0     0% 69.97%      880ms 24.24%  runtime.gcMarkTermination.func3
+         0     0% 69.97%      840ms 23.14%  main.render
+         0     0% 69.97%      400ms 11.02%  net/url.(*URL).Query
+         0     0% 69.97%      400ms 11.02%  net/url.ParseQuery (inline)
+         0     0% 69.97%      400ms 11.02%  net/url.Values.Encode
+         0     0% 69.97%      390ms 10.74%  net/url.parseQuery
+         0     0% 69.97%      270ms  7.44%  runtime.mallocgc
+         0     0% 69.97%      170ms  4.68%  net/url.QueryUnescape (inline)
+     120ms  3.31% 73.28%      170ms  4.68%  net/url.unescape
+         0     0% 73.28%      140ms  3.86%  net/url.QueryEscape (inline)
+      80ms  2.20% 75.48%      140ms  3.86%  net/url.escape
+         0     0% 75.48%      130ms  3.58%  net/url.ParseRequestURI
+         0     0% 75.48%      130ms  3.58%  net/url.parse
+      20ms  0.55% 76.03%      100ms  2.75%  runtime.growslice
+      90ms  2.48% 78.51%       90ms  2.48%  net/url.stringContainsCTLByte (inline)
+      10ms  0.28% 78.79%       80ms  2.20%  internal/stringslite.Cut
+      40ms  1.10% 79.89%       80ms  2.20%  runtime.mallocgcSmallScanNoHeaderSC2
+         0     0% 79.89%       80ms  2.20%  strings.Cut (inline)
+      10ms  0.28% 80.17%       70ms  1.93%  internal/stringslite.Index
+         0     0% 80.17%       70ms  1.93%  runtime.(*mcache).nextFree
+      10ms  0.28% 80.44%       70ms  1.93%  runtime.(*mcache).refill
+         0     0% 80.44%       70ms  1.93%  runtime.gcAssistAlloc
+         0     0% 80.44%       70ms  1.93%  runtime.gcAssistAlloc.func2
+         0     0% 80.44%       70ms  1.93%  runtime.gcAssistAlloc1

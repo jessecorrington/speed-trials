@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pb.gz
+.DS_Store
+/starter/results/
+/leads.json
+
+/node_modules/
+/examples/array-copy/*.o
+/field-notes/*/fresh/
+/field-notes/*/corpus/fresh/
+/field-notes/*/corpus/results/*.pb.gz
+/.env

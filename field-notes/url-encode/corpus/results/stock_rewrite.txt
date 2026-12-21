@@ -1,0 +1,40 @@
+File: stock
+Type: cpu
+Time: 2026-12-20 15:55:45 PST
+Duration: 4.09s, Total samples = 3710ms (90.73%)
+Showing nodes accounting for 3110ms, 83.83% of 3710ms total
+Dropped 52 nodes (cum <= 18.55ms)
+Showing top 32 nodes out of 98
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%     2950ms 79.51%  runtime.systemstack
+    2670ms 71.97% 71.97%     2670ms 71.97%  runtime.kevent
+         0     0% 71.97%     2670ms 71.97%  runtime.netpoll
+         0     0% 71.97%     2670ms 71.97%  runtime.startTheWorldWithSema
+         0     0% 71.97%     1590ms 42.86%  runtime.gcStart.func4
+         0     0% 71.97%     1080ms 29.11%  runtime.gcMarkTermination.func3
+         0     0% 71.97%      810ms 21.83%  main.main
+         0     0% 71.97%      810ms 21.83%  main.operation.func2
+         0     0% 71.97%      810ms 21.83%  runtime.main
+         0     0% 71.97%      780ms 21.02%  main.render
+         0     0% 71.97%      410ms 11.05%  net/url.(*URL).Query
+         0     0% 71.97%      410ms 11.05%  net/url.ParseQuery (inline)
+      30ms  0.81% 72.78%      400ms 10.78%  net/url.parseQuery
+         0     0% 72.78%      320ms  8.63%  net/url.Values.Encode
+         0     0% 72.78%      230ms  6.20%  runtime.mallocgc
+     140ms  3.77% 76.55%      190ms  5.12%  net/url.unescape
+         0     0% 76.55%      180ms  4.85%  net/url.QueryUnescape (inline)
+         0     0% 76.55%      150ms  4.04%  runtime.(*mheap).alloc.func1
+         0     0% 76.55%      150ms  4.04%  runtime.(*mheap).allocSpan
+     150ms  4.04% 80.59%      150ms  4.04%  runtime.madvise
+         0     0% 80.59%      150ms  4.04%  runtime.sysUsed (inline)
+         0     0% 80.59%      150ms  4.04%  runtime.sysUsedOS (inline)
+      70ms  1.89% 82.48%      110ms  2.96%  net/url.escape
+         0     0% 82.48%      100ms  2.70%  net/url.QueryEscape (inline)
+         0     0% 82.48%      100ms  2.70%  runtime.growslice
+         0     0% 82.48%       80ms  2.16%  runtime.gcAssistAlloc
+         0     0% 82.48%       80ms  2.16%  runtime.gcAssistAlloc.func2
+         0     0% 82.48%       80ms  2.16%  runtime.gcAssistAlloc1
+         0     0% 82.48%       80ms  2.16%  runtime.gcDrainN
+      40ms  1.08% 83.56%       80ms  2.16%  runtime.tryDeferToSpanScan
+      10ms  0.27% 83.83%       70ms  1.89%  runtime.scanSpan
+         0     0% 83.83%       70ms  1.89%  strings.(*Builder).WriteString (inline)

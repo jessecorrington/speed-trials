@@ -1,0 +1,13 @@
+# GPU offload screening plan
+
+After a short exploratory correctness run using only the serial final reduction on the CPU, add a parallel CPU reduction and a 64-query case. Freeze the comparison here before the main measurements. This is a local exploratory screen, without independent preregistration.
+
+- Compare 1, 8, 32, 64, 128 and 256 queries arriving as ready-made batches against the same resident 32,768 × 128 FP32 table. Use data and order seeds 819127 and 6493519 in separate processes.
+- The primary comparison is elapsed time per completed batch with the reference table already usable by the GPU. The candidate must return one best score and a maximizing ID per query. Compare both CPU options, including one using eight work items for the final reduction. Stress the extra cost of copying the full 16 MiB database before each GPU submission separately.
+- Eight blocks shuffle sizes and the order of six arms. Reverse arm order for the second half with fresh input offsets common to all arms. Aggregate calls within a half by arithmetic mean. Compute a block saving as 100 × (1 − mean of the two GPU/CPU time ratios). Summarize with the median of eight block savings, observed min/max, positive blocks and median absolute A/A variation from repeating each CPU option.
+- Call a GPU case promising only for ≥10% lower paired time and at least 7 of 8 positive blocks against both CPU options in both schedules, with a saving above twice the corresponding CPU A/A variation. For any uncertain case show the raw result. These are investigation thresholds. There is no claim of statistical significance or equivalence.
+- Time from the start of the CPU function or GPU submission path through availability of complete CPU-readable scores and IDs. Include packing queries, scheduling, synchronization and reading output. Keep all setup, warm-up, validation, logging and initial database loading outside the primary clock. Separately record GPU command-buffer timestamps. No formation delay, transport, live traffic, energy or monetary cost is measured.
+
+## Separate follow-up after seeing the 128-dimensional results
+
+Keep the same procedure, seeds, thresholds, sizes and corpus row count. Change only the feature count from 128 to 768 and regenerate the deterministic synthetic values accordingly. Each row is now six times longer. This increases both arithmetic work and the database footprint, from 16 to 96 MiB. This changes the workload. We expect the longer dot product to give GPU execution more opportunity to pay for submission and result selection. Recopying a larger table can reverse it. Retain either outcome.

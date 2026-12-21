@@ -1,0 +1,65 @@
+{
+  "format": "speed-trials/study-1",
+  "mode": "exploratory",
+  "theory": "Counting raw lengths during key collection can avoid reallocating the output buffer. The extra value scan also costs time. The balance depends on shape and escaping.",
+  "production_evidence": false,
+  "machine": {
+    "model": "MacBook Pro · Apple M4 Pro",
+    "cores": "14 cores (10 performance, 4 efficiency)",
+    "memory": "48 GiB · 128-byte cache line",
+    "os": "macOS 27.0.1, build 26A434",
+    "arch": "arm64",
+    "runtime": "Go 1.27.5 · GOARM64=v8.0 · CGO off · GOMAXPROCS=1 · GOGC=100 · -trimpath",
+    "conditions": "Native, one development laptop. Core placement, frequency, thermal state and background activity were uncontrolled. One Go execution slot does not pin an OS thread.",
+    "physical_hosts": 1,
+    "independent_teams": 0
+  },
+  "units": "Timed wall nanoseconds per completed operation. Allocation figures come from separate process-wide runtime memory counters. No per-request latency percentiles, server-only CPU, power or fleet impact measured.",
+  "plan": "This is an exploratory study. The simple-query screen used a 10% target. After seeing it, we chose a separate HTTP test with a 3% minimum elapsed-time saving in both schedules before timing that workload. A 5% budget applied to control slowdowns. No independent preregistration.",
+  "uncertainty": "Each schedule has eight blocks per workload. We average two candidate-to-stock ratios in each reversed-order block, subtract from one and take the median percentage. We show observed block ranges, wins and median absolute stock-to-stock differences (A/A). These are descriptive, not confidence bounds or a test of equivalence.",
+  "omissions": "All four planned comparison schedules are shown. A separate download rehearsal using seed 761823 also found the HTTP test inconclusive. Its timing records stay separate from the original analysis. The socket test, compilation, input checks, warm-up, profiles and allocation counters are outside the timed windows.",
+  "datasets": [
+    {
+      "label": "Generated queries",
+      "origin": "synthetic",
+      "scope": "function and caller",
+      "files": [
+        "workload.go"
+      ],
+      "construction": "64 prepared fixtures per workload per timed process. Cases cover twelve ASCII keys, three-byte output, eight escaped values, 32 values under one key, omitted values and an in-memory full URL edit. Some fixtures are intentionally identical. No captured traffic.",
+      "sampling": "Seeds 751028 and 620109. Every half-block uses one fresh shared sub-seed across stock, control and variant. Fixed operation counts, warm output checks and a GC before each timed window.",
+      "source": "workload.go in the replay pack",
+      "timings": [
+        "encode_751028.json",
+        "encode_620109.json"
+      ]
+    },
+    {
+      "label": "Public values in constructed requests",
+      "origin": "public_sample",
+      "scope": "function, caller and local HTTP",
+      "files": [
+        "corpus/airports.json",
+        "corpus/dataset.json",
+        "corpus/derive.py",
+        "corpus/http.go"
+      ],
+      "construction": "1,024 of 86,581 OurAirports records, six fields each. We constructed search queries. There are 86 non-ASCII names and 63 missing municipality values. This is a sample of airports, not a sample of real searches or users.",
+      "sampling": "The 1,024 lowest hashes of a fixed prefix and each airport ID. A seeded shuffle changes order, not membership. Seeds 719114 and 3901163. The corpus is reused for all HTTP, caller and name-only runs.",
+      "source": "https://ourairports.com/data/",
+      "timings": [
+        "corpus/http_719114.json",
+        "corpus/http_3901163.json"
+      ]
+    }
+  ],
+  "profiling": {
+    "tool": "Go runtime/pprof CPU samples · go tool pprof -top -cum",
+    "scope": "Separate four-second runs for stock and candidate, using the public sample, seed 719114. Both local HTTP endpoints share the same process. The rewrite profiles also include the runtime.",
+    "caution": "Top stacks are diagnostic. Runtime activity dominates some samples, including kevent in the rewrite profiles. They cannot isolate server CPU or establish the cause of a small timing change.",
+    "data": "corpus/results/profiles.json, four text summaries and the commands to regenerate profiles. Raw pprof files stay out of the replay pack because they contain local paths."
+  },
+  "risk": "A lower allocation count on these fixtures does not predict a deployment-wide speedup. Recheck the actual query distribution, compiler, hardware and request bottleneck before adopting this idea.",
+  "credit": "Local AI-assisted benchmark and implementation experiment. The Go project owns the baseline. OurAirports supplied the public values. No claim of first discovery or independent reproduction.",
+  "application": "Measure your own query-size distribution and caller before changing the standard library. A reproduction can narrow or overturn this result."
+}

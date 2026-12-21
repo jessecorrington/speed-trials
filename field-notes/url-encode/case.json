@@ -1,0 +1,21 @@
+{
+  "format":"speed-trials/case-1",
+  "project":"Go · net/url.Values.Encode",
+  "revision":"go1.27.5 / estimate-1",
+  "goal":"Reduce time encoding ordinary ASCII search parameters by pre-sizing the output builder.",
+  "contract":"Byte-identical encoded query including sorted keys, repeated values in order, empty lists, malformed bytes and percent escaping. Do not change the caller or the inputs.",
+  "workloads":[
+    {"id":"plain","label":"Twelve ASCII keys","role":"target"},
+    {"id":"tiny","label":"One 3-byte result","role":"guard"},
+    {"id":"escaped","label":"Eight keys with escaped values","role":"guard"},
+    {"id":"many","label":"One key with 32 repeated values","role":"guard"},
+    {"id":"omitted","label":"Twelve keys with no values","role":"guard"},
+    {"id":"rewrite","label":"Parse, edit page, encode and render URL","role":"guard"}
+  ],
+  "min_save_pct":10,
+  "max_slowdown_pct":5,
+  "limit_bytes":false,
+  "topics":["allocation","copies"],
+  "prior":"https://github.com/golang/go/blob/go1.27.5/src/net/url/url.go#L1015",
+  "credit":{"problem":"","benchmark":"Speed Trials · local prototype"}
+}
