@@ -47,7 +47,8 @@ return_results_in_order(batch)</code></pre></div>
       <div class="book-project" data-topic-name="Batching &amp; pipelining"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
         <p>Compare one operation per exchange with a bounded batch or several in flight. Include time waiting for a batch and return of the last result.</p><p><b>What could reverse the result?</b> Sweep arrival rates, maximum wait and burst size. Test cancellation, one slow item, retries, per-request fairness and a strict p99 target.</p>
         <div class="buttons"><a class="button primary" id="new-tech" href="../index.html#tools/create?lesson=batching">Design this test →</a>
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="../scan.html?tech=speed/batching">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>

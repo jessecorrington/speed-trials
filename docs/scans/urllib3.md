@@ -17,4 +17,4 @@ Inspect the relevant source and its callers manually. The automatic scanner cove
 
 [Download toolkit.zip](../downloads/toolkit.zip)
 
-SHA-256 · `563af669669e155b18a14a8fafb16b19448a905af3b5953bc533733f8930fd77`
+SHA-256 · `f967dd5a2a4b9767800a3f5d32a3986360ff679c53fc73fa5882395c033e1cf1`

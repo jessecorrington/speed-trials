@@ -75,7 +75,7 @@ function listNotes(){
 function home(){
   const n=notes[0]
   const featured=n.id==="url-encode"
-  main.innerHTML=`<div class="strip start-strip"><span class="eyebrow"><i></i> Performance lab</span>
+  main.innerHTML=`<div class="strip start-strip"><span class="eyebrow"><i></i> Performance lab</span><a class="scan-start" href="scan.html">Scan a repo <span>→</span></a><a class="scan-reports" href="scan.html#report">Reports</a>
    <a class="my-project" href="project.html">My project →</a>
    <a class="watch" href="walkthrough.html"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path fill="#fff" d="M8 5.5 15 10 8 14.5Z"/></svg>How it works</a>
    <span class="muted"><a href="#libraries">${DATA.directory.libraries.length} libraries</a> &nbsp; · &nbsp; ${notes.length} findings &nbsp; · &nbsp; <a href="#learn">${catalog.length} techniques</a></span></div>
@@ -95,7 +95,7 @@ function home(){
   <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search earlier findings" placeholder="Search findings">
   <select id="filter" aria-label="Filter by outcome">${["all","Promising","Trade-off","No clear gain"].map(k=>`<option value="${k}" ${filter===k?"selected":""}>${k==="all"?"All outcomes":k}</option>`).join("")}</select></div></div>
   <div id="library"></div>
-  <div class="invite"><div><h3>Find something in your own project</h3><p>Use your current checkout and tests. Compare one change against a real workload and a case that could regress.</p></div><a class="button" href="project.html">Start with my project →</a></div>`
+  <div class="invite"><div><h3>Review code you maintain</h3><p>Inspect a project, a pull request or several repositories. Follow a lead back to the code and plan a test on your own workload.</p></div><div class="buttons"><a class="button primary" href="scan.html">Start a scan →</a><a class="button" href="scan.html#example">Sample report →</a></div></div>`
   listNotes()
   el<HTMLInputElement>("search").oninput=ev=>{search=(ev.target as HTMLInputElement).value; listNotes()}
   el<HTMLSelectElement>("filter").onchange=ev=>{filter=(ev.target as HTMLSelectElement).value;listNotes()}

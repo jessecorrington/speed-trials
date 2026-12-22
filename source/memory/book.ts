@@ -41,7 +41,8 @@ namespace Memory {
         <p>${e(t.test)}</p><p><b>What could reverse the result?</b> ${e(t.guard)}</p>
         <p><b>Track</b> ${e(t.metric)}.</p>
         <div class="buttons">${btn("toolkit.html?lesson="+id,"Design this test →",true).replace("<a ","<a id=\"new-tech\" ")}
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="../scan.html?tech=memory/${id}">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>

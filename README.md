@@ -2,11 +2,19 @@
 
 **Try a real performance patch with your agent.** Open `docs/index.html`, choose **Copy agent prompt** and paste it into Codex or Claude Code. The first example asks whether avoiding ten allocator calls is worth a larger stack frame.
 
-[My project](#optimize-my-own-project) · [Start with an agent](#start-with-an-agent) · [Pick up a patch](#pick-up-a-patch) · [Speed](docs/learn/index.html) · [Memory](docs/memory/index.html) · [Choose a library](library-index/README.md) · [Try the toolkit](TOOLKIT.md) · [Inspect the evidence](verification.md)
+[Scan a repo](docs/scan.html) · [Reports](docs/scan.html#report) · [My project](#optimize-my-own-project) · [Start with an agent](#start-with-an-agent) · [Pick up a patch](#pick-up-a-patch) · [Speed](docs/learn/index.html) · [Memory](docs/memory/index.html) · [Choose a library](library-index/README.md) · [Try the toolkit](TOOLKIT.md) · [Inspect the evidence](verification.md)
 
 Speed Trials is an open lab for speed and memory experiments. Trace the mechanism in an interactive lesson, test a patch or look for the same pattern in your own project. Each investigation asks what must stay true and where the idea could fail. You can challenge the conclusion without sending a patch upstream.
 
 [Watch the 64-second walkthrough](docs/walkthrough.mp4) or open [the written guide](docs/walkthrough.html) locally. Follow one hiredis patch from an agent’s first review to a local pull request draft, then start a scan on your own code.
+
+## Find a lead
+
+1. Open [Scan a repo](docs/scan.html). Keep **My project** for the checkout already open in your agent. For a batch, paste public GitHub links or relative folder names, or open a saved library queue. Choose **PR / diff** for a change review.
+2. Choose **Copy scan prompt** and paste into Codex or Claude Code. Your agent reads the selected code and returns a report. The website never accesses your repositories. Use an approved environment for private code.
+3. In [Reports](docs/scan.html#report), open `speed-trials.json` or paste the JSON. Review the gaps, pick one finding and copy a follow-up prompt. You can save, resume or compare reports. Try the [fictional example](docs/scan.html#example) without an agent.
+
+The [scan guide](SCAN.md) covers the five sources, focus and depth, report format and [optional terminal kit](docs/downloads/scan.zip). The kit checks a report with Node 24+ or runs 21 syntax checks across local Go folders with a Go 1.22+ toolchain. The 77 handbook techniques support agent review across languages. A match alone shows no measured benefit.
 
 ## Optimize my own project
 
@@ -19,8 +27,10 @@ Choose **Inspect**, **Test** or **Decide** to match the help you need. The page 
 ## Start with an agent
 
 1. **Pick a question.** Try hiredis on the Speed homepage or pgx on the Memory homepage. For another example, open **Patches** and choose a project.
-2. **Copy once.** Keep **Work locally** for a patch, or choose **Explain only** to understand the evidence in any chat. Select **Copy agent prompt**. You can read the exact text before copying. If the browser blocks clipboard access, use your usual Copy shortcut on the selected text.
-3. **Paste and send.** For local work, open a fresh folder in Codex or Claude Code. The hosted prompt includes the ZIP link and checksum. For this offline edition, open the Speed Trials folder so the agent can read `docs/downloads/`, or put the matching ZIP in its workspace. The agent prepares the upstream checkouts. No skill installation, fork or manual clone is required to start.
+2. **Copy once.** Keep **Work locally** to try a contribution, choose **Maintainer** to evaluate it in your project or **Explain only** to understand the evidence in any chat. Select **Copy agent prompt**. You can read the exact text before copying. If the browser blocks clipboard access, use your usual Copy shortcut on the selected text.
+3. **Paste and send.** For a contribution, open a fresh folder in Codex or Claude Code. For a maintainer review, open your own project. The hosted prompt includes the ZIP link and checksum. For this offline edition, open the Speed Trials folder so the agent can read `docs/downloads/`, or put the matching ZIP in its workspace. The agent prepares the upstream checkouts. No skill installation, fork or manual clone is required to start.
+
+**Maintainer** starts with your checkout open. Name a local commit or use HEAD. The agent treats the checkout as read-only, identifies uncommitted edits and evaluates the proposed patch in isolated copies of that committed revision. It checks relevance, behavior, risks and maintenance cost, then recommends whether to adopt, adapt, defer or decline. A conflict or an existing fix can end the review early.
 
 **Explain only** includes the archived evidence and asks for the mechanism, the cost and one test that could change the conclusion. It needs no network, code access or attachment. For a text-only alternative in this checkout, paste the following.
 
@@ -112,7 +122,7 @@ go test memory/scan.go memory/scan_test.go
 go test examples/array-copy/copy.go examples/array-copy/copy_test.go
 ~~~
 
-The commands check existing data and correctness. They collect no new benchmark measurements. For optional browser checks, install `playwright-core` 1.65.2 and Chrome. Set `CHROME` to the executable outside the default macOS location. Run `node checks/browser_check.ts`, `node checks/handbook_browser.ts`, `node checks/handbook_browser.ts --memory` and `node checks/handbook_browser.ts --project`. The tests use disposable offline profiles. For a compatible WebKit installation, add `--webkit` to any `handbook_browser.ts` command.
+The commands check existing data and correctness. They collect no new benchmark measurements. For optional browser checks, install `playwright-core` 1.65.2 and Chrome. Set `CHROME` to the executable outside the default macOS location. Run `node checks/browser_check.ts`, `node checks/handbook_browser.ts`, `node checks/handbook_browser.ts --memory`, `node checks/handbook_browser.ts --project` and `node checks/handbook_browser.ts --scan`. The tests use disposable offline profiles. For a compatible WebKit installation, add `--webkit` to any `handbook_browser.ts` command.
 
 ## Reuse and corrections
 

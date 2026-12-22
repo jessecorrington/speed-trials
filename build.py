@@ -26,6 +26,7 @@ import study
 import handoff
 import charts
 import memory_track
+import scan_site
 sys.path.insert(0,str(ROOT/"library-index"))
 import index as library_index
 
@@ -365,7 +366,7 @@ def patch_pages(out,static,logo,pickups,origin,credit):
               '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
               '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
-              '<p>Choose <strong>Copy agent prompt</strong> on the interactive patch page. Paste into Codex or Claude Code. '
+              '<p>On the interactive patch page, choose <strong>Maintainer</strong> to evaluate a local commit or <strong>Work locally</strong> for a contribution. Choose <strong>Copy agent prompt</strong> and paste into Codex or Claude Code. '
               'For a text-only view, see the <a href="'+key+'-contribute.md">local workflow</a>.</p>'+
               '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
               '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
@@ -388,6 +389,7 @@ def patch_pages(out,static,logo,pickups,origin,credit):
 
 def client_scripts():
     app=("judge","queue","libraries","agent","handoffs","app")
+    scan=("model","prompts","workspace","viewer","cli")
     lessons=sorted((SRC/"lessons").glob("*.ts"),key=lambda p:(p.stem!="base",p.stem))
     memory=sorted((SRC/"memory").glob("*.ts"),key=lambda p:(p.stem!="art",p.stem))
     with tempfile.TemporaryDirectory() as tmp:
@@ -398,6 +400,7 @@ def client_scripts():
         subprocess.run([os.getenv("TSC","tsc"),"--strict","--target","es2021","--module","none",
                         "--typeRoots",str(types),"--lib","es2021,dom,dom.iterable","--outDir",tmp,
                         *[str(SRC/(p+".ts")) for p in (*app,"player","project")],*map(str,lessons),*map(str,memory),
+                        *[str(SRC/"scan"/(p+".ts")) for p in scan],
                         str(ROOT/"memory"/"report.ts"),str(ROOT/"memory"/"cli.ts")],check=True)
         guide="\n".join((target/"lessons"/(p.stem+".js")).read_text() for p in lessons)
         main="\n".join((target/(p+".js")).read_text() for p in app)
@@ -409,7 +412,9 @@ def client_scripts():
                         *[(target/"memory"/(p.stem+".js")).read_text() for p in memory]])
         cli=report+"\n"+(Path(tmp)/"memory"/"cli.js").read_text()
         project=(target/"judge.js").read_text()+"\n"+(target/"project.js").read_text()
-        return guide+"\n"+main,player,guide,(track,cli),project
+        model, prompts, workspace, viewer, scan_cli = [(target/"scan"/(p+".js")).read_text() for p in scan]
+        scan_scripts=(model,"\n".join([(target/"queue.js").read_text(),prompts,workspace,viewer]),scan_cli)
+        return guide+"\n"+main,player,guide,(track,cli),project,scan_scripts
 
 def project_page(out,origin,css,restrictions,logo,project):
     """Use the same three instructions in agent prompts, downloads and the plain-text guide."""
@@ -434,7 +439,7 @@ def project_page(out,origin,css,restrictions,logo,project):
           '<title>'+title+'</title><style>'+css+"\n"+member(SRC,"project.css").read_text()+'</style>'+
           '<body class="own"><a class="skip" href="#main">Skip to content</a>'+
           '<header class="top"><a class="brand" href="index.html">'+logo+'</a>'+
-          '<div class="own-links"><a href="project.md">Agent guide</a><a href="index.html#pickups">Upstream patches ↗</a></div></header>'+
+          '<div class="own-links"><a href="scan.html">Scan code</a><a href="project.md">Agent guide</a><a href="index.html#pickups">Patches</a></div></header>'+
           '<main class="page" id="main" tabindex="-1">'+member(SRC,"project.html").read_text()+'</main>'+
           '<footer><a href="index.html">Speed Trials</a><a href="llms.txt">For agents</a><a href="license.txt">MIT License</a></footer>'+
           '<script>'+code+'</script></body></html>')
@@ -520,6 +525,7 @@ def make():
     tools["README.md"]=ROOT/"TOOLKIT.md"
     tools["AGENTS.md"]=ROOT/"AGENTS.md"
     tools["PROJECT.md"]=ROOT/"PROJECT.md"
+    tools["SCAN.md"]=ROOT/"SCAN.md"
     tools["suggestion.md"]=ROOT/"suggestion.md"
     tools["measurement_policy.md"]=ROOT/"measurement_policy.md"
     tools.update(file_table(ROOT/"library-index","library-index",["index.py","registry.json","go_imports.py","go_counts.json","README.md"]))
@@ -544,7 +550,7 @@ def make():
     check(all(n["topic"] in {x[0] for x in catalog} for n in notes),"unknown topic")
     feed={"version":"https://jsonfeed.org/version/1.1","title":"Speed Trials · Performance notes","items":[]}
     if origin:feed.update(home_page_url=origin,feed_url=origin+"feed.json")
-    main_js,player,guide,memory_scripts,project=client_scripts()
+    main_js,player,guide,memory_scripts,project,scan_scripts=client_scripts()
     css=(SRC/"style.css").read_text()
     handbook_css=css+"\n"+(SRC/"handbook.css").read_text()
     racer=base64.b64encode(member(SRC,"racer.svg").read_bytes()).decode()
@@ -565,6 +571,8 @@ def make():
     extra_pages.update(memory_track.make(out,origin,app_css,restrictions,logo,memory_scripts,directory,
                                         pickups,pack,page_head,preview_tags,script_hash))
     extra_pages.update(project_page(out,origin,css,restrictions,logo,project))
+    extra_pages.update(scan_site.make(out,origin,css,restrictions,logo,scan_scripts,directory,catalog,
+                                      pack,page_head,preview_tags,script_hash))
     headline="What does a 96-byte copy protect?"
     snippet="A three-character change removes a stack copy from a Go loop. Predict when the output changes, then check both compiler targets."
     meta=preview_tags(headline,snippet,origin+"copy.html" if origin else "")
@@ -628,7 +636,7 @@ def make():
            '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
            +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
            '<main class="page" id="main" tabindex="-1"></main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
-           +'<a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
+           +'<a href="scan.html">Scan a repo</a><a href="scan.html#report">Reports</a><a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
            '<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer>'
            '<div role="status" id="status"></div><noscript>Open experiments in software performance. '
            'Paste the <a href="patches/hiredis.md">hiredis explanation brief</a> into any chat, or use the '

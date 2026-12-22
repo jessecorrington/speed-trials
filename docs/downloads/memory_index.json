@@ -8,7 +8,7 @@
   "libraries": "downloads/library_index.json",
   "toolkit": {
     "url": "downloads/memory.zip",
-    "sha256": "ef6a54cf03b59c65ac4b9b78420efd1172235c89f4e50ac76cb21d2c48adb772"
+    "sha256": "793a976e78afb764b354b3c63d7851b38de949d99f39390b5383034942ac2658"
   },
   "own": "memory/scans/own.md",
   "project": {

@@ -65,14 +65,14 @@ func TestWalk(t *testing.T) {
 	if err := os.Symlink(filepath.Join(root, "p.go"), filepath.Join(root, "sym.go")); err != nil {
 		t.Skip(err)
 	}
-	got, err := scan(root)
+	got, err := scan(root, false)
 	if err != nil || got.Files != 2 || len(got.Leads) != 1 || got.Leads[0].File != "p.go" {
 		t.Fatalf("%+v %v", got, err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "bad.go"), []byte("invalid {"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := scan(root); err == nil {
+	if _, err := scan(root, false); err == nil {
 		t.Fatal("expected parse failure")
 	}
 }

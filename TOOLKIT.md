@@ -6,6 +6,7 @@ This toolkit lets you find a lead in Go code, benchmark trusted programs in any 
 
 ## Choose a starting point
 
+- **One or several repositories.** Open **Scan a repo** on the site for a read-only prompt. Use **Reports** to inspect, resume or compare the returned `speed-trials.json`. The separate `downloads/scan.zip` combines both Go scanners and a CLI that checks the report format. Its README covers supported inputs and sampling.
 - **Your own project.** Start with [the local guide](PROJECT.md). Use the project's actual caller, current build and tests. The website's **My project** page turns that context into a private plan. To compare time per operation, prepare `case.json` there. Open the file in **Toolkit → Design a test** to refine it, or follow the [adapter guide](starter/README.md#bring-a-different-project) for `starter/trial.py`. Load a complete `result.json` in **Run log**. Keep frame times, percentiles and throughput in the project's own harness.
 
 - **Existing work.** In the static site, open Patches. Read the project guidance and download the ZIP. For an agent, include the matching brief. Each package has a separate `take.py` helper and its own checks. Use the README in the package for the exact commands.

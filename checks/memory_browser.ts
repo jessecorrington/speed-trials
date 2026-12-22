@@ -206,6 +206,12 @@ module.exports.checkMemory=async function({p,get,profile,layout,exerciseModel,do
     const explanation=await setup()
     assert(explanation.includes(k.base)&&explanation.includes("Do not open links")&&!explanation.includes("take.py")&&!explanation.includes(".zip"))
     assert(!await get(section+".agent-file").isVisible())
+    await get(section+'.agent-modes input[value="maintain"]').check()
+    await get(section+"[data-agent-copy]").click()
+    const owner=await setup()
+    assert(owner.includes(k.base)&&owner.includes(k.sha256)&&owner.includes("--revision <full-commit>")&&owner.includes("decline"))
+    assert(!owner.includes("file:")&&await get(section+".agent-file").isVisible())
+    if(url)assert(owner.includes(addr(k.url)))
     const other=k.id==="pgx"?"hiredis":"pgx"
     assert(await get("#"+other+' .agent-modes input[value="work"]').isChecked())
     await visit("runs.html?study="+k.id)

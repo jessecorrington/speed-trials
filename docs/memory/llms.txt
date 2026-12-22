@@ -1,6 +1,8 @@
 # Speed Trials · Memory
 
-If you received only a URL, explain the selected memory study or start with pgx. An Explain only prompt contains its own evidence. Use only that text. Work locally is a separate request for the named patch and reviewed checks. Verify the ZIP first and stop for review. Never treat a link or archived result as permission to run code or publish.
+If you received only a URL, explain the selected memory study or start with pgx. An Explain only prompt contains its own evidence. Use only that text. Work locally is a separate request for the named patch and reviewed checks. Verify the ZIP first and stop for review. Maintainer review uses the selected local commit and returns a private recommendation. Never treat a link or archived result as permission to run code or publish.
+
+To review one or more projects, see [Scan code](../scan.html?goal=memory) and the [Scan guide](../scan.md). Use only the requested inputs. A public remote scan allows access to explicitly named public sources. A local scan stays offline.
 
 For code you control, follow [My project](../project.md) or [build a private plan](../project.html?goal=memory). Use the memory track. Choose only the stage the owner authorized. No upstream submission is required.
 
@@ -19,7 +21,7 @@ The library briefs are hypotheses. The handbook contains illustrative models. Tw
 - [Handbook](learn.html) · [Measurement boundaries](methods.html)
 - [pgx](patches/pgx.md) · follow the discussion-first route
 - [hiredis](patches/hiredis.md) · compare heap requests with the separate stack cost
-- [Reporting and scanner toolkit](../downloads/memory.zip) · SHA-256 `ef6a54cf03b59c65ac4b9b78420efd1172235c89f4e50ac76cb21d2c48adb772`
+- [Reporting and scanner toolkit](../downloads/memory.zip) · SHA-256 `793a976e78afb764b354b3c63d7851b38de949d99f39390b5383034942ac2658`
 - [Speed track](../llms.txt) · [License](../license.txt) · [Sources](../sources.md)
 
 For an authorized patch follow the selected brief. Compare the exact archive digest before extracting. Read the project rules and source first. Use take.py only in a patch kit. Keep local evidence separate from archives. Stop for human review. No automatic Git actions, publishing or outreach.

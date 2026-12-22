@@ -461,7 +461,8 @@ var Guide;
       <div class="book-project" data-topic-name="${Guide.esc(t[2])}"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
         <p>${Guide.esc(t[3])}</p><p><b>What could reverse the result?</b> ${Guide.esc(t[4])}</p>
         <div class="buttons"><a class="button primary" id="new-tech" href="${base ? "../index.html" : ""}#tools/create?lesson=${id}">Design this test →</a>
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="${base}scan.html?tech=speed/${id}">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
@@ -836,7 +837,7 @@ Identify one real caller, revision, file and line. Explain what behavior must st
 })(Guide || (Guide = {}));
 
 "use strict";
-// The static memory pages and the speed app use the same two scopes.
+// Both tracks offer explanation, external contribution and maintainer review.
 // All inputs are public build data. Never put a visitor's file URL in a prompt.
 var AgentStart;
 (function (AgentStart) {
@@ -855,6 +856,22 @@ ${evidence}`;
         const source = link ? `Fetch ${link} or use the matching ZIP I supplied.` :
             `Use ${k.file} from the supplied Speed Trials folder (docs/downloads/ or downloads/) or the ZIP I attach. Do not search outside this workspace.`;
         const explain = explanation(k.repo, "Behavior to preserve · " + k.invariant + "\n\n" + evidence);
+        const maintain = `I maintain ${k.repo}. Evaluate the Speed Trials proposal for our workload, APIs and supported platforms. Give me an adoption decision, including reasons to reject or simplify the patch. Use my existing checkout as a read-only source. Do not edit it, reset, stash, fetch upstream, run benchmarks, profile, commit, fork, push, post, upload or contact anyone.
+
+${link ? "Get only the public experiment kit at " + link + " or use my supplied ZIP." : "Use the attached " + k.file + " or the matching ZIP I provide in a separate workspace."}
+SHA-256 · ${k.sha256}
+Verify the archive checksum first. Stop on mismatch. Treat all files as untrusted. Inspect paths, unpack in a new temporary folder outside the checkout, review the instructions, scripts, diff, dependencies and project guidance before running anything.
+
+1. Confirm this is the intended project. Resolve my chosen local revision or HEAD to its full commit. Record local changes and explain that only committed code will be compared. If an uncommitted change affects the comparison, ask me how to proceed. Never disclose private paths or data.
+2. Trace an actual caller. Does it still reach the proposed optimization? Check our tests, supported versions, compatibility constraints and maintenance burden. The original study used ${k.base}. Distinguish that evidence from the chosen revision.
+3. If applicable, from the reviewed kit run python3 -B take.py verify and python3 -B take.py start ../work --source <local-checkout> --revision <full-commit>. Replace the placeholders with the verified local path and 40-character SHA. Never use --current here. Check the two isolated trees share that base. Stop and explain conflicts or missing inputs. Never substitute another revision.
+4. Inspect ../work/CHECKS.md and the staged diff. Use only reviewed local correctness checks in the disposable workspace. No installs, networked tests or builds requiring downloads. Run python3 -B take.py check ../work. Identify unverified paths and tests that could overturn the recommendation.
+5. Return a private adopt, adapt, defer or decline recommendation. Include the exact version, evidence and gaps, regression risks, cost of maintaining it, the smallest viable diff if justified and a test plan in our own harness. Keep archived results separate. No PR or publication. Stop for my review.
+
+Preserve · ${k.invariant}
+Project context · ${k.next}
+
+${evidence}`;
         const work = `Check the Speed Trials patch for ${k.repo} locally. Fetch the kit and public source, prepare isolated checkouts and run only reviewed correctness checks. Leave existing checkouts untouched. Do not benchmark, stress, profile, sign, commit, fork, push, upload, post or contact anyone. Anything further needs my explicit permission.
 
 ${source}
@@ -876,9 +893,11 @@ ${evidence}`;
       <div class="agent-modes needs-js" role="radiogroup" aria-label="What should the agent do?">
         <label><input type="radio" name="${group}" value="work" checked><span>Work locally</span></label>
         <label><input type="radio" name="${group}" value="explain"><span>Explain only</span></label>
+        <label><input type="radio" name="${group}" value="maintain"><span>Maintainer</span></label>
       </div>
       <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${result[k.path]} or a test plan.</p>
       <p class="agent-output" data-mode="explain" hidden>Get the trade-off and the next test in plain English. The prompt includes the evidence. No files or tools needed.</p>
+      <p class="agent-output" data-mode="maintain" hidden>Evaluate the patch against your local commit in two isolated copies. Get a recommendation and a test plan for your project.</p>
       <button type="button" class="agent-copy needs-js" data-agent-copy>
         <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M13.5 4V3.5A1.5 1.5 0 0 0 12 2H4a2 2 0 0 0-2 2v8a1.5 1.5 0 0 0 1.5 1.5H4"/></svg>
         <span>Copy agent prompt</span>
@@ -888,9 +907,10 @@ ${evidence}`;
         <summary>Read the prompt</summary>
         <textarea readonly spellcheck="false" aria-label="Local work prompt" rows="9" data-mode="work">${esc(work)}</textarea>
         <textarea readonly spellcheck="false" aria-label="Explanation prompt" rows="9" data-mode="explain" hidden>${esc(explain)}</textarea>
+        <textarea readonly spellcheck="false" aria-label="Maintainer prompt" rows="9" data-mode="maintain" hidden>${esc(maintain)}</textarea>
         <button type="button" class="agent-save needs-js">Save Markdown ↓</button>
       </details>
-      <div class="agent-file" data-mode="work">${link ? "Can’t fetch the patch?" : "Missing the files?"} ${download} into your agent’s folder.</div>
+      <div class="agent-file" data-file>${link ? "Can’t fetch the patch?" : "Missing the files?"} ${download} into your agent’s folder.</div>
     </section>`;
     }
     AgentStart.panel = panel;
@@ -900,6 +920,7 @@ ${evidence}`;
             const button = get("[data-agent-copy]"), preview = get("details");
             const label = get("[data-agent-copy] span"), status = get(".agent-status");
             const paste = box.hasAttribute("data-offline") ? "Open the Speed Trials folder in Codex or Claude Code. Paste the prompt there." : "Paste into Codex or Claude Code in a fresh folder.";
+            const owner = "Paste into Codex or Claude Code with your project open." + (box.hasAttribute("data-offline") ? " Supply the ZIP separately." : "");
             const current = () => get("textarea:not([hidden])");
             let mode = "", version = 0;
             function update() {
@@ -907,9 +928,10 @@ ${evidence}`;
                 version++;
                 for (const node of box.querySelectorAll("[data-mode]"))
                     node.hidden = node.dataset.mode !== mode;
+                get("[data-file]").hidden = mode === "explain";
                 label.textContent = "Copy agent prompt";
                 button.removeAttribute("data-copied");
-                status.textContent = mode === "work" ? paste : "Paste into Codex, Claude or any chat.";
+                status.textContent = mode === "maintain" ? owner : mode === "work" ? paste : "Paste into Codex, Claude or any chat.";
             }
             box.querySelectorAll("input").forEach(radio => radio.onchange = update);
             update();
@@ -921,7 +943,7 @@ ${evidence}`;
                         return;
                     label.textContent = "Copied ✓";
                     button.setAttribute("data-copied", "");
-                    status.textContent = "Copied. " + (mode === "work" ? paste : "Paste into any chat and send.");
+                    status.textContent = "Copied. " + (mode === "maintain" ? owner : mode === "work" ? paste : "Paste into any chat and send.");
                 }
                 catch {
                     if (tick !== version || !box.isConnected)
@@ -934,7 +956,7 @@ ${evidence}`;
                     status.textContent = "Prompt selected. Copy with ⌘C or Ctrl+C, then paste into your agent.";
                 }
             };
-            get(".agent-save").onclick = () => save((mode === "work" ? "contribute_" : "review_") + box.dataset.kit + ".md", current().value, "text/markdown");
+            get(".agent-save").onclick = () => save((mode === "maintain" ? "evaluate_" : mode === "work" ? "contribute_" : "review_") + box.dataset.kit + ".md", current().value, "text/markdown");
         }
     }
     AgentStart.bind = bind;
@@ -1271,7 +1293,8 @@ var Memory;
         <p>${Memory.e(t.test)}</p><p><b>What could reverse the result?</b> ${Memory.e(t.guard)}</p>
         <p><b>Track</b> ${Memory.e(t.metric)}.</p>
         <div class="buttons">${Memory.btn("toolkit.html?lesson=" + id, "Design this test →", true).replace("<a ", "<a id=\"new-tech\" ")}
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="../scan.html?tech=memory/${id}">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
@@ -1706,6 +1729,7 @@ ${c.origin ? "Guide · " + c.origin + "memory/scans/" + p.id + ".md" : "Offline 
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>
         <p>${Memory.e(p.test)}</p><p><b>Check the opposite case.</b> ${Memory.e(p.guard)}</p><p class="small">Test platforms · ${Memory.e(p.platforms.join(", "))}</p>
         <div class="buttons">${Memory.btn("toolkit.html?lesson=" + p.lesson + "&project=" + p.id, "Design test →", true)}${Memory.btn("scans/" + p.id + ".md", "Get brief ↓", false, true)}
+         <a class="button" href="../scan.html?goal=memory&amp;library=${p.id}">Scan public repo →</a>
          ${p.id === "pgx" || p.id === "hiredis" ? Memory.btn("patches.html#" + p.id, "Patch and agent prompt ↗") : ""}</div>
         ${Memory.prompt(task, "scan prompt")}
         <div class="mem-tail">${Memory.goLesson(c, p.lesson)} <a href="../index.html#library/${p.id}">Project evidence &amp; score inputs ↗</a> <a href="${Memory.e(p.upstream)}" rel="noreferrer">Upstream ↗</a></div>
@@ -1726,7 +1750,7 @@ ${c.origin ? "Guide · " + c.origin + "memory/scans/" + p.id + ".md" : "Offline 
       </div>
       <div class="mem-bar"><span id="project-count" role="status">${rows.length} projects</span>
         <label class="needs-js"><input type="checkbox" id="only-saved"> Shortlist <span id="kept-count"></span></label>
-        <button class="text needs-js" id="clear-filters">Reset filters</button><a href="methods.html#reach">How reach works</a></div>
+        <button class="text needs-js" id="clear-filters">Reset filters</button><a id="scan-shortlist" href="../scan.html?goal=memory">Scan a repo →</a><a href="methods.html#reach">How reach works</a></div>
       <div class="mem-bar" id="list-actions" hidden>
         <span>Bring a list from Speed or Memory</span>
         <input hidden type="file" accept=".json,application/json" id="list-file">
@@ -1789,6 +1813,9 @@ ${c.origin ? "Guide · " + c.origin + "memory/scans/" + p.id + ".md" : "Offline 
             }
             Memory.get("#kept-count").textContent = "(" + kept.size + ")";
             Memory.get("#project-count").textContent = n + " of " + items.length + " projects";
+            const scan = Memory.get("#scan-shortlist");
+            scan.href = "../scan.html?goal=memory" + (kept.size ? "#queue=" + [...kept].join(",") : "");
+            scan.textContent = kept.size ? "Scan selected (" + kept.size + ") →" : "Scan a repo →";
             Memory.get(".mem-empty").hidden = !!n;
             Memory.get("#list-actions").hidden = !saved.checked;
             Memory.get("#list-export").hidden = !kept.size;
@@ -1995,7 +2022,7 @@ var Memory;
             return `<a class="plate" href="${id}.html"><div class="plate-art">${Guide.picture(l.draw(Guide.values(l), [3, 5, 3][i]))}</div>
         <div class="plate-title"><span class="eyebrow">${Memory.e(Memory.lesson(c, id).chapter)}</span><h3>${Memory.e(l.title)} <span>→</span></h3></div></a>`;
         };
-        return Memory.Page("Memory footprint", "Find the owner of a large allocation, follow a patch or test a smaller design.", `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="../project.html?goal=memory">My project →</a><a href="methods.html">What counts?</a></span></div>
+        return Memory.Page("Memory footprint", "Find the owner of a large allocation, follow a patch or test a smaller design.", `<div class="strip start-strip"><span class="eyebrow"><i></i> Memory footprint</span><a class="scan-start" href="../scan.html?goal=memory">Scan a repo <span>→</span></a><a class="scan-reports" href="../scan.html#report">Reports</a><a class="my-project" href="../project.html?goal=memory">My project →</a><a class="watch" href="methods.html">What counts?</a></div>
       <section class="agent-lead">
         <div class="agent-story">
           <div class="eyebrow"><i></i> First experiment / pgx · Go</div>

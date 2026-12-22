@@ -10,6 +10,8 @@ go test scan.go scan_test.go
 
 Use a local checkout or one file as the last argument. The scanner skips symlinks, hidden subdirectories, dependency and test-data folders, test files and comments marking generated code. It reports a build constraint if present. It does not apply platform selection or execute any target code. Results list relative filenames, function names, locations, rule names and test ideas. Keep reports private until you have checked their contents.
 
+Add `-snapshot` to `-json` for an optional `Snapshot` field. It contains the SHA-256 of the ordered, length-prefixed relative paths and bytes read, including inputs later recognized as generated. It identifies the scanner inputs, which can differ from the committed source. It does not identify a compiled build.
+
 The nine checks cover repeated builder writes without a visible reservation, appends to initially nil slices, string concatenation, general formatting, launching goroutines in loops and four possible CPU copy patterns.
 
 | Copy rule | What triggers it | Check before changing code |

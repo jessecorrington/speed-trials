@@ -98,6 +98,10 @@ async function check(){
         return bad
       })
     }
+    if(process.argv.includes("--scan")){
+      await require("./scan_browser.ts").checkScan({p,get,profile,layout,docs,addr,issues,url,browserName})
+      return
+    }
     if(process.argv.includes("--project")){
       await require("./project_browser.ts").checkProject({p,get,profile,layout,docs,addr,issues,url,browserName})
       return

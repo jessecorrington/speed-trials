@@ -2,6 +2,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -23,8 +24,9 @@ type Lead struct {
 	Function, Rule, Topic, Test, Build string
 }
 type Report struct {
-	Files int
-	Leads []Lead
+	Snapshot string `json:",omitempty"`
+	Files    int
+	Leads    []Lead
 }
 type Span struct{ from, to token.Pos }
 
@@ -211,7 +213,10 @@ func inspectFile(name string, source []byte) ([]Lead, error) {
 	return leads, nil
 }
 
-func scan(root string) (Report, error) {
+// Bind an optional report to the exact bytes read, even with uncommitted changes.
+// Length prefixes distinguish path and content boundaries across files.
+func scan(root string, fingerprint bool) (Report, error) {
+	h := sha256.New()
 	report := Report{Leads: []Lead{}}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, e error) error {
 		if e != nil {
@@ -238,6 +243,11 @@ func scan(root string) (Report, error) {
 		if err != nil {
 			return err
 		}
+		if fingerprint {
+			name := filepath.ToSlash(rel)
+			fmt.Fprintf(h, "%d:%s%d:", len(name), name, len(src))
+			h.Write(src)
+		}
 		rows, err := inspectFile(filepath.ToSlash(rel), src)
 		if err != nil {
 			return err
@@ -246,17 +256,21 @@ func scan(root string) (Report, error) {
 		report.Leads = append(report.Leads, rows...)
 		return nil
 	})
+	if fingerprint && err == nil {
+		report.Snapshot = fmt.Sprintf("%x", h.Sum(nil))
+	}
 	return report, err
 }
 
 func main() {
 	machine := flag.Bool("json", false, "emit JSON with source locations and proposed experiments")
+	fingerprint := flag.Bool("snapshot", false, "include the SHA-256 of ordered input names and bytes in JSON")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: go run scan.go [-json] DIRECTORY_OR_FILE")
+		fmt.Fprintln(os.Stderr, "usage: go run scan.go [-json] [-snapshot] DIRECTORY_OR_FILE")
 		os.Exit(2)
 	}
-	result, err := scan(filepath.Clean(flag.Arg(0)))
+	result, err := scan(filepath.Clean(flag.Arg(0)), *fingerprint)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

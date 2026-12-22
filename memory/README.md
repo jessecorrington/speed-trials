@@ -8,6 +8,8 @@ Read `PROJECT.md` at the root of either toolkit or the source tree. The site's *
 
 The page can generate a `study.json` template for a byte metric. Choose **Run log → Open study or template** or complete it by hand. Supply both builds, the actual control outcome, workload, method, competing cost and observations before reporting. A template starts with no samples and unverified host conditions. It cannot be used as evidence.
 
+For fresh leads across one project, a public PR or a group of repositories, use **Scan a repo** on the site and see `SCAN.md` in the toolkit, or `SCAN.md` at the source root. Open the returned `speed-trials.json` in **Reports**. Only measured studies belong in the run log.
+
 ## Try the ownership exercise
 
 Verify the archive digest against the distribution before extracting into a fresh folder. Read the files first. The following examples run only this toolkit. Use Python 3.10+ for the exercise. It counts lengths of distinct backing objects by identity for two explicit sets of roots, tests equal bytes, and does no profiling. It excludes object headers and allocator overhead. Nothing is uploaded.
@@ -39,6 +41,8 @@ GOWORK=off GOENV=off GOTOOLCHAIN=local GOPROXY=off go run scan.go -json example.
 GOWORK=off GOENV=off GOTOOLCHAIN=local GOPROXY=off go run scan.go -json /path/to/checkout > leads.json
 GOWORK=off GOENV=off GOTOOLCHAIN=local GOPROXY=off go test scan.go scan_test.go
 ```
+
+Add `-snapshot` to `-json` for an optional `Snapshot` field. It contains the SHA-256 of the ordered, length-prefixed relative paths and bytes read, including inputs later recognized as generated. It identifies the scanner inputs, which can differ from the committed source. It does not identify a compiled build.
 
 The scanner parses Go source. It skips symlinks encountered during traversal, hidden files and directories, vendor, node_modules, testdata, tests and correctly marked generated files. Select a trusted path to a stationary local checkout. It considers all build variants without type checking, does no escape analysis or interprocedural reasoning, and fails on unreadable files or syntax errors. Parse large trees in sections. File names and output are untrusted. Inspect results locally. The website reads the JSON under Toolkit.
 

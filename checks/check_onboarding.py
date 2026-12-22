@@ -122,6 +122,21 @@ def check_site(start, save=None, preview=None):
           "missing owner workflow for speed")
     if save:
         save.mkdir(exist_ok=False)
+    scan, scan_url = get(path["Scan code"])
+    instructions, scan_guide = get(path["Scan guide"])
+    sample, _ = get(path["Sample report"])
+    schema, _ = get(path["Scan schema"])
+    check(any(urljoin(address,l.get("href",""))==scan_url for l in links), "no scan link on home")
+    scan_destinations = {urljoin(scan_url,l["href"]) for l in Links(scan).links if "href" in l}
+    check({scan_guide,path["Scan schema"],path["Sample report"],path["Local Go scan kit"]} <= scan_destinations,
+          "scan workspace handoff is incomplete")
+    fingerprint = re.search(rb'<code id="kit-hash">([a-f0-9]{64})</code>', scan)
+    check(fingerprint, "missing scan kit digest")
+    with fetch_archive(path["Local Go scan kit"],fingerprint[1].decode(),"scan.zip") as kit:
+        check_terms(kit)
+        check({"scan.cjs","speed/scan.go","memory/scan.go"} <= set(kit.namelist()), "scan commands missing")
+        check((kit.read("README.md"),kit.read("example.json"),kit.read("scan.schema.json"))==
+              (instructions,sample,schema), "scan example, schema or instructions differ from kit")
     all_steps = {url for _,url in steps}
     check(path["Try hiredis"] == next(urljoin(base, p["brief"]) for p in index["pickups"] if p["id"]=="hiredis"),
           "starter brief missing")
@@ -152,6 +167,7 @@ def check_site(start, save=None, preview=None):
     with fetch_archive(url, toolkit["sha256"], "toolkit.zip") as z:
         check_terms(z)
         check(z.read("PROJECT.md")==owner_guide,"Speed owner guide differs from site")
+        check(z.read("SCAN.md")==instructions,"Speed scan guide differs from site")
         check({"AGENTS.md","scanner/scan.go","catalog.json","measurement_policy.md"} <= set(z.namelist()), "incomplete toolkit")
         catalog=json.loads(z.read("catalog.json"))
     book, book_url=get(path["Optimization handbook"])
@@ -220,6 +236,7 @@ def check_site(start, save=None, preview=None):
     with fetch_archive(archive,mkit["sha256"],"memory.zip") as z:
         check_terms(z)
         check(z.read("PROJECT.md")==owner_guide,"Memory owner guide differs from site")
+        check(z.read("SCAN.md")==instructions,"Memory scan guide differs from site")
         check({"scan.go","ownership.py","report.cjs","study.json","README.md","measurement_policy.md"}<=set(z.namelist()),
               "incomplete memory toolkit")
         check({r[0] for c in json.loads(z.read("catalog.json")) for r in c[2]}==set(lookup), "memory kit catalog disagrees")

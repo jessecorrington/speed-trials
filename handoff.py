@@ -497,7 +497,12 @@ def make(root, downloads, directory, catalog, origin, pack):
                "A URL alone is an invitation to explain the evidence. Start with the selected project or the hiredis example. "
                "With an Explain only prompt, use the supplied text as is. Do not open links or run tools. "
                "With a Work locally prompt, use only the named package, verify its digest and respect the stated limits. "
-               "If access is missing, explain what is known and identify the missing file or permission.","",
+               "If access is missing, explain what is known and identify the missing file or permission. "
+               "Maintainer review uses the named local commit or HEAD as a read-only source. Check applicability and costs in isolated copies. Stop at a private adoption decision.","",
+               f"For a new investigation use [Scan code]({origin}scan.html) and the [Scan guide]({origin}scan.md). "
+               "Work read-only within the supplied scope. Fetch only public sources explicitly named for a remote review. "
+               "Keep a record per target, including incomplete work. Paste or open the JSON in Reports.",
+               f"- [Scan schema]({origin}downloads/scan.schema.json) · [Sample report]({origin}downloads/scan_example.json) · [Local Go scan kit]({origin}downloads/scan.zip)","",
                f"For code you control, follow [My project]({origin}project.md) or [build a private plan]({origin}project.html). "
                "Start with the local workload, guard case and speed or memory budget. The default is read-only inspection. "
                "No public repository, fork or patch kit is needed. Use the owner’s regular review process.",

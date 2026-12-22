@@ -35,6 +35,8 @@ The origin sets URLs in the feed, canonical tags, agent directory and individual
 
 For code the visitor owns, follow **My project** from Speed or Memory. Confirm that `project.md` and both copies of `PROJECT.md` in the toolkits agree. With no project details the first prompt requests read-only inspection. A change to a form must stay out of links, storage and requests. Reopen an exported time case in the Speed designer and an empty byte study in the Memory log. Neither file is evidence. The `--project` browser check exercises these paths with disposable inputs.
 
+For a new investigation, try **Scan a repo** from the home page. Follow **Libraries → Scan selected** on both tracks. A selection can use a fragment of public catalog IDs. No private text or report contents belong in a URL. Open the example, compare revisions and import a fresh report. Confirm that a malformed import leaves the current report intact. Run `node checks/handbook_browser.ts --scan` for the local site or insert `--preview FOLDER` before `--scan` for an origin build on disk.
+
 ## Check a first visit
 
 The interactive homepage advertises its plain-text entry point with both an HTML link and a visible link. A visitor can hand an agent `llms.txt` directly. Patch briefs and the separate `scans/` briefs work without client-side rendering. Agents with shell access may check an archive locally. The directory uses `base_url` so clients can resolve assets below a project subdirectory.

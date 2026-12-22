@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Speed Trials source review",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "speed-trials/scan-1"
+      ]
+    },
+    "depth": {
+      "type": "string",
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "speed",
+          "memory"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "partial",
+              "blocked",
+              "pending"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1400
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "minItems": 0,
+            "maxItems": 40
+          },
+          "examined": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "speed/algorithm",
+                "speed/allocation",
+                "speed/lifetime",
+                "speed/allocator",
+                "speed/hot_cold",
+                "speed/pointers",
+                "speed/soa",
+                "speed/packing",
+                "speed/sharing",
+                "speed/tiles",
+                "speed/copies",
+                "speed/compiler",
+                "speed/simd",
+                "speed/native",
+                "speed/locks",
+                "speed/atomics",
+                "speed/queues",
+                "speed/io",
+                "speed/database",
+                "speed/runtime",
+                "speed/cache",
+                "speed/hardware",
+                "speed/gpu",
+                "speed/cpu_copy",
+                "speed/gpu_transfer",
+                "speed/gpu_fusion",
+                "speed/precision",
+                "speed/prefetch",
+                "speed/pages",
+                "speed/dispatch",
+                "speed/specialize",
+                "speed/pgo",
+                "speed/stream",
+                "speed/scatter",
+                "speed/mapping",
+                "speed/codec",
+                "speed/pushdown",
+                "speed/batching",
+                "speed/shard",
+                "speed/sparse",
+                "speed/fastpath",
+                "memory/views",
+                "memory/slots",
+                "memory/arenas",
+                "memory/listeners",
+                "memory/padding",
+                "memory/offsets",
+                "memory/nullable",
+                "memory/bits",
+                "memory/dictionary",
+                "memory/prefix",
+                "memory/varints",
+                "memory/rle",
+                "memory/reserve",
+                "memory/trim",
+                "memory/buckets",
+                "memory/csr",
+                "memory/stream",
+                "memory/scratch",
+                "memory/pressure",
+                "memory/workers",
+                "memory/classes",
+                "memory/slabs",
+                "memory/stacks",
+                "memory/purge",
+                "memory/cow",
+                "memory/mapped",
+                "memory/hot_pages",
+                "memory/page_size",
+                "memory/eviction",
+                "memory/pool_cap",
+                "memory/lazy",
+                "memory/headroom",
+                "memory/weights",
+                "memory/kv_cache",
+                "memory/checkpoint",
+                "memory/gpu_tiles"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 77
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "dismissed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "technique": {
+                  "type": "string",
+                  "enum": [
+                    "speed/algorithm",
+                    "speed/allocation",
+                    "speed/lifetime",
+                    "speed/allocator",
+                    "speed/hot_cold",
+                    "speed/pointers",
+                    "speed/soa",
+                    "speed/packing",
+                    "speed/sharing",
+                    "speed/tiles",
+                    "speed/copies",
+                    "speed/compiler",
+                    "speed/simd",
+                    "speed/native",
+                    "speed/locks",
+                    "speed/atomics",
+                    "speed/queues",
+                    "speed/io",
+                    "speed/database",
+                    "speed/runtime",
+                    "speed/cache",
+                    "speed/hardware",
+                    "speed/gpu",
+                    "speed/cpu_copy",
+                    "speed/gpu_transfer",
+                    "speed/gpu_fusion",
+                    "speed/precision",
+                    "speed/prefetch",
+                    "speed/pages",
+                    "speed/dispatch",
+                    "speed/specialize",
+                    "speed/pgo",
+                    "speed/stream",
+                    "speed/scatter",
+                    "speed/mapping",
+                    "speed/codec",
+                    "speed/pushdown",
+                    "speed/batching",
+                    "speed/shard",
+                    "speed/sparse",
+                    "speed/fastpath",
+                    "memory/views",
+                    "memory/slots",
+                    "memory/arenas",
+                    "memory/listeners",
+                    "memory/padding",
+                    "memory/offsets",
+                    "memory/nullable",
+                    "memory/bits",
+                    "memory/dictionary",
+                    "memory/prefix",
+                    "memory/varints",
+                    "memory/rle",
+                    "memory/reserve",
+                    "memory/trim",
+                    "memory/buckets",
+                    "memory/csr",
+                    "memory/stream",
+                    "memory/scratch",
+                    "memory/pressure",
+                    "memory/workers",
+                    "memory/classes",
+                    "memory/slabs",
+                    "memory/stacks",
+                    "memory/purge",
+                    "memory/cow",
+                    "memory/mapped",
+                    "memory/hot_pages",
+                    "memory/page_size",
+                    "memory/eviction",
+                    "memory/pool_cap",
+                    "memory/lazy",
+                    "memory/headroom",
+                    "memory/weights",
+                    "memory/kv_cache",
+                    "memory/checkpoint",
+                    "memory/gpu_tiles"
+                  ]
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "source",
+                    "profile",
+                    "syntax"
+                  ]
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000000
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                },
+                "hypothesis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                },
+                "preserve": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                },
+                "cost": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                },
+                "counterexample": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                },
+                "test": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1400
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "title",
+                "technique",
+                "priority",
+                "confidence",
+                "basis",
+                "file",
+                "line",
+                "evidence",
+                "hypothesis",
+                "preserve",
+                "cost",
+                "counterexample",
+                "test"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "status",
+          "scope",
+          "languages",
+          "examined",
+          "checks",
+          "gaps",
+          "dismissed",
+          "findings"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      },
+      "minItems": 0,
+      "maxItems": 100
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "depth",
+    "goals",
+    "projects",
+    "patterns"
+  ]
+}

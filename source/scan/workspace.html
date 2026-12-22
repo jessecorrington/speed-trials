@@ -1,0 +1,165 @@
+<span id="scan" hidden></span><span id="report" hidden></span><span id="example" hidden></span>
+<noscript>
+  <h1>Scan a repository</h1>
+  <p>Open the <a href="scan.md">plain-text scan guide</a> for a read-only prompt, the <a href="downloads/scan_example.json">example report</a> and the <a href="downloads/scan.zip">local Go kit</a>. Enable JavaScript to customize a scan or compare reports on this device.</p>
+</noscript>
+<section id="builder" hidden>
+  <div class="s-head">
+    <div>
+      <p class="eyebrow"><i></i> Speed &amp; memory &nbsp; / &nbsp; Code review</p>
+      <h1>Scan a repository.</h1>
+      <p class="lede">Copy one prompt into Codex or Claude Code. Your agent reads the code and suggests what to test first.</p>
+    </div>
+    <a class="button to-reports" href="#report">Open a report <span>→</span></a>
+  </div>
+  <div class="s-stage">
+    <div class="s-options">
+      <fieldset id="target">
+        <legend>Where’s the code?</legend>
+        <div id="source-options" class="s-modes"></div>
+        <div data-pane="current">
+          <p>Use the project open in your agent. This works with private code and unlisted libraries. No download needed.</p>
+        </div>
+        <div data-pane="github" hidden>
+          <label for="public-list">One public repository per line</label>
+          <textarea rows="3" id="public-list" autocapitalize="off" spellcheck="false" placeholder="redis/hiredis&#10;https://github.com/go-chi/chi"></textarea>
+          <div class="s-between"><small>Use <code>owner/repo@tag</code> for a specific revision.</small><button class="text" id="public-example">Try three libraries</button></div>
+          <p>Omit the revision for the default branch. Use a local checkout for private code.</p>
+        </div>
+        <div data-pane="folders" hidden>
+          <label for="local-list">One folder per line, relative to the open workspace</label>
+          <textarea id="local-list" autocapitalize="off" spellcheck="false" rows="3" placeholder="apps/game&#10;packages/physics"></textarea>
+          <p>Open the parent folder in your agent. Choose several repos or packages within one monorepo. Omit full paths.</p>
+        </div>
+        <div data-pane="queue" hidden>
+          <div class="s-between"><label for="catalog-list">Select libraries for one public scan</label><button class="text" id="restore">Import queue ↑</button></div>
+          <input hidden type="file" accept=".json,application/json" id="queue-file">
+          <div class="s-catalog"><select id="catalog-list"></select><button class="button" id="add-library">Add</button></div>
+          <div class="s-between"><button class="text" id="read-speed">Use Speed queue</button><button class="text" id="read-memory">Use Memory shortlist</button><button class="text" id="clear-queue">Clear selection</button></div>
+          <div id="queue-status" role="status"></div>
+          <div id="queue-list"></div>
+          <p>Saved lists stay in their original track. Import a queue file to move between browsers or offline pages.</p>
+        </div>
+        <div data-pane="changes" hidden>
+          <div class="s-inline" id="diff-types">
+            <label><input type="radio" name="diff-type" value="local" checked> Local changes</label>
+            <label><input type="radio" name="diff-type" value="public"> Public GitHub PR</label>
+          </div>
+          <div id="local-diff">
+            <label for="base">Compare with a local branch or commit <small>Optional</small></label>
+            <input type="text" id="base" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="main">
+            <p>Leave blank for staged and unstaged changes. Set a base to review committed changes up to HEAD.</p>
+          </div>
+          <div id="public-diff" hidden>
+            <label for="pr">Public pull request</label>
+            <input type="text" id="pr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/owner/repo/pull/123">
+            <p>Trace changes into their callers. Review private PRs as a local diff.</p>
+          </div>
+        </div>
+        <div id="known-targets" hidden></div>
+      </fieldset>
+      <fieldset id="scope">
+        <legend>What matters?</legend>
+        <div class="s-goals">
+          <label><input type="checkbox" id="speed" checked><span><b>Speed</b><small>Time, CPU work &amp; I/O</small></span></label>
+          <label><input type="checkbox" id="memory" checked><span><b>Memory</b><small>Peak &amp; retained bytes</small></span></label>
+        </div>
+        <details id="topics">
+          <summary><span id="topic-title">Choose specific techniques</span></summary>
+          <div id="topic-chips" hidden></div>
+          <div class="s-between"><input type="search" id="topic-search" aria-label="Search techniques" placeholder="Find a technique"><button class="text" id="all-topics">Reset</button></div>
+          <p id="topic-help">With no selection, your agent chooses relevant techniques. Selecting any narrows the scan to those techniques.</p>
+          <div id="topic-list" role="group" aria-label="Technique filters" aria-describedby="topic-help"></div>
+          <p id="empty-topic" hidden>No matching techniques in the selected tracks.</p>
+        </details>
+      </fieldset>
+      <fieldset id="depth">
+        <legend>How deep?</legend>
+        <div class="s-modes">
+          <label><input type="radio" name="depth" value="quick"><span>Quick</span></label>
+          <label><input type="radio" name="depth" value="standard" checked><span>Standard</span></label>
+          <label><input type="radio" name="depth" value="deep"><span>Deep</span></label>
+        </div>
+        <p id="depth-hint"></p>
+      </fieldset>
+      <details id="context">
+        <summary>Add a workload, constraint or existing profile</summary>
+        <label for="workload">What’s happening?</label>
+        <textarea id="workload" rows="2" maxlength="650" placeholder="Frame hitches when a room fills with enemies"></textarea>
+        <label for="boundary">Where should the agent look? What must stay true?</label>
+        <textarea id="boundary" rows="2" maxlength="650" placeholder="Preserve deterministic physics. Focus on entity spawning."></textarea>
+        <label class="s-flag"><input id="profile" type="checkbox"> I’ll give my agent an existing profile or trace.</label>
+        <p>Attach a sanitized summary directly to your agent. Omit secrets, customer data and personal paths.</p>
+      </details>
+      <button class="text" id="reset-builder">Reset scan</button>
+    </div>
+    <aside class="s-handoff" id="handoff" aria-label="Agent prompt">
+      <div class="s-dark">
+        <div class="s-between"><span class="eyebrow">Your scan</span><span class="s-readonly">Read-only</span></div>
+        <div id="flow" aria-hidden="true"></div>
+        <h2 id="destination">Open project</h2>
+        <p id="coverage"></p>
+        <p id="agent-note"></p>
+        <p id="scan-error" role="alert" hidden></p>
+        <button class="s-copy" id="copy-scan">Copy scan prompt</button>
+        <p class="s-status" id="copy-status" role="status"></p>
+        <div class="s-between s-controls"><button id="preview-scan" aria-expanded="false" aria-controls="scan-preview">Read the prompt</button><button id="save-scan">Save Markdown ↓</button></div>
+        <textarea id="scan-preview" readonly rows="9" aria-label="Scan prompt" spellcheck="false" hidden></textarea>
+      </div>
+      <div class="s-return">
+        <h3>Bring the report back.</h3>
+        <p>Open <code>speed-trials.json</code> or paste the JSON from your chat to review leads and compare scans.</p>
+        <div class="s-between"><a href="#report">Open report →</a><a href="#example">See an example →</a></div>
+      </div>
+    </aside>
+  </div>
+  <div class="s-extras">
+    <section><h3>Private by default</h3><p>This page builds text in your browser. It never reads your checkout or contacts GitHub. Review what you send to your agent and use an approved environment for private code.</p></section>
+    <section><h3>Source review, then evidence</h3><p>Agent reviews work across languages. Source matches are leads. Use your project’s tests to check behavior before collecting measurements.</p><a href="project.html">Plan a local experiment →</a></section>
+    <section><h3>Prefer a terminal?</h3><p>Run nine speed and twelve memory checks on local Go source. The optional kit can also validate a report without any Go tools.</p><a href="downloads/scan.zip" download>Download scan kit ↓</a><details><summary>Commands and checksum</summary><pre><code>node scan.cjs scan ../api ../worker &gt; speed-trials.json
+node scan.cjs check speed-trials.json</code></pre><p>Review the extracted kit first. Use Node 24+ and Go 1.22+ to scan. Only the bundled parsers are built.</p><p>SHA-256</p><code id="kit-hash">{{KIT_SHA256}}</code></details></section>
+  </div>
+</section>
+<section id="reports" hidden>
+  <div class="s-head">
+    <div><p class="eyebrow"><i></i> Private review &nbsp; / &nbsp; Reports</p><h1 id="report-title">Open a scan report.</h1><p class="lede" id="report-lede">Review your agent’s findings and decide which idea deserves a test. Files stay in this tab.</p></div>
+    <a href="#scan" class="button">New scan <span>→</span></a>
+  </div>
+  <div id="r-actions">
+    <div id="r-open">
+      <div class="s-between"><button class="button" id="replace-report">Open another</button><button class="button" id="compare">Compare earlier scan</button>
+        <button class="text" id="r-json">Save JSON ↓</button><button class="text" id="r-md">Save Markdown ↓</button><button class="text" id="r-clear">Clear report</button></div>
+    </div>
+    <div id="r-import">
+      <div id="r-drop">
+        <div class="s-mark" aria-hidden="true"></div>
+        <h2 id="r-import-title">Drop your report here</h2>
+        <p id="r-help">Use the JSON file or the code block returned by your agent. Up to 4 MiB.</p>
+        <button class="button primary" id="pick-report">Choose JSON file ↑</button>
+        <input id="report-file" type="file" accept=".json,application/json" hidden>
+        <button class="text" id="paste">Paste JSON</button>
+        <div id="paste-panel" hidden><textarea id="pasted-report" rows="6" aria-label="Paste JSON report" spellcheck="false"></textarea><button class="button primary" id="load-paste">Review JSON →</button></div>
+        <div><button class="text" id="r-cancel" hidden>Cancel</button></div>
+      </div>
+      <div id="r-demo">
+        <div class="eyebrow">Example &nbsp; / &nbsp; 3 projects</div>
+        <h2>Which buffer stays alive?</h2>
+        <p>Explore a fictional service, a short key and a much larger response. Compare two revisions without loading your own code.</p>
+        <a href="#example" class="button">Explore sample report →</a>
+      </div>
+    </div>
+    <p role="alert" id="import-error" hidden></p>
+    <details id="repair" hidden>
+      <summary>Ask my agent to fix the format</summary>
+      <div class="s-dark">
+        <p>Paste this into the chat that produced the report. It asks for a corrected copy using the same evidence. It includes no data from your file.</p>
+        <button class="s-copy" id="repair-copy">Copy format request</button>
+        <p class="s-status" id="repair-status" role="status"></p>
+        <div class="s-controls"><button id="repair-read" aria-expanded="false" aria-controls="repair-text">Read the prompt</button></div>
+        <textarea readonly hidden id="repair-text" rows="8" aria-label="Format request" spellcheck="false"></textarea>
+      </div>
+    </details>
+  </div>
+  <div id="r-view" hidden></div>
+  <div id="r-empty"><p>Waiting for your first scan? <a href="#scan">Copy a scan prompt</a> and send it to your coding agent. You can also <a href="downloads/scan_example.json" download>download a sample</a> or <a href="scan.md">read the format guide</a>.</p></div>
+</section>

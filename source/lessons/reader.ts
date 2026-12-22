@@ -71,7 +71,8 @@ namespace Guide {
       <div class="book-project" data-topic-name="${esc(t[2])}"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
         <p>${esc(t[3])}</p><p><b>What could reverse the result?</b> ${esc(t[4])}</p>
         <div class="buttons"><a class="button primary" id="new-tech" href="${base?"../index.html":""}#tools/create?lesson=${id}">Design this test →</a>
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="${base}scan.html?tech=speed/${id}">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>

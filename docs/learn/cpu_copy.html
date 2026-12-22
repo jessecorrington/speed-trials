@@ -45,7 +45,8 @@ for i, group := range node.children[:] { … }
       <div class="book-project" data-topic-name="CPU copies &amp; temporaries"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
         <p>Look for array or struct snapshots, memcpy, memmove, clones, bulk appends and repeated conversions. Count logical bytes per call separately from heap traffic. Inspect optimized instructions.</p><p><b>What could reverse the result?</b> Try overlapping ranges, short writes, mutation during iteration and a caller retaining the data. Check tiny copy sizes, warm caches and streaming inputs.</p>
         <div class="buttons"><a class="button primary" id="new-tech" href="../index.html#tools/create?lesson=cpu_copy">Design this test →</a>
-          <button class="button" data-prompt hidden>Copy investigation prompt</button></div>
+          <button class="button" data-prompt hidden>Copy investigation prompt</button>
+          <a class="button" href="../scan.html?tech=speed/cpu_copy">Find this in my code →</a></div>
         <details class="learn-brief" hidden><summary>Review the agent prompt</summary>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>

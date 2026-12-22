@@ -18,6 +18,7 @@ ${c.origin?"Guide · "+c.origin+"memory/scans/"+p.id+".md":"Offline brief · doc
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>
         <p>${e(p.test)}</p><p><b>Check the opposite case.</b> ${e(p.guard)}</p><p class="small">Test platforms · ${e(p.platforms.join(", "))}</p>
         <div class="buttons">${btn("toolkit.html?lesson="+p.lesson+"&project="+p.id,"Design test →",true)}${btn("scans/"+p.id+".md","Get brief ↓",false,true)}
+         <a class="button" href="../scan.html?goal=memory&amp;library=${p.id}">Scan public repo →</a>
          ${p.id==="pgx"||p.id==="hiredis"?btn("patches.html#"+p.id,"Patch and agent prompt ↗"):""}</div>
         ${prompt(task,"scan prompt")}
         <div class="mem-tail">${goLesson(c,p.lesson)} <a href="../index.html#library/${p.id}">Project evidence &amp; score inputs ↗</a> <a href="${e(p.upstream)}" rel="noreferrer">Upstream ↗</a></div>
@@ -39,7 +40,7 @@ ${c.origin?"Guide · "+c.origin+"memory/scans/"+p.id+".md":"Offline brief · doc
       </div>
       <div class="mem-bar"><span id="project-count" role="status">${rows.length} projects</span>
         <label class="needs-js"><input type="checkbox" id="only-saved"> Shortlist <span id="kept-count"></span></label>
-        <button class="text needs-js" id="clear-filters">Reset filters</button><a href="methods.html#reach">How reach works</a></div>
+        <button class="text needs-js" id="clear-filters">Reset filters</button><a id="scan-shortlist" href="../scan.html?goal=memory">Scan a repo →</a><a href="methods.html#reach">How reach works</a></div>
       <div class="mem-bar" id="list-actions" hidden>
         <span>Bring a list from Speed or Memory</span>
         <input hidden type="file" accept=".json,application/json" id="list-file">
@@ -94,6 +95,9 @@ ${c.origin?"Guide · "+c.origin+"memory/scans/"+p.id+".md":"Offline brief · doc
       }
       get("#kept-count").textContent="("+kept.size+")"
       get("#project-count").textContent=n+" of "+items.length+" projects"
+      const scan=get<HTMLAnchorElement>("#scan-shortlist")
+      scan.href="../scan.html?goal=memory"+(kept.size?"#queue="+[...kept].join(","):"")
+      scan.textContent=kept.size?"Scan selected ("+kept.size+") →":"Scan a repo →"
       get(".mem-empty").hidden=!!n
       get("#list-actions").hidden=!saved.checked
       get("#list-export").hidden=!kept.size

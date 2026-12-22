@@ -1,0 +1,128 @@
+{
+  "format": "speed-trials/scan-1",
+  "goals": [
+    "speed",
+    "memory"
+  ],
+  "depth": "standard",
+  "projects": [
+    {
+      "id": "demo/gateway",
+      "revision": "fictional-v2",
+      "status": "reviewed",
+      "scope": "Ingest a batch and cache its lookup key.",
+      "languages": [
+        "Go"
+      ],
+      "examined": [
+        "memory/views",
+        "speed/algorithm",
+        "memory/pool_cap"
+      ],
+      "checks": [
+        "Manual trace of the sample path. No commands run."
+      ],
+      "gaps": [
+        "Real batch sizes and cache lifetime are unknown."
+      ],
+      "dismissed": [
+        "A proposed pool trim would discard buffers that the next typical batch needs."
+      ],
+      "findings": [
+        {
+          "id": "hold-key",
+          "title": "A short key may keep the whole response alive",
+          "technique": "memory/views",
+          "priority": "high",
+          "confidence": "medium",
+          "basis": "source",
+          "file": "cache/keys.go",
+          "line": 48,
+          "evidence": "Store saves a slice of the response in the session map. An idle session can outlive the parser.",
+          "hypothesis": "Copying just the key could let the larger buffer become collectible sooner.",
+          "preserve": "The key must be byte-identical and safe after the parser reuses its input.",
+          "cost": "Each copied key requires space and a copy on insertion.",
+          "counterexample": "If another owner still needs the response, copying the key increases live bytes.",
+          "test": "Retain the same keys from small and large responses. Compare distinct reachable buffers after idle, with and without a second owner."
+        },
+        {
+          "id": "encode-loop",
+          "title": "Build the batch header once",
+          "technique": "speed/algorithm",
+          "priority": "medium",
+          "confidence": "medium",
+          "basis": "source",
+          "file": "wire/batch.go",
+          "line": 72,
+          "evidence": "EncodeBatch calls formatHeader inside the record loop even though its input is the batch version.",
+          "hypothesis": "Formatting the header once per batch could reduce repeated work.",
+          "preserve": "Preserve the per-record byte stream and error order.",
+          "cost": "A longer-lived temporary could increase peak memory.",
+          "counterexample": "Most batches might have only one record.",
+          "test": "Compare empty, single-record and full batches, checking exact bytes first. Then measure CPU per record and peak scratch space."
+        }
+      ]
+    },
+    {
+      "id": "demo/search",
+      "revision": "fictional-v2",
+      "status": "reviewed",
+      "scope": "Search matching rows and emit the result.",
+      "languages": [
+        "Go"
+      ],
+      "examined": [
+        "speed/cpu_copy",
+        "speed/allocation"
+      ],
+      "checks": [
+        "Manual trace of the sample path. No commands run."
+      ],
+      "gaps": [],
+      "dismissed": [
+        "The export loop now writes directly to the destination. Validate the change separately."
+      ],
+      "findings": [
+        {
+          "id": "copy-row",
+          "title": "Check the row copy inside the search loop",
+          "technique": "speed/cpu_copy",
+          "priority": "low",
+          "confidence": "low",
+          "basis": "source",
+          "file": "search/match.go",
+          "line": 109,
+          "evidence": "Match passes a fixed array by value to a predicate for each row.",
+          "hypothesis": "A borrowed view could reduce data movement if a real copy survives optimization.",
+          "preserve": "Predicates must see the same row snapshot.",
+          "cost": "Taking an address may extend the lifetime of a row.",
+          "counterexample": "The compiler might already eliminate the copy.",
+          "test": "Inspect the release assembly. Verify callbacks that mutate later rows and compare short searches against full scans."
+        }
+      ]
+    },
+    {
+      "id": "demo/worker",
+      "revision": "fictional-v2",
+      "status": "reviewed",
+      "scope": "Release payloads at job completion.",
+      "languages": [
+        "Go"
+      ],
+      "examined": [
+        "memory/slots"
+      ],
+      "checks": [
+        "Manual trace of the sample path. No commands run."
+      ],
+      "gaps": [],
+      "dismissed": [
+        "Completed jobs already release payloads on every return path checked."
+      ],
+      "findings": []
+    }
+  ],
+  "patterns": [
+    "The gateway and search paths both depend on who may retain a byte slice. Check ownership before removing a copy."
+  ]
+}

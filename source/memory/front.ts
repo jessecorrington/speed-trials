@@ -36,7 +36,7 @@ namespace Memory {
         <div class="plate-title"><span class="eyebrow">${e(lesson(c,id).chapter)}</span><h3>${e(l.title)} <span>→</span></h3></div></a>`
     }
     return Page("Memory footprint","Find the owner of a large allocation, follow a patch or test a smaller design.",
-      `<div class="strip"><span class="eyebrow"><i></i> Memory footprint</span><span class="mem-links"><a href="../project.html?goal=memory">My project →</a><a href="methods.html">What counts?</a></span></div>
+      `<div class="strip start-strip"><span class="eyebrow"><i></i> Memory footprint</span><a class="scan-start" href="../scan.html?goal=memory">Scan a repo <span>→</span></a><a class="scan-reports" href="../scan.html#report">Reports</a><a class="my-project" href="../project.html?goal=memory">My project →</a><a class="watch" href="methods.html">What counts?</a></div>
       <section class="agent-lead">
         <div class="agent-story">
           <div class="eyebrow"><i></i> First experiment / pgx · Go</div>

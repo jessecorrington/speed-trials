@@ -97,6 +97,7 @@ function libraryList(initial:URLSearchParams){
    <div id="go-signal"></div>
    <div class="listbar"><span id="lib-count" role="status"></span><button class="text" id="lib-clear">Clear filters</button>
     <span id="bar-legend"></span><input type="file" id="queue-file" accept=".json,application/json" hidden>
+    <a class="queue-start" id="scan-queue" href="scan.html">Scan a repo →</a>
     <button class="text" id="import-queue" hidden>Restore queue ↑</button><button class="text" id="export-queue" hidden>Export queue ↓</button>
     <button class="text" data-get="library_index.json">Index JSON ↓</button></div>
    <div id="directory"></div>
@@ -138,6 +139,10 @@ function libraryList(initial:URLSearchParams){
     el("lib-clear").hidden=!hasFilters
     el("import-queue").hidden=tab!=="queue"
     el("export-queue").hidden=tab!=="queue"||savedLibraries.size===0
+    const scan=el<HTMLAnchorElement>("scan-queue")
+    const queue=all.filter(p=>savedLibraries.has(p.id)).map(p=>p.id)
+    scan.href=queue.length?"scan.html?goal=speed#queue="+queue.join(","):"scan.html?goal=speed"
+    scan.textContent=queue.length?"Scan selected ("+queue.length+") →":"Scan a repo →"
     el("lib-count").textContent=selected.length+" of "+all.length+" libraries"+(tab==="queue"?" · Local queue":"")
     const dataOnly=key==="observations"
     const active=controls.filter(([k])=>params.has(k)).length
@@ -239,7 +244,7 @@ function libraryDetail(l:IndexedLibrary,params:URLSearchParams){
   main.innerHTML=`<a class="backlink" href="#${e(previous)}">← Library index</a>
     <section class="libtop"><div><div class="eyebrow">${e(l.area)} &nbsp; / &nbsp; ${e(l.languages.join(" · "))}</div>
     <h1>${e(l.name)}</h1><p class="muted">Test platforms &nbsp; ${e(l.platforms.join(" · "))}</p></div>
-    <div class="buttons">${queueButton(l)}<button class="button primary" id="make-plan">Design this test →</button></div></section>
+    <div class="buttons">${queueButton(l)}<a class="button" href="scan.html?goal=speed&amp;library=${e(l.id)}">Scan public repo →</a><button class="button primary" id="make-plan">Design this test →</button></div></section>
     <div class="libbody"><div class="libcontent">
     ${kit?kitReference(kit):""}
     <section><div class="eyebrow">In the implementation</div>

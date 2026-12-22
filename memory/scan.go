@@ -2,6 +2,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -23,9 +24,10 @@ type Lead struct {
 	Rule, Lesson, Inspect string
 }
 type Report struct {
-	Schema string
-	Files  int
-	Leads  []Lead
+	Snapshot string `json:",omitempty"`
+	Schema   string
+	Files    int
+	Leads    []Lead
 }
 
 // These are syntax matches. Neither ownership nor type/alias identity is inferred.
@@ -163,7 +165,10 @@ func inspect(name string, data []byte) ([]Lead, bool, error) {
 	return out, true, nil
 }
 
-func scan(root string) (Report, error) {
+// Bind an optional report to the exact bytes read, even with uncommitted changes.
+// Length prefixes distinguish path and content boundaries across files.
+func scan(root string, fingerprint bool) (Report, error) {
+	h := sha256.New()
 	report := Report{Schema: schema, Leads: []Lead{}}
 	info, err := os.Lstat(root)
 	if err != nil {
@@ -197,6 +202,11 @@ func scan(root string) (Report, error) {
 		if err != nil {
 			return err
 		}
+		if fingerprint {
+			name := filepath.ToSlash(rel)
+			fmt.Fprintf(h, "%d:%s%d:", len(name), name, len(data))
+			h.Write(data)
+		}
 		leads, parsed, err := inspect(filepath.ToSlash(rel), data)
 		if err != nil {
 			return err
@@ -207,16 +217,20 @@ func scan(root string) (Report, error) {
 		report.Leads = append(report.Leads, leads...)
 		return nil
 	})
+	if fingerprint && err == nil {
+		report.Snapshot = fmt.Sprintf("%x", h.Sum(nil))
+	}
 	return report, err
 }
 func main() {
 	machine := flag.Bool("json", false, "emit source locations and review questions")
+	fingerprint := flag.Bool("snapshot", false, "include the SHA-256 of ordered input names and bytes in JSON")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: go run scan.go [-json] DIRECTORY_OR_FILE")
+		fmt.Fprintln(os.Stderr, "usage: go run scan.go [-json] [-snapshot] DIRECTORY_OR_FILE")
 		os.Exit(2)
 	}
-	r, err := scan(filepath.Clean(flag.Arg(0)))
+	r, err := scan(filepath.Clean(flag.Arg(0)), *fingerprint)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

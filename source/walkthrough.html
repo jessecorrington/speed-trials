@@ -27,6 +27,7 @@
   <h2 id="work"><time datetime="PT8S">00:08</time> Copy and paste</h2>
   <p>To try the patch, keep <strong>Work locally</strong> selected and choose <strong>Copy agent prompt</strong>. You only need one prompt. From the hosted site, paste it into Codex or Claude Code in an empty folder. From the offline edition, open the Speed Trials folder in your agent or put the matching ZIP in its workspace first.</p>
   <p>Send the prompt and review any permission requests. Your agent handles the checkout and checks. Expect a diff and a private draft, or a test plan if the evidence is incomplete. You don’t need a skill, a fork or a running Redis server to start.</p>
+  <p>Maintain the library? Choose <strong>Maintainer</strong> with your checkout open. Name a local commit or use HEAD. Your agent evaluates isolated copies of that committed version and recommends whether to adopt, adapt, defer or decline. Uncommitted changes stay in your working folder.</p>
 
   <h2><time datetime="PT16S">00:16</time> Read the change</h2>
   <p>Open the <a href="index.html#pickup/hiredis">hiredis experiment</a> and expand the patch. For up to eight simple arguments, the proposed formatter keeps pointers and lengths on the stack. It can then allocate the final command in one go. More complex formats take the existing path.</p>
@@ -59,6 +60,7 @@ python3 -B take.py check ../work --review ../work/review</code></pre>
   <p>To resume in a fresh session, choose <strong>Copy follow-up prompt</strong> in that preview. Point the agent at the kit, the workspace and the review directory. Keep the original export intact and edit a separate copy of the draft.</p>
 
   <h2><time datetime="PT54S">00:54</time> Scan your own code</h2>
+  <p>For new leads, open <a href="scan.html">Scan a repo</a>. Choose the project in your agent, public GitHub links, local folders, a saved queue or a diff. Paste <strong>Copy scan prompt</strong> into Codex or Claude Code. Drop the returned <code>speed-trials.json</code> into <a href="scan.html#report">Reports</a> or paste the JSON. Try the <a href="scan.html#example">sample comparison</a> before scanning code.</p>
   <p>For a project you own, open <a href="project.html">My project</a>. Choose Speed or Memory and use the checkout you already have. Copy an inspection prompt, test one change after approval and keep the decision local. Skip the patch and fork steps above.</p>
   <p>For a quick source review in <a href="index.html#tools">Toolkit</a>, choose <strong>Copy scan brief</strong>. Paste the <a href="scans/own.md">brief</a> with your checkout open. Start with read-only inspection. The optional automatic checks cover Go. For other languages, use the technique guide to trace one candidate and look for a counterexample.</p>
   <h2><time datetime="PT57S">00:57</time> Learn a technique</h2>
