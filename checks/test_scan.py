@@ -54,6 +54,27 @@ class LocalScan(unittest.TestCase):
                 self.assertIn(expected, self.cli("check", path, status=1).stderr)
         self.cli("scan", "first/api", "second/api", status=1)
         self.cli("scan", "https://github.com/go-chi/chi", status=1)
+        for alias in ["team//api", "team/./api", "team/../api", "team/", "a"*151]:
+            with self.subTest(alias=alias):
+                self.assertIn("Project ID", self.cli("scan", alias+"=../worker", status=1).stderr)
+        self.assertIn("unique IDs", self.cli("scan", "team/api=a", "TEAM/API=b", status=1).stderr)
+        self.assertIn("folder", self.cli("scan", "team/api=", status=1).stderr)
+
+    @unittest.skipUnless(shutil.which("go"), "local Go tools unavailable")
+    def test_named_checkout_matches_agent_id_without_reinterpreting_a_literal_path(self):
+        project = self.root/"source tree"
+        project.mkdir()
+        (project/"work.go").write_text("package work\n")
+        literal = self.kit/"apps/mode=dev/api"
+        literal.mkdir(parents=True)
+        (literal/"api.go").write_text("package api\n")
+        self.assertIn("Ambiguous", self.cli("scan", "apps/mode=dev/api", status=1).stderr)
+        result = self.cli("scan", f"team/api={project}", "./apps/mode=dev/api", "team/other=../missing", status=2)
+        projects = json.loads(result.stdout)["projects"]
+        self.assertEqual([(p["id"], p["status"]) for p in projects],
+                         [("team/api","partial"), ("api","partial"), ("team/other","blocked")])
+        self.assertNotIn(str(self.root), result.stdout)
+        self.assertNotIn("source tree", result.stdout)
 
     @unittest.skipUnless(shutil.which("go"), "local Go tools unavailable")
     def test_input_snapshot_and_bounded_sampling(self):

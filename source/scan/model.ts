@@ -58,6 +58,9 @@ namespace Scan {
       default: throw Error("Unsupported schema type.")
     }
   }
+  export function checkProjectId(id:string,def:Definition){
+    shape(id,def.schema.properties!.projects.items!.properties!.id,"Project ID (try my-project=FOLDER)")
+  }
   const unique=(values:string[],path:string)=>expect(new Set(values).size===values.length,"Duplicate "+path+".")
   export function fileName(value:string){
     return value.trim()===value&&!/[:\\\r\n\t]/.test(value)&&value.split("/").every(p=>p!==""&&p!=="."&&p!==".."&&p!=="~")

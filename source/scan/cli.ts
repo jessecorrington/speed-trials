@@ -5,7 +5,8 @@ namespace ScanCommand {
   declare const process:any
   const fs=require("node:fs"),path=require("node:path"),cp=require("node:child_process")
   const crypto=require("node:crypto"),os=require("node:os")
-  const usage="node scan.cjs check REPORT.json  |  node scan.cjs scan [--speed|--memory] [id=]LOCAL_FOLDER ..."
+  const usage="node scan.cjs check REPORT.json  |  node scan.cjs scan [--speed|--memory] [id=]LOCAL_FOLDER ...\n"+
+    "Reuse an agent's project ID with owner/repo=../checkout. Prefix literal paths containing '=' with ./."
   function check(path:string,c:Scan.Definition){
     const stat=fs.lstatSync(path)
     Scan.expect(stat.isFile()&&stat.size<=Scan.maxBytes,"Give a regular local report file up to 4 MiB.")
@@ -21,11 +22,17 @@ namespace ScanCommand {
     return git.status===0&&/^[0-9a-f]{40,64}$/.test(git.stdout.trim())?
       git.stdout.trim()+" · working files, local edits unknown":"working files · revision unavailable"
   }
-  function target(raw:string){
-    const parts=raw.match(/^([A-Za-z0-9][A-Za-z0-9._-]{0,119})=(.+)$/)
-    const dir=path.resolve(parts?parts[2]:raw)
+  function target(raw:string,c:Scan.Definition){
+    const parts=raw.match(/^([A-Za-z0-9][A-Za-z0-9._/-]*)=(.*)$/s)
+    const folder=parts?parts[2]:raw
+    Scan.expect(folder,"Supply a local folder after the project ID, such as owner/repo=../checkout.")
+    const dir=path.resolve(folder)
     const id=parts?parts[1]:path.basename(dir)
-    Scan.expect(/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(id),"For this folder, supply a short project ID as my-project=FOLDER.")
+    Scan.checkProjectId(id,c)
+    // A nested folder can contain '='. Never silently scan a different tree.
+    if(parts&&id.includes("/")&&fs.existsSync(raw)){
+      throw Error("Ambiguous project argument. Prefix a literal path with ./ or use ID=ABSOLUTE_PATH.")
+    }
     return {dir,id}
   }
   type Tool={goal:Scan.Goal,bin:string}
@@ -116,7 +123,7 @@ namespace ScanCommand {
       if(command==="check"&&args.length===1)return check(args[0],c)
       const goals:Scan.Goal[]=args[0]==="--speed"||args[0]==="--memory"?[args.shift()!.slice(2) as Scan.Goal]:["speed","memory"]
       Scan.expect(command==="scan"&&args.length>0&&args.length<=Scan.maxProjects&&!args.some(s=>!s||s.startsWith("--")||s.includes("://")),usage)
-      const targets=args.map(target)
+      const targets=args.map(raw=>target(raw,c))
       Scan.expect(new Set(targets.map(t=>t.id.toLowerCase())).size===targets.length,"Use unique IDs, such as one=app/web two=admin/web.")
       const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"speed-trials-"))
       try{
