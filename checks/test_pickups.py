@@ -98,6 +98,30 @@ class Statistics(unittest.TestCase):
 
 
 class Downloads(unittest.TestCase):
+    def test_hosted_pages_accept_clean_urls_only_for_the_same_page(self):
+        index = read(DOWNLOADS/"pickups.json")
+        root = "https://example.invalid/projects/speed-trials/" if index["base_url"]=="../" else index["base_url"]
+        redirects = {}
+
+        def serve(url, timeout):
+            self.assertTrue(url.startswith(root))
+            path = url[len(root):]
+            response = io.BytesIO((DOWNLOADS.parent/(path or "index.html")).read_bytes())
+            clean = path.removesuffix("index.html") if path.endswith("/index.html") else path.removesuffix(".html")
+            response.url = redirects.get(path, root+clean)
+            return response
+
+        with patch("checks.check_onboarding.build_opener") as opener:
+            opener.return_value.open.side_effect = serve
+            self.assertEqual(check_site(root), (len(index["pickups"]),len(index["scan_briefs"])))
+            # The response bytes are identical. The destination still matters.
+            redirects["project.html"] = root+"scan"
+            with self.assertRaisesRegex(ValueError, "unexpected HTML destination"):
+                check_site(root)
+            redirects["project.html"] = "https://other.invalid/project"
+            with self.assertRaisesRegex(ValueError, "escaped the project directory"):
+                check_site(root)
+
     def test_domain_rehearsal_never_contacts_the_host(self):
         index = read(DOWNLOADS/"pickups.json")
         url = "https://example.invalid/projects/speed-trials/" if index["base_url"]=="../" else index["base_url"]

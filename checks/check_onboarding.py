@@ -68,7 +68,17 @@ def check_site(start, save=None, preview=None):
                 data = src.read(limit+1)
         else:
             with http.open(url, timeout=12) as res:
-                data, url = res.read(limit+1), res.url
+                data, final = res.read(limit+1), res.url
+            allowed(final)
+            if url.endswith(".html"):
+                # Keep the advertised link for directory comparisons. These
+                # aliases all resolve relative links from the same folder.
+                aliases = {url, url.removesuffix(".html")}
+                if url.endswith("/index.html"):
+                    aliases.add(url.removesuffix("index.html"))
+                check(final in aliases, "unexpected HTML destination for " + url)
+            else:
+                url = final
         check(0 < len(data) <= limit, "unexpected asset size")
         return data, url
 
