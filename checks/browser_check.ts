@@ -85,7 +85,18 @@ async function main(){
   assert(await $(".brand img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0))
   assert.equal(await page.getByRole("link",{name:"Speed Trials",exact:true}).count(),1)
   if(origin)assert(!requests.some(item=>item.startsWith("downloads/")))
-  assert.equal(await $(".row").count(),6)
+  // Both lead examples should be in the archive when filtering, without duplicating them on first load.
+  const leads=".highlight .primary, .featured-note .primary"
+  assert.deepEqual(await $(leads).evaluateAll((links:HTMLAnchorElement[])=>links.map(a=>a.getAttribute("href"))),["notes/zones.html","notes/command.html"])
+  const archiveLinks=()=>$(".row").evaluateAll((links:HTMLAnchorElement[])=>links.map(a=>a.hash))
+  const more=await archiveLinks()
+  assert.equal(more.at(-1),"#read/url-encode")
+  await $("#filter").selectOption("Promising")
+  const promising=await archiveLinks()
+  assert.deepEqual(promising.sort(),["#read/command","#read/zones"])
+  const articles=read("docs/feed.json").items.map((n:any)=>n.id.replace("speed-trials/","#read/"))
+  assert.deepEqual([...more,...promising].sort(),articles.sort())
+  await $("#filter").selectOption("all")
   // Viewing the homepage or the text alternative should not download the movie.
   if(origin)assert(!requests.some(file=>file.startsWith("walkthrough.")))
   await $(".watch").click()
@@ -140,7 +151,9 @@ async function main(){
   await $("a[href='index.html#technique/cpu_copy']").click()
   await page.waitForSelector("[data-view='technique/cpu_copy']")
   await jump("home")
+  await $('.row[href="#read/url-encode"]').click()
   await grab('[data-get="url-encode.zip"]',"url-encode.zip")
+  await jump("home")
   await grab('[data-get="feed.json"]',"feed.json")
   await $("#search").fill("prometheus")
   assert.equal(await $(".row").count(),2)
@@ -157,6 +170,11 @@ async function main(){
   if(origin)await serveFromDisk(noScript,origin)
   const staticPage=await noScript.newPage()
   await staticPage.goto(browserFile("index.html"))
+  for(const lead of [".highlight",".featured-note"]){
+    await staticPage.locator(lead+" .primary").click()
+    assert(await staticPage.locator("article table").first().isVisible())
+    await staticPage.goto(browserFile("index.html"))
+  }
   await staticPage.locator(".go-puzzle").click()
   await staticPage.locator("#result summary").click()
   assert.deepEqual(await staticPage.locator("#result strong").allTextContents(),["AB","AC"])
@@ -526,8 +544,8 @@ async function main(){
      assert.equal(await $("h1").count(),1,route)
      if(route==="home"){
        assert(await $(action).isVisible())
-       // The first screen now invites visitors to explore without setting up an agent.
-       assert(await $(".go-puzzle .predict").evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
+       // The lead result and link to its evidence fit on the first screen.
+       assert(await $(".highlight .primary").evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
        assert(await $(".go-puzzle img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0))
      }
      if(route==="pickups")assert((await $(".kithead").innerText()).includes("Explain only"))

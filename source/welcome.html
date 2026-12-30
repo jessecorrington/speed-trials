@@ -1,17 +1,56 @@
-<section class="welcome" id="welcome">
-  <div>
-    <p class="eyebrow"><i></i> By Jesse Corrington{source_link}</p>
-    <h1>What does faster code cost?</h1>
-    <p class="lede">I used AI to look for speedups in open-source libraries. Here’s what worked, what didn’t and how to try the experiments yourself.</p>
-    <div class="buttons">
-      <a class="button primary" href="learn/index.html">Speed lessons <span>→</span></a>
-      <a class="button" href="memory/learn.html">Memory lessons <span>→</span></a>
+<div id="welcome">
+  <section class="welcome highlight">
+    <div>
+      <p class="eyebrow"><i></i> Go &nbsp; / &nbsp; miekg/dns{source_link}</p>
+      <h1>Building a DNS table <em>{factor}× faster</em></h1>
+      <p class="lede">Adding a zone copied the entire routing table. Batching updates by class cut the median time to build a table for <b>{zones:,} zones</b> from <b>{before} ms</b> to <b>{after} ms</b>.</p>
+      <p class="context">Exploratory · In-memory setup only · One M4 Pro</p>
+      <div class="buttons">
+        <a class="button primary" href="notes/zones.html">See how it works <span>→</span></a>
+        <a class="button" href="learn/index.html">Speed lessons <span>→</span></a>
+      </div>
     </div>
-  </div>
-  <a class="go-puzzle" href="copy.html">
-    <span class="eyebrow">Go puzzle</span>
-    <img alt="" src="buckets.svg" width="480" height="224">
-    <strong>What does a 96&#8209;byte copy protect?</strong>
-    <span class="predict">Predict the output →</span>
-  </a>
-</section>
+    <figure class="dns-chart">
+      <figcaption class="eyebrow">Time to build the DNS table</figcaption>
+      <div>
+        <div class="dns-label">One zone at a time <b>{before} ms</b></div>
+        <div class="dns-track"><div></div></div>
+      </div>
+      <div>
+        <div class="dns-label">Batched <b>{after} ms</b></div>
+        <div class="dns-track"><div style="width:{relative:.4f}%"></div></div>
+      </div>
+      <p>Median build time &nbsp; · &nbsp; {zones:,} zones</p>
+    </figure>
+  </section>
+  <section class="feature featured-note">
+    <div class="intro">
+      <p class="eyebrow"><i></i> C &nbsp; / &nbsp; hiredis</p>
+      <h2>{saved:.1f}% less client CPU per Redis SET</h2>
+      <p class="lede">Storing argument details on the stack cut allocator calls from {calls_before} to {calls_after} for a small SET. I measured the CPU savings with {depth} commands in flight.</p>
+      <p class="context">Exploratory · {pairs} paired runs against local Redis · One M4 Pro</p>
+      <div class="buttons">
+        <a class="button primary" href="notes/command.html">See results <span>→</span></a>
+        <a class="button" href="patches/hiredis.html">View patch <span>→</span></a>
+      </div>
+    </div>
+    <div class="art plainart" id="set-chart"><strong>{calls_before} → {calls_after}</strong>Allocator calls per SET</div>
+  </section>
+  <section class="welcome collection">
+    <div>
+      <p class="eyebrow"><i></i> Field notes by Jesse Corrington</p>
+      <h2>Try the experiments</h2>
+      <p class="lede">I used AI to look for speedups in open-source libraries. I’ve put the patches, experiments and 77 interactive lessons here for anyone to use.</p>
+      <div class="buttons">
+        <a class="button primary" href="learn/index.html">Speed lessons <span>→</span></a>
+        <a class="button" href="memory/learn.html">Memory lessons <span>→</span></a>
+      </div>
+    </div>
+    <a class="go-puzzle" href="copy.html">
+      <span class="eyebrow">Go puzzle</span>
+      <img alt="" src="buckets.svg" width="480" height="224">
+      <strong>What does a 96&#8209;byte copy protect?</strong>
+      <span class="predict">Predict the output →</span>
+    </a>
+  </section>
+</div>

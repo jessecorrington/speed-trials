@@ -44,49 +44,45 @@ function jsonFile(name:string,content:unknown){
 }
 const shortDate=(s:string)=>new Date(s+"T00:00:00Z").toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
 
-function blocks(){
+function allocatorCalls(){
+  const calls=kitFor("hiredis")!.summary.find(row=>row.case==="SET")!
+  const pitch=19
   const stack=(x:number,n:number,color:string,edge:string,shadow:string,label:string)=>{
-    const y=247
+    const y=283
     return `<g transform="translate(${x} ${y})">
      <path fill="#000" opacity=".35" d="M-77 0 0 31 77 0 0-31Z"/>
-     ${Array.from({length:n},(_,i)=>`<g transform="translate(0 ${-i*23-11})" stroke="#132634" stroke-width="1.5" stroke-linejoin="round">
+     ${Array.from({length:n},(_,i)=>`<g transform="translate(0 ${-i*pitch-11})" stroke="#132634" stroke-width="1.5" stroke-linejoin="round">
       <path d="M-76 0 0-30 76 0 0 30Z" fill="${color}"/>
       <path d="M-76 0 0 30V46L-76 16Z" fill="${edge}"/>
       <path d="M0 30 76 0V16L0 46Z" fill="${shadow}"/>
       <path d="M-67 11 -48 18.5" stroke="${color}" stroke-width="3"/>
       <path d="M61 14L66 12" stroke="#e4ede6" stroke-width="3"/>
       </g>`).join("")}
-     <text y="${-47-(n-1)*23}" font-size="43" font-weight="800" fill="#fbfbf6">${n}</text>
+     <text y="${-47-(n-1)*pitch}" font-size="43" font-weight="800" fill="#fbfbf6">${n}</text>
      <text y="73" fill="#d9e7e5" font-size="15" font-weight="600">${label}</text></g>`
   }
-  return `<div class="art"><svg viewBox="0 0 440 366" role="img" aria-label="Allocations per encode of 12 ASCII keys dropped from seven to two.">
+  return `<div class="art"><svg viewBox="0 0 440 388" role="img" aria-label="Allocator calls for a Redis SET dropped from ${calls.base} to ${calls.change}.">
    <defs><pattern id="grid" width="80" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 40 0 80 16 40 32Z" fill="none" stroke="#94b4bb" stroke-opacity=".14" stroke-width=".9"/></pattern></defs>
-   <rect width="440" height="366" fill="url(#grid)"/>
-   <g font-family="inherit" text-anchor="middle">${stack(116,7,"#ff9265","#ec552d","#b83d25","Stock")}${stack(321,2,"#a6edd2","#60c5a7","#378b80","Pre-sized")}
-   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M192 123L243 151l-2-13m2 13-13 4"/></g>
-   <text x="220" y="350" font-family="monospace" fill="#adc1c1" font-size="11" letter-spacing="1.4">ALLOCATIONS PER ENCODE · 12 KEYS</text></g></svg></div>`
+   <rect width="440" height="388" fill="url(#grid)"/>
+   <g font-family="inherit" text-anchor="middle">${stack(116,calls.base,"#ff9265","#ec552d","#b83d25","Stock")}${stack(321,calls.change,"#a6edd2","#60c5a7","#378b80","Patched")}
+   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M192 147L243 176l-2-13m2 13-13 4"/></g>
+   <text x="220" y="377" font-family="monospace" fill="#adc1c1" font-size="11" letter-spacing="1.4">ALLOCATOR CALLS · ONE SET</text></g></svg></div>`
 }
+el("set-chart").outerHTML=allocatorCalls()
 let filter="all",search=""
 function listNotes(){
-  const rows=notes.slice(1).filter(n=>(filter==="all"||n.status===filter)&&[n.title,n.summary,n.project,n.tag].join(" ").toLowerCase().includes(search.toLowerCase()))
+  const searching=filter!=="all"||search.length>0
+  const rows=notes.filter(n=>searching||!["zones","command"].includes(n.id))
+    .sort((a,b)=>Number(a.id==="url-encode")-Number(b.id==="url-encode"))
+    .filter(n=>(filter==="all"||n.status===filter)&&[n.title,n.summary,n.project,n.tag].join(" ").toLowerCase().includes(search.toLowerCase()))
   el("library").innerHTML=rows.length?rows.map(n=>`<a class="row" href="#read/${n.id}">
    <div class="rowmeta"><strong>${e(n.project)}</strong><span>${e(n.tag)}</span></div>
    <div class="rowtitle">${e(n.title)}<small>${e(n.status)}</small></div>
    <div class="rowmetric"><b>${e(n.stat)}</b><small>${e(n.unit)}</small></div><span class="arrow">↗</span></a>`).join(""):`<p class="empty">No match in the archive. Try another project or topic.</p>`
 }
 function home(){
-  const n=notes[0]
-  const featured=n.id==="url-encode"
-  main.innerHTML=`<section class="feature featured-note">
-   <div class="intro"><div class="metas">${tag(n.project)}${tag(n.tag)}<span class="ok">● Exploratory</span></div>
-    <h2>${e(n.title)}</h2>
-    <p class="lede">${featured?"Pre-sizing a query buffer cut allocations on twelve synthetic keys. Repeated HTTP tests pointed in opposite directions.":e(n.summary)}</p>
-    <p class="context">${shortDate(n.date)} · ${e(n.host||"Single machine")} · Quiet conditions unverified · No production traffic</p><div class="buttons">${go("read/"+n.id,"Read note",true)}${get(n.pack,"Get replay")}</div>
-   </div>
-   ${featured?blocks():`<div class="art plainart"><strong>${e(n.stat)}</strong>${e(n.unit)}</div>`}
-  </section>
-  <div class="sectionhead"><div><h2>Earlier findings</h2><p>Exploratory observations from one Mac. Quiet conditions were unverified.</p></div>
-  <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search earlier findings" placeholder="Search findings">
+  main.innerHTML=`<div class="sectionhead"><div><h2>More findings</h2><p>Exploratory observations from one Mac. Quiet conditions were unverified.</p></div>
+  <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search all findings" placeholder="Search findings">
   <select id="filter" aria-label="Filter by outcome">${["all","Promising","Trade-off","No clear gain"].map(k=>`<option value="${k}" ${filter===k?"selected":""}>${k==="all"?"All outcomes":k}</option>`).join("")}</select></div></div>
   <div id="library"></div>
   <div class="strip start-strip"><span class="eyebrow"><i></i> Try it yourself</span><a class="scan-start" href="scan.html">Scan a repo <span>→</span></a><a class="scan-reports" href="scan.html#report">Reports</a>

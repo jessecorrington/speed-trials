@@ -1,6 +1,18 @@
 .welcome{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:6%;margin:clamp(32px,4vw,54px) 0}
 .welcome h1{font-size:clamp(48px,5.7vw,76px);line-height:.99;letter-spacing:-.064em;margin:17px 0 22px;text-wrap:balance}
-.welcome p.eyebrow{color:var(--rust)}
+.welcome p.eyebrow,.featured-note .eyebrow{color:var(--rust)}
+.highlight em{color:var(--green);font-style:normal;white-space:nowrap}
+.welcome .lede b{font-weight:600;color:var(--ink);white-space:nowrap}
+.dns-chart{display:grid;align-content:center;gap:clamp(25px,2.7vw,37px);padding:clamp(28px,3.2vw,46px);background:radial-gradient(circle,#a4f1d21b 1px,transparent 1px) 0 0/16px 16px var(--navy);color:white;border-radius:18px;margin:0}
+.dns-chart figcaption{color:#a4f1d2}
+.dns-label{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-weight:530}
+.dns-label b{font:600 clamp(22px,2.2vw,32px)/1.1 var(--mono);letter-spacing:-.055em}
+.dns-track{background:#284451;height:25px;margin-top:12px;border-radius:4px;overflow:hidden}
+.dns-track div{height:100%;background:#ff9265;border-bottom:6px solid #e4552a}
+.dns-chart>div+div .dns-track div{background:#a4f1d2;border-color:#50ad91}
+.dns-chart p{font:13px/1.5 var(--mono);color:#c1d5da}
+.collection h2{font-size:clamp(35px,3.8vw,54px);margin:14px 0}
+.welcome .context,.featured-note .context{font-size:14px;line-height:1.45}
 .welcome .lede{max-width:49ch}
 .welcome .buttons{margin-top:27px}
 .go-puzzle{display:grid;justify-items:center;gap:12px;padding:26px 16px 29px;overflow:hidden;border-radius:18px;color:#fff;text-align:center;text-decoration:none;background:radial-gradient(circle,#a4f1d21b 1px,transparent 1px) 0 0/16px 16px var(--navy)}
@@ -10,7 +22,7 @@
 .go-puzzle .eyebrow,.go-puzzle .predict{color:#a4f1d2}
 .go-puzzle .predict{font-size:16px;font-weight:590}
 .go-puzzle:hover .predict{text-decoration:underline;text-underline-offset:4px}
-.welcome + .featured-note{margin-bottom:0}
+.featured-note .art svg{max-height:420px}
 .welcome p.eyebrow a{white-space:nowrap}
 @media(max-width:900px){
  .welcome{gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -22,12 +34,20 @@
  .welcome h1{font-size:clamp(42px,10vw,62px);max-width:13ch;margin:12px 0 14px}
  .welcome .buttons{margin-top:18px}
  .welcome .button{flex:0 1 auto}
+ .dns-chart{padding:24px;gap:23px}
+ .dns-label{font-size:15px}
+ .dns-track{height:20px;margin-top:9px}
+ .dns-chart p{font-size:12px}
  .go-puzzle{gap:10px;padding:20px 12px 22px}
  .go-puzzle img{width:min(84%,316px)}
  .go-puzzle strong{max-width:20ch}
 }
 @media(max-width:365px){
  .welcome h1{font-size:37px}
+ .dns-chart{padding:20px;gap:17px}
+ .dns-label{font-size:14px}
+ .dns-label b{font-size:19px}
+ .dns-chart p{font-size:11px}
  .welcome .button{padding-inline:9px;gap:4px;font-size:13px}
  .welcome .button span{font-size:15px}
 }

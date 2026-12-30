@@ -2,11 +2,10 @@
 
 [**Explore Speed Trials**](https://jessecorrington.com/projects/speed-trials/) · [Try the Go puzzle](https://jessecorrington.com/projects/speed-trials/copy.html) · [Speed handbook](https://jessecorrington.com/projects/speed-trials/learn/) · [Memory handbook](https://jessecorrington.com/projects/speed-trials/memory/learn.html)
 
-I got curious about how much faster we could make the software that runs the internet. I used AI to look for speedups in open-source libraries. I kept the counterexamples, too. Fewer allocations in a loop didn’t always make the whole request faster.
+I used AI to look for speedups in open-source libraries. Two experiments stood out in these exploratory tests on one M4 Pro.
 
-- **What does a 96-byte copy protect?** Add three characters to a [Go loop](https://jessecorrington.com/projects/speed-trials/copy.html) and predict what it prints.
-- **When does a copy save memory?** Try keeping a 32-byte key from an [8 MiB response](https://jessecorrington.com/projects/speed-trials/memory/). Give the response another owner and see what changes.
-- **Would you keep the patch?** A [hiredis experiment](https://jessecorrington.com/projects/speed-trials/patches/hiredis.html) traded ten allocator calls for a larger stack frame in one example.
+- **[Building a DNS table 19× faster](https://jessecorrington.com/projects/speed-trials/notes/zones.html)**. Adding one zone at a time copied a growing routing table. Batching updates by class cut median in-memory setup time for 4,096 zones from 82.3 ms to 4.28 ms.
+- **[46.9% less client CPU per Redis SET](https://jessecorrington.com/projects/speed-trials/notes/command.html)**. A [hiredis patch](https://jessecorrington.com/projects/speed-trials/patches/hiredis.html) cut allocator calls from eleven to one for a small SET. I measured the CPU savings with 64 commands in flight against a local Redis server.
 
 I’m sharing the whole collection, including 77 interactive lessons, five proposed patches and the tools I used. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
 
@@ -18,7 +17,7 @@ For a hands-on investigation, [watch the 64-second walkthrough](https://jessecor
 
 ## Try one without a stopwatch
 
-Open `docs/copy.html` in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
+Open [the Go puzzle](docs/copy.html) in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
 
 ~~~sh
 go test -v examples/array-copy/copy.go examples/array-copy/copy_test.go
@@ -35,7 +34,7 @@ The numbers in these diagrams are consequences of explicit assumptions. Never us
 
 ## Study memory footprint
 
-Open [Memory](docs/memory/index.html) in a browser. Toggle the extra owner of an 8 MiB response and watch a 32-byte copy change from a saving to an extra allocation. The [memory handbook](docs/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
+Open [Memory](docs/memory/index.html) in a browser. See how a 32-byte key can keep an 8 MiB response alive. Give the response a second owner and watch the copy change from a saving to an extra allocation. The [memory handbook](docs/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
 
 The [memory studies](docs/memory/patches.html) compare retained heap with reader size in pgx, and live heap requests with a compiler-reported stack frame in hiredis. They reuse two original patch kits. Read [what each counter means](docs/memory/methods.html) before interpreting either one. For an agent, try this read-only prompt.
 

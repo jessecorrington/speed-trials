@@ -84,7 +84,7 @@ def section(title,body):
 
 def title(n):
     return ('<div class="eyebrow">'+escape(n["project"])+' &nbsp; / &nbsp; '+escape(n["tag"])+' &nbsp; / &nbsp; '+escape(n["date"])+
-        '</div><h1>'+escape(n["title"])+'</h1><p class="lede">'+escape(n["summary"])+'</p>')
+        '</div><h1>'+escape(n["title"])+'</h1><p class="lede">'+escape(n["summary"])+'</p>'+line(TIMING_NOTE))
 
 def line(meta):
     return '<p class="small muted">'+escape(meta)+'</p>'
@@ -501,6 +501,24 @@ def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits
         files.add(write(slug,re.sub(r"(?m)^[ \t]+$", "", body)))
     return files
 
+def homepage(proofs, kits, repo):
+    # Select by workload so a reordered archive cannot silently change the comparison.
+    zones=next(row for row in proofs["zones"] if row["query"]["n"]==4096)
+    command=next(row for row in proofs["command"] if row["query"]["case"]=="set_format_64")
+    hiredis=next(kit for kit in kits if kit["id"]=="hiredis")
+    rows={row["case"]:row for row in hiredis["summary"]}
+    calls=rows["SET"]
+    depth=int(command["query"]["case"].rsplit("_",1)[1])
+    pipeline=rows[f"SET pipeline {depth}"]
+    before,after=zones["before"]/1e6,zones["after"]/1e6
+    description=(f"See how batching cut the time to build a {zones['query']['n']:,}-zone DNS table "
+                 f"from {before:.3g} ms to {after:.3g} ms in a local test. Explore the experiments, patches and 77 interactive lessons.")
+    return description,member(SRC,"welcome.html").read_text().format(
+        source_link=" &nbsp; · &nbsp; "+link(repo,"GitHub") if repo else "",
+        factor=round(before/after), zones=zones["query"]["n"], before=f"{before:.3g}",
+        after=f"{after:.3g}", relative=100*after/before, saved=command["saved"],
+        calls_before=int(calls["base"]), calls_after=int(calls["change"]), depth=depth, pairs=pipeline["n"])
+
 def make():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin",default="",help="optional HTTPS site root for feed and canonical links")
@@ -602,7 +620,6 @@ def make():
     (out/".nojekyll").write_text("")
     for n in notes:
         aid=n["id"]
-        n["body"]=line(TIMING_NOTE)+n["body"]
         item=dict(id="speed-trials/"+aid,title=n["title"],summary=n["summary"],content_text=n["summary"]+"\n\n"+n["details"],tags=[n["project"],n["tag"],n["status"]],_study_date=n["date"])
         item["content_text"]=TIMING_NOTE+"\n\n"+item["content_text"]
         item["summary"]="Exploratory · idle state unverified. "+item["summary"]
@@ -637,7 +654,7 @@ def make():
     script=script_tag(out,code,bool(origin))
     security=restrictions+" script-src '"+script_hash(code.encode())+"'"
     agent_link='<a href="llms.txt" type="text/plain">Agent reference</a>'
-    welcome=member(SRC,"welcome.html").read_text().replace("{source_link}", " &nbsp; · &nbsp; "+credit if repo else "")
+    description,welcome=homepage(proofs,pickups["kits"],repo)
     app_css+="\n"+member(SRC,"home.css").read_text()
     final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
            '<title>Speed Trials · Experiments in speed and memory</title><style>'+app_css+'</style><body>'
@@ -654,7 +671,7 @@ def make():
            '<a href="memory/index.html">Memory footprint</a> · '
            '<a href="patches/hiredis.html">Read a patch review</a> · <a href="scans/index.md">Choose a project</a> · '
            '<a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript>'+script+'</body></html>')
-    meta=preview_tags("Speed Trials","Explore 77 interactive lessons, five open-source patches and the experiments behind them. Start with a three-character change to a Go loop.",
+    meta=preview_tags("Speed Trials",description,
                       origin,origin+"share.png" if origin else "","The Speed Trials motorcycle between two checkered flags.")
     meta+='<link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt">'
     meta+='<link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json">'
