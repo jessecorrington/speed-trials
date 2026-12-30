@@ -1,5 +1,7 @@
 # Contributing to Speed Trials
 
+This is a finished collection. Forks and independent experiments are welcome. I may miss issues and pull requests, so feel free to publish your own findings without waiting for a reply. The instructions below explain how to continue an experiment locally.
+
 ## Continue an investigation
 
 1. **Choose a route.** The [patch directory](docs/llms.txt) links to reviews, discussions and projects where ownership needs checking. Verify the current upstream rules and search issues and pull requests before investing in a change. A project's maintainers decide whether they want a patch. Keep attribution, contributor agreements and AI disclosures accurate.

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 224" fill="none">
+  <title>Four buckets. A and B occupy the first two. C is about to replace B.</title>
+  <defs>
+    <g id="cell" stroke="#102532" stroke-width="2.4" stroke-linejoin="round">
+      <path d="M0 0h88l27-18H27Z" fill="var(--top, #ffae83)"/>
+      <path d="M88 0l27-18v74L88 74Z" fill="var(--side, #bd4024)"/>
+      <path d="M0 0h88v74H0Z" fill="var(--face, #f67544)"/>
+      <path d="M8 6h34" stroke="#fff" stroke-opacity=".39" stroke-width="2"/>
+    </g>
+    <g id="empty" stroke="#89afbc" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 0h88l27-18H27Z" fill="#315364"/>
+      <path d="M88 0l27-18v74L88 74Z" fill="#142f3c"/>
+      <path d="M0 0h88v74H0Z" fill="#1d3b49"/>
+      <path d="M35 39h18" stroke-width="3"/>
+    </g>
+  </defs>
+  <path fill="#071b23" opacity=".65" d="M15 213l37-25h406l-36 25Z"/>
+  <use href="#empty" x="333" y="124"/>
+  <use href="#empty" x="231" y="124"/>
+  <use href="#cell" x="129" y="124"/>
+  <use href="#cell" x="27" y="124"/>
+  <g stroke="#122935" stroke-width="8.5" stroke-linejoin="round">
+    <path d="M53 181l15-40h6l15 40m-30-12h24"/>
+    <path d="M159 161h17c17 0 17-20 0-20h-17v40h18c18 0 18-20-1-20"/>
+  </g>
+  <path d="M202 51h-10q-20 0-20 20v22m-10-10 10 11 10-11" stroke="#96e7c9" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(84 0)" style="--top:#c4f9e6;--face:#84e4bf;--side:#3e997e">
+    <use href="#cell" x="129" y="20"/>
+    <path d="M188 46c-9-19-33-11-33 11s24 30 33 11" stroke="#122935" stroke-width="9"/>
+  </g>
+</svg>

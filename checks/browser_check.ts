@@ -130,7 +130,7 @@ async function main(){
   await page.getByRole("link",{name:"Explore patches →"}).click()
   await $(".kitlist").waitFor()
   await jump("home")
-  await $(".spotlight a").click()
+  await $(".go-puzzle").click()
   await $("#result").waitFor()
   assert.equal(page.url(),browserFile("copy.html"))
   assert.equal(await $("#result strong").first().isVisible(),false)
@@ -156,6 +156,10 @@ async function main(){
   const noScript=await driver.newContext({offline:true,javaScriptEnabled:false,serviceWorkers:"block"})
   if(origin)await serveFromDisk(noScript,origin)
   const staticPage=await noScript.newPage()
+  await staticPage.goto(browserFile("index.html"))
+  await staticPage.locator(".go-puzzle").click()
+  await staticPage.locator("#result summary").click()
+  assert.deepEqual(await staticPage.locator("#result strong").allTextContents(),["AB","AC"])
   await staticPage.goto(browserFile("walkthrough.html"))
   assert(await staticPage.locator("video[controls]").isVisible())
   assert(await staticPage.locator("#steps").isVisible())
@@ -522,7 +526,9 @@ async function main(){
      assert.equal(await $("h1").count(),1,route)
      if(route==="home"){
        assert(await $(action).isVisible())
-       assert(await $(action).evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
+       // The first screen now invites visitors to explore without setting up an agent.
+       assert(await $(".go-puzzle .predict").evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
+       assert(await $(".go-puzzle img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0))
      }
      if(route==="pickups")assert((await $(".kithead").innerText()).includes("Explain only"))
      const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)

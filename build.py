@@ -263,13 +263,19 @@ def pages_target(slug, origin):
     default="https://"+domain+("/" if repo.lower()==domain else "/"+repo+"/")
     return (origin.rstrip("/")+"/" if origin else default), "https://github.com/"+slug
 
-def preview_tags(title,description,canonical=""):
+def preview_tags(title,description,canonical="",image="",alt=""):
+    card="summary_large_image" if image else "summary"
     tags=[('<meta name="description" content="'+escape(description)+'">'),
-          '<meta name="twitter:card" content="summary">',
+          f'<meta name="twitter:card" content="{card}">',
           '<meta property="og:type" content="article">',
           '<meta property="og:site_name" content="Speed Trials">',
           '<meta property="og:title" content="'+escape(title)+'">',
           '<meta property="og:description" content="'+escape(description)+'">']
+    if image:
+        tags.extend([f'<meta property="og:image" content="{escape(image)}">',
+                     f'<meta property="og:image:alt" content="{escape(alt)}">',
+                     f'<meta name="twitter:image" content="{escape(image)}">',
+                     f'<meta name="twitter:image:alt" content="{escape(alt)}">'])
     if canonical:
         tags.extend(['<link rel="canonical" href="'+escape(canonical)+'">',
                      '<meta property="og:url" content="'+escape(canonical)+'">'])
@@ -508,7 +514,7 @@ def make():
     out.mkdir(parents=True,exist_ok=True)
     (out/"license.txt").write_bytes(terms)
     (out/"sources.md").write_bytes(member(ROOT,"SOURCES.md").read_bytes())
-    media=("favicon.svg","touch_icon.png","walkthrough.mp4","walkthrough.png")
+    media=("favicon.svg","touch_icon.png","walkthrough.mp4","walkthrough.png","buckets.svg","share.png","go_puzzle.png")
     for asset in media:
         (out/asset).write_bytes(member(SRC,asset).read_bytes())
     downloads=out/"downloads"
@@ -575,15 +581,15 @@ def make():
                                       pack,page_head,preview_tags,script_hash))
     headline="What does a 96-byte copy protect?"
     snippet="A three-character change removes a stack copy from a Go loop. Predict when the output changes, then check both compiler targets."
-    meta=preview_tags(headline,snippet,origin+"copy.html" if origin else "")
+    meta=preview_tags(headline,snippet,origin+"copy.html" if origin else "",
+                      origin+"go_puzzle.png" if origin else "","AB or AC? A new slice containing C replaces the second bucket, B.")
     example=head+styles+meta+'<title>'+headline+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'+credit+'</header><main class="page"><article class="reader story">'+copy_example(downloads)+'</article></main><footer><a href="index.html">More Speed Trials</a>'+report+'</footer></body></html>'
     (out/"copy.html").write_text(example)
     title="How Speed Trials works"
     description="Review a hiredis patch, check the cost of removing ten allocator calls and start a scan of your own code."
-    meta=preview_tags(title,description,origin+"walkthrough.html" if origin else "")
-    if origin:
-        meta+='<meta property="og:image" content="'+escape(origin+'walkthrough.png')+'">'
-        meta+='<meta property="og:image:alt" content="A binary SET went from eleven allocator calls to one. What did it cost?">'
+    meta=preview_tags(title,description,origin+"walkthrough.html" if origin else "",
+                      origin+"walkthrough.png" if origin else "","A binary SET went from eleven allocator calls to one. What did it cost?")
+
     video_policy=" media-src 'self' blob:; connect-src 'self'; script-src '"+script_hash(player.encode())+"';"
     tour=(head+page_styles(video_policy)+meta+'<title>'+title+'</title><body>'
           '<header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'
@@ -631,14 +637,16 @@ def make():
     script=script_tag(out,code,bool(origin))
     security=restrictions+" script-src '"+script_hash(code.encode())+"'"
     agent_link='<a href="llms.txt" type="text/plain">Agent reference</a>'
+    welcome=member(SRC,"welcome.html").read_text().replace("{source_link}", " &nbsp; · &nbsp; "+credit if repo else "")
+    app_css+="\n"+member(SRC,"home.css").read_text()
     final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
-           '<title>Speed Trials · Open experiments in software performance</title><style>'+app_css+'</style><body>'
+           '<title>Speed Trials · Experiments in speed and memory</title><style>'+app_css+'</style><body>'
            '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
            +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
-           '<main class="page" id="main" tabindex="-1"></main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
+           '<main class="page" id="main" tabindex="-1">'+welcome+'</main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
            +'<a href="scan.html">Scan a repo</a><a href="scan.html#report">Reports</a><a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
            '<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer>'
-           '<div role="status" id="status"></div><noscript>Open experiments in software performance. '
+           '<div role="status" id="status"></div><noscript>Explore the static guides below or open the puzzle above. '
            'Paste the <a href="patches/hiredis.md">hiredis explanation brief</a> into any chat, or use the '
            '<a href="patches/hiredis-contribute.md">local patch instructions</a> in Codex or Claude Code. '
            '<a href="walkthrough.html">How it works</a> · '
@@ -646,7 +654,8 @@ def make():
            '<a href="memory/index.html">Memory footprint</a> · '
            '<a href="patches/hiredis.html">Read a patch review</a> · <a href="scans/index.md">Choose a project</a> · '
            '<a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript>'+script+'</body></html>')
-    meta=preview_tags("Speed Trials","Open experiments in software performance. Review a patch, check the evidence or scan your own code.",origin)
+    meta=preview_tags("Speed Trials","Explore 77 interactive lessons, five open-source patches and the experiments behind them. Start with a three-character change to a Go loop.",
+                      origin,origin+"share.png" if origin else "","The Speed Trials motorcycle between two checkered flags.")
     meta+='<link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt">'
     meta+='<link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json">'
     meta+='<link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json">'

@@ -34,9 +34,9 @@ function startHere(){
   const [calls,frame]=[k.hit,k.miss].map(key=>k.summary.find(s=>s.case===key)!)
   return `<section class="agent-lead">
     <div class="agent-story">
-      <div class="eyebrow"><i></i> First experiment / hiredis · C</div>
-      <h1>Try a real patch with your agent.</h1>
-      <p class="lede">This Redis client patch cuts heap allocations but uses more stack space. Is it worth it?</p>
+      <div class="eyebrow"><i></i> Patch review / hiredis · C</div>
+      <h2>Ten fewer allocator calls. A bigger stack frame.</h2>
+      <p class="lede">Would you keep this change to a Redis client? Read the patch or try it with a coding agent.</p>
     </div>
     ${patchAgent(k)}
     <div class="agent-facts">

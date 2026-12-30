@@ -8,7 +8,7 @@
 .kitintro .start-agent,.agent-lead .start-agent{grid-column:2;grid-row:1/3}
 .agent-story .eyebrow{color:var(--rust)}
 .memory .agent-story .eyebrow{color:var(--violet)}
-.agent-story h1{font-size:clamp(38px,4.15vw,55px);line-height:1.02;margin:14px 0}
+.agent-story h2{font-size:clamp(32px,3.3vw,46px);line-height:1.06;margin:14px 0}
 .agent-story .lede{max-width:51ch}
 .agent-facts .agent-caption{font-size:14px;line-height:1.46;margin:15px 0 0;color:var(--dim)}
 .agent-metrics{display:flex;gap:clamp(15px,2vw,32px);margin-top:20px}
@@ -80,7 +80,7 @@
 @media(max-width:920px){
  .agent-lead,.kitintro{grid-template-columns:minmax(0,1fr) minmax(335px,1fr)}
  .kitintro{column-gap:18px}
- .agent-story h1{font-size:clamp(33px,4.1vw,39px)}
+ .agent-story h2{font-size:clamp(33px,4.1vw,39px)}
  .agent-metrics{gap:13px}
  .agent-metrics>div+div{padding-left:13px}
  .agent-metrics small{font-size:13px}
@@ -94,7 +94,7 @@
  .kitintro>div:last-child{padding-top:16px}
  .mem-study .start-agent{display:flex;align-items:stretch}
  .mem-study .start-agent>p.agent-status{margin-top:10px}
- .agent-story h1{font-size:clamp(32px,7.25vw,43px);margin:10px 0}
+ .agent-story h2{font-size:clamp(32px,7.25vw,43px);margin:10px 0}
  .agent-story .lede{font-size:16px;line-height:1.42}
  .agent-facts .agent-caption{font-size:13px;margin-top:10px}
  .agent-story,.agent-facts,.start-agent{padding:22px}
@@ -110,7 +110,7 @@
 }
 @media(max-width:420px){
  .agent-story,.agent-facts,.start-agent,.kitintro .start-agent{padding:18px}
- .agent-story h1{font-size:30px}
+ .agent-story h2{font-size:30px}
  .agent-metrics b{font-size:17px}
  .agent-metrics small{font-size:12px}
  .agent-file,.agent-preview summary,.start-agent .agent-target code{font-size:13px}

@@ -42,6 +42,14 @@ class EditionTests(unittest.TestCase):
             with self.subTest(slug=slug, url=url), self.assertRaises(ValueError):
                 build.pages_target(slug, url)
 
+    def test_social_preview_keeps_the_host_prefix_and_escapes_the_caption(self):
+        base = "https://example.org/projects/speed-trials/"
+        markup = build.preview_tags("Puzzle", "Go", base+"copy.html", base+"go_puzzle.png", 'A & "B"')
+        self.assertIn('property="og:image" content="'+base+'go_puzzle.png"', markup)
+        self.assertIn('content="A &amp; &quot;B&quot;"', markup)
+        self.assertIn('content="summary_large_image"', markup)
+        self.assertNotIn('og:image', build.preview_tags("Puzzle", "Go"))
+
     def test_terms_propagate_without_changing_pack_inputs(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -65,7 +73,7 @@ class EditionTests(unittest.TestCase):
         terms = (BASE / "LICENSE").read_bytes()
         self.assertEqual((root / "license.txt").read_bytes(), terms)
         self.assertEqual((root / "sources.md").read_bytes(), (BASE / "SOURCES.md").read_bytes())
-        for name in ("walkthrough.mp4", "walkthrough.png", "favicon.svg", "touch_icon.png"):
+        for name in ("walkthrough.mp4", "walkthrough.png", "favicon.svg", "touch_icon.png", "buckets.svg", "share.png", "go_puzzle.png"):
             self.assertEqual((root / name).read_bytes(), (BASE / "source" / name).read_bytes())
         for page in root.rglob("*.html"):
             with self.subTest(page=page):

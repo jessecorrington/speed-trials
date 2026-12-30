@@ -1,12 +1,59 @@
 # Speed Trials
 
-**Try a real performance patch with your agent.** Open `docs/index.html`, choose **Copy agent prompt** and paste it into Codex or Claude Code. The first example asks whether avoiding ten allocator calls is worth a larger stack frame.
+[**Explore Speed Trials**](https://jessecorrington.com/projects/speed-trials/) · [Try the Go puzzle](https://jessecorrington.com/projects/speed-trials/copy.html) · [Speed handbook](https://jessecorrington.com/projects/speed-trials/learn/) · [Memory handbook](https://jessecorrington.com/projects/speed-trials/memory/learn.html)
 
-[Scan a repo](docs/scan.html) · [Reports](docs/scan.html#report) · [My project](#optimize-my-own-project) · [Start with an agent](#start-with-an-agent) · [Pick up a patch](#pick-up-a-patch) · [Speed](docs/learn/index.html) · [Memory](docs/memory/index.html) · [Choose a library](library-index/README.md) · [Try the toolkit](TOOLKIT.md) · [Inspect the evidence](verification.md)
+I got curious about how much faster we could make the software that runs the internet. I used AI to look for speedups in open-source libraries. I kept the counterexamples, too. Fewer allocations in a loop didn’t always make the whole request faster.
 
-Speed Trials is an open lab for speed and memory experiments. Trace the mechanism in an interactive lesson, test a patch or look for the same pattern in your own project. Each investigation asks what must stay true and where the idea could fail. You can challenge the conclusion without sending a patch upstream.
+- **What does a 96-byte copy protect?** Add three characters to a [Go loop](https://jessecorrington.com/projects/speed-trials/copy.html) and predict what it prints.
+- **When does a copy save memory?** Try keeping a 32-byte key from an [8 MiB response](https://jessecorrington.com/projects/speed-trials/memory/). Give the response another owner and see what changes.
+- **Would you keep the patch?** A [hiredis experiment](https://jessecorrington.com/projects/speed-trials/patches/hiredis.html) traded ten allocator calls for a larger stack frame in one example.
 
-[Watch the 64-second walkthrough](docs/walkthrough.mp4) or open [the written guide](docs/walkthrough.html) locally. Follow one hiredis patch from an agent’s first review to a local pull request draft, then start a scan on your own code.
+I’m sharing the whole collection, including 77 interactive lessons, five proposed patches and the tools I used. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
+
+## Open it offline
+
+Download or clone this repository and open `docs/index.html` in a browser. Keep the folder together. The lessons, puzzles and archived results work without a server, an account or an AI assistant. The HTML links below refer to this local edition.
+
+For a hands-on investigation, [watch the 64-second walkthrough](https://jessecorrington.com/projects/speed-trials/walkthrough.html) or [read the steps](docs/walkthrough.html). You can [pick up a patch](#pick-up-a-patch), [scan a repository](#find-a-lead), [explore your own code](#optimize-my-own-project) or [inspect the evidence](verification.md). Historical timings are exploratory. A scanner match is a lead to investigate.
+
+## Try one without a stopwatch
+
+Open `docs/copy.html` in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
+
+~~~sh
+go test -v examples/array-copy/copy.go examples/array-copy/copy_test.go
+go run scanner/scan.go ./examples/array-copy
+~~~
+
+The scanner flags the array loop in `Snapshot`. Read the test that replaces the next bucket, then decide when a slice is safe. The scanner only reads target source files. It automates nine Go checks. The broader collection of 41 techniques is a guide for investigations across languages.
+
+## Learn the techniques
+
+Open `docs/learn/index.html` or **Learn** on the site. The [handbook](docs/learn/index.html) covers every catalog entry across seven chapters. No downloads or test runs are needed. Try a [GPU table upload](docs/learn/gpu_transfer.html), a [pointer chase](docs/learn/pointers.html), [temporary storage](docs/learn/allocation.html), [garbage collection](docs/learn/runtime.html) or [competing writers](docs/learn/atomics.html). Pause a trace, select **Pin for comparison**, then change one input. The two diagrams move together. Share both examples with **Link to comparison**, or try [a GPU table that changes between queries](docs/learn/gpu_transfer.html?inputs=5,8,1&step=5&compare=5,8,8). Each page links to deeper reading and a test designer. **Copy investigation prompt** carries the current model into a read-only source review.
+
+The numbers in these diagrams are consequences of explicit assumptions. Never use them as project measurements. An exported illustration is labeled accordingly.
+
+## Study memory footprint
+
+Open [Memory](docs/memory/index.html) in a browser. Toggle the extra owner of an 8 MiB response and watch a 32-byte copy change from a saving to an extra allocation. The [memory handbook](docs/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
+
+The [memory studies](docs/memory/patches.html) compare retained heap with reader size in pgx, and live heap requests with a compiler-reported stack frame in hiredis. They reuse two original patch kits. Read [what each counter means](docs/memory/methods.html) before interpreting either one. For an agent, try this read-only prompt.
+
+> Read `docs/memory/llms.txt` and `docs/memory/scans/pgx.md`. Explain the lifetime question, name the memory boundary and give me a counterexample. Compare it with `docs/memory/patches/pgx.md`. Use the supplied evidence only. No code execution, edits or publication.
+
+Try the [clickable Go example](docs/memory/toolkit.html#scan), choose one of [58 proposals](docs/memory/scans/index.md) or [supply a different project](docs/memory/scans/own.md). The [memory toolkit](memory/README.md) includes a read-only Go scanner, a deterministic Python exercise and an offline reporter. The [private run log](docs/memory/runs.html) accepts local records and exports raw rows, Markdown and charts. The two tracks have independent progress and study formats.
+
+Use **Libraries → Shortlist** to restore or export a private list. The same file works in **Speed → Libraries → My queue**. Each track looks up project IDs in its own index and keeps its own selection. The [Memory feed](docs/memory/feed.json) includes only the archived comparisons with their limits.
+
+## Explore the collection
+
+Open `docs/index.html` locally. The interactive edition works offline. Browser queues and guesses stay local. The application has no account service, submission backend or remote execution. External references take you to their respective sites.
+
+- Choose among 58 open-source libraries. The [published formula](library-index/README.md) ranks 43 for investigation using Debian observations and a judgment about repeated work. Fifteen lack comparable data. Every entry has a project-specific brief for a new scan and separates source evidence from the proposed test.
+- Read the [Go URL study](field-notes/url-encode/README.md), including the [HTTP test](field-notes/url-encode/corpus/README.md). Its link between fewer allocations and service time was inconclusive. Six earlier notes have selected evidence only. A [separate GPU study](field-notes/gpu-offload/README.md) explores data movement.
+- Use the [scanner](scanner/README.md), try the [C exercise](starter/README.md) or design a test with the [experiment procedure](procedure.md). Review code before running it. The runner executes trusted programs on your machine.
+
+**Timing status.** The historical Mac sessions lack verified quiet conditions. Treat all elapsed times as exploratory. The [measurement policy](measurement_policy.md) describes the checks needed before new measurements and how to record competing activity. A locally passing comparison establishes no production or energy saving.
 
 ## Find a lead
 
@@ -26,7 +73,7 @@ Choose **Inspect**, **Test** or **Decide** to match the help you need. The page 
 
 ## Start with an agent
 
-1. **Pick a question.** Try hiredis on the Speed homepage or pgx on the Memory homepage. For another example, open **Patches** and choose a project.
+1. **Pick a question.** Scroll to the hiredis patch on the Speed homepage or pgx on the Memory homepage. For another example, open **Patches** and choose a project.
 2. **Copy once.** Keep **Work locally** to try a contribution, choose **Maintainer** to evaluate it in your project or **Explain only** to understand the evidence in any chat. Select **Copy agent prompt**. You can read the exact text before copying. If the browser blocks clipboard access, use your usual Copy shortcut on the selected text.
 3. **Paste and send.** For a contribution, open a fresh folder in Codex or Claude Code. For a maintainer review, open your own project. The hosted prompt includes the ZIP link and checksum. For this offline edition, open the Speed Trials folder so the agent can read `docs/downloads/`, or put the matching ZIP in its workspace. The agent prepares the upstream checkouts. No skill installation, fork or manual clone is required to start.
 
@@ -64,45 +111,6 @@ python3 -B take.py archive ../history
 Open `../history/preview.html` for the archived chart and GitHub Markdown. Visit [the local development guide](docs/patches/hiredis-contribute.md) to prepare a baseline and trial, stage your own work and export a separate review with `take.py finish`.
 
 Use [the contributor guide](CONTRIBUTING.md) for the path from an observation to a local draft. Agents can start with [llms.txt](docs/llms.txt) and [the directory](docs/downloads/pickups.json). The directory separates available patches from fresh scan ideas. Check [source terms](SOURCES.md) before any redistribution.
-
-## Study memory footprint
-
-Open [Memory](docs/memory/index.html) in a browser. Toggle the extra owner of an 8 MiB response and watch a 32-byte copy change from a saving to an extra allocation. The [memory handbook](docs/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
-
-The [memory studies](docs/memory/patches.html) compare retained heap with reader size in pgx, and live heap requests with a compiler-reported stack frame in hiredis. They reuse two original patch kits. Read [what each counter means](docs/memory/methods.html) before interpreting either one. For an agent, try this read-only prompt.
-
-> Read `docs/memory/llms.txt` and `docs/memory/scans/pgx.md`. Explain the lifetime question, name the memory boundary and give me a counterexample. Compare it with `docs/memory/patches/pgx.md`. Use the supplied evidence only. No code execution, edits or publication.
-
-Try the [clickable Go example](docs/memory/toolkit.html#scan), choose one of [58 proposals](docs/memory/scans/index.md) or [supply a different project](docs/memory/scans/own.md). The [memory toolkit](memory/README.md) includes a read-only Go scanner, a deterministic Python exercise and an offline reporter. The [private run log](docs/memory/runs.html) accepts local records and exports raw rows, Markdown and charts. The two tracks have independent progress and study formats.
-
-Use **Libraries → Shortlist** to restore or export a private list. The same file works in **Speed → Libraries → My queue**. Each track looks up project IDs in its own index and keeps its own selection. The [Memory feed](docs/memory/feed.json) includes only the archived comparisons with their limits.
-
-## Learn the techniques
-
-Open `docs/learn/index.html` or **Learn** on the site. The [handbook](docs/learn/index.html) covers every catalog entry across seven chapters. No downloads or test runs are needed. Try a [GPU table upload](docs/learn/gpu_transfer.html), a [pointer chase](docs/learn/pointers.html), [temporary storage](docs/learn/allocation.html), [garbage collection](docs/learn/runtime.html) or [competing writers](docs/learn/atomics.html). Pause a trace, select **Pin for comparison**, then change one input. The two diagrams move together. Share both examples with **Link to comparison**, or try [a GPU table that changes between queries](docs/learn/gpu_transfer.html?inputs=5,8,1&step=5&compare=5,8,8). Each page links to deeper reading and a test designer. **Copy investigation prompt** carries the current model into a read-only source review.
-
-The numbers in these diagrams are consequences of explicit assumptions. Never use them as project measurements. An exported illustration is labeled accordingly.
-
-## Try one without a stopwatch
-
-Open `docs/copy.html` in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
-
-~~~sh
-go test -v examples/array-copy/copy.go examples/array-copy/copy_test.go
-go run scanner/scan.go ./examples/array-copy
-~~~
-
-The scanner flags the array loop in `Snapshot`. Read the test that replaces the next bucket, then decide when a slice is safe. The scanner only reads target source files. It automates nine Go checks. The broader collection of 41 techniques is a guide for investigations across languages.
-
-## Explore the collection
-
-Open `docs/index.html` locally. The interactive edition works offline. Browser queues and guesses stay local. The application has no account service, submission backend or remote execution. External references take you to their respective sites.
-
-- Choose among 58 open-source libraries. The [published formula](library-index/README.md) ranks 43 for investigation using Debian observations and a judgment about repeated work. Fifteen lack comparable data. Every entry has a project-specific brief for a new scan and separates source evidence from the proposed test.
-- Read the [Go URL study](field-notes/url-encode/README.md), including the [HTTP test](field-notes/url-encode/corpus/README.md). Its link between fewer allocations and service time was inconclusive. Six earlier notes have selected evidence only. A [separate GPU study](field-notes/gpu-offload/README.md) explores data movement.
-- Use the [scanner](scanner/README.md), try the [C exercise](starter/README.md) or design a test with the [experiment procedure](procedure.md). Review code before running it. The runner executes trusted programs on your machine.
-
-**Timing status.** The historical Mac sessions lack verified quiet conditions. Treat all elapsed times as exploratory. The [measurement policy](measurement_policy.md) describes the checks needed before new measurements and how to record competing activity. A locally passing comparison establishes no production or energy saving.
 
 ## Rebuild and check
 

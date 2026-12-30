@@ -972,7 +972,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .kitintro .start-agent,.agent-lead .start-agent{grid-column:2;grid-row:1/3}
 .agent-story .eyebrow{color:var(--rust)}
 .memory .agent-story .eyebrow{color:var(--violet)}
-.agent-story h1{font-size:clamp(38px,4.15vw,55px);line-height:1.02;margin:14px 0}
+.agent-story h2{font-size:clamp(32px,3.3vw,46px);line-height:1.06;margin:14px 0}
 .agent-story .lede{max-width:51ch}
 .agent-facts .agent-caption{font-size:14px;line-height:1.46;margin:15px 0 0;color:var(--dim)}
 .agent-metrics{display:flex;gap:clamp(15px,2vw,32px);margin-top:20px}
@@ -1044,7 +1044,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
 @media(max-width:920px){
  .agent-lead,.kitintro{grid-template-columns:minmax(0,1fr) minmax(335px,1fr)}
  .kitintro{column-gap:18px}
- .agent-story h1{font-size:clamp(33px,4.1vw,39px)}
+ .agent-story h2{font-size:clamp(33px,4.1vw,39px)}
  .agent-metrics{gap:13px}
  .agent-metrics>div+div{padding-left:13px}
  .agent-metrics small{font-size:13px}
@@ -1058,7 +1058,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
  .kitintro>div:last-child{padding-top:16px}
  .mem-study .start-agent{display:flex;align-items:stretch}
  .mem-study .start-agent>p.agent-status{margin-top:10px}
- .agent-story h1{font-size:clamp(32px,7.25vw,43px);margin:10px 0}
+ .agent-story h2{font-size:clamp(32px,7.25vw,43px);margin:10px 0}
  .agent-story .lede{font-size:16px;line-height:1.42}
  .agent-facts .agent-caption{font-size:13px;margin-top:10px}
  .agent-story,.agent-facts,.start-agent{padding:22px}
@@ -1074,7 +1074,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
 }
 @media(max-width:420px){
  .agent-story,.agent-facts,.start-agent,.kitintro .start-agent{padding:18px}
- .agent-story h1{font-size:30px}
+ .agent-story h2{font-size:30px}
  .agent-metrics b{font-size:17px}
  .agent-metrics small{font-size:12px}
  .agent-file,.agent-preview summary,.start-agent .agent-target code{font-size:13px}
@@ -1147,10 +1147,10 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .mem-jump a{font-weight:600;font-size:15px}
 .mem-jump a[aria-current]{color:var(--violet);text-decoration-thickness:2px}
 .mem-note{font-size:16px;line-height:1.58;padding:18px 22px;border-radius:4px 10px 10px 4px;border-left:4px solid #845ac4;background:var(--pale);margin:24px 0}
-.mem-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.mem-hero{margin-top:clamp(24px,4vw,50px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 .mem-hero .intro{padding:clamp(26px,3vw,42px)}
 .mem-hero .intro>.eyebrow{color:var(--violet)}
-.mem-hero h2{font-size:clamp(35px,4.2vw,53px);margin:15px 0}
+.mem-hero h1{font-size:clamp(35px,4.2vw,53px);margin:15px 0}
 .mem-hero .lede{font-size:clamp(16px,1.36vw,19px);max-width:480px}
 .mem-mini{margin-top:24px}
 .mem-mini>span{font-weight:630;font-size:14px}
@@ -1323,7 +1323,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
 @media(max-width:1000px){
  .mem-hero{grid-template-columns:1.12fr 1fr}
  .mem-hero .intro{padding:24px}
- .mem-hero h2{font-size:clamp(35px,4.4vw,44px)}
+ .mem-hero h1{font-size:clamp(35px,4.4vw,44px)}
  .mem-mini b{font-size:clamp(16px,1.9vw,20px)}
  .mem-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px}
  .mem-filters label:first-child{grid-column:1/-1}
@@ -1334,7 +1334,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
  .mem-hero{grid-template-columns:minmax(0,1fr)}
  .mem-hero .intro{padding:28px}
  .mem-hero .lede{max-width:none}
- .mem-hero h2{font-size:clamp(37px,6vw,48px)}
+ .mem-hero h1{font-size:clamp(37px,6vw,48px)}
  .mem-mini b{font-size:clamp(17px,3.7vw,22px)}
  .mem-mini>div{grid-template-columns:minmax(0,1fr) 8% minmax(0,1fr)}
  .mem-illustration svg{max-width:450px;margin:14px auto 27px}

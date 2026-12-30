@@ -7,6 +7,8 @@ declare const DATA:{guide:string,notes:Note[],puzzles:Puzzle[],proofs:Record<str
 const {notes,puzzles,proofs,catalog,records,assets}=DATA
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const main=el("main")
+// The introduction and puzzle link work before the app loads, including without JavaScript.
+const welcome=el("welcome")
 const e=(s:unknown)=>String(s).replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;","'":"&#39;"}[c]!))
 const number=(n:number,places=1)=>n.toLocaleString("en-US",{maximumFractionDigits:places})
 const pct=(n:number)=>(n>=0?"+":"−")+Math.abs(n).toFixed(1)+"%"
@@ -75,12 +77,7 @@ function listNotes(){
 function home(){
   const n=notes[0]
   const featured=n.id==="url-encode"
-  main.innerHTML=`<div class="strip start-strip"><span class="eyebrow"><i></i> Performance lab</span><a class="scan-start" href="scan.html">Scan a repo <span>→</span></a><a class="scan-reports" href="scan.html#report">Reports</a>
-   <a class="my-project" href="project.html">My project →</a>
-   <a class="watch" href="walkthrough.html"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path fill="#fff" d="M8 5.5 15 10 8 14.5Z"/></svg>How it works</a>
-   <span class="muted"><a href="#libraries">${DATA.directory.libraries.length} libraries</a> &nbsp; · &nbsp; ${notes.length} findings &nbsp; · &nbsp; <a href="#learn">${catalog.length} techniques</a></span></div>
-  ${startHere()}
-  <section class="feature featured-note">
+  main.innerHTML=`<section class="feature featured-note">
    <div class="intro"><div class="metas">${tag(n.project)}${tag(n.tag)}<span class="ok">● Exploratory</span></div>
     <h2>${e(n.title)}</h2>
     <p class="lede">${featured?"Pre-sizing a query buffer cut allocations on twelve synthetic keys. Repeated HTTP tests pointed in opposite directions.":e(n.summary)}</p>
@@ -88,14 +85,16 @@ function home(){
    </div>
    ${featured?blocks():`<div class="art plainart"><strong>${e(n.stat)}</strong>${e(n.unit)}</div>`}
   </section>
-  <div class="spotlight"><div><span class="eyebrow">Try a puzzle</span><h2>What does a 96&#8209;byte copy protect?</h2><p>A Go loop, three characters and a surprising change in output.</p></div><a class="button primary" href="copy.html">Predict the result →</a></div>
-  <div class="invite libinvite"><div><h3>Learn the techniques</h3><p>Explore ${catalog.length} interactive lessons or pick a new question from ${DATA.directory.libraries.length} libraries.</p></div>
-  <div class="buttons">${go("learn","Browse lessons",true)}${go("libraries","Library index")}</div></div>
   <div class="sectionhead"><div><h2>Earlier findings</h2><p>Exploratory observations from one Mac. Quiet conditions were unverified.</p></div>
   <div class="filters"><input id="search" type="search" value="${e(search)}" aria-label="Search earlier findings" placeholder="Search findings">
   <select id="filter" aria-label="Filter by outcome">${["all","Promising","Trade-off","No clear gain"].map(k=>`<option value="${k}" ${filter===k?"selected":""}>${k==="all"?"All outcomes":k}</option>`).join("")}</select></div></div>
   <div id="library"></div>
-  <div class="invite"><div><h3>Review code you maintain</h3><p>Inspect a project, a pull request or several repositories. Follow a lead back to the code and plan a test on your own workload.</p></div><div class="buttons"><a class="button primary" href="scan.html">Start a scan →</a><a class="button" href="scan.html#example">Sample report →</a></div></div>`
+  <div class="strip start-strip"><span class="eyebrow"><i></i> Try it yourself</span><a class="scan-start" href="scan.html">Scan a repo <span>→</span></a><a class="scan-reports" href="scan.html#report">Reports</a>
+   <a class="my-project" href="project.html">My project →</a>
+   <a class="watch" href="walkthrough.html"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path fill="#fff" d="M8 5.5 15 10 8 14.5Z"/></svg>How it works</a>
+   <span class="muted"><a href="#libraries">${DATA.directory.libraries.length} libraries</a> &nbsp; · &nbsp; <a href="scan.html#example">Sample report</a></span></div>
+  ${startHere()}`
+  main.prepend(welcome)
   listNotes()
   el<HTMLInputElement>("search").oninput=ev=>{search=(ev.target as HTMLInputElement).value; listNotes()}
   el<HTMLSelectElement>("filter").onchange=ev=>{filter=(ev.target as HTMLSelectElement).value;listNotes()}
@@ -450,7 +449,7 @@ function route(){
   else home()
   AgentStart.bind(main,save)
   main.dataset.view=base||"home"
-  document.title=(main.querySelector("h1")?.textContent||"Performance notes")+" · Speed Trials"
+  document.title=welcome.isConnected?"Speed Trials · Experiments in speed and memory":(main.querySelector("h1")?.textContent||"Performance notes")+" · Speed Trials"
   window.scrollTo(0,0)
 }
 document.addEventListener("click",ev=>{

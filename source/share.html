@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Speed Trials share cards</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #122935 }
+  main { display: grid; place-content: center; position: relative; width: 100vw; height: 100vh; overflow: hidden; isolation: isolate }
+  main { background: radial-gradient(circle, #7ba89566 1.4px, transparent 1.6px) center / 23px 23px, #e2f3ec }
+  .flag { position: absolute; height: 4vw; width: 25vw; background: conic-gradient(currentColor 90deg, transparent 90deg 180deg, currentColor 180deg 270deg, transparent 270deg) 0 0 / 4vw 4vw; transform: skewX(-20deg); }
+  .flag:first-child { top: 0; left: -1.02vw }
+  .flag:last-child { bottom: 0; right: -1.02vw }
+  .brand { font-size: 13.5vw; font-weight: 800; letter-spacing: -.045em; line-height: 1; transform: skewX(-9deg); text-align: center; padding-right: 1.2vw }
+  .bike { display: block; margin: 0 auto 1vw; width: 46vw }
+  #puzzle { display:none; background: radial-gradient(circle, #a4f1d226 1.4px, transparent 1.6px) center / 23px 23px, #122935; color: #f8f8f3 }
+  #puzzle:target { display: grid; justify-items: center; gap: 2vw }
+  #puzzle:target + main { display: none }
+  strong { font-size: 8.4vw; line-height: 1; letter-spacing: -.035em; }
+  #puzzle img { width: 54vw }
+  .label { color: #a4f1d2; font: 600 2vw/1.25 monospace; text-transform: uppercase; letter-spacing: .14em }
+</style>
+<main id="puzzle">
+  <span class="label">Speed Trials &nbsp; / &nbsp; Go puzzle</span>
+  <img src="buckets.svg" alt="">
+  <strong>AB or AC?</strong>
+</main>
+<main>
+  <div class="flag"></div>
+  <img src="racer.svg" class="bike" alt="">
+  <div class="brand">Speed Trials</div>
+  <div class="flag"></div>
+</main>
+</html>

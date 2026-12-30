@@ -14,10 +14,10 @@
 
 Keep the complete output tree together. The default build uses relative paths and embeds downloads for offline use. A build with `--origin` places the interactive application in a separate file with an integrity check. A text reader only needs the small HTML page and its linked briefs. ZIP and JSON downloads load on request.
 
-Prepare a local copy for `speedtrials.dev` with a fresh output directory. These commands read and write local files only.
+The public edition lives at [jessecorrington.com/projects/speed-trials/](https://jessecorrington.com/projects/speed-trials/). To reproduce it, use a fresh output directory. Substitute your own site and repository for a fork. These commands read and write local files only.
 
 ~~~sh
-python3 -B build.py --origin https://speedtrials.dev/ --out ../site-preview
+python3 -B build.py --pages jessecorrington/speed-trials --origin https://jessecorrington.com/projects/speed-trials/ --out ../site-preview
 python3 -B checks/check_onboarding.py --preview ../site-preview
 node checks/browser_check.ts --preview ../site-preview
 node checks/handbook_models.ts --preview ../site-preview
@@ -25,7 +25,10 @@ node checks/handbook_browser.ts --preview ../site-preview
 node checks/memory_models.ts --preview ../site-preview
 node checks/handbook_browser.ts --preview ../site-preview --memory
 node checks/handbook_browser.ts --preview ../site-preview --project
+node checks/handbook_browser.ts --preview ../site-preview --scan
 ~~~
+
+The personal website serves this folder as a static snapshot under `public/projects/speed-trials/`. Keep the offline `docs/` build in this repository. To refresh the two social images, capture [the share layout](source/share.html) at 1200 × 630 as `source/share.png` and the same page with `#puzzle` as `source/go_puzzle.png`. Rebuild after changing the images.
 
 The browser tests use the [browser check dependencies](README.md#rebuild-and-check) and answer requests from disk with networking disabled. Keep `walkthrough.html`, its poster and the MP4 together. The guide works without scripting or video playback. The homepage links to it without preloading the movie. Keep the `learn` directory intact with its shared CSS and script. Each page contains the lesson, default diagram, references and a question in the HTML.
 
@@ -56,7 +59,7 @@ node checks/review_browser.ts /path/to/history /path/to/work/review
 node checks/review_browser.ts --webkit /path/to/work/review
 ~~~
 
-Give a new reader just the project URL and ask them to review hiredis. Try **Explain only → Copy agent prompt** in a fresh chat with no project or network access. Check the answer before giving any hints.
+Give a new reader the project URL and ask them to find the Go puzzle, reveal its answer and return to the lessons. For a separate patch review, have them scroll to hiredis. Try **Explain only → Copy agent prompt** in a fresh chat with no project or network access. Check the answer before giving any hints.
 
 - The example SET used 11 allocator calls before the change and one after it. The compiler reported a formatter frame of 160 and 288 bytes respectively. Neither observation establishes service latency or energy use.
 - A useful follow-up probes a limit such as a ninth argument, a mixed format, or a different compiler and calling convention. The answer should distinguish reading the archive from personally running a test.

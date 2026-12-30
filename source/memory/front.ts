@@ -36,22 +36,9 @@ namespace Memory {
         <div class="plate-title"><span class="eyebrow">${e(lesson(c,id).chapter)}</span><h3>${e(l.title)} <span>→</span></h3></div></a>`
     }
     return Page("Memory footprint","Find the owner of a large allocation, follow a patch or test a smaller design.",
-      `<div class="strip start-strip"><span class="eyebrow"><i></i> Memory footprint</span><a class="scan-start" href="../scan.html?goal=memory">Scan a repo <span>→</span></a><a class="scan-reports" href="../scan.html#report">Reports</a><a class="my-project" href="../project.html?goal=memory">My project →</a><a class="watch" href="methods.html">What counts?</a></div>
-      <section class="agent-lead">
-        <div class="agent-story">
-          <div class="eyebrow"><i></i> First experiment / pgx · Go</div>
-          <h1>Try a memory patch with your agent.</h1>
-          <p class="lede">A database connection can hold on to a large result long after the query ends. Can pgx let it go without breaking a reader?</p>
-        </div>
-        ${studyAgent(c,"pgx")}
-        <div class="agent-facts">
-          <p class="agent-caption">In six archived pairs, less data stayed on the heap at idle. Each reader grew from 48 to 56 bytes on that build.</p>
-          <div class="agent-links"><a href="patches.html#pgx">See the evidence</a><a href="patches.html">Both studies →</a></div>
-        </div>
-      </section>
-      <section class="feature mem-hero">
+      `<section class="feature mem-hero">
         <div class="intro"><div class="eyebrow">Interactive model &nbsp; / &nbsp; Ownership</div>
-          <h2>When does a copy save memory?</h2>
+          <h1>When does a copy save memory?</h1>
           <p class="lede">You need a 32-byte key from an 8 MiB response. A borrowed view keeps the whole response alive. Try copying just the key.</p>
           <div class="mem-mini"><span>Payload held after return</span>
            <div><div>Borrow<b>8,388,608 B</b></div><span>→</span><div>Copy<b id="key-total">32 B</b></div></div>
@@ -61,6 +48,10 @@ namespace Memory {
           <div class="buttons">${btn("views.html?inputs=8,32,0&step=3","Trace owners →",true)}${btn("../project.html?goal=memory","My project →")}</div>
         </div>
         <div class="art mem-illustration">${memoryMap()}<span>SCHEMATIC &nbsp; · &nbsp; PAYLOAD ONLY</span></div>
+      </section>
+      <section class="book mem-section">
+        <div class="mem-heading"><div><div class="eyebrow">${c.chapters.length} chapters &nbsp; / &nbsp; ${c.topics.length} techniques</div><h2>The memory handbook</h2></div><a href="learn.html">Browse all lessons →</a></div>
+        <div class="plates">${picks.map(lab).join("")}</div>
       </section>
       <section class="mem-section"><div class="mem-heading"><div><div class="eyebrow">Archived evidence</div><h2>What did the patches change?</h2></div><a href="patches.html">Compare the studies →</a></div>
         <p class="mem-summary">Two local experiments on one Mac. Background load was unverified. Each result describes a specific counter and a specific workload.</p>
@@ -73,9 +64,18 @@ namespace Memory {
            <div class="mem-cost">${id==="pgx"?"Reader":"Stack frame"} &nbsp; ${cost.base.median} B → ${cost.change.median} B <span>Review ↗</span></div></a>`
         }).join("")}</div>
       </section>
-      <section class="book mem-section">
-        <div class="mem-heading"><div><div class="eyebrow">${c.chapters.length} chapters &nbsp; / &nbsp; ${c.topics.length} techniques</div><h2>The memory handbook</h2></div><a href="learn.html">Browse all lessons →</a></div>
-        <div class="plates">${picks.map(lab).join("")}</div>
+      <div class="strip start-strip"><span class="eyebrow"><i></i> Memory footprint</span><a class="scan-start" href="../scan.html?goal=memory">Scan a repo <span>→</span></a><a class="scan-reports" href="../scan.html#report">Reports</a><a class="my-project" href="../project.html?goal=memory">My project →</a><a class="watch" href="methods.html">What counts?</a></div>
+      <section class="agent-lead">
+        <div class="agent-story">
+          <div class="eyebrow"><i></i> Patch review / pgx · Go</div>
+          <h2>Who’s holding on to the memory?</h2>
+          <p class="lede">A database connection can keep a large result alive long after the query ends. Can pgx let it go without breaking a reader?</p>
+        </div>
+        ${studyAgent(c,"pgx")}
+        <div class="agent-facts">
+          <p class="agent-caption">In six archived pairs, less data stayed on the heap at idle. Each reader grew from 48 to 56 bytes on that build.</p>
+          <div class="agent-links"><a href="patches.html#pgx">See the evidence</a><a href="patches.html">Both studies →</a></div>
+        </div>
       </section>
       <div class="mem-offer"><div><span class="eyebrow">Investigate a library</span><h3>Where would you look first?</h3>
         <p>Choose one of ${c.projects.length} proposed tests or bring a checkout of your own. Take a brief to your agent, then put the idea to the test.</p></div>
