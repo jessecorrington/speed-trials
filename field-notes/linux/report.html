@@ -4,13 +4,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-@META@<link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="touch_icon.png"><link rel="license" href="license.txt"><link rel="alternate" type="application/zip" href="downloads/ten_changes.zip"><title>Ten changes to try on Linux · Speed Trials</title>
+@META@<link rel="icon" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="touch_icon.png"><link rel="license" href="license.txt"><link rel="alternate" type="application/zip" href="downloads/ten_changes.zip"><title>Test a patch on Linux and take it upstream · Speed Trials</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#142b35;background:#f8f8f3;font:17px/1.56 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{margin:auto;max-width:1020px;padding:0 26px 55px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;letter-spacing:-.045em}h1{font-size:clamp(34px,5.7vw,64px);max-width:780px}h2{font-size:clamp(28px,4vw,40px);margin:46px 0 16px}h3{font-size:23px}p+p{margin-top:13px}p{max-width:810px}a{color:#08654f;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#b5421e}a:focus-visible,summary:focus-visible{outline:3px solid #f57234;outline-offset:5px}header,nav,article,.hero{display:flex;align-items:center}header{justify-content:space-between;min-height:82px;gap:14px;flex-wrap:wrap;padding:14px 0}header a{display:flex;align-items:center;gap:12px;font-size:22px;color:#142b35;font-weight:750;text-decoration:none;letter-spacing:-.055em}header svg{width:57px;height:auto}nav{gap:20px}nav a{font-size:16px;letter-spacing:-.01em}.hero{border-radius:19px;padding:40px 42px;background:#112a36;color:#fff;align-items:flex-start;flex-direction:column;gap:20px}.hero b{color:#a0f2d0}.hero p{color:#d3e8e9;max-width:745px}.eyebrow,.tag,.num{font:700 14px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.035em;text-transform:uppercase}.eyebrow{color:#ff9b70}.tag{color:#0b6855}.btn{font-size:16px;font-weight:700;text-decoration:none;color:#112a36;padding:11px 18px;background:#a0f2d0;border-radius:8px}.btn:hover{background:white;color:#112a36}.blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:15px 0 18px}article{display:block;border:1px solid #c4d2ce;background:white;border-radius:15px;padding:20px}article strong{display:block;font-size:clamp(26px,3.55vw,35px);letter-spacing:-.055em;line-height:1.13;margin:10px 0}article p,small,li{font-size:15px;color:#42585f}section{margin-top:22px}.intro{color:#42585f;max-width:755px}code,pre,tr{font-variant-numeric:tabular-nums}code{font-size:.91em}pre{border-radius:12px;padding:15px 18px;background:#e6efeb;font-size:15px;color:#112a36;white-space:pre-wrap;overflow-wrap:anywhere}details{border-top:1px solid #c4d2ce}summary{padding:17px 5px;cursor:pointer;font-size:18px;font-weight:700;list-style:none;display:flex;align-items:center;gap:16px}summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:23px;color:#0a6953;margin-left:auto}details[open]>summary:after{content:'−'}details[open]{padding-bottom:20px}.num{color:#aa3b14}details p{margin:0 4px 8px}table{width:100%;border-collapse:collapse;font-size:15px;background:white;margin:14px 0}td,th{vertical-align:top;padding:10px 12px;border-bottom:1px solid #dce4e1;text-align:left}th{background:#e6efeb;color:#294b50;font-weight:700}td:first-child{font-weight:600}.scroll{max-width:100%;overflow-x:auto}.scroll table{white-space:nowrap}footer{border-top:1px solid #c4d2ce;margin-top:40px;padding-top:19px;color:#516870;font-size:15px}.callout{padding:18px 22px;background:#fff4ec;border-left:4px solid #e95827;margin-top:18px;font-size:16px}ul{padding-left:22px}li+li{margin-top:8px}.wide{max-width:100%}
 @media(max-width:740px){main{padding-inline:16px}.hero{padding:26px 20px;gap:15px}.blocks{grid-template-columns:1fr;gap:10px}article{padding:17px 19px}article strong{font-size:30px}body{font-size:16px}summary{gap:9px;font-size:17px;line-height:1.3}header{min-height:70px}nav{gap:14px}nav a{font-size:14px}h2{margin-top:32px}.btn{font-size:15px}td,th{padding:8px}pre{font-size:14px}}
 @media(max-width:495px){header{gap:8px}nav{width:100%;justify-content:space-between}header a{font-size:21px}.eyebrow{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{details>*,details:not([open])>*{display:block!important}summary:after,nav,.btn{display:none}body{background:white;font-size:12pt}main{padding:0}.hero{background:white;padding:10px 0}.hero,.hero p,.hero b,.eyebrow{color:#112a36}article,.callout,details{break-inside:avoid}h1{font-size:30pt}.blocks{grid-template-columns:repeat(3,minmax(0,1fr))}.scroll{overflow:visible}.scroll table{white-space:normal;font-size:9pt}}
+.hero-actions{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center}
+.hero-actions a:not(.btn){font-size:16px;font-weight:650;color:#a0f2d0}
+#contribute{border-top:1px solid #c4d2ce;margin-top:32px;padding-top:28px}
+#contribute h2{margin-top:0}
+#contribute ol{list-style:none;padding:0;counter-reset:step}
+#contribute li{display:grid;grid-template-columns:2.4em 1fr;gap:8px;font-size:16px}
+#contribute li+li{margin-top:15px}
+#contribute li:before{counter-increment:step;content:counter(step,decimal-leading-zero);font:700 14px/1.85 ui-monospace,monospace;color:#0b6855}
+#contribute strong{color:#112a36}
+#contribute a{font-weight:600}
 .fingerprint{font-size:.84em;overflow-wrap:anywhere;color:#42585f}section{scroll-margin-top:16px}
 </style></head><body><main>
 <header><a href="index.html"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60">
@@ -28,7 +38,8 @@ Speed Trials</a>
 <span class="eyebrow">Linux replication &nbsp; / &nbsp; 30 December 2026</span>
 <h1>One Redis SET.<br><b>11 allocator calls down to 1.</b></h1>
 <p>The hiredis patch produced identical bytes on 20,018 commands. An 11-byte key and a 16-byte value took one allocator call to format. The trade-off was 128 more bytes of stack in this build.</p>
-<a class="btn" href="#try">Try the patch on your machine →</a>
+<p>Pick up a patch, verify it on current code and take your evidence upstream. Speed Trials helps you prepare a discussion or pull request for the maintainers.</p>
+<div class="hero-actions"><a class="btn" href="#try">Test the Redis patch →</a><a href="#contribute">Choose a patch to take upstream →</a></div>
 </div>
 <div class="blocks">
 <article><span class="tag">DNS setup</span><strong>420 → 18.4 ms</strong><p>Build a server with 4,096 zones in memory. No listener or query traffic.</p></article>
@@ -36,12 +47,22 @@ Speed Trials</a>
 <article><span class="tag">PostgreSQL</span><strong>7–8 MiB released</strong><p>Eight open connections after a large row and a narrow one. Full column replacement removed the gap.</p></article>
 </div>
 <p class="intro">DNS and Arrow figures are from the first run. The heap range spans two runs. These Linux tests used a new DNS patch and new caller programs built from the archived descriptions. The original site keeps the earlier Mac results.</p>
+<section id="contribute">
+<h2>Take a patch upstream</h2>
+<ol>
+<li><div><strong>Pick a project and check existing work.</strong> Review a patch for <a href="patches/hiredis.html">hiredis</a> or <a href="patches/chi.html">chi</a>. Start with a design discussion for <a href="patches/pgx.html">pgx</a> or <a href="patches/protobufgo.html">Protobuf Go</a>. For <a href="patches/arrowrs.html">Apache Arrow Rust</a>, check who’s already working on the issue.</div></li>
+<li><div><strong>Verify the change.</strong> Each kit prepares two copies of the same upstream commit. Check that the outputs agree, compare your workload with and without the patch and try a case that could get worse.</div></li>
+<li><div><strong>Give maintainers a test they can rerun.</strong> Export the diff, commands, samples and chart. Adapt the draft to the project’s rules and submit it yourself if the evidence holds up. Retest any changes you make during review.</div></li>
+</ol>
+<a href="walkthrough.html#steps">Follow one patch from setup to a draft →</a>
+</section>
 <section id="try"><h2>Start with a count you can check.</h2>
 <p><a download="first_run.py" href="data:application/octet-stream;base64,@FIRST_RUN@">Download first_run.py</a> and read it before running it. Use a new directory on Linux with Python 3.10+, Git and a C toolchain. The command fetches the pinned public kit and upstream source, compiles and runs C tests, and stores a local review. You can do this on a busy laptop. No running Redis service, login or cloud account is needed.</p>
 <pre>python3 -B first_run.py my-trial</pre><p>Open <code>my-trial/work/review/preview.html</code>. In the two CSVs under <code>my-trial/counts</code>, compare eight arguments with nine. Why does the saving disappear? The answer is in <code>candidate.patch</code>.</p>
+<p>This first run tests a pinned revision. To contribute, follow the <a href="patches/hiredis-contribute.md">hiredis contribution guide</a> to check the current branch and export fresh evidence. Keep the original measurements separate.</p>
 <p><small>On Ubuntu 24.04, Git, Python 3 and <code>build-essential</code> cover the count exercise. Clang’s sanitizer tests also need libclang-rt-18-dev. Use <code>--portable</code> with a new folder if your compiler lacks stack-usage reports.</small></p></section>
 <section id="results"><h2>Ten changes you can try</h2>
-<p><a download="ten_changes.zip" href="data:application/octet-stream;base64,@ZIP_BYTES@">Download all ten changes (.zip)</a> · Five original kits, three new library experiments and two examples that change how an application uses a library. The extra diffs are local experiments. Read the included README before running anything.</p><p class="fingerprint">ZIP SHA-256 &nbsp; <code>@ZIP_SHA256@</code></p>
+<p><a download="ten_changes.zip" href="data:application/octet-stream;base64,@ZIP_BYTES@">Download all ten changes (.zip)</a> · Five candidate patches with contribution kits, three library experiments and two examples that change how an application uses a library. The extra diffs are local experiments. Read the included README before running anything.</p><p class="fingerprint">ZIP SHA-256 &nbsp; <code>@ZIP_SHA256@</code></p>
 <p>After extracting the ZIP, try these commands separately from its <code>ten_changes</code> directory. The first recreates an existing report offline. The second prepares the DNS source and tests in a new folder. Use Python 3.12 or later. For source comparisons, use Git outside a checkout.</p>
 <pre>python3 -B stage.py 1 --history archived-redis
 python3 -B stage.py 6 my-dns</pre>

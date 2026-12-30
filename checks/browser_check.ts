@@ -86,7 +86,8 @@ async function main(){
   assert.equal(await page.getByRole("link",{name:"Speed Trials",exact:true}).count(),1)
   if(origin)assert(!requests.some(item=>item.startsWith("downloads/")))
   // Both lead examples should be in the archive when filtering, without duplicating them on first load.
-  const leads=".highlight .primary, .featured-note .primary"
+  const homeTitle=await page.title()
+  const leads=".dns-evidence a, .featured-note .primary"
   assert.deepEqual(await $(leads).evaluateAll((links:HTMLAnchorElement[])=>links.map(a=>a.getAttribute("href"))),["notes/zones.html","notes/command.html"])
   const archiveLinks=()=>$(".row").evaluateAll((links:HTMLAnchorElement[])=>links.map(a=>a.hash))
   const more=await archiveLinks()
@@ -170,9 +171,22 @@ async function main(){
   if(origin)await serveFromDisk(noScript,origin)
   const staticPage=await noScript.newPage()
   await staticPage.goto(browserFile("index.html"))
-  for(const lead of [".highlight",".featured-note"]){
-    await staticPage.locator(lead+" .primary").click()
+  // Every kit remains reachable from the landing page even if the app never loads.
+  await staticPage.locator("#browse-patches").click()
+  await staticPage.locator("#contribute").waitFor()
+  const guideLinks=await staticPage.locator("#contribute a").evaluateAll((links:HTMLAnchorElement[])=>links.map(link=>link.getAttribute("href")))
+  for(const id of pickupIds)assert(guideLinks.includes("patches/"+id+".html"))
+  await staticPage.goto(browserFile("index.html"))
+  for(const lead of leads.split(", ")){
+    await staticPage.locator(lead).click()
     assert(await staticPage.locator("article table").first().isVisible())
+    if(lead.startsWith(".dns-")){
+      await staticPage.locator('a[href="../linux.html#results"]').click()
+      assert(await staticPage.locator('#results [download="ten_changes.zip"]').isVisible())
+    }else{
+      await staticPage.locator('a[href="../patches/hiredis.html"]').click()
+      assert(await staticPage.locator('a[href="hiredis-contribute.md"]').isVisible())
+    }
     await staticPage.goto(browserFile("index.html"))
   }
   await staticPage.locator(".go-puzzle").click()
@@ -203,7 +217,9 @@ async function main(){
     }
   }
   await noScript.close()
-  await $('nav a[href="#pickups"]').click()
+  await jump("home")
+  assert.equal(await page.title(),homeTitle,"returning from a subpage preserves the homepage title")
+  await $("#browse-patches").click()
   await $(".kitlist").waitFor()
   assert.equal(await $(".kitrow").count(),projects.length)
   await grab('[data-get="pickups.json"]',"pickups.json")
@@ -219,7 +235,10 @@ async function main(){
     assert(await $(active).evaluate((node:HTMLTextAreaElement)=>node===document.activeElement&&node.selectionStart===0&&node.selectionEnd===node.value.length))
     return $(active).inputValue()
   }
-  assert((await selected()).includes(projects[0].sha256))
+  const instructions=await selected()
+  assert(instructions.includes(projects[0].sha256))
+  const manualStart=(await $(".contribution-start code").innerText()).split("\n").find((s:string)=>s.includes("take.py start "))
+  assert(manualStart?.endsWith(" ../work --current")&&instructions.includes(manualStart),"The manual and agent routes must test the same revision in the workspace used by the next step")
   await choose("explain")
   assert(!(await selected()).includes(projects[0].sha256))
   await jump("home")
@@ -544,7 +563,7 @@ async function main(){
      assert.equal(await $("h1").count(),1,route)
      if(route==="home"){
        assert(await $(action).isVisible())
-       // The lead result and link to its evidence fit on the first screen.
+       // The primary contribution action must fit on the first screen.
        assert(await $(".highlight .primary").evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
        assert(await $(".go-puzzle img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0))
      }

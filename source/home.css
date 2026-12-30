@@ -1,10 +1,14 @@
 .welcome{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:6%;margin:clamp(32px,4vw,54px) 0}
-.welcome h1{font-size:clamp(48px,5.7vw,76px);line-height:.99;letter-spacing:-.064em;margin:17px 0 22px;text-wrap:balance}
+.welcome h1{font-size:clamp(43px,5.4vw,73px);line-height:.99;letter-spacing:-.064em;margin:17px 0 22px;text-wrap:balance}
 .welcome p.eyebrow,.featured-note .eyebrow{color:var(--rust)}
 .highlight em{color:var(--green);font-style:normal;white-space:nowrap}
-.welcome .lede b{font-weight:600;color:var(--ink);white-space:nowrap}
+.highlight .context{margin-top:15px}
+.highlight .context a{font-weight:560;text-decoration:none}
+.highlight .context a:hover,.dns-evidence a:hover{text-decoration:underline}
 .dns-chart{display:grid;align-content:center;gap:clamp(25px,2.7vw,37px);padding:clamp(28px,3.2vw,46px);background:radial-gradient(circle,#a4f1d21b 1px,transparent 1px) 0 0/16px 16px var(--navy);color:white;border-radius:18px;margin:0}
-.dns-chart figcaption{color:#a4f1d2}
+.dns-chart figcaption .eyebrow,.dns-evidence a{color:#a4f1d2}
+.dns-chart figcaption strong{display:block;font-size:clamp(28px,2.9vw,41px);line-height:1.08;letter-spacing:-.045em;margin-top:10px;text-wrap:balance}
+.dns-evidence a{display:inline-block;font-weight:590;margin-top:13px;text-decoration:none}
 .dns-label{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-weight:530}
 .dns-label b{font:600 clamp(22px,2.2vw,32px)/1.1 var(--mono);letter-spacing:-.055em}
 .dns-track{background:#284451;height:25px;margin-top:12px;border-radius:4px;overflow:hidden}
@@ -26,6 +30,7 @@
 .welcome p.eyebrow a{white-space:nowrap}
 @media(max-width:900px){
  .welcome{gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .welcome h1{font-size:clamp(41px,5vw,45px)}
  .welcome .buttons{gap:8px}
  .welcome .button{padding-inline:11px;gap:7px;font-size:14px}
 }
@@ -48,6 +53,6 @@
  .dns-label{font-size:14px}
  .dns-label b{font-size:19px}
  .dns-chart p{font-size:11px}
- .welcome .button{padding-inline:9px;gap:4px;font-size:13px}
+ .welcome .button{padding-inline:8px;gap:4px;font-size:13px}
  .welcome .button span{font-size:15px}
 }

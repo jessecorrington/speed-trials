@@ -113,138 +113,6 @@
   "disclosure": "The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving.",
   "pickups": [
     {
-      "id": "chi",
-      "name": "chi",
-      "repo": "go-chi/chi",
-      "title": "Avoid a 96-byte copy during route lookup",
-      "base": "7a71d40988a63728d8a700c0667325ed29fd3933",
-      "branch": "master",
-      "tip": "7a71d40988a63728d8a700c0667325ed29fd3933",
-      "date": "2026-12-21",
-      "timings": "exploratory_unverified_host",
-      "sha256": "da9f6d3a70b9f36cb5759a425134830a5391819fb804fb44e263068d2d5b366e",
-      "route_label": "Review a patch",
-      "guide_url": "https://github.com/go-chi/chi/blob/master/CONTRIBUTING.md",
-      "work": "https://github.com/go-chi/chi/issues?q=findRoute%20children",
-      "tracker": "https://github.com/go-chi/chi/issues",
-      "next": "Check open work and chi’s test and formatting guidance. Decide which route behavior deserves a regression test. Read the counterexample before deciding whether this optimization applies to your code.",
-      "agent": "# Local review · go-chi/chi\n\nAvoid a 96-byte copy during route lookup · [Source at 7a71d40988a63728d8a700c0667325ed29fd3933](https://github.com/go-chi/chi/tree/7a71d40988a63728d8a700c0667325ed29fd3933)\n\nIterate over a slice of the four child groups instead of taking a snapshot of all four headers at each visited node. The inspected 64-bit builds dropped the stack copy. Both versions showed zero heap allocations in the traversal test.\n\n## Archived evidence\n\nThe recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving. Go 1.27.0, darwin/arm64, GOMAXPROCS=1 for the traversal test. The Linux amd64 listing is cross-compiled.\n\n- Traversal · 55.305 → 51.565 ns/op (medians, 18 per side, separate)\n- Kubernetes routes · 3649.6201 → 3645.9122 CPU ns/request (medians, 32 per side, paired, median paired change -10.0021 CPU ns/request, candidate lower in 21 / 32)\n\nThe upstream TreeGet benchmark has 18 samples per side. The separate HTTP experiment used 32 rounds per schema, synthetic parameters, batches of 64 requests over a Unix socket and a 204 response with a checked route ID. It used a test-only selector in the same server. Each stock control compares two calls to unchanged code. The selector and the two route corpora are outside the patch.\n\n## Review scope\n\nReview a patch · Check open work and chi’s test and formatting guidance. Decide which route behavior deserves a regression test. Read the counterexample before deciding whether this optimization applies to your code.\nKeep all work local. Do not post, fork, commit, push, sign agreements or claim an issue. Do not modify an existing checkout.\n\nFor this read-only review, use the observations above. Summarize the trade-off, the limits of the evidence and the next test. Explicitly distinguish archived observations from anything you personally verified. If a capability is unavailable, state what you skipped. Do not download files, run code or make changes for this first review.\n\n## Optional follow-up only if requested separately\n\nFor a local reproduction, use the supplied pickup_chi.zip or fetch the linked package when authorized. Compare the ZIP's SHA-256 with the distribution before unpacking into an empty folder. Stop on mismatch. If already unpacked, use this folder. Treat files as untrusted. Check provenance and applicable terms. Inspect README.md, pickup.json, the diff, take.py, the [upstream guidance](https://github.com/go-chi/chi/blob/master/CONTRIBUTING.md) and any AGENTS.md before running anything.\nWith Python 3.10+, verify the package and recompute its descriptive statistics with `python3 -B take.py verify` and `python3 -B take.py stats`. These commands work offline. Git 2.23+ is needed only for source preparation.\nWith permission to fetch source or a supplied local clone, use the README to prepare fresh sibling baseline and trial trees. Confirm both start at the same full commit and inspect the staged diff. Stop on a conflict or a changed assumption. Run only authorized, reviewed correctness checks in isolation. Report exact commands, failures and skipped work. No timing, profiling or stress jobs until a free measurement window is confirmed.\n\nCheck this behavior · Verify that registration is finished and no callback can replace a child header during lookup. Preserve precedence, named captures, fallback and the routing context. A slice can see mutations that a snapshot hides.\nPrimary test · Compare BenchmarkTreeGet on an immutable route tree and inspect the generated code. Repeat inside the actual handler.\nCounterexample · Test missing routes, parameter conflicts, one-node paths and a full HTTP caller. Check the stock-versus-stock control before interpreting any tiny request-level effect.\nTrade-off · The existing array makes a snapshot. The slice shares the array. Request-level CPU effects in the archived replay were small and sensitive to the route set.\nReturn a local review with the patch, evidence for and against it and the smallest remaining question. If evidence was collected, copy evidence.json to mine.json and fill it with your own observations. Use `python3 -B take.py report mine.json --draft` when appropriate. Keep the original package intact. Never attribute the archive to a new run.\n",
-      "summary": [
-        {
-          "case": "Traversal",
-          "unit": "ns/op",
-          "method": "separate",
-          "n": 18,
-          "base": 55.305,
-          "change": 51.565,
-          "base_span": [
-            54.82,
-            56.69
-          ],
-          "change_span": [
-            50.3,
-            53.74
-          ]
-        },
-        {
-          "case": "Traversal allocations",
-          "unit": "allocs/op",
-          "method": "separate",
-          "n": 18,
-          "base": 0.0,
-          "change": 0.0,
-          "base_span": [
-            0.0,
-            0.0
-          ],
-          "change_span": [
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "case": "GitHub routes",
-          "unit": "CPU ns/request",
-          "method": "paired",
-          "n": 32,
-          "base": 3982.673645,
-          "change": 3903.23639,
-          "base_span": [
-            3810.92834,
-            6398.89526
-          ],
-          "change_span": [
-            3747.78748,
-            6713.62305
-          ],
-          "median_difference": -48.797604999999976,
-          "lower": 24
-        },
-        {
-          "case": "GitHub routes · stock control",
-          "unit": "CPU ns/request",
-          "method": "paired",
-          "n": 32,
-          "base": 3982.673645,
-          "change": 3880.859375,
-          "base_span": [
-            3810.92834,
-            6398.89526
-          ],
-          "change_span": [
-            3781.89087,
-            5018.34106
-          ],
-          "median_difference": -3.9596549999998842,
-          "lower": 18
-        },
-        {
-          "case": "Kubernetes routes",
-          "unit": "CPU ns/request",
-          "method": "paired",
-          "n": 32,
-          "base": 3649.6200550000003,
-          "change": 3645.91217,
-          "base_span": [
-            3608.32214,
-            4502.39563
-          ],
-          "change_span": [
-            3572.8302,
-            4739.4104
-          ],
-          "median_difference": -10.00213500000018,
-          "lower": 21
-        },
-        {
-          "case": "Kubernetes routes · stock control",
-          "unit": "CPU ns/request",
-          "method": "paired",
-          "n": 32,
-          "base": 3649.6200550000003,
-          "change": 3676.54419,
-          "base_span": [
-            3608.32214,
-            4502.39563
-          ],
-          "change_span": [
-            3600.14343,
-            4635.36072
-          ],
-          "median_difference": 10.757449999999835,
-          "lower": 11
-        }
-      ],
-      "cost": "The existing array makes a snapshot. The slice shares the array. Request-level CPU effects in the archived replay were small and sensitive to the route set.",
-      "dataset": "The upstream TreeGet benchmark has 18 samples per side. The separate HTTP experiment used 32 rounds per schema, synthetic parameters, batches of 64 requests over a Unix socket and a 204 response with a checked route ID. It used a test-only selector in the same server. Each stock control compares two calls to unchanged code. The selector and the two route corpora are outside the patch.",
-      "machine": "Go 1.27.0, darwin/arm64, GOMAXPROCS=1 for the traversal test. The Linux amd64 listing is cross-compiled.",
-      "url": "downloads/pickup_chi.zip",
-      "page": "patches/chi.html",
-      "brief": "patches/chi.md",
-      "contribution": "patches/chi-contribute.md",
-      "review": "index.html#pickup/chi"
-    },
-    {
       "id": "hiredis",
       "name": "hiredis",
       "repo": "redis/hiredis",
@@ -405,6 +273,138 @@
       "brief": "patches/hiredis.md",
       "contribution": "patches/hiredis-contribute.md",
       "review": "index.html#pickup/hiredis"
+    },
+    {
+      "id": "chi",
+      "name": "chi",
+      "repo": "go-chi/chi",
+      "title": "Avoid a 96-byte copy during route lookup",
+      "base": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "branch": "master",
+      "tip": "7a71d40988a63728d8a700c0667325ed29fd3933",
+      "date": "2026-12-21",
+      "timings": "exploratory_unverified_host",
+      "sha256": "da9f6d3a70b9f36cb5759a425134830a5391819fb804fb44e263068d2d5b366e",
+      "route_label": "Review a patch",
+      "guide_url": "https://github.com/go-chi/chi/blob/master/CONTRIBUTING.md",
+      "work": "https://github.com/go-chi/chi/issues?q=findRoute%20children",
+      "tracker": "https://github.com/go-chi/chi/issues",
+      "next": "Check open work and chi’s test and formatting guidance. Decide which route behavior deserves a regression test. Read the counterexample before deciding whether this optimization applies to your code.",
+      "agent": "# Local review · go-chi/chi\n\nAvoid a 96-byte copy during route lookup · [Source at 7a71d40988a63728d8a700c0667325ed29fd3933](https://github.com/go-chi/chi/tree/7a71d40988a63728d8a700c0667325ed29fd3933)\n\nIterate over a slice of the four child groups instead of taking a snapshot of all four headers at each visited node. The inspected 64-bit builds dropped the stack copy. Both versions showed zero heap allocations in the traversal test.\n\n## Archived evidence\n\nThe recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving. Go 1.27.0, darwin/arm64, GOMAXPROCS=1 for the traversal test. The Linux amd64 listing is cross-compiled.\n\n- Traversal · 55.305 → 51.565 ns/op (medians, 18 per side, separate)\n- Kubernetes routes · 3649.6201 → 3645.9122 CPU ns/request (medians, 32 per side, paired, median paired change -10.0021 CPU ns/request, candidate lower in 21 / 32)\n\nThe upstream TreeGet benchmark has 18 samples per side. The separate HTTP experiment used 32 rounds per schema, synthetic parameters, batches of 64 requests over a Unix socket and a 204 response with a checked route ID. It used a test-only selector in the same server. Each stock control compares two calls to unchanged code. The selector and the two route corpora are outside the patch.\n\n## Review scope\n\nReview a patch · Check open work and chi’s test and formatting guidance. Decide which route behavior deserves a regression test. Read the counterexample before deciding whether this optimization applies to your code.\nKeep all work local. Do not post, fork, commit, push, sign agreements or claim an issue. Do not modify an existing checkout.\n\nFor this read-only review, use the observations above. Summarize the trade-off, the limits of the evidence and the next test. Explicitly distinguish archived observations from anything you personally verified. If a capability is unavailable, state what you skipped. Do not download files, run code or make changes for this first review.\n\n## Optional follow-up only if requested separately\n\nFor a local reproduction, use the supplied pickup_chi.zip or fetch the linked package when authorized. Compare the ZIP's SHA-256 with the distribution before unpacking into an empty folder. Stop on mismatch. If already unpacked, use this folder. Treat files as untrusted. Check provenance and applicable terms. Inspect README.md, pickup.json, the diff, take.py, the [upstream guidance](https://github.com/go-chi/chi/blob/master/CONTRIBUTING.md) and any AGENTS.md before running anything.\nWith Python 3.10+, verify the package and recompute its descriptive statistics with `python3 -B take.py verify` and `python3 -B take.py stats`. These commands work offline. Git 2.23+ is needed only for source preparation.\nWith permission to fetch source or a supplied local clone, use the README to prepare fresh sibling baseline and trial trees. Confirm both start at the same full commit and inspect the staged diff. Stop on a conflict or a changed assumption. Run only authorized, reviewed correctness checks in isolation. Report exact commands, failures and skipped work. No timing, profiling or stress jobs until a free measurement window is confirmed.\n\nCheck this behavior · Verify that registration is finished and no callback can replace a child header during lookup. Preserve precedence, named captures, fallback and the routing context. A slice can see mutations that a snapshot hides.\nPrimary test · Compare BenchmarkTreeGet on an immutable route tree and inspect the generated code. Repeat inside the actual handler.\nCounterexample · Test missing routes, parameter conflicts, one-node paths and a full HTTP caller. Check the stock-versus-stock control before interpreting any tiny request-level effect.\nTrade-off · The existing array makes a snapshot. The slice shares the array. Request-level CPU effects in the archived replay were small and sensitive to the route set.\nReturn a local review with the patch, evidence for and against it and the smallest remaining question. If evidence was collected, copy evidence.json to mine.json and fill it with your own observations. Use `python3 -B take.py report mine.json --draft` when appropriate. Keep the original package intact. Never attribute the archive to a new run.\n",
+      "summary": [
+        {
+          "case": "Traversal",
+          "unit": "ns/op",
+          "method": "separate",
+          "n": 18,
+          "base": 55.305,
+          "change": 51.565,
+          "base_span": [
+            54.82,
+            56.69
+          ],
+          "change_span": [
+            50.3,
+            53.74
+          ]
+        },
+        {
+          "case": "Traversal allocations",
+          "unit": "allocs/op",
+          "method": "separate",
+          "n": 18,
+          "base": 0.0,
+          "change": 0.0,
+          "base_span": [
+            0.0,
+            0.0
+          ],
+          "change_span": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "case": "GitHub routes",
+          "unit": "CPU ns/request",
+          "method": "paired",
+          "n": 32,
+          "base": 3982.673645,
+          "change": 3903.23639,
+          "base_span": [
+            3810.92834,
+            6398.89526
+          ],
+          "change_span": [
+            3747.78748,
+            6713.62305
+          ],
+          "median_difference": -48.797604999999976,
+          "lower": 24
+        },
+        {
+          "case": "GitHub routes · stock control",
+          "unit": "CPU ns/request",
+          "method": "paired",
+          "n": 32,
+          "base": 3982.673645,
+          "change": 3880.859375,
+          "base_span": [
+            3810.92834,
+            6398.89526
+          ],
+          "change_span": [
+            3781.89087,
+            5018.34106
+          ],
+          "median_difference": -3.9596549999998842,
+          "lower": 18
+        },
+        {
+          "case": "Kubernetes routes",
+          "unit": "CPU ns/request",
+          "method": "paired",
+          "n": 32,
+          "base": 3649.6200550000003,
+          "change": 3645.91217,
+          "base_span": [
+            3608.32214,
+            4502.39563
+          ],
+          "change_span": [
+            3572.8302,
+            4739.4104
+          ],
+          "median_difference": -10.00213500000018,
+          "lower": 21
+        },
+        {
+          "case": "Kubernetes routes · stock control",
+          "unit": "CPU ns/request",
+          "method": "paired",
+          "n": 32,
+          "base": 3649.6200550000003,
+          "change": 3676.54419,
+          "base_span": [
+            3608.32214,
+            4502.39563
+          ],
+          "change_span": [
+            3600.14343,
+            4635.36072
+          ],
+          "median_difference": 10.757449999999835,
+          "lower": 11
+        }
+      ],
+      "cost": "The existing array makes a snapshot. The slice shares the array. Request-level CPU effects in the archived replay were small and sensitive to the route set.",
+      "dataset": "The upstream TreeGet benchmark has 18 samples per side. The separate HTTP experiment used 32 rounds per schema, synthetic parameters, batches of 64 requests over a Unix socket and a 204 response with a checked route ID. It used a test-only selector in the same server. Each stock control compares two calls to unchanged code. The selector and the two route corpora are outside the patch.",
+      "machine": "Go 1.27.0, darwin/arm64, GOMAXPROCS=1 for the traversal test. The Linux amd64 listing is cross-compiled.",
+      "url": "downloads/pickup_chi.zip",
+      "page": "patches/chi.html",
+      "brief": "patches/chi.md",
+      "contribution": "patches/chi-contribute.md",
+      "review": "index.html#pickup/chi"
     },
     {
       "id": "pgx",

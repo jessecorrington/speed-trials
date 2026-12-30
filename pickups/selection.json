@@ -1,14 +1,4 @@
 {
-  "chi": {
-    "change.patch": "b1aafc1ad102fc00465fa2c1d39b01537ad69942d0d73f4ceabfa2b8c911ebcb",
-    "checks/assembly_linux_amd64_slice.txt": "fc3c6ac803fa38605c37e786ea396588041c500e7581925e2a5ffa1d7822878a",
-    "checks/assembly_linux_amd64_stock.txt": "c648eab22a5e06eb7d58ded1f47ed055702d1cd50d1271d915816c077f8c47b1",
-    "checks/assembly_slice.txt": "7aeb38c0081ef93b3f0b1598cb8251f00ce19c1e8a4f437265c97cbcf0ad48bb",
-    "checks/assembly_stock.txt": "df337fa3789f55d8ac23643002b0a1650110e01dc3a81c758333eb437ea0eae3",
-    "samples.csv": "d74d7d08caa05695f9f948972a484530d6dcdda9b9ba8de71db10f91180f4c98",
-    "sources.json": "f0c6f92f2d12b0172fabc2f972ce6ab431d0afd1931a2e1d796a8a7d30168d5f",
-    "upstream/LICENSE": "a2d51b7515acfaff2f7a88688650f2fc4fd99561383e72bba2305e3db59a1647"
-  },
   "hiredis": {
     "change.patch": "c110946545399cd34608155a469b3c43aa722d6bec25fae9c8e40a7fbf03b300",
     "checks/build.sh": "7e574b12c86c591e20078ebb47e96f9613e208b0798bfef20ce75c16081add44",
@@ -29,6 +19,16 @@
     "samples.csv": "fed9cdb4e0d3cde828764e5bda865cfa2c9a5522c8a68e695fa5d505ebbbfb9c",
     "sources.json": "ed49d2eaf7e57c4f16faa7a37a43ea2535fee2ddbb4ada3db2f0ae52e6b90a68",
     "upstream/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb"
+  },
+  "chi": {
+    "change.patch": "b1aafc1ad102fc00465fa2c1d39b01537ad69942d0d73f4ceabfa2b8c911ebcb",
+    "checks/assembly_linux_amd64_slice.txt": "fc3c6ac803fa38605c37e786ea396588041c500e7581925e2a5ffa1d7822878a",
+    "checks/assembly_linux_amd64_stock.txt": "c648eab22a5e06eb7d58ded1f47ed055702d1cd50d1271d915816c077f8c47b1",
+    "checks/assembly_slice.txt": "7aeb38c0081ef93b3f0b1598cb8251f00ce19c1e8a4f437265c97cbcf0ad48bb",
+    "checks/assembly_stock.txt": "df337fa3789f55d8ac23643002b0a1650110e01dc3a81c758333eb437ea0eae3",
+    "samples.csv": "d74d7d08caa05695f9f948972a484530d6dcdda9b9ba8de71db10f91180f4c98",
+    "sources.json": "f0c6f92f2d12b0172fabc2f972ce6ab431d0afd1931a2e1d796a8a7d30168d5f",
+    "upstream/LICENSE": "a2d51b7515acfaff2f7a88688650f2fc4fd99561383e72bba2305e3db59a1647"
   },
   "pgx": {
     "change.patch": "1111f5e0d49b0ec3bbf9768c0d94f178a564396296e2007f962b43dc680d94b7",

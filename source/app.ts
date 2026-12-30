@@ -1,4 +1,4 @@
-type Note={id:string,host?:string,scope?:string,runIDs?:number[],source?:string,title:string,project:string,summary:string,stat:string,unit:string,date:string,tag:string,topic:string,status:string,body:string,details:string,pack:string}
+type Note={id:string,linux_case?:number,host?:string,scope?:string,runIDs?:number[],source?:string,title:string,project:string,summary:string,stat:string,unit:string,date:string,tag:string,topic:string,status:string,body:string,details:string,pack:string}
 type Puzzle={id:string,short:string,project:string,language:string,title:string,metric:string,unit:string,scale:number,setup:string,
   question:string,prompt:string,answers:string[],correct:number,reveal:string,second:string,unit2:string,scale2:number,why:string,lesson:string}
 type Pair={before:number,after:number,saved:number}
@@ -9,6 +9,9 @@ const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById
 const main=el("main")
 // The introduction and puzzle link work before the app loads, including without JavaScript.
 const welcome=el("welcome")
+const homeTitle=document.title
+// Without the app, the same link opens the five static patch guides in the Linux report.
+el<HTMLAnchorElement>("browse-patches").href="#pickups"
 const e=(s:unknown)=>String(s).replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;","'":"&#39;"}[c]!))
 const number=(n:number,places=1)=>n.toLocaleString("en-US",{maximumFractionDigits:places})
 const pct=(n:number)=>(n>=0?"+":"−")+Math.abs(n).toFixed(1)+"%"
@@ -445,7 +448,7 @@ function route(){
   else home()
   AgentStart.bind(main,save)
   main.dataset.view=base||"home"
-  document.title=welcome.isConnected?"Speed Trials · Experiments in speed and memory":(main.querySelector("h1")?.textContent||"Performance notes")+" · Speed Trials"
+  document.title=welcome.isConnected?homeTitle:(main.querySelector("h1")?.textContent||"Performance notes")+" · Speed Trials"
   window.scrollTo(0,0)
 }
 document.addEventListener("click",ev=>{

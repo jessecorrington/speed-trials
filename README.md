@@ -2,16 +2,26 @@
 
 [**Explore Speed Trials**](https://jessecorrington.com/projects/speed-trials/) · [Try the Go puzzle](https://jessecorrington.com/projects/speed-trials/copy.html) · [Speed handbook](https://jessecorrington.com/projects/speed-trials/learn/) · [Memory handbook](https://jessecorrington.com/projects/speed-trials/memory/learn.html)
 
-I used AI to look for speedups in open-source libraries. Two experiments stood out in these exploratory tests on one M4 Pro.
+**Pick up a performance patch, verify it on current code and take it upstream.** I built Speed Trials with AI so you can start with a real change and finish with evidence another developer can reproduce.
+
+1. **Pick a patch.** [Choose one of five candidates](#pick-up-a-patch) or [start with hiredis](https://jessecorrington.com/projects/speed-trials/patches/hiredis). Check the project’s guidance, open issues and related pull requests. Some maintainers want a discussion first.
+2. **Verify it.** Each kit prepares two copies of the same upstream commit, with the patch staged in one. Check that the output matches, measure the benefit and cost, and find an input where the change stops helping. [Try the Linux example](#try-one-on-linux) without a running Redis server.
+3. **Bring the evidence upstream.** Export your diff, observations, chart and draft. [Follow the contribution guide](CONTRIBUTING.md#continue-an-investigation) to open a discussion or pull request, respond to review and retest revisions. You decide what to submit. Speed Trials never posts for you.
+
+[Watch the 64-second walkthrough](https://jessecorrington.com/projects/speed-trials/walkthrough) or [follow it in text](docs/walkthrough.html#steps).
+
+## Two results worth checking
+
+These exploratory measurements came from one M4 Pro. The [Linux runs](https://jessecorrington.com/projects/speed-trials/linux) are a separate comparison.
 
 - **[Building a DNS table 19× faster](https://jessecorrington.com/projects/speed-trials/notes/zones.html)**. Adding one zone at a time copied a growing routing table. Batching updates by class cut median in-memory setup time for 4,096 zones from 82.3 ms to 4.28 ms.
 - **[46.9% less client CPU per Redis SET](https://jessecorrington.com/projects/speed-trials/notes/command.html)**. A [hiredis patch](https://jessecorrington.com/projects/speed-trials/patches/hiredis.html) cut allocator calls from eleven to one for a small SET. I measured the CPU savings with 64 commands in flight against a local Redis server.
 
-I’m sharing the whole collection, including 77 interactive lessons, five proposed patches and the tools I used. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
+I’m sharing the whole collection, including 77 interactive lessons and research prompts for 58 libraries. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
 
 ## Try one on Linux
 
-[See the independent Linux results](docs/linux.html) or [download all ten changes](docs/downloads/ten_changes.zip). Five are the original kits, three are library experiments and two change how an application uses a library. The Linux timings and the earlier Mac observations are separate.
+[See the independent Linux results](https://jessecorrington.com/projects/speed-trials/linux) or [download all ten changes](https://jessecorrington.com/projects/speed-trials/downloads/ten_changes.zip). Five are the original kits, three are library experiments and two change how an application uses a library. The Linux timings and the earlier Mac observations are separate.
 
 A small Redis SET went from 11 allocator calls to one. With eight arguments the count fell from 26 to one. Add a ninth argument and both versions made 29 calls. To check the counts yourself, extract the ZIP and read its README and `first_run.py`. On Linux with Python 3.10+, Git, a C toolchain and internet access, run the following from the extracted `ten_changes` directory. It downloads the pinned source, compiles it and runs the formatter checks in a new folder.
 
@@ -19,13 +29,13 @@ A small Redis SET went from 11 allocator calls to one. With eight arguments the 
 python3 -B first_run.py --kit 01-hiredis/pickup_hiredis.zip my-trial
 ~~~
 
-Open `my-trial/work/review/preview.html`. No Redis service or idle machine is needed for these counts. Use `python3 -B stage.py 1 --history old-samples` with Python 3.12+ for a first look without a network or compiler.
+Open `my-trial/work/review/preview.html`. Compare the eight- and nine-argument cases and check the stack cost. This first run uses a pinned revision. To propose a change, follow the [hiredis contribution steps](docs/patches/hiredis-contribute.md) on the current upstream branch and record fresh results. Use `python3 -B stage.py 1 --history old-samples` with Python 3.12+ for a first look without a network or compiler.
 
 ## Open it offline
 
 Download or clone this repository and open `docs/index.html` in a browser. Keep the folder together. The lessons, puzzles and archived results work without a server, an account or an AI assistant. The HTML links below refer to this local edition.
 
-For a hands-on investigation, [watch the 64-second walkthrough](https://jessecorrington.com/projects/speed-trials/walkthrough.html) or [read the steps](docs/walkthrough.html). You can [pick up a patch](#pick-up-a-patch), [scan a repository](#find-a-lead), [explore your own code](#optimize-my-own-project) or [inspect the evidence](verification.md). Historical timings are exploratory. A scanner match is a lead to investigate.
+You can [pick up a patch](#pick-up-a-patch) with a local kit, [scan a repository](#find-a-lead), [explore your own code](#optimize-my-own-project) or [inspect the evidence](verification.md). Historical timings are exploratory. A scanner match is a lead to investigate.
 
 ## Try one without a stopwatch
 
@@ -104,13 +114,13 @@ For a new investigation, choose [a library](docs/scans/index.md) or supply [the 
 
 Open `docs/index.html` locally and choose **Patches**. Start with the code and evidence, or download the ZIP and give your agent the matching brief. Every package pins its base, carries the patch and upstream notices, and shows how to prepare two disposable trees. A fork is useful when you have a reviewed change you want to share.
 
-| Investigation | What to try first |
-|---|---|
-| [chi](docs/downloads/pickup_chi.zip) | Inspect the one-line router diff and [the snapshot counterexample](examples/array-copy/README.md). |
-| [hiredis](docs/downloads/pickup_hiredis.zip) | Compare allocator calls with compiler frame size, including commands that miss the fast path. |
-| [pgx](docs/downloads/pickup_pgx.zip) | Reproduce retained heap without a database. Discuss the cleanup point. |
-| [Apache Arrow Rust](docs/downloads/pickup_arrowrs.zip) | Check issue ownership. Compare short ASCII and non-ASCII columns. |
-| [Protobuf Go](docs/downloads/pickup_protobufgo.zip) | Discuss slice reservation, tiny messages and the effect on a full RPC. |
+| Kit | What to verify | How to approach upstream |
+|---|---|---|
+| [hiredis](https://jessecorrington.com/projects/speed-trials/patches/hiredis) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_hiredis.zip) | Compare allocator calls with stack use, including the ninth argument. | Prepare a PR if the trade-off holds. |
+| [chi](https://jessecorrington.com/projects/speed-trials/patches/chi) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_chi.zip) | Inspect the one-line router diff and the [snapshot counterexample](examples/array-copy/README.md). | Show how the PR preserves traversal behavior. |
+| [pgx](https://jessecorrington.com/projects/speed-trials/patches/pgx) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_pgx.zip) | Reproduce retained heap without a database. | Discuss when to release the old buffers first. |
+| [Apache Arrow Rust](https://jessecorrington.com/projects/speed-trials/patches/arrowrs) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_arrowrs.zip) | Compare short ASCII and non-ASCII columns. | Check who is working on the issue and coordinate. |
+| [Protobuf Go](https://jessecorrington.com/projects/speed-trials/patches/protobufgo) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_protobufgo.zip) | Try tiny messages and measure a full RPC. | Discuss the slice reservation strategy first. |
 
 For a zero-timing walkthrough, unpack the hiredis ZIP into a fresh folder and review its files. Run inside that folder with Python 3.10+.
 
@@ -121,7 +131,7 @@ python3 -B take.py archive ../history
 
 Open `../history/preview.html` for the archived chart and GitHub Markdown. Visit [the local development guide](docs/patches/hiredis-contribute.md) to prepare a baseline and trial, stage your own work and export a separate review with `take.py finish`.
 
-Use [the contributor guide](CONTRIBUTING.md) for the path from an observation to a local draft. Agents can start with [llms.txt](docs/llms.txt) and [the directory](docs/downloads/pickups.json). The directory separates available patches from fresh scan ideas. Check [source terms](SOURCES.md) before any redistribution.
+Use [the contributor guide](CONTRIBUTING.md) to prepare a draft, submit it to the right project and follow up on review. Agents can start with [llms.txt](docs/llms.txt) and [the directory](docs/downloads/pickups.json). The directory separates available patches from fresh scan ideas. Check [source terms](SOURCES.md) before any redistribution.
 
 ## Rebuild and check
 

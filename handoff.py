@@ -16,9 +16,12 @@ ROUTES = {"patch": "Review a patch", "coordinate": "Check ownership", "discuss":
 EXPLORATORY = ("The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. "
                "All archived timings are exploratory. These extracts cannot establish a service or energy saving.")
 
-START = """python3 -B take.py verify
-python3 -B take.py start ../work
+def start_commands(*, current=False):
+    flag = " --current" if current else ""
+    return f"""python3 -B take.py verify
+python3 -B take.py start ../work{flag}
 git -C ../work/trial diff --cached"""
+
 CURRENT = """python3 -B take.py start ../current --current
 git -C ../current/trial diff --cached"""
 
@@ -258,7 +261,7 @@ Unpack in an empty folder inside a fresh workspace. Use Python 3.10+ and Git 2.2
 Start in this folder. Give a coding agent [CONTRIBUTE.md](CONTRIBUTE.md) for the full local workflow or [AGENT.md](AGENT.md) for a first review. `verify` works offline. `start` fetches public Git objects once, creates two checkouts without push remotes and stages the change. To use an existing clone without network access append `--source /path/to/clone` to `start`.
 
 ~~~sh
-{START}
+{start_commands()}
 ~~~
 
 Both trees use `{m['base']}`. The baseline includes only the benchmark patch if present. The trial includes all steps. Preparation checks pinned Git tree IDs, installs no dependencies, runs no project tests and makes no commit. Use a new workspace on every start. Stop on errors and inspect any partial directory. Read `../work/CHECKS.md`. For a contribution, append `--current` to start to use the current branch tip. With `--source` this uses the local branch, which can be stale.
@@ -491,7 +494,12 @@ def make(root, downloads, directory, catalog, origin, pack):
                  toolkit=dict(url=origin+"downloads/toolkit.zip",sha256=toolkit_hash),
                  libraries=origin+"downloads/library_index.json",memory=origin+"downloads/memory_index.json")
     dump(downloads/"pickups.json",index)
-    outline = ["# Speed Trials", "", "> Original archive. "+EXPLORATORY, "",
+    outline = ["# Speed Trials", "",
+               "Pick up a performance patch, verify it against current upstream code and prepare a contribution. "
+               "Each of the five kits pairs a diff with checks and a route to maintainers. Review existing work, "
+               "compare two builds at the same revision and include counterexamples in a local draft. "
+               "The contributor decides whether to coordinate, open a discussion or submit a pull request.", "",
+               "> Original archive. "+EXPLORATORY, "",
                f"[Independent Linux results]({origin}linux.html) and [ten changes to try]({origin}downloads/ten_changes.zip) "
                "are a separate December 30, 2026 study. Read the report and verify the archive digest before use. "
                "It includes the five original kits, three library experiments and two application examples. Keep hosts separate.", "",
@@ -533,4 +541,4 @@ def make(root, downloads, directory, catalog, origin, pack):
                "Use the proper upstream guidance. No ranking, posting, forking or publishing is automatic.", ""]
     (downloads.parent/"llms.txt").write_text("\n".join(outline),encoding="utf-8")
     return dict(kits=kits, scans=scans, own=OWN_SCAN, toolkit_sha256=toolkit_hash,
-                start=START, current=CURRENT, disclosure=EXPLORATORY)
+                start=start_commands(), current=start_commands(current=True), disclosure=EXPLORATORY)

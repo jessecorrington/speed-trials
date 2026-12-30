@@ -1,17 +1,17 @@
 <div id="welcome">
   <section class="welcome highlight">
     <div>
-      <p class="eyebrow"><i></i> Go &nbsp; / &nbsp; miekg/dns{source_link}</p>
-      <h1>Building a DNS table <em>{factor}× faster</em></h1>
-      <p class="lede">Adding a zone copied the entire routing table. Batching updates by class cut the median time to build a table for <b>{zones:,} zones</b> from <b>{before} ms</b> to <b>{after} ms</b>.</p>
-      <p class="context">Exploratory · In-memory setup only · One M4 Pro</p>
+      <p class="eyebrow"><i></i> Open source{source_link}</p>
+      <h1>Take a performance patch <em>upstream.</em></h1>
+      <p class="lede">Pick a patch. Run the same tests on current code with and without your change. Each kit helps you check for regressions and draft a pull request with evidence maintainers can reproduce.</p>
       <div class="buttons">
-        <a class="button primary" href="notes/zones.html">See how it works <span>→</span></a>
+        <a class="button primary" id="browse-patches" href="linux.html#contribute">Browse {kit_count} patches <span>→</span></a>
         <a class="button" href="linux.html">Try 10 changes <span>→</span></a>
       </div>
+      <p class="context"><a href="walkthrough.html">See the 64-second walkthrough →</a></p>
     </div>
     <figure class="dns-chart">
-      <figcaption class="eyebrow">Time to build the DNS table</figcaption>
+      <figcaption><span class="eyebrow">Go &nbsp; / &nbsp; miekg/dns</span><strong>Building a DNS table {factor}× faster</strong></figcaption>
       <div>
         <div class="dns-label">One zone at a time <b>{before} ms</b></div>
         <div class="dns-track"><div></div></div>
@@ -20,7 +20,10 @@
         <div class="dns-label">Batched <b>{after} ms</b></div>
         <div class="dns-track"><div style="width:{relative:.4f}%"></div></div>
       </div>
-      <p>Median build time &nbsp; · &nbsp; {zones:,} zones</p>
+      <div class="dns-evidence">
+        <p>{zones:,} zones · Median in-memory setup<br>Exploratory · One M4 Pro</p>
+        <a href="notes/zones.html">See how batching helped →</a>
+      </div>
     </figure>
   </section>
   <section class="feature featured-note">
@@ -39,8 +42,8 @@
   <section class="welcome collection">
     <div>
       <p class="eyebrow"><i></i> Field notes by Jesse Corrington</p>
-      <h2>Try the experiments</h2>
-      <p class="lede">I used AI to look for speedups in open-source libraries. I’ve put the patches, experiments and 77 interactive lessons here for anyone to use.</p>
+      <h2>Find your own change</h2>
+      <p class="lede">I built Speed Trials with AI to help people contribute to libraries they use. Explore 77 interactive lessons, then <a href="scan.html">scan your code</a> or try a question from the <a href="scans/index.md">library guides</a>.</p>
       <div class="buttons">
         <a class="button primary" href="learn/index.html">Speed lessons <span>→</span></a>
         <a class="button" href="memory/learn.html">Memory lessons <span>→</span></a>

@@ -1,5 +1,7 @@
 # Speed Trials
 
+Pick up a performance patch, verify it against current upstream code and prepare a contribution. Each of the five kits pairs a diff with checks and a route to maintainers. Review existing work, compare two builds at the same revision and include counterexamples in a local draft. The contributor decides whether to coordinate, open a discussion or submit a pull request.
+
 > Original archive. The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving.
 
 [Independent Linux results](linux.html) and [ten changes to try](downloads/ten_changes.zip) are a separate December 30, 2026 study. Read the report and verify the archive digest before use. It includes the five original kits, three library experiments and two application examples. Keep hosts separate.
@@ -33,8 +35,8 @@ For a verified local review, check the linked ZIP against its SHA-256 and review
 
 ## Patch packages
 
-- [chi](patches/chi.html) · Review a patch · Avoid a 96-byte copy during route lookup · [Brief](patches/chi.md) · [Contribute locally](patches/chi-contribute.md) · [ZIP](downloads/pickup_chi.zip)
 - [hiredis](patches/hiredis.html) · Review a patch · Format simple commands without per-argument allocation · [Brief](patches/hiredis.md) · [Contribute locally](patches/hiredis-contribute.md) · [ZIP](downloads/pickup_hiredis.zip)
+- [chi](patches/chi.html) · Review a patch · Avoid a 96-byte copy during route lookup · [Brief](patches/chi.md) · [Contribute locally](patches/chi-contribute.md) · [ZIP](downloads/pickup_chi.zip)
 - [pgx](patches/pgx.html) · Discuss first · Release large result buffers after ReadyForQuery · [Brief](patches/pgx.md) · [Contribute locally](patches/pgx-contribute.md) · [ZIP](downloads/pickup_pgx.zip)
 - [Apache Arrow Rust](patches/arrowrs.html) · Check ownership · Skip redundant UTF-8 decoding for inline ASCII views · [Brief](patches/arrowrs.md) · [Contribute locally](patches/arrowrs-contribute.md) · [ZIP](downloads/pickup_arrowrs.zip)
 - [Protobuf Go](patches/protobufgo.html) · Discuss first · Size packed varint slices in eight-byte groups · [Brief](patches/protobufgo.md) · [Contribute locally](patches/protobufgo-contribute.md) · [ZIP](downloads/pickup_protobufgo.zip)

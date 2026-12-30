@@ -364,7 +364,7 @@ def patch_pages(out,static,logo,pickups,origin,credit):
         contribute.write_text(handoff.linked_brief(k["contribute"],k["file"],k["sha256"],origin),encoding="utf-8")
         name=k["name"]+" · "+k["title"]
         meta=preview_tags(name,k["point"]+" "+k["route_label"]+". Exploratory evidence.",public)
-        actions=('<div class="buttons"><a class="button primary" href="../index.html#pickup/'+key+'">Work with your agent →</a>'
+        actions=('<div class="buttons"><a class="button primary" href="../index.html#pickup/'+key+'">Work on this patch →</a>'
                  '<a class="button" href="../'+package+'" download>Download ZIP ↓</a>'
                  '<a class="button" href="'+key+'.md" download>Read-only brief ↓</a></div>')
         info=(static+meta+'<title>'+escape(name)+' · Speed Trials</title><body>'
@@ -372,8 +372,10 @@ def patch_pages(out,static,logo,pickups,origin,credit):
               '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
               '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
-              '<p>On the interactive patch page, choose <strong>Maintainer</strong> to evaluate a local commit or <strong>Work locally</strong> for a contribution. Choose <strong>Copy agent prompt</strong> and paste into Codex or Claude Code. '
-              'For a text-only view, see the <a href="'+key+'-contribute.md">local workflow</a>.</p>'+
+              '<p>Choose <strong>Work locally</strong> to compare two copies of the current upstream commit, '
+              'run the project checks and prepare a draft with your results. Copy the prompt into your coding agent '
+              'or follow the <a href="'+key+'-contribute.md">manual contribution guide</a>. '
+              'Maintainers can choose <strong>Maintainer</strong> to review a local commit.</p>'+
               '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
               '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
               section("What to check",k["invariant"])+section("What could get worse?",k["cost"])+
@@ -385,9 +387,9 @@ def patch_pages(out,static,logo,pickups,origin,credit):
               'Run these offline checks from the unpacked folder with Python 3.10 or newer.</p>'
               '<pre><code>python3 -B take.py verify\npython3 -B take.py archive ../history</code></pre>'
               '<p>Open <code>../history/preview.html</code> to inspect the archived data. To prepare both checkouts, '
-              'run <code>python3 -B take.py start ../work</code> after reviewing the code and authorizing the fetch. '
+              'run <code>python3 -B take.py start ../work --current</code> after reviewing the code and authorizing the fetch. Omit <code>--current</code> to reproduce the pinned revision. '
               'Follow <code>CONTRIBUTE.md</code> for checks, charts and the local draft.</p>'
-              '<p>Use the interactive review to inspect the patch, prepare separate checkouts and draft a contribution.</p>'
+              '<p>Check the project’s rules and existing work. <a href="../walkthrough.html#upstream">Take your results upstream</a> through the discussion or pull request you choose to submit.</p>'
               '</section>'+actions+'</article></main></body></html>')
         page.write_text(info,encoding="utf-8")
         written.update({page,agent,contribute})
@@ -514,7 +516,7 @@ def linux_rerun(out,origin):
         first=archive.read("ten_changes/first_run.py")
     table=member(root,"comparisons.csv").read_bytes()
     meta=preview_tags("Ten changes to try on Linux",
-                      "One Redis SET went from 11 allocator calls to one. Try the patch or pick another experiment.",
+                      "Pick up a patch, verify it against current code and prepare an upstream contribution. Start with 11 allocator calls down to one for a Redis SET.",
                       origin+"linux.html" if origin else "",
                       origin+"share.png" if origin else "",
                       "The Speed Trials motorcycle between two checkered flags.")
@@ -540,11 +542,11 @@ def homepage(proofs, kits, repo):
     depth=int(command["query"]["case"].rsplit("_",1)[1])
     pipeline=rows[f"SET pipeline {depth}"]
     before,after=zones["before"]/1e6,zones["after"]/1e6
-    description=(f"See how batching cut the time to build a {zones['query']['n']:,}-zone DNS table "
-                 f"from {before:.3g} ms to {after:.3g} ms in a local test. Explore the experiments, patches and 77 interactive lessons.")
+    description=("Pick a performance patch, test it against current code and take the evidence upstream. "
+                 "Five patch kits include code, checks and drafts for maintainers.")
     return description,member(SRC,"welcome.html").read_text().format(
         source_link=" &nbsp; · &nbsp; "+link(repo,"GitHub") if repo else "",
-        factor=round(before/after), zones=zones["query"]["n"], before=f"{before:.3g}",
+        kit_count=len(kits), factor=round(before/after), zones=zones["query"]["n"], before=f"{before:.3g}",
         after=f"{after:.3g}", relative=100*after/before, saved=command["saved"],
         calls_before=int(calls["base"]), calls_after=int(calls["change"]), depth=depth, pairs=pipeline["n"])
 
@@ -633,7 +635,7 @@ def make():
     example=head+styles+meta+'<title>'+headline+' · Speed Trials</title><body><header class="top standalone"><a class="brand" href="index.html">'+logo+'</a>'+credit+'</header><main class="page"><article class="reader story">'+copy_example(downloads)+'</article></main><footer><a href="index.html">More Speed Trials</a>'+report+'</footer></body></html>'
     (out/"copy.html").write_text(example)
     title="How Speed Trials works"
-    description="Review a hiredis patch, check the cost of removing ten allocator calls and start a scan of your own code."
+    description="Follow a hiredis patch from the first test to a pull request draft. Check correctness, measure the stack cost and prepare evidence for maintainers."
     meta=preview_tags(title,description,origin+"walkthrough.html" if origin else "",
                       origin+"walkthrough.png" if origin else "","A binary SET went from eleven allocator calls to one. What did it cost?")
 
@@ -647,6 +649,8 @@ def make():
           '<script>'+player+'</script></body></html>')
     (out/"walkthrough.html").write_text(tour)
     (out/".nojekyll").write_text("")
+    # Only these notes have a matching numbered experiment in the Linux starter.
+    linux_examples={"zones":6,"url-encode":7,"logger":8,"lookup":9,"gauge":10}
     for n in notes:
         aid=n["id"]
         item=dict(id="speed-trials/"+aid,title=n["title"],summary=n["summary"],content_text=n["summary"]+"\n\n"+n["details"],tags=[n["project"],n["tag"],n["status"]],_study_date=n["date"])
@@ -661,7 +665,13 @@ def make():
         meta=preview_tags(n["title"],item["summary"],item.get("url",""))
         page=page.replace("<title>",meta+"<title>",1)
         if aid=="command":
-            page=page.replace("</article>",'<p><a href="../index.html#pickup/hiredis">Inspect the hiredis patch and tests →</a></p></article>',1)
+            page=page.replace("</article>",'<p><a href="../patches/hiredis.html">Verify the hiredis patch and prepare a contribution →</a></p></article>',1)
+        elif aid=="decode":
+            page=page.replace("</article>",'<p><a href="../patches/protobufgo.html">Try a separate Protobuf Go patch and prepare a discussion →</a></p></article>',1)
+        elif aid in linux_examples:
+            n["linux_case"]=linux_examples[aid]
+            page=page.replace("</article>",f'<p><a href="../linux.html#results">Test change {n["linux_case"]} in the Linux starter →</a> '
+                              'Check current code and related work before proposing a change upstream.</p></article>',1)
         if repo:page=page.replace("</article>",'<p class="small">'+credit+' · '+report+'</p></article>',1)
         (articles/(aid+".html")).write_text(page)
     (out/"feed.json").write_text(json.dumps(feed,indent=2,ensure_ascii=False)+"\n")
@@ -686,10 +696,10 @@ def make():
     description,welcome=homepage(proofs,pickups["kits"],repo)
     app_css+="\n"+member(SRC,"home.css").read_text()
     final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
-           '<title>Speed Trials · Experiments in speed and memory</title><style>'+app_css+'</style><body>'
+           '<title>Speed Trials · Take a performance patch upstream</title><style>'+app_css+'</style><body>'
            '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
            +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
-           '<main class="page" id="main" tabindex="-1">'+welcome+'</main><footer><span>Speed Trials &nbsp; / &nbsp; Experiments</span>'
+           '<main class="page" id="main" tabindex="-1">'+welcome+'</main><footer><span>Speed Trials &nbsp; / &nbsp; Open source</span>'
            +'<a href="scan.html">Scan a repo</a><a href="scan.html#report">Reports</a><a href="project.html">My project</a>'+agent_link+(credit if repo else "")+report+'<a rel="license" href="license.txt">MIT License</a><a href="sources.md">Sources</a>'
            '<button type="button" class="text" data-get="feed.json">JSON feed ↓</button></footer>'
            '<div role="status" id="status"></div><noscript>Explore the static guides below or open the puzzle above. '
@@ -700,7 +710,7 @@ def make():
            '<a href="memory/index.html">Memory footprint</a> · '
            '<a href="patches/hiredis.html">Read a patch review</a> · <a href="scans/index.md">Choose a project</a> · '
            '<a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript>'+script+'</body></html>')
-    meta=preview_tags("Speed Trials",description,
+    meta=preview_tags("Speed Trials · Take a performance patch upstream",description,
                       origin,origin+"share.png" if origin else "","The Speed Trials motorcycle between two checkered flags.")
     meta+='<link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt">'
     meta+='<link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json">'

@@ -1,6 +1,8 @@
-# Contributing to Speed Trials
+# Contributing with Speed Trials
 
-This is a finished collection. Forks and independent experiments are welcome. I may miss issues and pull requests, so feel free to publish your own findings without waiting for a reply. The instructions below explain how to continue an experiment locally.
+**Want to improve a library?** [Pick a candidate patch](README.md#pick-up-a-patch), compare it with current upstream code and prepare a reproducible case for the people who maintain that library. The kits help you get as far as a local draft. You own the submission and the conversation that follows.
+
+**Want to improve Speed Trials itself?** See [corrections and reproductions](#corrections-and-reproductions) or [suggest a project](#suggest-a-project-or-a-new-test). This is a finished collection. I may miss issues and pull requests, so forks and independent experiments are welcome.
 
 ## Continue an investigation
 
@@ -14,6 +16,16 @@ This is a finished collection. Forks and independent experiments are welcome. I 
 8. **Decide what to share.** A discussion or ownership check can be the right stopping point. If the project welcomes a PR, verify the current base and edit your draft for its actual template. Credit prior work and disclose assistance. After an approved commit use the preceding check with `--committed`. Inspect every commit before publishing to your fork. The patch page can build a GitHub comparison. The Markdown includes a table and a plain-text chart. Optionally attach the PNG saved from the preview. Review the rendered comparison, title and text before submitting. Public actions require explicit approval and happen outside Speed Trials.
 
 For automated reading, start with `docs/downloads/pickups.json`. Resolve relative links from the directory containing `llms.txt`. Identify a task by project, exact commit and ZIP digest. The `brief` field starts a review, `contribution` continues the work and `lesson_urls` points to the handbook. Give an offline agent the ZIP with the corresponding brief. Review the agent's work before acting. [GitHub's fork guide](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) covers the final manual step.
+
+## Take the result upstream
+
+Check the latest project instructions and related work again. A kit’s suggested route reflects what was known when it was prepared.
+
+- **Someone is already working on it.** Offer a reproducer, an additional test or a review on the existing thread. Coordinate before opening another PR.
+- **The design needs agreement.** Start a discussion with the workload, the competing cost and the decision you need from maintainers. For example, ask when pgx should release a large buffer and show the case where overwriting every column removes the benefit.
+- **The project welcomes a patch.** Follow its contribution process. Keep the diff focused and include a regression test. In your PR, give the source revision, the exact commands, the input, a before/after comparison and a case that got worse or stayed the same. Link related work and disclose assistance according to project rules.
+
+Keep the original export intact. A change to your patch or the upstream base can invalidate the measurements. Recheck the new diff, rerun the affected tests and update your evidence before replying to review. Follow CI and answer maintainers’ questions. If a regression outweighs the gain, explain what you learned and withdraw or revise the proposal.
 
 ## Suggest a project or a new test
 
