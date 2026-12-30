@@ -9,6 +9,18 @@ I used AI to look for speedups in open-source libraries. Two experiments stood o
 
 I’m sharing the whole collection, including 77 interactive lessons, five proposed patches and the tools I used. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
 
+## Try one on Linux
+
+[See the independent Linux results](docs/linux.html) or [download all ten changes](docs/downloads/ten_changes.zip). Five are the original kits, three are library experiments and two change how an application uses a library. The Linux timings and the earlier Mac observations are separate.
+
+A small Redis SET went from 11 allocator calls to one. With eight arguments the count fell from 26 to one. Add a ninth argument and both versions made 29 calls. To check the counts yourself, extract the ZIP and read its README and `first_run.py`. On Linux with Python 3.10+, Git, a C toolchain and internet access, run the following from the extracted `ten_changes` directory. It downloads the pinned source, compiles it and runs the formatter checks in a new folder.
+
+~~~sh
+python3 -B first_run.py --kit 01-hiredis/pickup_hiredis.zip my-trial
+~~~
+
+Open `my-trial/work/review/preview.html`. No Redis service or idle machine is needed for these counts. Use `python3 -B stage.py 1 --history old-samples` with Python 3.12+ for a first look without a network or compiler.
+
 ## Open it offline
 
 Download or clone this repository and open `docs/index.html` in a browser. Keep the folder together. The lessons, puzzles and archived results work without a server, an account or an AI assistant. The HTML links below refer to this local edition.

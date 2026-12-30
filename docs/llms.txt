@@ -1,6 +1,8 @@
 # Speed Trials
 
-> Open experiments in software performance. The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving.
+> Original archive. The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. All archived timings are exploratory. These extracts cannot establish a service or energy saving.
+
+[Independent Linux results](linux.html) and [ten changes to try](downloads/ten_changes.zip) are a separate December 30, 2026 study. Read the report and verify the archive digest before use. It includes the five original kits, three library experiments and two application examples. Keep hosts separate.
 
 ## Start here
 

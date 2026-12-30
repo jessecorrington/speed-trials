@@ -1,4 +1,8 @@
 """Publishing paths, instruction evidence and standalone download checks."""
+import base64
+import csv
+import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -98,9 +102,43 @@ class EditionTests(unittest.TestCase):
             self.assertIn('rel="canonical" href="' + origin + 'copy.html"', page)
         for path in (root / "downloads").glob("*.zip"):
             with zipfile.ZipFile(path) as pack:
-                self.assertEqual(pack.read("SOURCES.md"), (BASE / "SOURCES.md").read_bytes())
-                self.assertEqual(pack.read("LICENSE"), terms)
+                # The tested multi-example starter extracts into one self-contained folder.
+                prefix = "ten_changes/" if path.name == "ten_changes.zip" else ""
+                self.assertEqual(pack.read(prefix+"SOURCES.md"), (BASE / "SOURCES.md").read_bytes())
+                self.assertEqual(pack.read(prefix+"LICENSE"), terms)
                 if path.name == "array_copy.zip":
                     for name in ("copy.go", "copy_test.go", "darwin_arm64.txt", "linux_amd64.txt"):
                         self.assertEqual(pack.read("array-copy/" + name),
                                          (BASE / "examples" / "array-copy" / name).read_bytes())
+
+    def test_linux_downloads_match_the_tested_inputs_and_flag_exclusions(self):
+        root = BASE / "docs"
+        page = (root / "linux.html").read_bytes()
+        self.assertTrue(any(l.get("href") == "linux.html" for l in Links((root/"index.html").read_bytes()).links))
+        downloads = {item["download"]:item["href"] for item in Links(page).links if "download" in item}
+        alternate = next(l["href"] for l in Links(page).links if l.get("type") == "application/zip")
+        package = (root / alternate).read_bytes()
+        self.assertIn(hashlib.sha256(package).hexdigest().encode(), page)
+
+        def embedded(name):
+            scheme, data = downloads[name].split(",", 1)
+            self.assertEqual(scheme, "data:application/octet-stream;base64")
+            return base64.b64decode(data, validate=True)
+
+        self.assertEqual(embedded("ten_changes.zip"), package)
+        with zipfile.ZipFile(io.BytesIO(package)) as kit:
+            self.assertTrue(all(p.startswith("ten_changes/") and ".." not in Path(p).parts for p in kit.namelist()))
+            self.assertEqual(kit.read("ten_changes/first_run.py"), embedded("first_run.py"))
+            for line in kit.read("ten_changes/SHA256SUMS").decode().splitlines():
+                digest, member = line.split("  ", 1)
+                self.assertEqual(hashlib.sha256(kit.read("ten_changes/"+member)).hexdigest(), digest)
+            changes = [p for p in kit.namelist() if p.endswith("/change.patch")]
+            self.assertEqual(len(changes), 10)
+        table = embedded("comparisons.csv")
+        self.assertEqual(table, (BASE/"field-notes/linux/comparisons.csv").read_bytes())
+        rows = list(csv.DictReader(io.StringIO(table.decode())))
+        self.assertTrue(any(r["status"] == "included" and r["group"] == "redis" for r in rows))
+        excluded = {(r["session"],r["group"]) for r in rows if r["status"] == "interrupted"}
+        self.assertEqual(excluded, {("second","redis")})
+        for r in rows:
+            self.assertEqual(r["outcome"] == "excluded", (r["session"],r["group"]) in excluded)

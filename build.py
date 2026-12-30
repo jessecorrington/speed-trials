@@ -501,6 +501,35 @@ def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits
         files.add(write(slug,re.sub(r"(?m)^[ \t]+$", "", body)))
     return files
 
+def linux_rerun(out,origin):
+    # Keep the dated replication independent of new Mac notes and regenerated patch kits.
+    root=ROOT/"field-notes"/"linux"
+    bundle=member(root,"ten_changes.zip")
+    package=out/"downloads"/bundle.name
+    payload=bundle.read_bytes()
+    digest=hashlib.sha256(payload).hexdigest()
+    check(digest=="f40ef620c86d56bf0bd773ec5d19ce8450dd9e85b493eccb74be3ecf2faddf01",
+          "Linux starter differs from the tested release")
+    with zipfile.ZipFile(bundle) as archive:
+        first=archive.read("ten_changes/first_run.py")
+    table=member(root,"comparisons.csv").read_bytes()
+    meta=preview_tags("Ten changes to try on Linux",
+                      "One Redis SET went from 11 allocator calls to one. Try the patch or pick another experiment.",
+                      origin+"linux.html" if origin else "",
+                      origin+"share.png" if origin else "",
+                      "The Speed Trials motorcycle between two checkered flags.")
+    html=member(root,"report.html").read_text()
+    for name,value in [("@FIRST_RUN@",base64.b64encode(first).decode()),
+                       ("@CSV@",base64.b64encode(table).decode()),
+                       ("@ZIP_BYTES@",base64.b64encode(payload).decode()),
+                       ("@ZIP_SHA256@",digest),("@META@",meta)]:
+        check(html.count(name)==1,"unexpected Linux report template")
+        html=html.replace(name,value)
+    page=out/"linux.html"
+    page.write_text(html)
+    package.write_bytes(payload)
+    return {page,package}
+
 def homepage(proofs, kits, repo):
     # Select by workload so a reordered archive cannot silently change the comparison.
     zones=next(row for row in proofs["zones"] if row["query"]["n"]==4096)
@@ -679,6 +708,7 @@ def make():
     final=final.replace("<title>",meta+"<title>",1)
     (out/"index.html").write_text(final)
     wanted={downloads/name for name in names}|{articles/(n["id"]+".html") for n in notes}|{out/"index.html",out/"feed.json"}
+    wanted.update(linux_rerun(out,origin))
     wanted.update(extra_pages)
     if origin:
         wanted.add(out/"speed_trials.js")
