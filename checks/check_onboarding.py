@@ -55,6 +55,9 @@ def check_site(start, save=None, preview=None):
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
     http = None if preview else build_opener(SameSite())
+    if http is not None and not local:
+        # Identify this checker on the wire. Some hosts reject urllib's generic user agent.
+        http.addheaders = [("User-Agent", "Speed-Trials/1.0 (+https://github.com/jessecorrington/speed-trials)")]
 
     def get(url):
         allowed(url)
