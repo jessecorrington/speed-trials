@@ -6,7 +6,7 @@ type ResultSeries={
 type ResearchKit={
   id:string,name:string,repo:string,branch:string,base:string,tip:string,date:string,route_label:string,
   language:string,probe?:string,lessons:string[],primary_lesson:string|null,extras:string,disclosure:string,checked:string,checked_date:string,
-  title:string,path:"patch"|"discuss"|"coordinate"|"local",label:string,pitch:string,point:string,first:string,
+  result:Guide.PatchResult,title:string,path:"patch"|"discuss"|"coordinate"|"local",label:string,pitch:string,point:string,first:string,
   hit:string,miss:string,cost:string,guard:string,invariant:string,primary:string,machine:string,dataset:string,
   verified:string,next:string,archive:string,chart:string,draft:string,sha256:string,file:string,samples:string,topic:string,report_example:boolean,
   diff:Record<string,string>,paths:string[],summary:ResultSeries[],evidence_html:string,bench_path?:string,related:[string,string][],
@@ -95,7 +95,7 @@ function scanSection(l?:IndexedLibrary){
 }
 function kitReference(k:ResearchKit){
   return `<section class="kitreference"><div class="eyebrow">Existing work &nbsp; / &nbsp; ${e(k.route_label)}</div>
-    <h2>${e(k.title)}</h2><p>${e(k.point)}</p>
+    <h2>${e(k.title)}</h2>${k.result.html}<p>${e(k.result.note)}</p>
     <a href="#pickup/${k.id}">Open the patch and copy its agent prompt →</a></section>`
 }
 function noteAgent(n:Note){
@@ -111,7 +111,7 @@ function board(){
   main.innerHTML=`<section class="indexhead kithead"><div>
     <p class="eyebrow">Patch library &nbsp; / &nbsp; ${kits.length} kits · ${projects.size} projects · ${languages.size} languages</p>
     <h1>Pick a patch to take upstream.</h1>
-    <p>Choose a technique. Compare the patch with current code, test a case where it might lose and decide what’s worth taking upstream. Check the route before contacting anyone.</p></div>
+    <p>Each result compares the original code with the patch on one input. A lower count can still take longer. Try your workload before taking a change upstream.</p></div>
     <div class="whyindex"><strong>First time here?</strong>
     <p><a href="#pickup/hiredis">Start with hiredis →</a> Try the small Redis SET example or <a href="patches/techniques.html">browse one patch per lesson →</a></p>
     </div></section>
@@ -209,7 +209,7 @@ function pickupPage(k:ResearchKit){
   const checked=referenceLink(k.checked,k.tip.slice(0,10))
   main.innerHTML=`<a class="backlink" href="#pickups">← All patches</a>
     <header class="kitintro"><div><div class="metas"><span class="eyebrow">${e(k.name)}</span>${kitLabel(k)}</div>
-     <h1>${e(k.title)}</h1><p class="outcome">${e(k.point)}</p></div>
+     <h1>${e(k.title)}</h1>${k.result.html}<p class="outcome">${e(k.result.note)}</p></div>
      ${patchAgent(k)}
      <div><p class="lede">${e(k.pitch)}</p>
      <p data-path="work" class="context">Maintaining this project? Choose <strong>Maintainer</strong> for an adoption review using your local commit. You can also review the diff and checks below.</p>

@@ -12,7 +12,7 @@ Trace the last owner in source. Return a file, revision, line, caller, invariant
 ${c.origin?"Guide · "+c.origin+"memory/scans/"+p.id+".md":"Offline brief · docs/memory/scans/"+p.id+".md"}`
     return `<details class="mem-lib" id="project-${p.id}" data-id="${p.id}" data-lesson-key="${p.lesson}" data-language="${e(p.languages.join("|"))}" data-platform="${e(p.platforms.join("|"))}" data-reach="${p.reach??-1}">
       <summary><span class="mem-rank">${p.reach??"—"}</span><span class="mem-project">${e(p.name)}<small>${e(p.languages.join(" · "))}</small></span>
-        <span class="mem-target"><b>${e(t.name)}</b><small>${e(t.metric)}</small></span>
+        <span class="mem-target"><b>${e(t.name)}</b><small>${e(t.metric)}</small>${p.id==="pgx"||p.id==="hiredis"?memoryResult(c,p.id):""}</span>
         <span class="mem-plus" aria-hidden="true">+</span></summary>
       <div class="mem-brief"><div class="mem-line"><div class="eyebrow">Proposed test &nbsp; / &nbsp; ${e(p.area)}</div>
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>

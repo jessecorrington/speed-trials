@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">11 / 41</span></div>
       <div class="eyebrow lesson-name">TLB pressure &amp; page size</div><h1>How many translations fit?</h1><p class="lede">A translation lookaside buffer remembers recent virtual-to-physical page translations. Step through twelve accesses with two page sizes and watch translations leave the buffer.</p>
       <a class="lesson-patch" data-kit="large-pages" href="../patches/large-pages.html">
-        <span>Try the patch · hnswlib · visit stamps</span><b>Fit more visit stamps on each page →</b><small>Discuss first</small></a>
+        <span>Try the patch · hnswlib · visit stamps</span><b>Fit more visit stamps on each page →</b><small>Discuss first</small>
+        <span class="patch-result model" title="Spread · modeled host pages touched · 16 → 8"><span class="result-pair">16 <i>→</i> <strong>8</strong></span> <span class="result-unit">modeled pages touched</span> <span class="result-tag">Model</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 12</span></div>
@@ -54,7 +55,7 @@ access_memory()</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/chunked-pages">Review the nano-vLLM · KV pages patch →</a><a href="../index.html#pickup/compact-pages">Review the bbolt · compaction patch →</a><a href="../index.html#pickup/large-pages">Review the hnswlib · visit stamps patch →</a>
+        <a class="patch-link" href="../index.html#pickup/chunked-pages">Review the nano-vLLM · KV pages patch →<span class="patch-result count" title="Uneven chunks · first prompt blocks assigned at admission · 9 → 1"><span class="result-pair">9 <i>→</i> <strong>1</strong></span> <span class="result-unit">initial KV blocks</span> <span class="result-tag">−88.9%</span></span></a><a class="patch-link" href="../index.html#pickup/compact-pages">Review the bbolt · compaction patch →<span class="patch-result trade" title="New layout · database pages with sampled values · 28 → 7"><span class="result-pair">28 <i>→</i> <strong>7</strong></span> <span class="result-unit">pages holding samples</span> <span class="result-tag">Trade-off</span></span></a><a class="patch-link" href="../index.html#pickup/large-pages">Review the hnswlib · visit stamps patch →<span class="patch-result model" title="Spread · modeled host pages touched · 16 → 8"><span class="result-pair">16 <i>→</i> <strong>8</strong></span> <span class="result-unit">modeled pages touched</span> <span class="result-tag">Model</span></span></a>
 
 
 

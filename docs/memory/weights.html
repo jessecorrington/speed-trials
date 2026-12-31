@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Accelerators &amp; models</span></div><span class="eyebrow">33 / 36</span></div>
       <div class="eyebrow lesson-name">Weight quantization</div><h1>Are four-bit weights really four bits each?</h1><p class="lede">Encode 130 half-precision weights in fixed-size groups. Each group needs a scale and a zero point. Follow the final, partly empty group and count its calibration bytes.</p>
       <a class="lesson-patch" data-kit="quant-scales" href="../patches/quant-scales.html">
-        <span>Try the patch · MLX Examples · CLIP weights</span><b>Count the scale tables in a quantized CLIP model →</b><small>Discuss first</small></a>
+        <span>Try the patch · MLX Examples · CLIP weights</span><b>Count the scale tables in a quantized CLIP model →</b><small>Discuss first</small>
+        <span class="patch-result count" title="4 bit · parameter bytes including metadata · 346,628 → 104,708"><span class="result-pair">346,628 <i>→</i> <strong>104,708</strong></span> <span class="result-unit">parameter bytes</span> <span class="result-tag">−69.8%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -55,7 +56,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/token-row">Review the llama2.c · int8 patch →</a><a href="../index.html#pickup/quant-scales">Review the MLX Examples · CLIP weights patch →</a>
+        <a class="patch-link" href="../index.html#pickup/token-row">Review the llama2.c · int8 patch →<span class="patch-result count" title="256 tokens · weight mapping heap bytes · 33,008 → 240"><span class="result-pair">33,008 <i>→</i> <strong>240</strong></span> <span class="result-unit">weight mapping heap bytes</span> <span class="result-tag">−99.3%</span></span></a><a class="patch-link" href="../index.html#pickup/quant-scales">Review the MLX Examples · CLIP weights patch →<span class="patch-result count" title="4 bit · parameter bytes including metadata · 346,628 → 104,708"><span class="result-pair">346,628 <i>→</i> <strong>104,708</strong></span> <span class="result-unit">parameter bytes</span> <span class="result-tag">−69.8%</span></span></a>
 
         <a href="libraries.html?lesson=weights">1 proposed investigation →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

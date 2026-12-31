@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">12 / 41</span></div>
       <div class="eyebrow lesson-name">Sparse &amp; dictionary encodings</div><h1>When is an index bigger than the zeros?</h1><p class="lede">Store a sixteen-cell row densely or keep just the nonzero values and their positions. Move the density slider to find the crossover.</p>
       <a class="lesson-patch" data-kit="sparse-names" href="../patches/sparse-names.html">
-        <span>Try the patch · HyperLogLog · merge order</span><b>Decode each old gap once during a sparse merge →</b><small>Review a patch</small></a>
+        <span>Try the patch · HyperLogLog · merge order</span><b>Decode each old gap once during a sparse merge →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Low keys · old varints decoded · 190 → 64"><span class="result-pair">190 <i>→</i> <strong>64</strong></span> <span class="result-unit">old varints decoded</span> <span class="result-tag">−66.3%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 16</span></div>
@@ -54,7 +55,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/sparse-names">Review the HyperLogLog · merge order patch →</a><a href="../index.html#pickup/graph-csr">Review the MLX Examples · graph convolution patch →</a>
+        <a class="patch-link" href="../index.html#pickup/sparse-names">Review the HyperLogLog · merge order patch →<span class="patch-result count" title="Low keys · old varints decoded · 190 → 64"><span class="result-pair">190 <i>→</i> <strong>64</strong></span> <span class="result-unit">old varints decoded</span> <span class="result-tag">−66.3%</span></span></a><a class="patch-link" href="../index.html#pickup/graph-csr">Review the MLX Examples · graph convolution patch →<span class="patch-result count" title="64 nodes · adjacency bytes · 16,384 → 1,764"><span class="result-pair">16,384 <i>→</i> <strong>1,764</strong></span> <span class="result-unit">adjacency bytes</span> <span class="result-tag">−89.2%</span></span></a>
 
 
 

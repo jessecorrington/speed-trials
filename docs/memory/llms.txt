@@ -19,8 +19,8 @@ The library briefs are hypotheses. The handbook contains illustrative models. Tw
 - [Propose a test for my project](scans/own.md)
 - [Choose a library](scans/index.md)
 - [Handbook](learn.html) · [Measurement boundaries](methods.html)
-- [pgx](patches/pgx.md) · follow the discussion-first route
-- [hiredis](patches/hiredis.md) · compare heap requests with the separate stack cost
+- [pgx](patches/pgx.md) · 8 MiB less heap at idle across eight connections · discuss first
+- [hiredis](patches/hiredis.md) · 151 → 55 B requested at peak during SET · check the separate stack cost
 - [Browse memory patch kits](../index.html#pickups?track=memory) · The memory index links each lesson to its lead kit.
 - [Reporting and scanner toolkit](../downloads/memory.zip) · SHA-256 `cb09dd720911471720ae61a3a0297dca65620490542dade5e5b79d59fbc3a16c`
 - [Speed track](../llms.txt) · [License](../license.txt) · [Sources](../sources.md)

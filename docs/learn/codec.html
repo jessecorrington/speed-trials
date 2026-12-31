@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Requests &amp; storage</span></div><span class="eyebrow">36 / 41</span></div>
       <div class="eyebrow lesson-name">Compression, dictionaries &amp; representation</div><h1>Is the dictionary bigger than the saving?</h1><p class="lede">Encode twelve four-byte tokens. A known token needs one byte and a literal needs five. Decide whether to send the dictionary along with this message.</p>
       <a class="lesson-patch" data-kit="code-size" href="../patches/code-size.html">
-        <span>Try the patch · Geobuf · key order</span><b>Give frequent map keys the shortest IDs →</b><small>Discuss first</small></a>
+        <span>Try the patch · Geobuf · key order</span><b>Give frequent map keys the shortest IDs →</b><small>Discuss first</small>
+        <span class="patch-result count" title="Frequent last · wire bytes · 6,504 → 6,000"><span class="result-pair">6,504 <i>→</i> <strong>6,000</strong></span> <span class="result-unit">encoded bytes</span> <span class="result-tag">−7.7%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 12</span></div>
@@ -55,7 +56,7 @@ for token in input:
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/boolean-runs">Review the parquet-go patch →</a><a href="../index.html#pickup/property-dict">Review the Geobuf patch →</a><a href="../index.html#pickup/code-size">Review the Geobuf · key order patch →</a><a href="../index.html#pickup/pixel-run">Review the QOI patch →</a>
+        <a class="patch-link" href="../index.html#pickup/boolean-runs">Review the parquet-go patch →<span class="patch-result count" title="Ones after literal · encoded bytes · 519 → 9"><span class="result-pair">519 <i>→</i> <strong>9</strong></span> <span class="result-unit">encoded bytes</span> <span class="result-tag">−98.3%</span></span></a><a class="patch-link" href="../index.html#pickup/property-dict">Review the Geobuf patch →<span class="patch-result count" title="1 distinct values · wire bytes · 679 → 244"><span class="result-pair">679 <i>→</i> <strong>244</strong></span> <span class="result-unit">encoded bytes</span> <span class="result-tag">−64.1%</span></span></a><a class="patch-link" href="../index.html#pickup/code-size">Review the Geobuf · key order patch →<span class="patch-result count" title="Frequent last · wire bytes · 6,504 → 6,000"><span class="result-pair">6,504 <i>→</i> <strong>6,000</strong></span> <span class="result-unit">encoded bytes</span> <span class="result-tag">−7.7%</span></span></a><a class="patch-link" href="../index.html#pickup/pixel-run">Review the QOI patch →<span class="patch-result count" title="Constant pixels · outer decode iterations · 249 → 5"><span class="result-pair">249 <i>→</i> <strong>5</strong></span> <span class="result-unit">outer decode iterations</span> <span class="result-tag">−98%</span></span></a>
 
 
 

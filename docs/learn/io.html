@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Requests &amp; storage</span></div><span class="eyebrow">32 / 41</span></div>
       <div class="eyebrow lesson-name">I/O &amp; system calls</div><h1>How many writes reach the kernel?</h1><p class="lede">A logger emits twelve eight-byte events. Gather several events into one buffer, then make the sink return short writes and watch the first event wait.</p>
       <a class="lesson-patch" data-kit="dump-writes" href="../patches/dump-writes.html">
-        <span>Try the patch · bbolt · page dump</span><b>Write a page dump in batches →</b><small>Review a patch</small></a>
+        <span>Try the patch · bbolt · page dump</span><b>Write a page dump in batches →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Mixed lines · underlying Write calls · 257 → 4"><span class="result-pair">257 <i>→</i> <strong>4</strong></span> <span class="result-unit">write calls</span> <span class="result-tag">−98.4%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 12</span></div>
@@ -55,7 +56,7 @@ write_all_and_clear(buffer)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/dump-writes">Review the bbolt · page dump patch →</a><a href="../index.html#pickup/gather-send">Review the redis-py patch →</a>
+        <a class="patch-link" href="../index.html#pickup/dump-writes">Review the bbolt · page dump patch →<span class="patch-result count" title="Mixed lines · underlying Write calls · 257 → 4"><span class="result-pair">257 <i>→</i> <strong>4</strong></span> <span class="result-unit">write calls</span> <span class="result-tag">−98.4%</span></span></a><a class="patch-link" href="../index.html#pickup/gather-send">Review the redis-py patch →<span class="patch-result count" title="Packed SET · Python socket write calls · 3 → 1"><span class="result-pair">3 <i>→</i> <strong>1</strong></span> <span class="result-unit">socket write calls</span> <span class="result-tag">−66.7%</span></span></a>
 
 
 

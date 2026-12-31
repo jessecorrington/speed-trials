@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Peak working sets</span></div><span class="eyebrow">17 / 36</span></div>
       <div class="eyebrow lesson-name">Streaming and chunking</div><h1>Does a streaming reader bound the peak?</h1><p class="lede">Transform a 16 MiB input into an equally large output. Break the read into fixed chunks, then choose which bytes the rest of the pipeline must keep.</p>
       <a class="lesson-patch" data-kit="chunk-export" href="../patches/chunk-export.html">
-        <span>Try the patch · MLX Examples · Whisper downloads</span><b>Verify a model file one chunk at a time →</b><small>Review a patch</small></a>
+        <span>Try the patch · MLX Examples · Whisper downloads</span><b>Verify a model file one chunk at a time →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Large New · largest checksum read in bytes · 4,194,321 → 1,048,576"><span class="result-pair">4,194,321 <i>→</i> <strong>1,048,576</strong></span> <span class="result-unit">bytes in largest read</span> <span class="result-tag">−75%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 9</span></div>
@@ -55,7 +56,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/csv-tail">Review the csv-parser patch →</a><a href="../index.html#pickup/chunk-export">Review the MLX Examples · Whisper downloads patch →</a>
+        <a class="patch-link" href="../index.html#pickup/csv-tail">Review the csv-parser patch →<span class="patch-result count" title="8 byte tail · bytes backing pending row · 65,536 → 8"><span class="result-pair">65,536 <i>→</i> <strong>8</strong></span> <span class="result-unit">bytes backing a row</span> <span class="result-tag">−99.99%</span></span></a><a class="patch-link" href="../index.html#pickup/chunk-export">Review the MLX Examples · Whisper downloads patch →<span class="patch-result count" title="Large New · largest checksum read in bytes · 4,194,321 → 1,048,576"><span class="result-pair">4,194,321 <i>→</i> <strong>1,048,576</strong></span> <span class="result-unit">bytes in largest read</span> <span class="result-tag">−75%</span></span></a>
 
         <a href="libraries.html?lesson=stream">4 proposed investigations →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">08 / 41</span></div>
       <div class="eyebrow lesson-name">Packing &amp; alignment</div><h1>How much space is between the fields?</h1><p class="lede">Build the same three-field record twice. Reorder fields and vary the alignment rules to see the holes between them and the padding at the end.</p>
       <a class="lesson-patch" data-kit="node-stride" href="../patches/node-stride.html">
-        <span>Try the patch · Go command · import reader</span><b>Group the import reader’s small fields →</b><small>Discuss first</small></a>
+        <span>Try the patch · Go command · import reader</span><b>Group the import reader’s small fields →</b><small>Discuss first</small>
+        <span class="patch-result count" title="Reader · bytes per struct · 72 → 64"><span class="result-pair">72 <i>→</i> <strong>64</strong></span> <span class="result-unit">bytes per reader</span> <span class="result-tag">−11.1%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -54,7 +55,7 @@ stride = round_up(offset, record_alignment)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/shard-layout">Review the BigCache · shard layout patch →</a><a href="../index.html#pickup/node-stride">Review the Go command · import reader patch →</a>
+        <a class="patch-link" href="../index.html#pickup/shard-layout">Review the BigCache · shard layout patch →<span class="patch-result count" title="Go allocator class · bytes per shard allocation · 288 → 256"><span class="result-pair">288 <i>→</i> <strong>256</strong></span> <span class="result-unit">bytes per allocation</span> <span class="result-tag">−11.1%</span></span></a><a class="patch-link" href="../index.html#pickup/node-stride">Review the Go command · import reader patch →<span class="patch-result count" title="Reader · bytes per struct · 72 → 64"><span class="result-pair">72 <i>→</i> <strong>64</strong></span> <span class="result-unit">bytes per reader</span> <span class="result-tag">−11.1%</span></span></a>
 
 
 

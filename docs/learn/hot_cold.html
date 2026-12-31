@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">06 / 41</span></div>
       <div class="eyebrow lesson-name">Hot and cold fields</div><h1>Why fetch a field you never read?</h1><p class="lede">Eight request records each have a small status field and a large diagnostic record. Trace a pass over the status fields, then make diagnostics common.</p>
       <a class="lesson-patch" data-kit="cold-stats" href="../patches/cold-stats.html">
-        <span>Try the patch · BigCache · shared callbacks</span><b>Share the hooks used on collisions and removals →</b><small>Review a patch</small></a>
+        <span>Try the patch · BigCache · shared callbacks</span><b>Share the hooks used on collisions and removals →</b><small>Review a patch</small>
+        <span class="patch-result count" title="64 shards · shard and hook bytes · 17,920 → 16,928"><span class="result-pair">17,920 <i>→</i> <strong>16,928</strong></span> <span class="result-unit">bytes in shards and hooks</span> <span class="result-tag">−5.5%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 8</span></div>
@@ -53,7 +54,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/cold-stats">Review the BigCache · shared callbacks patch →</a><a href="../index.html#pickup/hot-queue">Review the geoindex patch →</a>
+        <a class="patch-link" href="../index.html#pickup/cold-stats">Review the BigCache · shared callbacks patch →<span class="patch-result count" title="64 shards · shard and hook bytes · 17,920 → 16,928"><span class="result-pair">17,920 <i>→</i> <strong>16,928</strong></span> <span class="result-unit">bytes in shards and hooks</span> <span class="result-tag">−5.5%</span></span></a><a class="patch-link" href="../index.html#pickup/hot-queue">Review the geoindex patch →<span class="patch-result model" title="Compare while filling · modeled 4 KiB key pages · 16 → 4"><span class="result-pair">16 <i>→</i> <strong>4</strong></span> <span class="result-unit">modeled key pages</span> <span class="result-tag">Model</span></span></a>
 
 
 

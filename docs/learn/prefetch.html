@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">10 / 41</span></div>
       <div class="eyebrow lesson-name">Prefetch &amp; memory-level parallelism</div><h1>How early should a load start?</h1><p class="lede">Issue a hint several iterations before a line is needed. Arrive too late and the loop waits. Arrive too early and the line may leave before use.</p>
       <a class="lesson-patch" data-kit="arm-lookahead" href="../patches/arm-lookahead.html">
-        <span>Try the patch · hnswlib · Arm</span><b>Look ahead one neighbor during Arm graph search →</b><small>Discuss first</small></a>
+        <span>Try the patch · hnswlib · Arm</span><b>Look ahead one neighbor during Arm graph search →</b><small>Discuss first</small>
+        <span class="patch-result trade" title="192 vectors · read hints · 0 → 1,264"><span class="result-pair">0 <i>→</i> <strong>1,264</strong></span> <span class="result-unit">read hints issued</span> <span class="result-tag">Trade-off</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 9</span></div>
@@ -54,7 +55,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/arm-lookahead">Review the hnswlib · Arm patch →</a>
+        <a class="patch-link" href="../index.html#pickup/arm-lookahead">Review the hnswlib · Arm patch →<span class="patch-result trade" title="192 vectors · read hints · 0 → 1,264"><span class="result-pair">0 <i>→</i> <strong>1,264</strong></span> <span class="result-unit">read hints issued</span> <span class="result-tag">Trade-off</span></span></a>
 
 
 

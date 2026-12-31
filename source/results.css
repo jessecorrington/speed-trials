@@ -1,0 +1,38 @@
+/* The same archived observation appears on the directory, lesson and patch pages. */
+.patch-result{
+  --result-ink:#095741;--result-bg:#d8f2e4;
+  display:flex;width:fit-content;max-width:100%;align-items:center;flex-wrap:wrap;gap:4px 9px;
+  font:600 15px/1.35 var(--body);letter-spacing:normal;color:var(--ink);margin:9px 0 7px;
+  font-variant-numeric:tabular-nums;text-align:left;
+}
+.patch-result:is(.time,.code,.path,.model){--result-ink:#1b506a;--result-bg:#deedf4}
+.patch-result:is(.trade,.counter){--result-ink:#89380e;--result-bg:#fae7d3}
+.patch-result .result-pair,.patch-result .result-tag{
+  white-space:nowrap;font:650 16px/1.35 var(--mono);color:var(--ink);letter-spacing:-.04em
+}
+.patch-result .result-pair i{font-style:normal;color:var(--dim)}
+.patch-result .result-pair strong{color:var(--result-ink);font-weight:750}
+.patch-result .result-unit{font:500 15px/1.35 var(--body);color:var(--ink);overflow-wrap:anywhere}
+.patch-result .result-tag{color:var(--result-ink);background:var(--result-bg);padding:3px 7px;
+  border-radius:5px;letter-spacing:-.015em;font-size:13px}
+.patch-result:not(.count) .result-tag{font-family:var(--body);letter-spacing:0}
+.kitrow .patch-result{margin-block:9px 5px}
+.kitintro .patch-result,.reader.story .patch-result{margin-block:18px 8px}
+:is(.kitintro,.reader.story) .patch-result .result-pair{font-size:clamp(19px,2.5vw,25px)}
+:is(.kitintro,.reader.story) .patch-result .result-unit{font-size:17px}
+:is(.kitintro,.reader.story) .patch-result .result-tag{font-size:15px}
+.patch-jump a{min-width:0;max-width:100%}
+.patch-jump .patch-result,.patch-link .patch-result,.liblink .patch-result,.mem-lib .patch-result{margin:5px 0 1px}
+.patch-link .patch-result,.liblink .patch-result,.mem-lib .patch-result{gap:4px 7px}
+:is(.book-links,.liblink,.mem-lib,.patch-jump) .patch-result .result-pair{font-size:14px}
+:is(.book-links,.liblink,.mem-lib,.patch-jump) .patch-result .result-unit{font-size:14px}
+.lesson-patch .patch-result{flex-basis:100%;margin-block:3px 0}
+.liblink:has(.patch-result){row-gap:4px}
+.liblink .patch-result{grid-column:1/-1}
+.patch-jump a{text-decoration:none}
+.patch-jump a:hover{text-decoration:underline;text-underline-offset:4px}
+.mem-case .patch-result .result-tag:first-child{font:700 23px/1.3 var(--body)}
+.mem-case .patch-result .result-pair{font-size:21px}
+.mem-case .result-pair strong{font:inherit;margin:0}
+.mem-case .patch-result{margin-block:12px}
+.patch-result.count .result-tag{font-variant-numeric:tabular-nums}

@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Moving bytes</span></div><span class="eyebrow">17 / 41</span></div>
       <div class="eyebrow lesson-name">Memory mapping &amp; read-ahead</div><h1>Which prefetched pages earn their trip?</h1><p class="lede">Read six locations in a cold, immutable file mapping. Fetch the next few pages on every miss and count both avoided demand misses and pages that never get used.</p>
       <a class="lesson-patch" data-kit="read-ahead" href="../patches/read-ahead.html">
-        <span>Try the patch · bbolt · compaction read-ahead</span><b>Let the OS read ahead during compaction →</b><small>Review a patch</small></a>
+        <span>Try the patch · bbolt · compaction read-ahead</span><b>Let the OS read ahead during compaction →</b><small>Review a patch</small>
+        <span class="patch-result path" title="Compact source · MADV_RANDOM requests · 1 → 0"><span class="result-pair">1 <i>→</i> <strong>0</strong></span> <span class="result-unit">random-access hints</span> <span class="result-tag">Code path</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 6</span></div>
@@ -56,7 +57,7 @@ finally:
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/read-ahead">Review the bbolt · compaction read-ahead patch →</a><a href="../index.html#pickup/mapped-checkpoint">Review the llama2.c · checkpoint export patch →</a>
+        <a class="patch-link" href="../index.html#pickup/read-ahead">Review the bbolt · compaction read-ahead patch →<span class="patch-result path" title="Compact source · MADV_RANDOM requests · 1 → 0"><span class="result-pair">1 <i>→</i> <strong>0</strong></span> <span class="result-unit">random-access hints</span> <span class="result-tag">Code path</span></span></a><a class="patch-link" href="../index.html#pickup/mapped-checkpoint">Review the llama2.c · checkpoint export patch →<span class="patch-result count" title="Opt in · eager tensor record bytes · 273,600 → 0"><span class="result-pair">273,600 <i>→</i> <strong>0</strong></span> <span class="result-unit">bytes read eagerly</span> <span class="result-tag">−100%</span></span></a>
 
 
 

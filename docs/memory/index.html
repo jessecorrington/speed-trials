@@ -140,11 +140,11 @@
         <p class="mem-summary">Two local experiments on one Mac. Background load was unverified. Each result describes a specific counter and a specific workload.</p>
         <div class="mem-cases"><a href="patches.html#pgx" class="mem-case"><div class="mem-line"><b>pgx</b><span class="eyebrow">6 pairs</span></div>
            <h3>Heap change after the connection goes idle</h3>
-           <strong>8,388,480 B <span>→</span> -128 B</strong>
-           <p>Relative to warm heap, across eight connections. A negative delta is possible.</p>
+           <span class="patch-result count"><span class="result-tag">8 MiB less heap</span> <span class="result-unit">at idle across eight connections</span></span>
+           <p>Median paired change after a wide result followed by a narrow one.</p>
            <div class="mem-cost">Reader &nbsp; 48 B → 56 B <span>Review ↗</span></div></a><a href="patches.html#hiredis" class="mem-case"><div class="mem-line"><b>hiredis</b><span class="eyebrow">1 per build</span></div>
            <h3>Peak heap requests during a binary SET</h3>
-           <strong>151 B <span>→</span> 55 B</strong>
+           <span class="patch-result count"><span class="result-pair">151 <i>→</i> <strong>55</strong></span> <span class="result-unit">B requested at peak</span> <span class="result-tag">−63.6%</span></span>
            <p>One 16-byte value. These are live requests to the allocator during formatting.</p>
            <div class="mem-cost">Stack frame &nbsp; 160 B → 288 B <span>Review ↗</span></div></a></div>
       </section>

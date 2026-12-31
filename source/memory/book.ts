@@ -47,8 +47,8 @@ namespace Memory {
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        ${c.kits.filter(k=>k.lessons.includes("memory/"+id)).map(k=>`<a href="../index.html#pickup/${k.id}">Review the ${e(k.name)} patch →</a>`).join("")}
-        ${related.map(b=>`<a href="patches.html#${b.id}">Inspect the ${b.name} evidence →</a>`).join("")}
+        ${c.kits.filter(k=>k.lessons.includes("memory/"+id)).map(k=>Guide.patchLink(k,"../index.html")).join("")}
+        ${related.map(b=>`<a class="patch-link" href="patches.html#${b.id}">Inspect the ${b.name} memory study →${memoryResult(c,b.id)}</a>`).join("")}
         ${n?`<a href="libraries.html?lesson=${id}">${count(n,"proposed investigation")} →</a>`:""}
         <a href="toolkit.html#scan">Scan an existing project →</a>
         <a href="methods.html">Choose the right memory counter →</a>

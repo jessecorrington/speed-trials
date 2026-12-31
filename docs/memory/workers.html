@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Peak working sets</span></div><span class="eyebrow">20 / 36</span></div>
       <div class="eyebrow lesson-name">Concurrency limits</div><h1>What does one more worker cost?</h1><p class="lede">A batch of requests shares a 4 MiB index. Each running request needs 2 MiB of scratch. Limit concurrency and change how much state a waiting request must hold.</p>
       <a class="lesson-patch" data-kit="worker-limit" href="../patches/worker-limit.html">
-        <span>Try the patch · subword-nmt · vocabulary workers</span><b>Start only workers with a distinct input range →</b><small>Review a patch</small></a>
+        <span>Try the patch · subword-nmt · vocabulary workers</span><b>Start only workers with a distinct input range →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Long line · requested pool processes · 8 → 1"><span class="result-pair">8 <i>→</i> <strong>1</strong></span> <span class="result-unit">processes requested</span> <span class="result-tag">−87.5%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -55,7 +56,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/load-workers">Review the fastcache · restoring snapshots patch →</a><a href="../index.html#pickup/worker-limit">Review the subword-nmt · vocabulary workers patch →</a>
+        <a class="patch-link" href="../index.html#pickup/load-workers">Review the fastcache · restoring snapshots patch →<span class="patch-result count" title="6 snapshot files · simultaneous decoder buffer bytes · 852,180 → 284,060"><span class="result-pair">852,180 <i>→</i> <strong>284,060</strong></span> <span class="result-unit">decoder buffer bytes</span> <span class="result-tag">−66.7%</span></span></a><a class="patch-link" href="../index.html#pickup/worker-limit">Review the subword-nmt · vocabulary workers patch →<span class="patch-result count" title="Long line · requested pool processes · 8 → 1"><span class="result-pair">8 <i>→</i> <strong>1</strong></span> <span class="result-unit">processes requested</span> <span class="result-tag">−87.5%</span></span></a>
 
         <a href="libraries.html?lesson=workers">4 proposed investigations →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

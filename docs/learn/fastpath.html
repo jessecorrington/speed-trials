@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Computation</span></div><span class="eyebrow">19 / 41</span></div>
       <div class="eyebrow lesson-name">Fast paths &amp; early exits</div><h1>How common is the common case?</h1><p class="lede">A decoder can return a shared empty result when the input is empty. Every request pays for checking the length. Find the mix where that check breaks even.</p>
       <a class="lesson-patch" data-kit="jsonc" href="../patches/jsonc.html">
-        <span>Try the patch · json-c</span><b>Look up a plain JSON Pointer key just once →</b><small>Review a patch</small></a>
+        <span>Try the patch · json-c</span><b>Look up a plain JSON Pointer key just once →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Plain member · key hashes · 2 → 1"><span class="result-pair">2 <i>→</i> <strong>1</strong></span> <span class="result-unit">key hashes</span> <span class="result-tag">−50%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 12</span></div>
@@ -53,7 +54,7 @@ return decode_and_validate(input)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/jsonc">Review the json-c patch →</a><a href="../index.html#pickup/arrowrs">Review the Apache Arrow Rust patch →</a>
+        <a class="patch-link" href="../index.html#pickup/jsonc">Review the json-c patch →<span class="patch-result count" title="Plain member · key hashes · 2 → 1"><span class="result-pair">2 <i>→</i> <strong>1</strong></span> <span class="result-unit">key hashes</span> <span class="result-tag">−50%</span></span></a><a class="patch-link" href="../index.html#pickup/arrowrs">Review the Apache Arrow Rust patch →<span class="patch-result time" title="Fixed ASCII · ns/batch · 75,165.99811627212 → 15,751.718948978694"><span class="result-pair">75.166 <i>→</i> <strong>15.752</strong></span> <span class="result-unit">µs per ASCII batch</span> <span class="result-tag">Exploratory · Mac</span></span></a>
 
 
 

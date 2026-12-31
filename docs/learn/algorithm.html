@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Computation</span></div><span class="eyebrow">18 / 41</span></div>
       <div class="eyebrow lesson-name">Algorithms &amp; repeated work</div><h1>When does a lookup table pay for itself?</h1><p class="lede">Search the same records again and again. Rearrange them by ID once, then see how many requests it takes to recover the work of building an index.</p>
       <a class="lesson-patch" data-kit="libevent" href="../patches/libevent.html">
-        <span>Try the patch · Libevent</span><b>Stop searching when a match can no longer fit →</b><small>Review a patch</small></a>
+        <span>Try the patch · Libevent</span><b>Stop searching when a match can no longer fit →</b><small>Review a patch</small>
+        <span class="patch-result count" title="64 byte window · bytes passed to memchr · 65,536 → 62"><span class="result-pair">65,536 <i>→</i> <strong>62</strong></span> <span class="result-unit">bytes passed to memchr</span> <span class="result-tag">−99.9%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 6</span></div>
@@ -55,7 +56,7 @@ for id in valid_requests:
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/libevent">Review the Libevent patch →</a><a href="../index.html#pickup/protobufgo">Review the Protobuf Go patch →</a>
+        <a class="patch-link" href="../index.html#pickup/libevent">Review the Libevent patch →<span class="patch-result count" title="64 byte window · bytes passed to memchr · 65,536 → 62"><span class="result-pair">65,536 <i>→</i> <strong>62</strong></span> <span class="result-unit">bytes passed to memchr</span> <span class="result-tag">−99.9%</span></span></a><a class="patch-link" href="../index.html#pickup/protobufgo">Review the Protobuf Go patch →<span class="patch-result time" title="2048 · reused · ns/op · 3,167.0 → 2,356.0"><span class="result-pair">3.167 <i>→</i> <strong>2.356</strong></span> <span class="result-unit">µs per decode</span> <span class="result-tag">Exploratory · Mac</span></span></a>
 
 
 

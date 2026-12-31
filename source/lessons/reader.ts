@@ -1,7 +1,8 @@
 namespace Guide {
   type Topic=[string,string,string,string,string]
   type Project={id:string,name:string,test:{technique:string,goal:string},evidence:{technique:string,url:string}}
-  export type LessonKit={id:string,name:string,title:string,route_label:string,lessons:string[],primary_lesson:string|null,point:string}
+  export type PatchResult={html:string,note:string}
+  export type LessonKit={id:string,name:string,title:string,route_label:string,lessons:string[],primary_lesson:string|null,result:PatchResult}
   export type Context={catalog:Topic[],libraries:Project[],notes:{id:string,title:string,topic:string}[],kits:LessonKit[]}
   type Chapter=[string,string,string]
   type Featured=[string,string,number]
@@ -61,6 +62,9 @@ namespace Guide {
       <p class="book-local">Correct answers mark lessons complete in this browser when storage is available. <button type="button" data-clear class="text">Clear progress</button></p>
     </article>`
   }
+  export function patchLink(k:LessonKit,base:string){
+    return `<a class="patch-link" href="${base}#pickup/${esc(k.id)}">Review the ${esc(k.name)} patch →${k.result.html}</a>`
+  }
   function practice(data:Context,id:string,base:string){
     if(memoryPractice)return memoryPractice(id)
     const t=byID(data,id),one=data.libraries.find(l=>l.id==="chi")
@@ -78,7 +82,7 @@ namespace Guide {
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        ${kits.map(k=>a("pickup/"+k.id,"Review the "+k.name+" patch")).join("")}
+        ${kits.map(k=>patchLink(k,base?"../index.html":"")).join("")}
         ${data.notes.filter(n=>n.topic===id).slice(0,2).map(n=>a("read/"+n.id,n.title)).join("")}
         ${id.startsWith("gpu")?a("gpu","GPU transfer experiment"):""}
         ${id==="cpu_copy"||id==="copies"?`<a href="${base}copy.html">Predict a different result in Go →</a>`:""}
@@ -108,7 +112,8 @@ namespace Guide {
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${esc(t[2])}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.lead)}</p>
       ${kit?`<a class="lesson-patch" data-kit="${esc(kit.id)}" href="${standalone?"../patches/"+kit.id+".html":"#pickup/"+kit.id}">
-        <span>Try the patch · ${esc(kit.name)}</span><b>${esc(kit.title)} →</b><small>${esc(kit.route_label)}</small></a>`:""}
+        <span>Try the patch · ${esc(kit.name)}</span><b>${esc(kit.title)} →</b><small>${esc(kit.route_label)}</small>
+        ${kit.result.html}</a>`:""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>

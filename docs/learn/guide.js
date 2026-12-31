@@ -1277,6 +1277,10 @@ var Guide;
     </article>`;
     }
     Guide.index = index;
+    function patchLink(k, base) {
+        return `<a class="patch-link" href="${base}#pickup/${Guide.esc(k.id)}">Review the ${Guide.esc(k.name)} patch →${k.result.html}</a>`;
+    }
+    Guide.patchLink = patchLink;
     function practice(data, id, base) {
         if (memoryPractice)
             return memoryPractice(id);
@@ -1295,7 +1299,7 @@ var Guide;
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        ${kits.map(k => a("pickup/" + k.id, "Review the " + k.name + " patch")).join("")}
+        ${kits.map(k => patchLink(k, base ? "../index.html" : "")).join("")}
         ${data.notes.filter(n => n.topic === id).slice(0, 2).map(n => a("read/" + n.id, n.title)).join("")}
         ${id.startsWith("gpu") ? a("gpu", "GPU transfer experiment") : ""}
         ${id === "cpu_copy" || id === "copies" ? `<a href="${base}copy.html">Predict a different result in Go →</a>` : ""}
@@ -1326,7 +1330,8 @@ var Guide;
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${Guide.esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${Guide.esc(t[2])}</div><h1>${Guide.esc(l.title)}</h1><p class="lede">${Guide.esc(l.lead)}</p>
       ${kit ? `<a class="lesson-patch" data-kit="${Guide.esc(kit.id)}" href="${standalone ? "../patches/" + kit.id + ".html" : "#pickup/" + kit.id}">
-        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small></a>` : ""}
+        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small>
+        ${kit.result.html}</a>` : ""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>

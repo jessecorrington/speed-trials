@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Allocation &amp; lifetime</span></div><span class="eyebrow">03 / 41</span></div>
       <div class="eyebrow lesson-name">Allocator &amp; fragmentation</div><h1>Why can one extra byte cost sixteen?</h1><p class="lede">An allocator can round requests up to a size class. Move a request across a class boundary and see how much space is held inside allocated blocks.</p>
       <a class="lesson-patch" data-kit="arena-fit" href="../patches/arena-fit.html">
-        <span>Try the patch · Pillow · storage</span><b>Reuse the full image block behind a short tail →</b><small>Review a patch</small></a>
+        <span>Try the patch · Pillow · storage</span><b>Reuse the full image block behind a short tail →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Short tail · realloc calls · 16 → 0"><span class="result-pair">16 <i>→</i> <strong>0</strong></span> <span class="result-unit">realloc calls</span> <span class="result-tag">−100%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 9</span></div>
@@ -53,7 +54,7 @@ slack = live_count × (rounded − requested)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/arena-fit">Review the Pillow · storage patch →</a><a href="../index.html#pickup/shard-layout">Review the BigCache · shard layout patch →</a><a href="../index.html#pickup/small-blocks">Review the QOI · encoder allocations patch →</a>
+        <a class="patch-link" href="../index.html#pickup/arena-fit">Review the Pillow · storage patch →<span class="patch-result count" title="Short tail · realloc calls · 16 → 0"><span class="result-pair">16 <i>→</i> <strong>0</strong></span> <span class="result-unit">realloc calls</span> <span class="result-tag">−100%</span></span></a><a class="patch-link" href="../index.html#pickup/shard-layout">Review the BigCache · shard layout patch →<span class="patch-result count" title="Go allocator class · bytes per shard allocation · 288 → 256"><span class="result-pair">288 <i>→</i> <strong>256</strong></span> <span class="result-unit">bytes per allocation</span> <span class="result-tag">−11.1%</span></span></a><a class="patch-link" href="../index.html#pickup/small-blocks">Review the QOI · encoder allocations patch →<span class="patch-result count" title="Solid · allocator usable bytes · 24,576 → 96"><span class="result-pair">24,576 <i>→</i> <strong>96</strong></span> <span class="result-unit">usable block bytes</span> <span class="result-tag">−99.6%</span></span></a>
 
 
 

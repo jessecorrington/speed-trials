@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Memory layout</span></div><span class="eyebrow">07 / 41</span></div>
       <div class="eyebrow lesson-name">Structure of arrays</div><h1>Should these records be columns?</h1><p class="lede">A loop visits eight records with four 8-byte fields each. Highlight the fields it actually needs, then follow the same scan across columns.</p>
       <a class="lesson-patch" data-kit="coord-columns" href="../patches/coord-columns.html">
-        <span>Try the patch · KDBush · narrow ranges</span><b>Scan X coordinates before fetching Y →</b><small>Discuss first</small></a>
+        <span>Try the patch · KDBush · narrow ranges</span><b>Scan X coordinates before fetching Y →</b><small>Discuss first</small>
+        <span class="patch-result model" title="Strip · modeled 64-byte coordinate lines · 64 → 33"><span class="result-pair">64 <i>→</i> <strong>33</strong></span> <span class="result-unit">modeled cache lines</span> <span class="result-tag">Model</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 8</span></div>
@@ -53,7 +54,7 @@ columns:  x[i] += dx
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/hot-queue">Review the geoindex patch →</a><a href="../index.html#pickup/coord-columns">Review the KDBush · narrow ranges patch →</a>
+        <a class="patch-link" href="../index.html#pickup/hot-queue">Review the geoindex patch →<span class="patch-result model" title="Compare while filling · modeled 4 KiB key pages · 16 → 4"><span class="result-pair">16 <i>→</i> <strong>4</strong></span> <span class="result-unit">modeled key pages</span> <span class="result-tag">Model</span></span></a><a class="patch-link" href="../index.html#pickup/coord-columns">Review the KDBush · narrow ranges patch →<span class="patch-result model" title="Strip · modeled 64-byte coordinate lines · 64 → 33"><span class="result-pair">64 <i>→</i> <strong>33</strong></span> <span class="result-unit">modeled cache lines</span> <span class="result-tag">Model</span></span></a>
 
 
 

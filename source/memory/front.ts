@@ -56,11 +56,11 @@ namespace Memory {
       <section class="mem-section"><div class="mem-heading"><div><div class="eyebrow">Archived evidence</div><h2>What did the patches change?</h2></div><a href="patches.html">Compare the studies →</a></div>
         <p class="mem-summary">Two local experiments on one Mac. Background load was unverified. Each result describes a specific counter and a specific workload.</p>
         <div class="mem-cases">${(["pgx","hiredis"] as const).map(id=>{
-          const a=c.studies[id],m=Footprint.statistics(a),first=m[0],cost=m[1]
+          const cost=Footprint.statistics(c.studies[id])[1]
           return `<a href="patches.html#${id}" class="mem-case"><div class="mem-line"><b>${e(c.briefs[id].name)}</b><span class="eyebrow">${id==="pgx"?"6 pairs":"1 per build"}</span></div>
            <h3>${id==="pgx"?"Heap change after the connection goes idle":"Peak heap requests during a binary SET"}</h3>
-           <strong>${number(first.base.median)} B <span>→</span> ${number(first.change.median)} B</strong>
-           <p>${id==="pgx"?"Relative to warm heap, across eight connections. A negative delta is possible.":"One 16-byte value. These are live requests to the allocator during formatting."}</p>
+           ${memoryResult(c,id)}
+           <p>${id==="pgx"?"Median paired change after a wide result followed by a narrow one.":"One 16-byte value. These are live requests to the allocator during formatting."}</p>
            <div class="mem-cost">${id==="pgx"?"Reader":"Stack frame"} &nbsp; ${cost.base.median} B → ${cost.change.median} B <span>Review ↗</span></div></a>`
         }).join("")}</div>
       </section>

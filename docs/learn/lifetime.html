@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Allocation &amp; lifetime</span></div><span class="eyebrow">02 / 41</span></div>
       <div class="eyebrow lesson-name">Arenas, reuse &amp; lifetime</div><h1>One surviving reference keeps what alive?</h1><p class="lede">Allocate a request in one arena and reclaim it in a single operation. Now let one result escape. The size of the result and the size of the memory it pins are different quantities.</p>
       <a class="lesson-patch" data-kit="spdlog" href="../patches/spdlog.html">
-        <span>Try the patch · spdlog</span><b>Reuse a formatting buffer across a ring dump →</b><small>Review a patch</small></a>
+        <span>Try the patch · spdlog</span><b>Reuse a formatting buffer across a ring dump →</b><small>Review a patch</small>
+        <span class="patch-result count" title="64 long lines · calls growing scratch · 64 → 1"><span class="result-pair">64 <i>→</i> <strong>1</strong></span> <span class="result-unit">calls that grew the buffer</span> <span class="result-tag">−98.4%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -54,7 +55,7 @@ release_after_last_borrower(arena)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/spdlog">Review the spdlog patch →</a><a href="../index.html#pickup/executor-cycle">Review the tqdm · worker callbacks patch →</a><a href="../index.html#pickup/split-workspace">Review the Annoy · tree workspace patch →</a>
+        <a class="patch-link" href="../index.html#pickup/spdlog">Review the spdlog patch →<span class="patch-result count" title="64 long lines · calls growing scratch · 64 → 1"><span class="result-pair">64 <i>→</i> <strong>1</strong></span> <span class="result-unit">calls that grew the buffer</span> <span class="result-tag">−98.4%</span></span></a><a class="patch-link" href="../index.html#pickup/executor-cycle">Review the tqdm · worker callbacks patch →<span class="patch-result count" title="Successful maps · executors still reachable before cyclic GC · 4 → 0"><span class="result-pair">4 <i>→</i> <strong>0</strong></span> <span class="result-unit">executors awaiting GC</span> <span class="result-tag">−100%</span></span></a><a class="patch-link" href="../index.html#pickup/split-workspace">Review the Annoy · tree workspace patch →<span class="patch-result trade" title="256 vectors · peak recursive split-plane stack bytes · 448 → 0"><span class="result-pair">448 <i>→</i> <strong>0</strong></span> <span class="result-unit">split-plane stack bytes</span> <span class="result-tag">Trade-off</span></span></a>
 
 
 

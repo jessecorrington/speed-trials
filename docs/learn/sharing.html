@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Shared state</span></div><span class="eyebrow">26 / 41</span></div>
       <div class="eyebrow lesson-name">False sharing</div><h1>Why do independent counters fight?</h1><p class="lede">Two threads own separate counters. Step between their writes and see how a single shared cache line can pass from one core to the other.</p>
       <a class="lesson-patch" data-kit="cosine-scratch" href="../patches/cosine-scratch.html">
-        <span>Try the patch · hnswlib · cosine</span><b>Separate cosine scratch buffers across workers →</b><small>Discuss first</small></a>
+        <span>Try the patch · hnswlib · cosine</span><b>Separate cosine scratch buffers across workers →</b><small>Discuss first</small>
+        <span class="patch-result model" title="7 floats at 128 B · starting offsets sharing a line · 31 → 0"><span class="result-pair">31 <i>→</i> <strong>0</strong></span> <span class="result-unit">offsets sharing a line</span> <span class="result-tag">Model</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 12</span></div>
@@ -54,7 +55,7 @@ total = sum(own_slot)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/cosine-scratch">Review the hnswlib · cosine patch →</a>
+        <a class="patch-link" href="../index.html#pickup/cosine-scratch">Review the hnswlib · cosine patch →<span class="patch-result model" title="7 floats at 128 B · starting offsets sharing a line · 31 → 0"><span class="result-pair">31 <i>→</i> <strong>0</strong></span> <span class="result-unit">offsets sharing a line</span> <span class="result-tag">Model</span></span></a>
 
 
 

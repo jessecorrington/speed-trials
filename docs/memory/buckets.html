@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Container capacity</span></div><span class="eyebrow">15 / 36</span></div>
       <div class="eyebrow lesson-name">Hash table load factor</div><h1>How many empty buckets are you buying?</h1><p class="lede">Fill two open-addressed tables with the same keys. One allows at most half its slots to fill. Change the other table’s threshold and see where the next doubling falls.</p>
       <a class="lesson-patch" data-kit="overwrite" href="../patches/overwrite.html">
-        <span>Try the patch · tidwall/hashmap</span><b>Update a full hash table without growing it →</b><small>Review a patch</small></a>
+        <span>Try the patch · tidwall/hashmap</span><b>Update a full hash table without growing it →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Update at threshold · buckets · 2,048 → 1,024"><span class="result-pair">2,048 <i>→</i> <strong>1,024</strong></span> <span class="result-unit">table buckets</span> <span class="result-tag">−50%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 11</span></div>
@@ -54,7 +55,7 @@ insert_into_free_bucket(key, value)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/overwrite">Review the tidwall/hashmap patch →</a>
+        <a class="patch-link" href="../index.html#pickup/overwrite">Review the tidwall/hashmap patch →<span class="patch-result count" title="Update at threshold · buckets · 2,048 → 1,024"><span class="result-pair">2,048 <i>→</i> <strong>1,024</strong></span> <span class="result-unit">table buckets</span> <span class="result-tag">−50%</span></span></a>
 
 
         <a href="toolkit.html#scan">Scan an existing project →</a>

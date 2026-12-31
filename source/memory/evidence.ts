@@ -49,11 +49,22 @@ namespace Memory {
     const evidence=b.repo+" at "+b.base+" · "+b.title+"\n"+b.focus+"\n\n"+Footprint.markdown(c.studies[id]).trim()
     return AgentStart.panel(b,evidence,c.origin,`<a href="../downloads/${e(b.file)}" download>Download the ZIP</a>`)
   }
+  export function memoryResult(c:Context,id:Brief["id"]){
+    const metric=Footprint.statistics(c.studies[id])[0]
+    if(id==="pgx"){
+      // Paired heap deltas can cross zero. Present their difference in bytes, never a ratio.
+      if(!metric.paired||metric.paired.median>=0)throw new Error("Review the pgx retained heap result")
+      const saved=-metric.paired.median/(1024*1024)
+      return `<span class="patch-result count"><span class="result-tag">${number(saved)} MiB less heap</span> <span class="result-unit">at idle across eight connections</span></span>`
+    }
+    const reduction=100*(1-metric.change.median/metric.base.median)
+    return `<span class="patch-result count"><span class="result-pair">${number(metric.base.median)} <i>→</i> <strong>${number(metric.change.median)}</strong></span> <span class="result-unit">B requested at peak</span> <span class="result-tag">−${reduction.toFixed(1)}%</span></span>`
+  }
   function study(c:Context,id:Brief["id"]){
     const b=c.briefs[id],s=c.studies[id],pg=id==="pgx",ll=pg?"slots":"stacks"
     return `<article class="mem-study" id="${id}">
       <div class="mem-line"><div class="eyebrow"><i></i> ${e(b.repo)} &nbsp; / &nbsp; ${e(b.date)}</div><span class="tag">${e(b.route_label)}</span></div>
-      <h2>${e(b.title)}</h2><p class="lede">${pg?"A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown.":"A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
+      <h2>${e(b.title)}</h2>${memoryResult(c,id)}<p class="lede">${pg?"A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown.":"A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
       ${studyAgent(c,id)}
       ${figure(s)}
       <div class="mem-review"><h3>${pg?"A delta can be negative":"Two different memory budgets"}</h3>
@@ -81,7 +92,8 @@ namespace Memory {
     return Page("Memory patch studies","Trace the evidence and counterexamples for pgx and hiredis.",
       `<div class="mem-reader">${title("Archived evidence","Memory patch studies","Inspect the competing cost before picking up a patch. Both studies come from one Mac with unverified background load. Neither establishes a production saving.")}
         <p>For a patch to try, <a href="../index.html#pickups?track=memory">browse ${c.kits.length} memory kits →</a> Each memory lesson has a working example. The two studies below include earlier measurements.</p>
-        <div class="mem-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓</a><a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓</a></div>
+        <div class="mem-jump patch-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓${memoryResult(c,"pgx")}</a>
+          <a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓${memoryResult(c,"hiredis")}</a></div>
         ${study(c,"pgx")}${study(c,"hiredis")}
         <div class="mem-offer"><div><h3>Have a different workload?</h3><p>Start from the source, choose your observation point and keep the controls with the result.</p></div>${btn("toolkit.html","Design a test →",true)}</div>
       </div>`)

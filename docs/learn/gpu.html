@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Hardware &amp; GPUs</span></div><span class="eyebrow">39 / 41</span></div>
       <div class="eyebrow lesson-name">GPU offload &amp; batch size</div><h1>How big a batch earns a GPU launch?</h1><p class="lede">The GPU can finish the compute step quickly and still deliver the answer late. Change the batch and the time spent waiting for it to form.</p>
       <a class="lesson-patch" data-kit="gpu-batch" href="../patches/gpu-batch.html">
-        <span>Try the patch · MLX Examples · Segment Anything</span><b>Decode compatible image prompts together →</b><small>Check ownership</small></a>
+        <span>Try the patch · MLX Examples · Segment Anything</span><b>Decode compatible image prompts together →</b><small>Check ownership</small>
+        <span class="patch-result count" title="Four images · mask decoder calls · 4 → 1"><span class="result-pair">4 <i>→</i> <strong>1</strong></span> <span class="result-unit">mask decoder calls</span> <span class="result-tag">−75%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -54,7 +55,7 @@ if batch_ready:
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/wan-pixels">Review the MLX Examples · Wan patch →</a><a href="../index.html#pickup/gpu-batch">Review the MLX Examples · Segment Anything patch →</a>
+        <a class="patch-link" href="../index.html#pickup/wan-pixels">Review the MLX Examples · Wan patch →<span class="patch-result count" title="RGB pixels · input bytes passed to MLX · 602,112 → 150,528"><span class="result-pair">602,112 <i>→</i> <strong>150,528</strong></span> <span class="result-unit">input bytes sent to MLX</span> <span class="result-tag">−75%</span></span></a><a class="patch-link" href="../index.html#pickup/gpu-batch">Review the MLX Examples · Segment Anything patch →<span class="patch-result count" title="Four images · mask decoder calls · 4 → 1"><span class="result-pair">4 <i>→</i> <strong>1</strong></span> <span class="result-unit">mask decoder calls</span> <span class="result-tag">−75%</span></span></a>
 
         <a href="../index.html#gpu">GPU transfer experiment →</a>
 

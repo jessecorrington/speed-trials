@@ -177,6 +177,22 @@ async function main(){
   const guideLinks=await staticPage.locator("#contribute a").evaluateAll((links:HTMLAnchorElement[])=>links.map(link=>link.getAttribute("href")))
   for(const id of pickupIds)assert(guideLinks.includes(id+".html"))
   assert(guideLinks.includes("../downloads/patch_kits.zip"))
+  // A result must follow the patch even when a different lesson leads to it.
+  const highlights=new Map<string,string>(await staticPage.locator(".kitrow").evaluateAll((rows:HTMLAnchorElement[])=>
+    rows.map(row=>[row.getAttribute("href")!.replace(/\.html$/,""),row.querySelector("h2 + .patch-result")?.textContent])))
+  assert.deepEqual([...highlights.keys()],pickupIds)
+  for(const result of highlights.values())assert(result&&result.includes("→"))
+  await staticPage.goto(browserFile("patches/techniques.html"))
+  const leadsByLesson=await staticPage.locator(".technique-row").evaluateAll((rows:HTMLElement[])=>rows.map(row=>({
+    lesson:row.dataset.lead,href:row.querySelector("h2 a")?.getAttribute("href"),
+    result:row.querySelector("h2 + .patch-result")?.textContent
+  })))
+  assert.equal(leadsByLesson.length,Object.keys(directory.lesson_kits).length)
+  for(const {lesson,href,result} of leadsByLesson){
+    const id=directory.lesson_kits[lesson]
+    assert.equal(href,id+".html")
+    assert.equal(result,highlights.get(id))
+  }
   await staticPage.goto(browserFile("index.html"))
   for(const lead of leads.split(", ")){
     await staticPage.locator(lead).click()
@@ -201,6 +217,7 @@ async function main(){
   for(const k of projects){
     await staticPage.goto(browserFile("patches/"+k.id+".html"))
     assert.equal(await staticPage.locator("h1").textContent(),k.title)
+    assert.equal(await staticPage.locator("h1 + .patch-result").textContent(),highlights.get(k.id))
     assert.equal(await staticPage.locator("tbody tr").count(),k.summary.length)
     evidence.set(k.id,await staticPage.locator(".measurements tbody tr").allTextContents())
     for(const [i,series] of k.summary.entries()){
@@ -223,6 +240,7 @@ async function main(){
   await $("#browse-patches").click()
   await $(".kitlist").waitFor()
   assert.equal(await $(".kitrow").count(),projects.length)
+  assert.deepEqual(await $(".kitrow h2 + .patch-result").allTextContents(),[...highlights.values()])
   assert.equal(await $(".kitcontrols a").getAttribute("href"),"downloads/patch_kits.zip")
   assert((await $(".kit-digest").textContent()).includes(directory.collection.sha256))
   for(const language of new Set<string>(projects.map((k:any)=>k.language))){
@@ -319,6 +337,7 @@ async function main(){
   for(const k of projects){
     await jump("pickup/"+k.id)
     assert.equal(await $("h1").textContent(),k.title)
+    assert.equal(await $(".kitintro h1 + .patch-result").textContent(),highlights.get(k.id))
     assert.equal(await $(".measurements tbody tr").count(),k.summary.length)
     assert.deepEqual(await $(".measurements tbody tr").allTextContents(),evidence.get(k.id))
     assert((await $(".disclose").textContent()).includes(k.disclosure))

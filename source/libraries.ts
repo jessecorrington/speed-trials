@@ -156,16 +156,17 @@ function libraryList(initial:URLSearchParams){
     el("directory").innerHTML=selected.length?
     `<div class="directoryhead"><span>Library / Language</span><span>Already uses</span><span>Try next</span><span>${goOrder?"Go importers":key==="presence"?"Survey reports":key==="spread"?"Dependents":dataOnly?"Data only / 80":"Impact / 100"}</span><span>Save</span></div>`+
     selected.map(l=>{
+      const existing=kitFor(l.id)
       const raw=key==="spread"||key==="presence"||goOrder
       const available=raw?weight(l)>=0:!!l.score
       const points=raw?number(weight(l),0):dataOnly?number(l.score?.data_only??0,1):l.score?.total
       const detail=l.proxy.kind==="build"?"Build references only":"Insufficient coverage"
       return `<div class="dirrow"><a href="${entryLink(l,params)}" class="liblink">
-       <div class="libname"><strong>${e(l.name)}</strong><small>${e(l.languages.join(" · "))}${kitFor(l.id)?" · Patch available":""}</small></div>
+       <div class="libname"><strong>${e(l.name)}</strong><small>${e(l.languages.join(" · "))}${existing?" · Patch available":""}</small></div>
        <span class="usescol"><small>Uses</small>${e(topic(l.evidence.technique)[2])}</span>
        <span class="trycol"><small>Try</small>${e(topic(l.test.technique)[2])}</span>
        <div class="libscore">${available?`<b>${points}${raw?"":`<span class="pointlimit"> / ${dataOnly?80:100}</span>`}</b>${raw?`<small>${goOrder?"modules":key==="spread"?"projects":"reports"}</small>`:scoreBar(l.score!,dataOnly)}`:`<span title="${e(detail)}">${raw?"Unavailable":"Unrated"}</span>`}</div>
-       </a>${queueButton(l,true)}</div>`
+       ${existing?.result.html??""}</a>${queueButton(l,true)}</div>`
     }).join(""):`<div class="nolist"><h3>${tab==="queue"&&!savedLibraries.size?"Your scan queue is empty":"No matching libraries"}</h3>
       <p>${tab==="queue"&&!savedLibraries.size?"Use the bookmark beside any library. Your selections stay in this browser.":"Clear a filter or search for a different workload."}</p><button class="button" id="show-all">View all libraries →</button></div>`
     if(el("show-all"))el("show-all").onclick=reset

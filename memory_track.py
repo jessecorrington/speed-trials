@@ -252,6 +252,9 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
     write(downloads/"memory_index.json",encode(index))
     write(folder/"feed.json",encode(memory_feed(studies,kits,origin)))
     path = origin+"memory/" if origin else ""
+    heap = median(change-base for role, _, base, change in studies["pgx"]["samples"] if role=="primary")
+    peak, = [(base,change) for role, _, base, change in studies["hiredis"]["samples"] if role=="primary"]
+    check(heap<0 and 0<peak[1]<peak[0], "review the memory study summaries")
     guide = ["# Speed Trials · Memory","",
              "If you received only a URL, explain the selected memory study or start with pgx. "
              "An Explain only prompt contains its own evidence. Use only that text. "
@@ -268,15 +271,15 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
              f"- [Propose a test for my project]({path}scans/own.md)",
              f"- [Choose a library]({path}scans/index.md)",
              f"- [Handbook]({path}learn.html) · [Measurement boundaries]({path}methods.html)",
-             f"- [pgx]({path}patches/pgx.md) · follow the discussion-first route",
-             f"- [hiredis]({path}patches/hiredis.md) · compare heap requests with the separate stack cost",
+             f"- [pgx]({path}patches/pgx.md) · {-heap/2**20:g} MiB less heap at idle across eight connections · discuss first",
+             f"- [hiredis]({path}patches/hiredis.md) · {peak[0]} → {peak[1]} B requested at peak during SET · check the separate stack cost",
              f"- [Browse memory patch kits]({origin or '../'}index.html#pickups?track=memory) · The memory index links each lesson to its lead kit.",
              f"- [Reporting and scanner toolkit]({archive_url}) · SHA-256 `{digest_zip}`",
              f"- [Speed track]({base}llms.txt) · [License]({base}license.txt) · [Sources]({base}sources.md)","",
              "For an authorized patch follow the selected brief. Compare the exact archive digest before extracting. Read the project rules and source first. Use take.py only in a patch kit. Keep local evidence separate from archives. Stop for human review. No automatic Git actions, publishing or outreach.",""]
     write(folder/"llms.txt","\n".join(guide))
 
-    fields = ("id","name","title","lessons","primary_lesson","route_label","point")
+    fields = ("id","name","title","lessons","primary_lesson","route_label","result")
     context=dict(chapters=chapters,topics=list(topics.values()),projects=list(projects.values()),briefs=briefs,
                  kits=[{f:k[f] for f in fields} for k in practice],
                  studies=studies,controls=controls,own=own,origin=origin,checksum=digest_zip,

@@ -449,6 +449,10 @@ var Guide;
     </article>`;
     }
     Guide.index = index;
+    function patchLink(k, base) {
+        return `<a class="patch-link" href="${base}#pickup/${Guide.esc(k.id)}">Review the ${Guide.esc(k.name)} patch →${k.result.html}</a>`;
+    }
+    Guide.patchLink = patchLink;
     function practice(data, id, base) {
         if (memoryPractice)
             return memoryPractice(id);
@@ -467,7 +471,7 @@ var Guide;
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        ${kits.map(k => a("pickup/" + k.id, "Review the " + k.name + " patch")).join("")}
+        ${kits.map(k => patchLink(k, base ? "../index.html" : "")).join("")}
         ${data.notes.filter(n => n.topic === id).slice(0, 2).map(n => a("read/" + n.id, n.title)).join("")}
         ${id.startsWith("gpu") ? a("gpu", "GPU transfer experiment") : ""}
         ${id === "cpu_copy" || id === "copies" ? `<a href="${base}copy.html">Predict a different result in Go →</a>` : ""}
@@ -498,7 +502,8 @@ var Guide;
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${Guide.esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${Guide.esc(t[2])}</div><h1>${Guide.esc(l.title)}</h1><p class="lede">${Guide.esc(l.lead)}</p>
       ${kit ? `<a class="lesson-patch" data-kit="${Guide.esc(kit.id)}" href="${standalone ? "../patches/" + kit.id + ".html" : "#pickup/" + kit.id}">
-        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small></a>` : ""}
+        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small>
+        ${kit.result.html}</a>` : ""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>
@@ -1303,8 +1308,8 @@ var Memory;
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        ${c.kits.filter(k => k.lessons.includes("memory/" + id)).map(k => `<a href="../index.html#pickup/${k.id}">Review the ${Memory.e(k.name)} patch →</a>`).join("")}
-        ${related.map(b => `<a href="patches.html#${b.id}">Inspect the ${b.name} evidence →</a>`).join("")}
+        ${c.kits.filter(k => k.lessons.includes("memory/" + id)).map(k => Guide.patchLink(k, "../index.html")).join("")}
+        ${related.map(b => `<a class="patch-link" href="patches.html#${b.id}">Inspect the ${b.name} memory study →${Memory.memoryResult(c, b.id)}</a>`).join("")}
         ${n ? `<a href="libraries.html?lesson=${id}">${Memory.count(n, "proposed investigation")} →</a>` : ""}
         <a href="toolkit.html#scan">Scan an existing project →</a>
         <a href="methods.html">Choose the right memory counter →</a>
@@ -1728,7 +1733,7 @@ Trace the last owner in source. Return a file, revision, line, caller, invariant
 ${c.origin ? "Guide · " + c.origin + "memory/scans/" + p.id + ".md" : "Offline brief · docs/memory/scans/" + p.id + ".md"}`;
         return `<details class="mem-lib" id="project-${p.id}" data-id="${p.id}" data-lesson-key="${p.lesson}" data-language="${Memory.e(p.languages.join("|"))}" data-platform="${Memory.e(p.platforms.join("|"))}" data-reach="${p.reach ?? -1}">
       <summary><span class="mem-rank">${p.reach ?? "—"}</span><span class="mem-project">${Memory.e(p.name)}<small>${Memory.e(p.languages.join(" · "))}</small></span>
-        <span class="mem-target"><b>${Memory.e(t.name)}</b><small>${Memory.e(t.metric)}</small></span>
+        <span class="mem-target"><b>${Memory.e(t.name)}</b><small>${Memory.e(t.metric)}</small>${p.id === "pgx" || p.id === "hiredis" ? Memory.memoryResult(c, p.id) : ""}</span>
         <span class="mem-plus" aria-hidden="true">+</span></summary>
       <div class="mem-brief"><div class="mem-line"><div class="eyebrow">Proposed test &nbsp; / &nbsp; ${Memory.e(p.area)}</div>
         <button class="text needs-js" data-keep aria-pressed="false">Save to shortlist</button></div>
@@ -1934,11 +1939,24 @@ var Memory;
         return AgentStart.panel(b, evidence, c.origin, `<a href="../downloads/${Memory.e(b.file)}" download>Download the ZIP</a>`);
     }
     Memory.studyAgent = studyAgent;
+    function memoryResult(c, id) {
+        const metric = Footprint.statistics(c.studies[id])[0];
+        if (id === "pgx") {
+            // Paired heap deltas can cross zero. Present their difference in bytes, never a ratio.
+            if (!metric.paired || metric.paired.median >= 0)
+                throw new Error("Review the pgx retained heap result");
+            const saved = -metric.paired.median / (1024 * 1024);
+            return `<span class="patch-result count"><span class="result-tag">${Memory.number(saved)} MiB less heap</span> <span class="result-unit">at idle across eight connections</span></span>`;
+        }
+        const reduction = 100 * (1 - metric.change.median / metric.base.median);
+        return `<span class="patch-result count"><span class="result-pair">${Memory.number(metric.base.median)} <i>→</i> <strong>${Memory.number(metric.change.median)}</strong></span> <span class="result-unit">B requested at peak</span> <span class="result-tag">−${reduction.toFixed(1)}%</span></span>`;
+    }
+    Memory.memoryResult = memoryResult;
     function study(c, id) {
         const b = c.briefs[id], s = c.studies[id], pg = id === "pgx", ll = pg ? "slots" : "stacks";
         return `<article class="mem-study" id="${id}">
       <div class="mem-line"><div class="eyebrow"><i></i> ${Memory.e(b.repo)} &nbsp; / &nbsp; ${Memory.e(b.date)}</div><span class="tag">${Memory.e(b.route_label)}</span></div>
-      <h2>${Memory.e(b.title)}</h2><p class="lede">${pg ? "A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown." : "A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
+      <h2>${Memory.e(b.title)}</h2>${memoryResult(c, id)}<p class="lede">${pg ? "A short result can leave old references in a reused row. The patch clears expired slots at a protocol boundary after the reader has grown." : "A common formatter path moves temporary argument metadata into a bounded stack array. Longer or more complex commands can fall back."}</p>
       ${studyAgent(c, id)}
       ${figure(s)}
       <div class="mem-review"><h3>${pg ? "A delta can be negative" : "Two different memory budgets"}</h3>
@@ -1965,7 +1983,8 @@ var Memory;
     function patches(c) {
         return Memory.Page("Memory patch studies", "Trace the evidence and counterexamples for pgx and hiredis.", `<div class="mem-reader">${Memory.title("Archived evidence", "Memory patch studies", "Inspect the competing cost before picking up a patch. Both studies come from one Mac with unverified background load. Neither establishes a production saving.")}
         <p>For a patch to try, <a href="../index.html#pickups?track=memory">browse ${c.kits.length} memory kits →</a> Each memory lesson has a working example. The two studies below include earlier measurements.</p>
-        <div class="mem-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓</a><a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓</a></div>
+        <div class="mem-jump patch-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓${memoryResult(c, "pgx")}</a>
+          <a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓${memoryResult(c, "hiredis")}</a></div>
         ${study(c, "pgx")}${study(c, "hiredis")}
         <div class="mem-offer"><div><h3>Have a different workload?</h3><p>Start from the source, choose your observation point and keep the controls with the result.</p></div>${Memory.btn("toolkit.html", "Design a test →", true)}</div>
       </div>`);
@@ -2048,11 +2067,11 @@ var Memory;
       <section class="mem-section"><div class="mem-heading"><div><div class="eyebrow">Archived evidence</div><h2>What did the patches change?</h2></div><a href="patches.html">Compare the studies →</a></div>
         <p class="mem-summary">Two local experiments on one Mac. Background load was unverified. Each result describes a specific counter and a specific workload.</p>
         <div class="mem-cases">${["pgx", "hiredis"].map(id => {
-            const a = c.studies[id], m = Footprint.statistics(a), first = m[0], cost = m[1];
+            const cost = Footprint.statistics(c.studies[id])[1];
             return `<a href="patches.html#${id}" class="mem-case"><div class="mem-line"><b>${Memory.e(c.briefs[id].name)}</b><span class="eyebrow">${id === "pgx" ? "6 pairs" : "1 per build"}</span></div>
            <h3>${id === "pgx" ? "Heap change after the connection goes idle" : "Peak heap requests during a binary SET"}</h3>
-           <strong>${Memory.number(first.base.median)} B <span>→</span> ${Memory.number(first.change.median)} B</strong>
-           <p>${id === "pgx" ? "Relative to warm heap, across eight connections. A negative delta is possible." : "One 16-byte value. These are live requests to the allocator during formatting."}</p>
+           ${Memory.memoryResult(c, id)}
+           <p>${id === "pgx" ? "Median paired change after a wide result followed by a narrow one." : "One 16-byte value. These are live requests to the allocator during formatting."}</p>
            <div class="mem-cost">${id === "pgx" ? "Reader" : "Stack frame"} &nbsp; ${cost.base.median} B → ${cost.change.median} B <span>Review ↗</span></div></a>`;
         }).join("")}</div>
       </section>

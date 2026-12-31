@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Peak working sets</span></div><span class="eyebrow">19 / 36</span></div>
       <div class="eyebrow lesson-name">Backpressure</div><h1>Where do blocked messages wait?</h1><p class="lede">Eight producers arrive before a consumer can run. Give the queue a limit. Decide whether a producer must obtain a slot before it builds its message.</p>
       <a class="lesson-patch" data-kit="row-pressure" href="../patches/row-pressure.html">
-        <span>Try the patch · csv-parser · slow readers</span><b>Pause CSV parsing inside a large chunk →</b><small>Discuss first</small></a>
+        <span>Try the patch · csv-parser · slow readers</span><b>Pause CSV parsing inside a large chunk →</b><small>Discuss first</small>
+        <span class="patch-result count" title="128 records · rows queued before reads · 128 → 16"><span class="result-pair">128 <i>→</i> <strong>16</strong></span> <span class="result-unit">rows waiting in memory</span> <span class="result-tag">−87.5%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 9</span></div>
@@ -56,7 +57,7 @@ on_failure:
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/row-pressure">Review the csv-parser · slow readers patch →</a>
+        <a class="patch-link" href="../index.html#pickup/row-pressure">Review the csv-parser · slow readers patch →<span class="patch-result count" title="128 records · rows queued before reads · 128 → 16"><span class="result-pair">128 <i>→</i> <strong>16</strong></span> <span class="result-unit">rows waiting in memory</span> <span class="result-tag">−87.5%</span></span></a>
 
         <a href="libraries.html?lesson=pressure">5 proposed investigations →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Computation</span></div><span class="eyebrow">20 / 41</span></div>
       <div class="eyebrow lesson-name">Compiler &amp; branch behavior</div><h1>Can the next branch be predicted?</h1><p class="lede">Two input streams take the same branch equally often. Put them in different orders and follow a predictor that remembers only the previous outcome.</p>
       <a class="lesson-patch" data-kit="header-bounds" href="../patches/header-bounds.html">
-        <span>Try the patch · BigCache · entry encoding</span><b>Prove the entry header fits once →</b><small>Check ownership</small></a>
+        <span>Try the patch · BigCache · entry encoding</span><b>Prove the entry header fits once →</b><small>Check ownership</small>
+        <span class="patch-result code" title="Wrap entry · static panic call sites · 7 → 3"><span class="result-pair">7 <i>→</i> <strong>3</strong></span> <span class="result-unit">static panic sites</span> <span class="result-tag">Compiled</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 16</span></div>
@@ -57,7 +58,7 @@ result = select(condition, a, b)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/header-bounds">Review the BigCache · entry encoding patch →</a>
+        <a class="patch-link" href="../index.html#pickup/header-bounds">Review the BigCache · entry encoding patch →<span class="patch-result code" title="Wrap entry · static panic call sites · 7 → 3"><span class="result-pair">7 <i>→</i> <strong>3</strong></span> <span class="result-unit">static panic sites</span> <span class="result-tag">Compiled</span></span></a>
 
 
 

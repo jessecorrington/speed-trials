@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Requests &amp; storage</span></div><span class="eyebrow">33 / 41</span></div>
       <div class="eyebrow lesson-name">Queries &amp; round trips</div><h1>How many trips does one page make?</h1><p class="lede">A page lists customers and their recent orders. Fetch the customers once, then collect the order lookups in bounded groups and trace the round trips.</p>
       <a class="lesson-patch" data-kit="sqlite-columns" href="../patches/sqlite-columns.html">
-        <span>Try the patch · sqlite-utils · schema</span><b>Read a table definition once per row iterator →</b><small>Check ownership</small></a>
+        <span>Try the patch · sqlite-utils · schema</span><b>Read a table definition once per row iterator →</b><small>Check ownership</small>
+        <span class="patch-result count" title="Compound key · table_info queries · 2 → 1"><span class="result-pair">2 <i>→</i> <strong>1</strong></span> <span class="result-unit">table_info queries</span> <span class="result-tag">−50%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 3</span></div>
@@ -54,7 +55,7 @@ for ids in chunks(customers.ids, limit):
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/sqlite-columns">Review the sqlite-utils · schema patch →</a>
+        <a class="patch-link" href="../index.html#pickup/sqlite-columns">Review the sqlite-utils · schema patch →<span class="patch-result count" title="Compound key · table_info queries · 2 → 1"><span class="result-pair">2 <i>→</i> <strong>1</strong></span> <span class="result-unit">table_info queries</span> <span class="result-tag">−50%</span></span></a>
 
 
 

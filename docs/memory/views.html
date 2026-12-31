@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Owners &amp; lifetimes</span></div><span class="eyebrow">01 / 36</span></div>
       <div class="eyebrow lesson-name">Small views, large buffers</div><h1>Can a 32-byte view keep 8 MiB alive?</h1><p class="lede">A parser keeps one short key after a response ends. Follow its pointer, then give the key its own tiny buffer. What happens if someone else still needs the response?</p>
       <a class="lesson-patch" data-kit="csv-tail" href="../patches/csv-tail.html">
-        <span>Try the patch · csv-parser</span><b>Keep eight bytes between CSV chunks →</b><small>Review a patch</small></a>
+        <span>Try the patch · csv-parser</span><b>Keep eight bytes between CSV chunks →</b><small>Review a patch</small>
+        <span class="patch-result count" title="8 byte tail · bytes backing pending row · 65,536 → 8"><span class="result-pair">65,536 <i>→</i> <strong>8</strong></span> <span class="result-unit">bytes backing a row</span> <span class="result-tag">−99.99%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -55,8 +56,8 @@ return borrow(part)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/csv-tail">Review the csv-parser patch →</a>
-        <a href="patches.html#pgx">Inspect the pgx evidence →</a>
+        <a class="patch-link" href="../index.html#pickup/csv-tail">Review the csv-parser patch →<span class="patch-result count" title="8 byte tail · bytes backing pending row · 65,536 → 8"><span class="result-pair">65,536 <i>→</i> <strong>8</strong></span> <span class="result-unit">bytes backing a row</span> <span class="result-tag">−99.99%</span></span></a>
+        <a class="patch-link" href="patches.html#pgx">Inspect the pgx memory study →<span class="patch-result count"><span class="result-tag">8 MiB less heap</span> <span class="result-unit">at idle across eight connections</span></span></a>
         <a href="libraries.html?lesson=views">5 proposed investigations →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>
         <a href="methods.html">Choose the right memory counter →</a>

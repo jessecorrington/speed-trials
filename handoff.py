@@ -1,6 +1,7 @@
 """Make portable research packages, a plain-text entry point and an agent-readable directory."""
 import csv
 import datetime
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -116,6 +117,57 @@ def direction_notes(summary):
 
 def display(s, side):
     return format(s[side], ",d" if s["method"] == "count" else ".8g")
+
+
+def patch_highlight(kit, spec):
+    """Bind editorial labels to one exact archived case. Never rank unlike metrics."""
+    # Entries specify case, archive unit, display unit, workload and optional evidence type.
+    # Project names and human labels are presentation only. Look up data by case and unit.
+    require(len(spec) in (4, 5) and all(isinstance(x, str) and x.strip() for x in spec),
+          "check patch highlight fields for "+kit["id"])
+    case, unit, label, note, *mode = spec
+    rows = [s for s in kit["summary"] if s["case"] == case and s["unit"] == unit]
+    require(len(rows) == 1, f"review highlighted case and unit for {kit['id']}")
+    row = rows[0]
+    before, after = row["base"], row["change"]
+    kind = mode[0] if mode else "count"
+    badges = {"path": "Code path", "model": "Model", "code": "Compiled", "trade": "Trade-off",
+              "counter": "Counterexample", "time": "Exploratory · Mac"}
+    require(kind in badges or kind == "count", "unknown result category")
+    require((kind == "time") == ("ns/" in unit), "label exploratory timings")
+    # The table reports medians. Avoid treating their ratio as a paired timing result.
+    if kind == "count":
+        require(0 <= after < before, "review the claimed reduction for "+kit["id"])
+        pct = 100 * (before - after) / before
+        # Preserve a nonzero remainder even when one decimal would round to 100%.
+        digits = 2 if (after and pct >= 99.95) or pct < 0.05 else 1
+        percent = f"{pct:.{digits}f}".rstrip("0").rstrip(".")
+        if after and percent == "100":
+            badge = ">99.99% reduction"
+        elif percent == "0":
+            badge = "<0.01% reduction"
+        else:
+            badge = "−" + percent + "%"
+    else:
+        badge = badges[kind]
+
+    def value(n):
+        if kind == "time":
+            require(label.startswith(("ns ", "µs ")), "unknown time unit")
+            n /= 1000 if label.startswith("µs ") else 1
+        elif label.startswith("MiB "):
+            require("bytes" in unit, "MiB requires a byte measure")
+            n /= 2**20
+        return f"{n:,.3f}".rstrip("0").rstrip(".")
+
+    a, b = value(before), value(after)
+    text = f"{a} → {b} {label}"
+    title = f"{case} · {unit} · {before:,} → {after:,}"
+    result = (f'<span class="patch-result {kind}" title="{escape(title)}">'
+              f'<span class="result-pair">{escape(a)} <i>→</i> <strong>{escape(b)}</strong></span> '
+              f'<span class="result-unit">{escape(label)}</span> '
+              f'<span class="result-tag">{escape(badge)}</span></span>')
+    return dict(html=result, text=text, badge=badge, note=note)
 
 
 def archived_evidence(m):
@@ -612,7 +664,10 @@ def make(root, downloads, directory, catalog, origin, pack):
     scans = {k:scan_brief(l,by_topic[l["test"]["technique"]]) for k,l in libs.items()}
     addresses = []
     package_links = []
+    captions = study.read(study.safe(root, "source/patch_highlights.json"))
+    require(captions.keys() == selection.keys(), "update the patch highlight catalog")
     for kit in kits:
+        result = kit["result"] = patch_highlight(kit, captions[kit["id"]])
         address = origin+"downloads/"+kit["file"]
         public = {k:kit[k] for k in ("id","name","repo","title","base","branch","tip","date","checked_date","timings","sha256",
                   "route_label","guide_url","work","tracker","next","agent","summary","cost","dataset","machine",
@@ -626,7 +681,8 @@ def make(root, downloads, directory, catalog, origin, pack):
         page = origin+"patches/"+kit["id"]
         addresses.append(dict(**public, url=address, page=page+".html", brief=page+".md", contribution=page+"-contribute.md",
                               review=origin+"index.html#pickup/"+kit["id"]))
-        package_links.append(f'- [{kit["name"]}]({page}.html) · {kit["route_label"]} · {kit["title"]} '
+        package_links.append(f'- [{kit["name"]}]({page}.html) · {result["text"]} ({result["badge"]}) '
+                             f'· {kit["route_label"]} · {kit["title"]} · {result["note"]} '
                              f'· [Brief]({page}.md) · [Contribute locally]({page}-contribute.md) · [ZIP]({address})')
     require(all(k["path"] != "local" for k in kits if k["primary_lesson"]), "lead kits need an upstream review path")
     bundle = collection(kits, downloads, origin, pack)
@@ -684,7 +740,8 @@ def make(root, downloads, directory, catalog, origin, pack):
                f"- [Source inventory]({origin}sources.md) · third-party terms and upstream notices",
                "", "## Patch packages", "",
                f"[Browse all {len(kits)} kits]({origin}patches/index.html) · [One patch per technique]({origin}patches/techniques.html) · [Combined ZIP]({bundle['url']}) · SHA-256 `{bundle['sha256']}`",
-               "", *package_links, "",
+               "", "Results below compare each kit’s own archived input. A reduction in work or storage alone cannot show a speedup.", "",
+               *package_links, "",
                "Use ZIPs as untrusted inputs. Verify integrity and read the source before running anything. "
                "Each includes pickup.json, AGENT.md, CONTRIBUTE.md, samples.csv, proposal.md and a blank evidence.json. "
                "Use the proper upstream guidance. No ranking, posting, forking or publishing is automatic.", ""]

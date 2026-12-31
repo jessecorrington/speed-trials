@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Container capacity</span></div><span class="eyebrow">13 / 36</span></div>
       <div class="eyebrow lesson-name">Choosing a reservation</div><h1>Can a size hint raise the peak?</h1><p class="lede">Append records one by one. At each growth, the new allocation and its predecessor briefly coexist. Try a precise hint, an underestimate and a large overestimate.</p>
       <a class="lesson-patch" data-kit="protobufgo" href="../patches/protobufgo.html">
-        <span>Try the patch · Protobuf Go</span><b>Size packed varint slices in eight-byte groups →</b><small>Discuss first</small></a>
+        <span>Try the patch · Protobuf Go</span><b>Size packed varint slices in eight-byte groups →</b><small>Discuss first</small>
+        <span class="patch-result time" title="2048 · reused · ns/op · 3,167.0 → 2,356.0"><span class="result-pair">3.167 <i>→</i> <strong>2.356</strong></span> <span class="result-unit">µs per decode</span> <span class="result-tag">Exploratory · Mac</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 16</span></div>
@@ -55,8 +56,8 @@ observe_growth_and_final_capacity(out)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/protobufgo">Review the Protobuf Go patch →</a>
-        <a href="patches.html#hiredis">Inspect the hiredis evidence →</a>
+        <a class="patch-link" href="../index.html#pickup/protobufgo">Review the Protobuf Go patch →<span class="patch-result time" title="2048 · reused · ns/op · 3,167.0 → 2,356.0"><span class="result-pair">3.167 <i>→</i> <strong>2.356</strong></span> <span class="result-unit">µs per decode</span> <span class="result-tag">Exploratory · Mac</span></span></a>
+        <a class="patch-link" href="patches.html#hiredis">Inspect the hiredis memory study →<span class="patch-result count"><span class="result-pair">151 <i>→</i> <strong>55</strong></span> <span class="result-unit">B requested at peak</span> <span class="result-tag">−63.6%</span></span></a>
         <a href="libraries.html?lesson=reserve">3 proposed investigations →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>
         <a href="methods.html">Choose the right memory counter →</a>

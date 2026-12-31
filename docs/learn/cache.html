@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Shared state</span></div><span class="eyebrow">30 / 41</span></div>
       <div class="eyebrow lesson-name">Caching &amp; duplicate calls</div><h1>Can these callers share one lookup?</h1><p class="lede">Eight requests arrive one tick apart. Keep only lookups that are still running, then let another caller for the same key join the existing work.</p>
       <a class="lesson-patch" data-kit="repeat-query" href="../patches/repeat-query.html">
-        <span>Try the patch · TinyDB · cached counts</span><b>Count cached matches without copying the list →</b><small>Check ownership</small></a>
+        <span>Try the patch · TinyDB · cached counts</span><b>Count cached matches without copying the list →</b><small>Check ownership</small>
+        <span class="patch-result count" title="Full · document references copied on count · 256 → 0"><span class="result-pair">256 <i>→</i> <strong>0</strong></span> <span class="result-unit">references copied</span> <span class="result-tag">−100%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 8</span></div>
@@ -54,7 +55,7 @@ return in_flight.share(key, function():
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/repeat-query">Review the TinyDB · cached counts patch →</a><a href="../index.html#pickup/sqlite-columns">Review the sqlite-utils · schema patch →</a>
+        <a class="patch-link" href="../index.html#pickup/repeat-query">Review the TinyDB · cached counts patch →<span class="patch-result count" title="Full · document references copied on count · 256 → 0"><span class="result-pair">256 <i>→</i> <strong>0</strong></span> <span class="result-unit">references copied</span> <span class="result-tag">−100%</span></span></a><a class="patch-link" href="../index.html#pickup/sqlite-columns">Review the sqlite-utils · schema patch →<span class="patch-result count" title="Compound key · table_info queries · 2 → 1"><span class="result-pair">2 <i>→</i> <strong>1</strong></span> <span class="result-unit">table_info queries</span> <span class="result-tag">−50%</span></span></a>
         <a href="../index.html#read/lookup">The counter lookup the HTTP client barely noticed →</a>
 
 

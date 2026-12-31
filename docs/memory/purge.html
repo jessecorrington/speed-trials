@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Allocators &amp; stacks</span></div><span class="eyebrow">24 / 36</span></div>
       <div class="eyebrow lesson-name">Returning unused pages</div><h1>Why is memory still resident after free?</h1><p class="lede">A burst touches sixteen anonymous pages. Let some pages go idle. Follow what changes when the allocator keeps them, discards a subset, then needs a few again.</p>
       <a class="lesson-patch" data-kit="idle-pages" href="../patches/idle-pages.html">
-        <span>Try the patch · fastcache · idle mappings</span><b>Give fully idle regions back to the OS →</b><small>Discuss first</small></a>
+        <span>Try the patch · fastcache · idle mappings</span><b>Give fully idle regions back to the OS →</b><small>Discuss first</small>
+        <span class="patch-result count" title="One idle region · free bytes still mapped · 983,040 → 458,752"><span class="result-pair">983,040 <i>→</i> <strong>458,752</strong></span> <span class="result-unit">free bytes still mapped</span> <span class="result-tag">−53.3%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 5</span></div>
@@ -55,7 +56,7 @@ observe_idle_residency_and_next_burst()</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/idle-pages">Review the fastcache · idle mappings patch →</a>
+        <a class="patch-link" href="../index.html#pickup/idle-pages">Review the fastcache · idle mappings patch →<span class="patch-result count" title="One idle region · free bytes still mapped · 983,040 → 458,752"><span class="result-pair">983,040 <i>→</i> <strong>458,752</strong></span> <span class="result-unit">free bytes still mapped</span> <span class="result-tag">−53.3%</span></span></a>
 
         <a href="libraries.html?lesson=purge">1 proposed investigation →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

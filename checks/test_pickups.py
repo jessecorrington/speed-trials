@@ -28,6 +28,35 @@ def read(path):
 
 
 class Statistics(unittest.TestCase):
+    def test_highlight_binds_one_case_and_unit(self):
+        chosen = dict(case="small", unit="writes", base=257, change=4)
+        kit = dict(id="example", summary=[dict(chosen, case="buffered", base=1, change=1),
+                                          dict(chosen, unit="bytes", base=400, change=400), chosen])
+        spec = ["small", "writes", "write calls", "One page."]
+        result = handoff.patch_highlight(kit, spec)
+        self.assertEqual((result["text"], result["badge"]), ("257 → 4 write calls", "−98.4%"))
+        for invalid in [[], [chosen, chosen], [dict(chosen, change=257)], [dict(chosen, base=0)]]:
+            with self.assertRaises(ValueError):
+                handoff.patch_highlight(dict(kit, summary=invalid), spec)
+
+    def test_highlight_separates_exploratory_timings_and_reductions(self):
+        row = dict(case='A "B"', unit="ns/batch", base=75166, change=15752)
+        kit = dict(id="example", summary=[row])
+        spec = [row["case"], row["unit"], "µs per <batch>", "Short strings."]
+        with self.assertRaisesRegex(ValueError, "exploratory"):
+            handoff.patch_highlight(kit, spec)
+        timing = handoff.patch_highlight(kit, [*spec, "time"])
+        self.assertIn("75.166 → 15.752", timing["text"])
+        self.assertIn("Exploratory", timing["badge"])
+        self.assertNotIn("%", timing["badge"])
+        self.assertIn("&lt;batch&gt;", timing["html"])
+        self.assertIn("&quot;B&quot;", timing["html"])
+        row.update(unit="bytes", base=65536, change=8)
+        count = [row["case"], "bytes", "bytes", "Short tail."]
+        self.assertNotIn("100%", handoff.patch_highlight(kit, count)["badge"])
+        row.update(base=0, change=32)
+        self.assertNotIn("%", handoff.patch_highlight(kit, [*count, "trade"])["badge"])
+
     def test_match_samples_by_id_not_row_order(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)/"samples.csv"

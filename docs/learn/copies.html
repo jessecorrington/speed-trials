@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Moving bytes</span></div><span class="eyebrow">13 / 41</span></div>
       <div class="eyebrow lesson-name">Bandwidth &amp; copies</div><h1>How many times did the payload move?</h1><p class="lede">Follow one payload through a chain of intermediate buffers. A reused buffer can save an allocation while every byte still takes the same trip.</p>
       <a class="lesson-patch" data-kit="undici" href="../patches/undici.html">
-        <span>Try the patch · Undici</span><b>Replace a form field without rebuilding the entry list →</b><small>Review a patch</small></a>
+        <span>Try the patch · Undici</span><b>Replace a form field without rebuilding the entry list →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Every fourth field · temporary entry slots · 1,791 → 0"><span class="result-pair">1,791 <i>→</i> <strong>0</strong></span> <span class="result-unit">temporary array slots</span> <span class="result-tag">−100%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -53,7 +54,7 @@ direct: encode_into_checked_space(input, output)</code></pre></div>
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/undici">Review the Undici patch →</a>
+        <a class="patch-link" href="../index.html#pickup/undici">Review the Undici patch →<span class="patch-result count" title="Every fourth field · temporary entry slots · 1,791 → 0"><span class="result-pair">1,791 <i>→</i> <strong>0</strong></span> <span class="result-unit">temporary array slots</span> <span class="result-tag">−100%</span></span></a>
 
 
         <a href="../copy.html">Predict a different result in Go →</a>

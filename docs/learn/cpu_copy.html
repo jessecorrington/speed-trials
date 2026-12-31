@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Moving bytes</span></div><span class="eyebrow">14 / 41</span></div>
       <div class="eyebrow lesson-name">CPU copies &amp; temporaries</div><h1>When is a copy a snapshot?</h1><p class="lede">Loop over four slice headers. A Go array expression can supply a copied snapshot. A slice expression can keep reading the original array. Change the next slot during the loop.</p>
       <a class="lesson-patch" data-kit="chi" href="../patches/chi.html">
-        <span>Try the patch · chi</span><b>Avoid a 96-byte copy during route lookup →</b><small>Review a patch</small></a>
+        <span>Try the patch · chi</span><b>Avoid a 96-byte copy during route lookup →</b><small>Review a patch</small>
+        <span class="patch-result time" title="Traversal · ns/op · 55.305 → 51.565"><span class="result-pair">55.305 <i>→</i> <strong>51.565</strong></span> <span class="result-unit">ns per traversal</span> <span class="result-tag">Exploratory · Mac</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 4</span></div>
@@ -53,7 +54,7 @@ for i, group := range node.children[:] { … }
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/chi">Review the chi patch →</a>
+        <a class="patch-link" href="../index.html#pickup/chi">Review the chi patch →<span class="patch-result time" title="Traversal · ns/op · 55.305 → 51.565"><span class="result-pair">55.305 <i>→</i> <strong>51.565</strong></span> <span class="result-unit">ns per traversal</span> <span class="result-tag">Exploratory · Mac</span></span></a>
 
 
         <a href="../copy.html">Predict a different result in Go →</a>

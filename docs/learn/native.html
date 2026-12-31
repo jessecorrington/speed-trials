@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Computation</span></div><span class="eyebrow">22 / 41</span></div>
       <div class="eyebrow lesson-name">Runtime boundary &amp; rewrites</div><h1>Is the faster loop worth the crossing?</h1><p class="lede">A lower-level routine does the same transform with less work per record. Move the boundary between the runtime and the native routine and see where the savings go.</p>
       <a class="lesson-patch" data-kit="bulk-words" href="../patches/bulk-words.html">
-        <span>Try the patch · subword-nmt</span><b>Count a line of vocabulary in one call →</b><small>Review a patch</small></a>
+        <span>Try the patch · subword-nmt</span><b>Count a line of vocabulary in one call →</b><small>Review a patch</small>
+        <span class="patch-result path" title="Text · tokens handled by native counter · 0 → 128"><span class="result-pair">0 <i>→</i> <strong>128</strong></span> <span class="result-unit">tokens counted natively</span> <span class="result-tag">Code path</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 2</span></div>
@@ -56,7 +57,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/bulk-words">Review the subword-nmt patch →</a>
+        <a class="patch-link" href="../index.html#pickup/bulk-words">Review the subword-nmt patch →<span class="patch-result path" title="Text · tokens handled by native counter · 0 → 128"><span class="result-pair">0 <i>→</i> <strong>128</strong></span> <span class="result-unit">tokens counted natively</span> <span class="result-tag">Code path</span></span></a>
 
 
 

@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="learn.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Repeated values</span></div><span class="eyebrow">11 / 36</span></div>
       <div class="eyebrow lesson-name">Delta and variable-length integers</div><h1>Can you fit the next ID in seven bits?</h1><p class="lede">Keep the first unsigned ID in four bytes and store subsequent gaps in groups of seven bits. Watch the continuation flag when a gap grows from 127 to 128.</p>
       <a class="lesson-patch" data-kit="delta-copy" href="../patches/delta-copy.html">
-        <span>Try the patch · HyperLogLog · sparse lists</span><b>Splice unchanged varint gaps into a sparse sketch →</b><small>Review a patch</small></a>
+        <span>Try the patch · HyperLogLog · sparse lists</span><b>Splice unchanged varint gaps into a sparse sketch →</b><small>Review a patch</small>
+        <span class="patch-result count" title="Low keys · varints encoded · 67 → 5"><span class="result-pair">67 <i>→</i> <strong>5</strong></span> <span class="result-unit">varints encoded</span> <span class="result-tag">−92.5%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 8</span></div>
@@ -55,7 +56,7 @@ for prev, next in adjacent(ids):
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
-        <a href="../index.html#pickup/delta-copy">Review the HyperLogLog · sparse lists patch →</a>
+        <a class="patch-link" href="../index.html#pickup/delta-copy">Review the HyperLogLog · sparse lists patch →<span class="patch-result count" title="Low keys · varints encoded · 67 → 5"><span class="result-pair">67 <i>→</i> <strong>5</strong></span> <span class="result-unit">varints encoded</span> <span class="result-tag">−92.5%</span></span></a>
 
         <a href="libraries.html?lesson=varints">1 proposed investigation →</a>
         <a href="toolkit.html#scan">Scan an existing project →</a>

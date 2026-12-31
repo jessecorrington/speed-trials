@@ -361,11 +361,11 @@ def technique_menu(path, head, logo, pickups, origin, code):
         lesson=("../memory/" if track=="memory" else "../learn/")+slug+".html"
         rows.append(
             f'<article class="kitrow technique-row" data-language="{escape(kit["language"])}" data-route="{kit["path"]}" '
-            f'data-track="{track}" data-terms="{escape(kit["repo"]+" "+kit["label"])}" data-lead="{key}">'
+            f'data-track="{track}" data-terms="{escape(" ".join([kit["repo"],kit["label"],kit["point"],kit["id"]]))}" data-lead="{key}">'
             f'<div><small class="kitlanguage">{track.title()} · {escape(kit["language"])}</small>'
-            f'<a class="tech-topic" href="{lesson}">{escape(topic)} →</a></div>'
+            f'<a class="tech-topic" href="{lesson}">{escape(topic)}&nbsp;→</a></div>'
             f'<div><h2><a href="{kit["id"]}.html">{escape(kit["name"])} · {escape(kit["title"])}</a></h2>'
-            f'<p>{escape(kit["point"])}</p><p class="tech-guard"><b>Try this too</b> {escape(kit["guard"])}</p></div>'
+            f'{kit["result"]["html"]}<p>{escape(kit["result"]["note"])}</p><p class="tech-guard"><b>Try this too</b> {escape(kit["guard"])}</p></div>'
             f'<span class="routebadge {kit["path"]}">{escape(kit["route_label"])}</span></article>')
     address=origin+"patches/techniques.html" if origin else ""
     path.write_text(head+preview_tags(title,intro,address)+"<title>"+title+" · Speed Trials</title><body>"
@@ -389,7 +389,7 @@ def patch_pages(out,static,logo,pickups,origin,credit,directory):
     menu = folder/"index.html"
     address = origin+"patches/" if origin else ""
     title = f"{len(kits)} performance patch kits"
-    fields=("id","repo","name","language","title","point","label","path","route_label","lessons")
+    fields=("id","repo","name","language","title","point","result","label","path","route_label","lessons")
     context=dict(kits=[{field:k[field] for field in fields} for k in kits],titles=pickups["lesson_titles"])
     renderer=directory+'\nconst data=JSON.parse(require("node:fs").readFileSync(0,"utf8"));process.stdout.write(KitDirectory.rows(data.kits,data.titles,true))'
     links=subprocess.run(["node","-e",renderer],input=json.dumps(context),text=True,stdout=subprocess.PIPE,check=True).stdout
@@ -432,7 +432,8 @@ def patch_pages(out,static,logo,pickups,origin,credit,directory):
               '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
               '<main class="page"><article class="reader story"><a class="back" href="index.html">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
-              '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["point"])+'</p>'+actions+
+              '<h1>'+escape(k["title"])+'</h1>'+k["result"]["html"]+
+              '<p class="lede">'+escape(k["result"]["note"])+'</p>'+actions+
               '<p>'+escape(k["pitch"])+'</p>'
               '<p>Choose <strong>Work locally</strong> to compare two copies of the current upstream commit, '
               'run the project checks and review the results. Copy the prompt into your coding agent '
@@ -532,7 +533,7 @@ def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits
         return [{k:r[k] for k in keys} for r in rows]
     context=dict(catalog=catalog,libraries=fields(libraries,"id","name","test","evidence"),
                  notes=fields(notes,"id","title","topic"),
-                 kits=fields(kits,"id","name","lessons","primary_lesson","point","route_label","title"))
+                 kits=fields(kits,"id","name","lessons","primary_lesson","result","route_label","title"))
     with tempfile.TemporaryDirectory() as tmp:
         renderer=Path(tmp)/"render.cjs"
         renderer.write_text(guide+'\nprocess.stdout.write(JSON.stringify(Guide.pages(JSON.parse(require("node:fs").readFileSync(0,"utf8")))))\n')
@@ -570,7 +571,7 @@ def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits
         files.add(write(slug,re.sub(r"(?m)^[ \t]+$", "", body)))
     return files
 
-def linux_rerun(out,origin):
+def linux_rerun(out,origin,kit_count):
     # Keep the dated replication independent of new Mac notes and regenerated patch kits.
     root=ROOT/"field-notes"/"linux"
     bundle=member(root,"ten_changes.zip")
@@ -588,7 +589,7 @@ def linux_rerun(out,origin):
                       origin+"share.png" if origin else "",
                       "The Speed Trials motorcycle between two checkered flags.")
     html=member(root,"report.html").read_text()
-    for name,value in [("@FIRST_RUN@",base64.b64encode(first).decode()),
+    for name,value in [("@KIT_COUNT@",str(kit_count)),("@FIRST_RUN@",base64.b64encode(first).decode()),
                        ("@CSV@",base64.b64encode(table).decode()),
                        ("@ZIP_BYTES@",base64.b64encode(payload).decode()),
                        ("@ZIP_SHA256@",digest),("@META@",meta)]:
@@ -681,19 +682,21 @@ def make():
     if origin:feed.update(home_page_url=origin,feed_url=origin+"feed.json")
     main_js,player,guide,memory_scripts,project,scan_scripts,kit_directory=client_scripts()
     css=(SRC/"style.css").read_text()
-    handbook_css=css+"\n"+(SRC/"handbook.css").read_text()
+    results_css=(SRC/"results.css").read_text()
+    handbook_css=css+"\n"+results_css+"\n"+(SRC/"handbook.css").read_text()
     racer=base64.b64encode(member(SRC,"racer.svg").read_bytes()).decode()
     logo=(f'<img class="symbol" width="60" height="30" alt="" src="data:image/svg+xml;base64,{racer}">'
           '<span>Speed Trials</span>')
     head=page_head()
     restrictions="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
-    def page_styles(extra=""):
-        return '<meta http-equiv="Content-Security-Policy" content="'+restrictions+extra+'"><style>'+css+'</style>'
+    def page_styles(extra="", additional_css=""):
+        return '<meta http-equiv="Content-Security-Policy" content="'+restrictions+extra+'"><style>'+css+additional_css+'</style>'
     styles=page_styles()
     static=page_head("../")+styles
     credit=link(repo,"GitHub") if repo else "Field notes"
     report=link(repo+"/issues","Corrections") if repo else ""
-    extra_pages=patch_pages(out,static,logo,pickups,origin,credit,kit_directory)
+    patch_head=page_head("../")+page_styles(additional_css=results_css)
+    extra_pages=patch_pages(out,patch_head,logo,pickups,origin,credit,kit_directory)
     extra_pages.update(handoff.scan_pages(out/"scans",pickups,directory["libraries"],origin))
     extra_pages.update(handbook(out,origin,handbook_css,restrictions,logo,guide,catalog,directory["libraries"],notes,pickups["kits"]))
     app_css=handbook_css+"\n"+(SRC/"agent.css").read_text()
@@ -806,7 +809,7 @@ def make():
     final=final.replace("<title>",meta+"<title>",1)
     (out/"index.html").write_text(final)
     wanted={downloads/name for name in names}|{articles/(n["id"]+".html") for n in notes}|{out/"index.html",out/"feed.json"}
-    wanted.update(linux_rerun(out,origin))
+    wanted.update(linux_rerun(out,origin,kit_count))
     wanted.update(extra_pages)
     if origin:
         wanted.add(out/"speed_trials.js")

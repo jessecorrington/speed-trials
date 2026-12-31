@@ -2,7 +2,8 @@
       <div class="book-bar"><div><a href="index.html">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; Shared state</span></div><span class="eyebrow">28 / 41</span></div>
       <div class="eyebrow lesson-name">Atomics &amp; progress</div><h1>How many times did one increment retry?</h1><p class="lede">Each worker wants to increment a shared counter once. They read the same value, race to replace it, and retry after a failed compare-and-swap.</p>
       <a class="lesson-patch" data-kit="graph-metrics" href="../patches/graph-metrics.html">
-        <span>Try the patch · hnswlib · counters</span><b>Publish graph counters once per query →</b><small>Discuss first</small></a>
+        <span>Try the patch · hnswlib · counters</span><b>Publish graph counters once per query →</b><small>Discuss first</small>
+        <span class="patch-result count" title="192 vectors · shared metric updates · 84 → 18"><span class="result-pair">84 <i>→</i> <strong>18</strong></span> <span class="result-unit">shared counter updates</span> <span class="result-tag">−78.6%</span></span></a>
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / 6</span></div>
@@ -54,7 +55,7 @@
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Explore the evidence</h3>
-        <a href="../index.html#pickup/graph-metrics">Review the hnswlib · counters patch →</a>
+        <a class="patch-link" href="../index.html#pickup/graph-metrics">Review the hnswlib · counters patch →<span class="patch-result count" title="192 vectors · shared metric updates · 84 → 18"><span class="result-pair">84 <i>→</i> <strong>18</strong></span> <span class="result-unit">shared counter updates</span> <span class="result-tag">−78.6%</span></span></a>
         <a href="../index.html#read/gauge">A faster gauge made a quiet writer wait →</a>
 
 
