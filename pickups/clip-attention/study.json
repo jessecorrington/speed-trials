@@ -1,0 +1,51 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "clip-attention",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "92f2e12fe02d1dc340e8211db9a594a6d2a8706e"
+    }
+  ],
+  "paths": [
+    "clip/model.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/gpu_fusion"
+  ],
+  "topic": "gpu_fusion",
+  "location": {
+    "file": "clip/model.py",
+    "line": 128
+  },
+  "title": "Use the MLX attention primitive for unmasked inputs",
+  "label": "Fused attention",
+  "search": "scaled_dot_product_attention CLIP",
+  "first": "Can the vision path use MLX’s fused attention API?",
+  "point": "The unmasked GPU graph replaced two explicit matrix products and softmax with one attention primitive.",
+  "pitch": "CLIP projects keys, queries and values and materializes a score matrix. For compatible unmasked heads, use the scaled attention primitive. Keep the explicit calculation for additive masks and different value widths.",
+  "invariant": "Preserve scaling, head order, output shape, additive mask semantics and gradients. Check both the vision and text paths.",
+  "guard": "Supply a causal mask or a different value width. Both still have an explicit softmax. Repeat with different query and key lengths.",
+  "cost": "The backend can expand a fused primitive into several operations. Graph nodes do not measure GPU kernel launches, latency or peak memory. Reduction order may alter rounding.",
+  "dataset": "Two 64-wide heads, seeded float32 projections, a 65-token self-attention input and 11-by-13 cross attention. The check inspects the lazy MLX graph before evaluation.",
+  "verified": "Output and query gradients matched the unfused reference within 3e-6 absolute and 1e-4 relative tolerance on CPU and Metal. Mask and width fallbacks passed. Full checkpoints and half precision are open.",
+  "timing_plan": "Compare common image sequence lengths and head widths after compilation. Capture actual kernel launches and peak device storage separately. Verify model outputs at deployed precision.",
+  "next": "Check the CLIP example’s minimum MLX version and attention work in other encoders. Bring the explicit mask and gradient cases.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use Apple silicon with macOS and working Metal access. The small fixture runs locally without downloading model weights. In an isolated Python environment, provide MLX 0.33.0, NumPy 2.6.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' clip/model.py"
+  ],
+  "primary": "The unmasked GPU graph replaced two explicit matrix products and softmax with one attention primitive. Two 64-wide heads, seeded float32 projections, a 65-token self-attention input and 11-by-13 cross attention. The check inspects the lazy MLX graph before evaluation.",
+  "hit": "Vision",
+  "miss": "Different width",
+  "primary_lesson": "speed/gpu_fusion"
+}

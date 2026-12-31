@@ -1,0 +1,2 @@
+OBS|Four parsers of 131072|input capacity admitted in bytes|557056
+OBS|Four parsers of 256|input capacity admitted in bytes|1152

@@ -1,0 +1,52 @@
+{
+  "repo": "allegro/bigcache",
+  "branch": "main",
+  "base": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "tip": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "id": "queue-trim",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "0590237e780db401fc3413088c59548f365fff06"
+    }
+  ],
+  "paths": [
+    "shard.go",
+    "bigcache.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/trim"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "shard.go",
+    "line": 372
+  },
+  "title": "Drop oversized queues on an explicit reset",
+  "label": "Capacity after a burst",
+  "search": "reset capacity",
+  "first": "Would users want to trade immediate reuse for a smaller empty cache?",
+  "point": "After a large entry and a reset, eight queues kept 265,068 bytes. An opt-in trim restored the initial 2,560.",
+  "pitch": "Rebuild grown byte queues at their original configured capacity when callers explicitly ask to trim. Leave ordinary Reset alone.",
+  "invariant": "Honor the per-shard cap and preserve empty-cache semantics, metadata clearing and the first write after reset.",
+  "guard": "Ordinary reset retained the same capacity on both sides. A second burst may need to regrow every queue.",
+  "cost": "Reallocation under the shard lock costs work. The old backing store can stay live until collection.",
+  "dataset": "Start with eight small shards, add a 128 KiB entry plus a small append, reset and store one small value. Read the public capacity counter.",
+  "verified": "The observed reduction covers backing capacity only. It excludes Go bookkeeping, time to regrow and physical residency.",
+  "timing_plan": "Replay alternating bursts and steady traffic. Compare refill latency, lock contention, peak heap and retained capacity after collection.",
+  "next": "Ask whether a separate method fits the API. Include hard-limit and zero-size configurations before proposing the change.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestEncodeDecode$' ."
+  ],
+  "primary": "After a large entry and a reset, eight queues kept 265,068 bytes. An opt-in trim restored the initial 2,560. Start with eight small shards, add a 128 KiB entry plus a small append, reset and store one small value. Read the public capacity counter.",
+  "hit": "Trim on reset",
+  "miss": "Ordinary reset",
+  "primary_lesson": "memory/trim"
+}

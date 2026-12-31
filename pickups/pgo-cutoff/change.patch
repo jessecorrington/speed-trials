@@ -1,0 +1,51 @@
+diff --git a/src/cmd/compile/internal/inline/inl.go b/src/cmd/compile/internal/inline/inl.go
+index 6d162da26395f89db55286a9f9c839078a73a74a..d54d88a47e87bb8e27e143d32eeda4b1eaec6b61 100644
+--- a/src/cmd/compile/internal/inline/inl.go
++++ b/src/cmd/compile/internal/inline/inl.go
+@@ -145,18 +145,38 @@ func PGOInlinePrologue(p *pgoir.Profile) {
+ // comparing with the threshold may not accurately reflect which nodes are
+ // considered hot).
+ func hotNodesFromCDF(p *pgoir.Profile) (float64, []pgo.NamedCallEdge) {
+-	cum := int64(0)
+-	for i, n := range p.NamedEdgeMap.ByWeight {
++	edges := p.NamedEdgeMap.ByWeight
++	percent := inlineCDFHotCallSiteThresholdPercent
++	var cutoff int64
++	var cum int64
++	for i, n := range edges {
++		// If the hot prefix is long, find the first integer weight
++		// crossing the threshold once. Use the original percentage
++		// comparison in the search to preserve its rounding at ties.
++		if i == 64 && p.TotalWeight > 0 && percent >= 0 && percent < 100 {
++			lo, hi := int64(1), p.TotalWeight
++			for lo < hi {
++				mid := lo + (hi-lo)/2
++				if pgo.WeightInPercentage(mid, p.TotalWeight) > percent {
++					hi = mid
++				} else {
++					lo = mid + 1
++				}
++			}
++			cutoff = lo
++		}
+ 		w := p.NamedEdgeMap.Weight[n]
+ 		cum += w
+-		if pgo.WeightInPercentage(cum, p.TotalWeight) > inlineCDFHotCallSiteThresholdPercent {
+-			// nodes[:i+1] to include the very last node that makes it to go over the threshold.
+-			// (Say, if the CDF threshold is 50% and one hot node takes 60% of weight, we want to
+-			// include that node instead of excluding it.)
+-			return pgo.WeightInPercentage(w, p.TotalWeight), p.NamedEdgeMap.ByWeight[:i+1]
++		if cutoff > 0 {
++			if cum < cutoff {
++				continue
++			}
++		} else if !(pgo.WeightInPercentage(cum, p.TotalWeight) > percent) {
++			continue
+ 		}
++		return pgo.WeightInPercentage(w, p.TotalWeight), edges[:i+1]
+ 	}
+-	return 0, p.NamedEdgeMap.ByWeight
++	return 0, edges
+ }
+ 
+ // CanInlineFuncs computes whether a batch of functions are inlinable.

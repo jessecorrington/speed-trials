@@ -1,0 +1,51 @@
+{
+  "repo": "golang/go",
+  "branch": "master",
+  "base": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "tip": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "id": "pgo-cutoff",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "699231a830d85b97f276dc022efea23ee5958191"
+    }
+  ],
+  "paths": [
+    "src/cmd/compile/internal/inline/inl.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/pgo"
+  ],
+  "topic": "pgo",
+  "location": {
+    "file": "src/cmd/compile/internal/inline/inl.go",
+    "line": 147
+  },
+  "title": "Find the inliner’s hot cutoff once",
+  "label": "Profile-guided inlining",
+  "search": "hotNodesFromCDF",
+  "first": "Can the compiler avoid thousands of percentage calculations without changing which calls get a larger inline budget?",
+  "point": "Go’s compiler profile selected the same 4,678 edges with 79 percentage calculations instead of 4,679.",
+  "pitch": "After a long prefix, binary-search for the first cumulative weight whose percentage exceeds the cutoff. Use the original floating comparison to preserve rounding at ties and integer comparisons for the remaining edges.",
+  "invariant": "Match every selected edge and the exact cutoff bits, including strict boundaries, empty profiles, tiny profiles and weights near integer limits.",
+  "guard": "A short profile still took four calculations. With matching training the example lost two direct calls but grew from 240 to 576 bytes of arm64 code on both compilers. An unrelated profile kept both calls.",
+  "cost": "Small or highly skewed inputs can pay more for the extra branch or search. Profile processing may be a tiny part of compilation.",
+  "dataset": "Check the pinned selector against the stock implementation on archived and synthetic weights. Rebuild the local compiler with a clean overlay and compile the same upstream fixture without PGO, with its profile and with the unrelated compiler profile.",
+  "verified": "All three assembly digests matched across compilers. Profiles were supplied by Go. The check covers the selector and generated code, with no new profiling or timed execution.",
+  "timing_plan": "Compare uninstrumented builds across packages and profile sizes. Keep training separate from held-out programs. Record compile time, binary size and program performance under matched and shifted workloads.",
+  "next": "Run the full compiler suite on a fresh matching Go tree. Check whether the percentage calculations affect total compile time before pursuing a change through Go’s review process. Check Go’s contribution guide and issue process. Go reviews code on Gerrit.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use a complete Go installation with its matching source tree. The probe uses a disposable export and leaves GOROOT intact. The compiler check uses an overlay and existing Go profiles. Check the installed inline package against the pinned files before running. No training workload is run. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "gofmt -e -l src/cmd/compile/internal/inline/inl.go"
+  ],
+  "primary": "Go’s compiler profile selected the same 4,678 edges with 79 percentage calculations instead of 4,679. Check the pinned selector against the stock implementation on archived and synthetic weights. Rebuild the local compiler with a clean overlay and compile the same upstream fixture without PGO, with its profile and with the unrelated compiler profile.",
+  "hit": "Compiler profile",
+  "miss": "Inline profile",
+  "primary_lesson": "speed/pgo"
+}

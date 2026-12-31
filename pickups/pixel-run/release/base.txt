@@ -1,0 +1,6 @@
+OBS|Constant pixels|outer decode iterations|249
+OBS|Constant payload|encoded chunk bytes|5
+OBS|Changing pixels|outer decode iterations|249
+OBS|Changing payload|encoded chunk bytes|1245
+OBS|Six at a time pixels|outer decode iterations|249
+OBS|Six at a time payload|encoded chunk bytes|247

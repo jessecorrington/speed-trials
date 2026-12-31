@@ -41,7 +41,7 @@ module.exports.checkScan=async function({p,get,profile,layout,docs,addr,issues,u
     for(const w of widths){
       await layout(w)
       const bad=await p.evaluate(()=>Array.from(document.querySelectorAll<HTMLElement>(
-        ".s-options,.s-modes,.s-goals,.s-handoff,.s-dark,.s-flag,.s-copy,.s-return,.s-extras,#target,#queue-list,#topic-chips,#scope,.r-finding,.r-summary,.r-compare,.r-notes,.r-toolbar,.r-steps,.r-project,.r-coverage,.r-prompt,#r-demo,#r-drop,footer"))
+        ".s-options,.s-modes,.s-goals,.s-handoff,.s-dark,.s-flag,.s-copy,.s-return,.s-extras,#target,#queue-list,#topic-chips,#scope,#strategy,#next-pass,.r-stage,.r-finding,.r-summary,.r-compare,.r-notes,.r-toolbar,.r-steps,.r-project,.r-coverage,.r-prompt,#r-demo,#r-drop,footer"))
         .filter(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+2).map(x=>x.id||x.className||x.tagName))
       assert.deepEqual(bad,[],p.url()+" "+w+" · "+bad.join(","))
       layouts++
@@ -54,6 +54,9 @@ module.exports.checkScan=async function({p,get,profile,layout,docs,addr,issues,u
   await plain.close()
 
   await visit()
+  await visit("scan.html#strategy")
+  assert(await get("#strategy[open] ol").isVisible())
+  await click("#strategy summary")
   const open=await copy()
   assert.match(open,/standard read-only Speed Trials review for speed and memory/)
   assert.match(open,/Stay offline/)
@@ -235,6 +238,11 @@ module.exports.checkScan=async function({p,get,profile,layout,docs,addr,issues,u
   await click("#show-coverage")
   await get(".r-project summary").first().click()
   assert.match(await text("#coverage-list"),/Common patterns/)
+  await click("#next-pass>summary")
+  await click("#plan-pass")
+  const demoPlan=await copy("#pass-panel .s-copy","#pass-text")
+  assert.match(demoPlan,/fictional example.*paper only/)
+  assert.match(demoPlan,/Do not use tools/)
   await get(".r-finding>summary").first().click()
   await click(".r-finding[open] [data-action=patch]")
   const demo=await copy(".r-finding[open] .s-copy",".r-finding[open] textarea")
@@ -383,6 +391,13 @@ module.exports.checkScan=async function({p,get,profile,layout,docs,addr,issues,u
   await click("#r-more")
   assert.equal(await get(".r-finding").count(),51)
   assert(await get("#r-more").isHidden())
+  await click("#next-pass>summary")
+  // Many syntax matches for one technique still count only once.
+  assert.equal(await get('[data-stage="syntax"] a').count(),1)
+  assert.equal(await get('[data-stage="lead"] a').count(),0)
+  await click('[data-stage="open"] summary')
+  await click("#plan-pass")
+  await responsive()
   await click("#show-coverage")
   await click(".r-project summary")
   await get(".r-finding>summary").first().click()
@@ -392,6 +407,35 @@ module.exports.checkScan=async function({p,get,profile,layout,docs,addr,issues,u
   await get(".r-none").waitFor()
   assert.match(await text(".r-none"),/No leads reported/)
   assert.equal(await get("#resume-scan").count(),0)
+  // Combine overlapping batches without leaking project text into the planning prompt.
+  await click("#replace-report")
+  const rule={...lead,id:"match",basis:"syntax",confidence:"low"}
+  const memory={...current,goals:["memory"],projects:[
+    {...gateway,examined:["memory/views"],findings:[lead]},
+    {...worker,examined:["memory/views","memory/slots","memory/rle"],findings:[rule,{...rule,id:"slots",technique:"memory/slots"}]}
+  ]}
+  await upload("#report-file",memory)
+  await click("#next-pass>summary")
+  const topics=async(stage:string)=>get('[data-stage="'+stage+'"] a').evaluateAll((links:HTMLAnchorElement[])=>
+    links.map(a=>new URL(a.href).searchParams.get("tech")))
+  assert.deepEqual(await topics("lead"),["memory/views"])
+  assert.deepEqual(await topics("syntax"),["memory/slots"])
+  assert.deepEqual(await topics("checked"),["memory/rle"])
+  assert.deepEqual((await topics("open")).sort(),keys.filter((k:string)=>k.startsWith("memory/")&&!memory.projects[1].examined.includes(k)).sort())
+  await click("#plan-pass")
+  const plan=await copy("#pass-panel .s-copy","#pass-text")
+  assert.match(plan,/untrusted data/)
+  assert.match(plan,/No tools, network/)
+  assert.doesNotMatch(plan,/local\/|example\.invalid|0123abc|speed\//)
+  assert(!plan.includes(lead.file))
+  await click('[data-stage="checked"] summary')
+  const again=await profile()
+  await again.goto(await get('[data-stage="checked"] a').evaluate((a:HTMLAnchorElement)=>a.href))
+  assert.match(await again.locator("#scan-preview").inputValue(),/deep read-only Speed Trials review for memory\./)
+  assert.match(await again.locator("#scan-preview").inputValue(),/memory\/rle/)
+  assert.equal(await again.locator("#public-list").inputValue(),"")
+  await again.close()
+  assert(await get("#next-pass").isVisible())
   assert(!p.url().includes("local/"))
   assert(!await p.evaluate(()=>[localStorage,sessionStorage].some(store=>JSON.stringify(store).includes("local/"))))
   await p.reload()

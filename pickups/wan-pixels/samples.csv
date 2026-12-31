@@ -1,0 +1,5 @@
+case,unit,method,version,sample,value,source
+RGB pixels,input bytes passed to MLX,count,base,1,602112,release/base.txt
+RGB pixels,input bytes passed to MLX,count,change,1,150528,release/change.txt
+Mean and deviation,input bytes passed to MLX,count,base,1,0,release/base.txt
+Mean and deviation,input bytes passed to MLX,count,change,1,24,release/change.txt

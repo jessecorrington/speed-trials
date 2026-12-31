@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+1 distinct values,wire bytes,count,base,1,679,release/base.txt
+1 distinct values,wire bytes,count,change,1,244,release/change.txt
+8 distinct values,wire bytes,count,base,1,679,release/base.txt
+8 distinct values,wire bytes,count,change,1,343,release/change.txt
+32 distinct values,wire bytes,count,base,1,701,release/base.txt
+32 distinct values,wire bytes,count,change,1,701,release/change.txt

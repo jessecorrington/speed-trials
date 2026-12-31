@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Go allocator class,bytes per shard allocation,count,base,1,288,release/base.txt
+Go allocator class,bytes per shard allocation,count,change,1,256,release/change.txt
+Shard stride,bytes,count,base,1,280,release/base.txt
+Shard stride,bytes,count,change,1,248,release/change.txt
+Queue stride,bytes,count,base,1,112,release/base.txt
+Queue stride,bytes,count,change,1,88,release/change.txt
+Shard pointer array,bytes,count,base,1,64,release/base.txt
+Shard pointer array,bytes,count,change,1,64,release/change.txt
+Offset of statistics,bytes,count,base,1,232,release/base.txt
+Offset of statistics,bytes,count,change,1,200,release/change.txt

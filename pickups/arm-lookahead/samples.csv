@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+1 vectors,read hints,count,base,1,0,release/base.txt
+1 vectors,read hints,count,change,1,0,release/change.txt
+192 vectors,read hints,count,base,1,0,release/base.txt
+192 vectors,read hints,count,change,1,1264,release/change.txt
+Upper layer hops,visited lists,count,base,1,42,release/base.txt
+Upper layer hops,visited lists,count,change,1,42,release/change.txt

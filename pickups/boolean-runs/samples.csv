@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Ones after literal,encoded bytes,count,base,1,519,release/base.txt
+Ones after literal,encoded bytes,count,change,1,9,release/change.txt
+Same mixed byte,encoded bytes,count,base,1,1028,release/base.txt
+Same mixed byte,encoded bytes,count,change,1,518,release/change.txt
+Zeros after literal,encoded bytes,count,base,1,9,release/base.txt
+Zeros after literal,encoded bytes,count,change,1,9,release/change.txt
+Alternating,encoded bytes,count,base,1,518,release/base.txt
+Alternating,encoded bytes,count,change,1,518,release/change.txt
+Short ones,encoded bytes,count,base,1,9,release/base.txt
+Short ones,encoded bytes,count,change,1,10,release/change.txt

@@ -10,7 +10,7 @@ const main=el("main")
 // The introduction and puzzle link work before the app loads, including without JavaScript.
 const welcome=el("welcome")
 const homeTitle=document.title
-// Without the app, the same link opens the five static patch guides in the Linux report.
+// Without the app, the same link opens the full static patch directory.
 el<HTMLAnchorElement>("browse-patches").href="#pickups"
 const e=(s:unknown)=>String(s).replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;","'":"&#39;"}[c]!))
 const number=(n:number,places=1)=>n.toLocaleString("en-US",{maximumFractionDigits:places})
@@ -35,11 +35,14 @@ function save(file:string,body:BlobPart,mime="application/json"){
   saveLink(file,u)
   setTimeout(()=>URL.revokeObjectURL(u),30000)
 }
-function download(file:string){
+async function download(file:string){
   if(!Object.hasOwnProperty.call(assets,file))return
-  const data=assets[file]
-  if(data===null)saveLink(file,file==="feed.json"?file:"downloads/"+file)
-  else save(file,Uint8Array.from(atob(data),s=>s.charCodeAt(0)),file.endsWith(".zip")?"application/zip":"application/json")
+  const compressed=assets[file]
+  if(compressed && "DecompressionStream" in window){
+    const raw=Uint8Array.from(atob(compressed),s=>s.charCodeAt(0))
+    const body=new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))
+    save(file,await new Response(body).arrayBuffer())
+  }else saveLink(file,file==="feed.json"?file:"downloads/"+file)
   say("Download requested · "+file)
 }
 function jsonFile(name:string,content:unknown){

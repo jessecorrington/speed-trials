@@ -1,0 +1,51 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "quant-scales",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "7a0204aeba8e42eeb044cfdbc8ee5a8dd8ce6980"
+    }
+  ],
+  "paths": [
+    "clip/model.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/weights"
+  ],
+  "topic": "precision",
+  "location": {
+    "file": "clip/model.py",
+    "line": 355
+  },
+  "title": "Count the scale tables in a quantized CLIP model",
+  "label": "Weight quantization",
+  "search": "clip quantize",
+  "first": "Would a post-load inference option help users whose steady-state weight budget is tight?",
+  "point": "Four-bit weights brought the tiny model from 346,628 to 104,708 parameter bytes, including 8,960 bytes for scales and biases.",
+  "pitch": "Quantize only compatible linear layers in 64-value groups after loading the original checkpoint. Leave partial groups and unrelated parameters alone.",
+  "invariant": "Keep ordinary loading exact, reject unsupported widths and check embedding shape, finite values and similarity for both text and images.",
+  "guard": "Eight-bit weights used 140,548 bytes. The default held 346,628 on both builds. Loading still starts with the full checkpoint.",
+  "cost": "Quantization is lossy. Scale storage and workspaces add overhead, and the load-time peak can exceed that of the unquantized model.",
+  "dataset": "Serialize a synthetic one-layer CLIP model locally and reload it at three precisions. Sum all parameter tensors, including scale and bias tables. Compare six embeddings against the original.",
+  "verified": "The seeded Metal fixture met cosine floors of 0.97 at four bits and 0.999 at eight. These are smoke checks on synthetic weights. Trained retrieval quality, resident memory and speed are unknown.",
+  "timing_plan": "Measure retrieval ranking on a held-out image and text corpus. Record peak conversion memory, steady-state device bytes, kernel support and latency for each precision.",
+  "next": "Discuss exporting prequantized weights versus quantizing at load time. Add coverage for partial groups and model variants before considering a format or API change.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use Apple silicon with macOS and working Metal access. The small fixture runs locally without downloading model weights. In an isolated Python environment, provide MLX 0.33.0, NumPy 2.6.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' clip/model.py"
+  ],
+  "primary": "Four-bit weights brought the tiny model from 346,628 to 104,708 parameter bytes, including 8,960 bytes for scales and biases. Serialize a synthetic one-layer CLIP model locally and reload it at three precisions. Sum all parameter tensors, including scale and bias tables. Compare six embeddings against the original.",
+  "hit": "4 bit",
+  "miss": "4 bit overhead",
+  "primary_lesson": "memory/weights"
+}

@@ -1,0 +1,52 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "wan-pixels",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "244fda6bf5174822900a0ac21c5e8820aed6a3e2"
+    }
+  ],
+  "paths": [
+    "video/wan2.1/wan/clip.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/gpu",
+    "speed/gpu_transfer"
+  ],
+  "topic": "gpu",
+  "location": {
+    "file": "video/wan2.1/wan/clip.py",
+    "line": 248
+  },
+  "title": "Pass byte pixels to the device before CLIP normalization",
+  "label": "Device preprocessing",
+  "search": "preprocess_clip_image",
+  "first": "Can image preprocessing share the device that runs the visual encoder?",
+  "point": "The 224 × 224 RGB input passed to MLX shrank from 602,112 to 150,528 bytes, plus 24 bytes of constants.",
+  "pitch": "The Wan CLIP loader expands pixels to float32 in NumPy. Keep resizing in Pillow and pass bytes to MLX. A compiled expression casts, scales and normalizes on the active device.",
+  "invariant": "Keep RGB conversion, bicubic resizing, channel order, float32 output and the leading batch dimension. Compare each channel to the NumPy path.",
+  "guard": "Run a tiny RGBA input, a larger grayscale one and a full RGB ramp, with the CPU selected as well as the GPU. The new path also passes two three-float vectors to MLX.",
+  "cost": "MLX can pay compilation and dispatch overhead on a single image. On unified memory the size of the array argument does not tell us how much traffic crossed a bus.",
+  "dataset": "The test tracks bytes entering the MLX array constructor. It supplies generated pixel ramps from a local file and checks the output against the original normalization on both devices.",
+  "verified": "The GPU and CPU produced zero maximum absolute difference for the three fixtures on this build. The graph grouped the cast and arithmetic into one compiled expression. The test permits 5e-7 absolute error on other builds.",
+  "timing_plan": "Compare cold, warm and CPU-only preprocessing through the first consumer of the result. Account for host temporaries, device waits and subsequent reads.",
+  "next": "Check the Wan image pipeline and its sibling normalization before proposing a change. Include the CPU fallback and error bound with the contribution.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use Apple silicon with macOS and working Metal access. The small fixture runs locally without downloading model weights. In an isolated Python environment, provide MLX 0.33.0, NumPy 2.6.0, Pillow 13.0.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' video/wan2.1/wan/clip.py"
+  ],
+  "primary": "The 224 × 224 RGB input passed to MLX shrank from 602,112 to 150,528 bytes, plus 24 bytes of constants. The test tracks bytes entering the MLX array constructor. It supplies generated pixel ramps from a local file and checks the output against the original normalization on both devices.",
+  "hit": "RGB pixels",
+  "miss": "Mean and deviation",
+  "primary_lesson": "speed/gpu_transfer"
+}

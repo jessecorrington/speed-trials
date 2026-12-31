@@ -1,0 +1,31 @@
+diff --git a/run.c b/run.c
+index 2fcd687a7cb637c1a3e503d3e32de336f5b7edb9..4945b3ac5e7bc367193fbc1acd7f7718b970ae99 100644
+--- a/run.c
++++ b/run.c
+@@ -217,9 +217,25 @@ void softmax(float* x, int size) {
+ void matmul(float* xout, float* x, float* w, int n, int d) {
+     // W (d,n) @ x (n,) -> xout (d,)
+     // by far the most amount of time is spent inside this little function
++    // Reuse each input across four rows without reordering any dot product.
+     int i;
++    int full = d - d % 4;
+     #pragma omp parallel for private(i)
+-    for (i = 0; i < d; i++) {
++    for (i = 0; i < full; i += 4) {
++        float a = 0.0f, b = 0.0f, c = 0.0f, e = 0.0f;
++        for (int j = 0; j < n; j++) {
++            float v = x[j];
++            a += w[(i + 0) * n + j] * v;
++            b += w[(i + 1) * n + j] * v;
++            c += w[(i + 2) * n + j] * v;
++            e += w[(i + 3) * n + j] * v;
++        }
++        xout[i + 0] = a;
++        xout[i + 1] = b;
++        xout[i + 2] = c;
++        xout[i + 3] = e;
++    }
++    for (i = full; i < d; i++) {
+         float val = 0.0f;
+         for (int j = 0; j < n; j++) {
+             val += w[i * n + j] * x[j];

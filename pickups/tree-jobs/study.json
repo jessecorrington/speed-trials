@@ -1,0 +1,51 @@
+{
+  "repo": "spotify/annoy",
+  "branch": "main",
+  "base": "379f744667aba6b40ba3db8a07678df173a88f74",
+  "tip": "379f744667aba6b40ba3db8a07678df173a88f74",
+  "id": "tree-jobs",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "df00f151befe9d701a434eddcc0b7f8fbbaf2407"
+    }
+  ],
+  "paths": [
+    "src/annoylib.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.rst",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/hardware"
+  ],
+  "topic": "hardware",
+  "location": {
+    "file": "src/annoylib.h",
+    "line": 1542
+  },
+  "title": "Skip workers that would build zero trees",
+  "label": "CPU worker selection",
+  "search": "n_jobs threads",
+  "first": "Can fixed-size builds skip zero-tree jobs and keep their original worker seeds?",
+  "point": "With six CPUs reported and two trees requested, Annoy started two workers instead of six and built both trees.",
+  "pitch": "Use the existing work partition to identify empty assignments before launching threads. Keep the logical IDs of the workers that do run.",
+  "invariant": "Preserve the requested tree count, seed assignment, explicit limits, unknown CPU fallback and automatic tree selection.",
+  "guard": "An unknown CPU count still launched one worker. Two explicit workers with four trees remained two.",
+  "cost": "Fixed-size small builds benefit most. Launch policy alone cannot establish better placement, lower energy or faster queries.",
+  "dataset": "Stub the reported core count, build a 48-vector index, record actual thread starts and active IDs, and check a nearest-neighbor lookup in each configuration.",
+  "verified": "Checked four fixed tree and worker combinations on the local C++ build. NUMA placement, energy, automatic tree growth and schedule variability remain unmeasured.",
+  "timing_plan": "Compare build time, scheduling activity and package energy at several CPU quotas and thread counts while holding recall constant.",
+  "next": "Check automatic builds, platform thread backends and deterministic seeds with Annoy’s test matrix. Keep this separate from the split-plane change.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads.",
+  "checks": [
+    "c++ -x c++ -std=c++14 -fsyntax-only src/annoylib.h"
+  ],
+  "primary": "With six CPUs reported and two trees requested, Annoy started two workers instead of six and built both trees. Stub the reported core count, build a 48-vector index, record actual thread starts and active IDs, and check a nearest-neighbor lookup in each configuration.",
+  "hit": "Six CPUs two trees",
+  "miss": "Unknown CPU count",
+  "primary_lesson": "speed/hardware"
+}

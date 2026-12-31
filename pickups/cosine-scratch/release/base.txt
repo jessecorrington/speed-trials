@@ -1,0 +1,6 @@
+OBS|7 floats at 64 B|starting offsets sharing a line|15
+OBS|7 floats at 128 B|starting offsets sharing a line|31
+OBS|7 floats reserved|bytes per worker|28
+OBS|32 floats at 64 B|starting offsets sharing a line|15
+OBS|32 floats at 128 B|starting offsets sharing a line|31
+OBS|32 floats reserved|bytes per worker|128

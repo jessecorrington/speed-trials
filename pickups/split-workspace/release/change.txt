@@ -1,0 +1,7 @@
+OBS|8 vectors|peak recursive split-plane stack bytes|0
+OBS|8 workspace|heap bytes for split planes|0
+OBS|8 after build|remaining arena slots|0
+OBS|256 vectors|peak recursive split-plane stack bytes|0
+OBS|256 workspace|heap bytes for split planes|448
+OBS|256 after build|remaining arena slots|0
+MATCH|94d4b11222676e9f3ec50ef4b4357115b3ac576ec477f3664a1404d84c2caa5b

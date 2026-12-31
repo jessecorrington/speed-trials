@@ -1,0 +1,57 @@
+{
+  "repo": "simonw/sqlite-utils",
+  "branch": "main",
+  "base": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "tip": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "id": "sqlite-columns",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "41b54fdd28a46fb0ae9776e5e561ee4618c309a9"
+    }
+  ],
+  "paths": [
+    "sqlite_utils/db.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [
+    [
+      "Include generated columns in pks_and_rows_where results #968",
+      "https://github.com/simonw/sqlite-utils/pull/968"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/database",
+    "speed/cache"
+  ],
+  "topic": "database",
+  "location": {
+    "file": "sqlite_utils/db.py",
+    "line": 2215
+  },
+  "title": "Read a table definition once per row iterator",
+  "label": "SQLite schema lookup",
+  "search": "pks_and_rows_where",
+  "first": "Could one snapshot of columns serve both the key order and the SELECT list?",
+  "point": "SQLite traced two table_info calls for one iterator. Reusing the first result cut that to one.",
+  "pitch": "Keep the list in a local variable while assembling one query. A subsequent call still reads the current schema.",
+  "invariant": "Preserve primary key declaration order, quoted names, implicit rowids and the way the linked SQLite treats views.",
+  "guard": "The actual row query still runs once. A missing table already triggers zero table_info queries.",
+  "cost": "A generator may keep the list alive longer. Coordinate with the work on generated columns before changing which columns are selected.",
+  "dataset": "An in-memory table uses a two-column primary key in reverse declaration order. Statement tracing includes a heap table, a missing table and an ALTER between calls.",
+  "verified": "The check compares rows and key order and preserves the view outcome on the same SQLite build. Fewer statements do not establish latency.",
+  "timing_plan": "Measure tiny reads on wide tables, full scans and repeated calls after schema changes. Include the cost of retaining column objects.",
+  "next": "Read the generated-column PR #968 first. Offer this as a focused regression test or combine it with the agreed column projection.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "In an isolated Python environment, provide click, click-default-group, pluggy, sqlite-fts4, python-dateutil, tabulate. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' sqlite_utils/db.py"
+  ],
+  "primary": "SQLite traced two table_info calls for one iterator. Reusing the first result cut that to one. An in-memory table uses a two-column primary key in reverse declaration order. Statement tracing includes a heap table, a missing table and an ALTER between calls.",
+  "hit": "Compound key",
+  "miss": "Implicit rowid",
+  "primary_lesson": "speed/database"
+}

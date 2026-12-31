@@ -1,0 +1,62 @@
+{
+  "repo": "parquet-go/parquet-go",
+  "branch": "main",
+  "base": "94272fb36efba59465ceea2c00b73f66288ffd9c",
+  "tip": "94272fb36efba59465ceea2c00b73f66288ffd9c",
+  "id": "boolean-runs",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "8db19c7b20a0bb85e5a1a6130ca2be6e558d9264"
+    }
+  ],
+  "paths": [
+    "encoding/rle/rle.go",
+    "encoding/rle/rle_test.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [
+    [
+      "encoding/rle: BOOLEAN runs misdecoded from Arrow/parquet-mr files, and written with… #617",
+      "https://github.com/parquet-go/parquet-go/issues/617"
+    ],
+    [
+      "encoding/rle: decode boolean runs of 0 and 1 #620",
+      "https://github.com/parquet-go/parquet-go/pull/620"
+    ]
+  ],
+  "path": "patch",
+  "lessons": [
+    "memory/rle",
+    "speed/codec"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "encoding/rle/rle.go",
+    "line": 257
+  },
+  "title": "Recognize runs of ones after a mixed bitmap byte",
+  "label": "Run-length encoding",
+  "search": "encodeBits boolean",
+  "first": "Can the encoder recognize long runs of ones and keep repeated mixed bytes together?",
+  "point": "One mixed byte followed by 512 bytes of ones took 9 encoded bytes instead of 519, including the length prefix.",
+  "pitch": "Fix one comparison in the Boolean literal scanner. It currently skips runs of all-one bytes and splits strings of identical mixed bytes. Stop on equal neighbors only when they are both all zeros or both all ones.",
+  "invariant": "Preserve the four-byte payload length, low-bit order, run tags and Boolean run values of zero or one. Keep the original bitmap unchanged. Other readers must decode it exactly.",
+  "guard": "A four-byte input with just two consecutive all-one bytes grew from 9 bytes to 10. Alternating all-zero and all-one bytes stayed at 518 bytes.",
+  "cost": "A new run header can cost more than it saves on short runs. A smaller encoded column can also compress differently in the enclosing page.",
+  "dataset": "Use the Go encoder and decoder, then decode again with an independent byte-aligned reader. Exhaust all 1,364 nonempty sequences of up to five bytes over four symbols. Vary the run size across header boundaries.",
+  "verified": "The two focused upstream checks passed on both builds. The new regression ran on the candidate. Both decoders returned the original bytes for every fixture. A repeated mixed byte also went from 1,028 to 518 encoded bytes across 512 input bytes.",
+  "timing_plan": "Compare encoded page sizes and throughput on sparse, dense and alternating columns with the deployment codec enabled and disabled. Validate a complete file with a second Parquet implementation.",
+  "next": "Read #617 and #620 on Boolean compatibility first. Keep the change scoped to the literal scanner. Offer the short-run counterexample alongside the regression and confirm cross-reader behavior.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestBooleanRoundTrip$' ./encoding/rle"
+  ],
+  "primary": "One mixed byte followed by 512 bytes of ones took 9 encoded bytes instead of 519, including the length prefix. Use the Go encoder and decoder, then decode again with an independent byte-aligned reader. Exhaust all 1,364 nonempty sequences of up to five bytes over four symbols. Vary the run size across header boundaries.",
+  "hit": "Ones after literal",
+  "miss": "Short ones",
+  "primary_lesson": "memory/rle"
+}

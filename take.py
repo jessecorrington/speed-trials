@@ -32,6 +32,7 @@ def describe(name, unit, kind, a, b):
     require(all(type(x) in (int, float) and math.isfinite(x) for x in a+b), "invalid sample in " + name)
     if kind == "count":
         require(len(a) == 1, "only one observation per side for a count")
+        require(all(x >= 0 and int(x) == x for x in a+b), "expected nonnegative whole counts")
     stats = {"case": name, "unit": unit, "method": kind, "n": len(a),
              "base": median(a), "change": median(b), "base_span": [min(a), max(a)],
              "change_span": [min(b), max(b)]}
@@ -52,7 +53,7 @@ def read_summary(path):
             mode = row["method"]
             require(key.strip() and mode in {"paired", "separate", "count"}, "bad series")
             sample = int(row["sample"])
-            value = float(row["value"])
+            value = int(row["value"]) if mode == "count" else float(row["value"])
             require(sample >= 0 and math.isfinite(value) and row["unit"].strip(), "invalid sample")
             unit, kind, groups = data.setdefault(key, (row["unit"], mode, {"base": {}, "change": {}}))
             require((unit, kind) == (row["unit"], mode), "mixed series")
@@ -87,7 +88,7 @@ def report(spec, data, draft=False, *, comparison=False):
     require(re.fullmatch("[0-9a-f]{40}", data["revision"]), "give the full revision actually tested")
     require(data["host_status"] in OBSERVATION_STATES, "unknown host status")
     if draft:
-        route = {"patch":"Patch review", "discuss":"Design discussion", "coordinate":"Scope and ownership"}[spec["path"]]
+        route = {"patch":"Patch review", "discuss":"Design discussion", "coordinate":"Scope and ownership", "local":"Local experiment"}[spec["path"]]
         out = [f'# {route} · {spec["title"]}', "",
                "<!-- Local draft. Check current guidance, credit, AI disclosure and sensitive data before sharing. -->",
                spec["first"], "", "## Proposed approach", "", spec["pitch"], "",
@@ -132,7 +133,7 @@ def report(spec, data, draft=False, *, comparison=False):
         out += [heading, ""]
         out += [f'{mode} · {s["n"]} per side · {unit}', ""]
         if mode == "count":
-            out += [f'Observed count {s["base"]:g} → {s["change"]:g}. No variation estimate.', ""]
+            out += [f'Observed count {s["base"]:,} → {s["change"]:,}. No variation estimate.', ""]
         else:
             out += [f'Medians {s["base"]:.8g} → {s["change"]:.8g}. Observed ranges '
                     f'{s["base_span"]} → {s["change_span"]}.', ""]
@@ -150,17 +151,36 @@ def report(spec, data, draft=False, *, comparison=False):
     return "\n".join(out)
 
 
+def project_url(spec):
+    """Use fixed forge hosts. A package cannot supply an arbitrary Git URL."""
+    key, repo = spec["id"], spec["repo"]
+    if key == "dns":
+        require(repo == "miekg/dns" and spec["branch"] == "main" and spec["path"] == "discuss",
+                "expected the DNS v2 discussion on Codeberg")
+        return "https://codeberg.org/miekg/dns"
+    require(repo == "karpathy/llama2.c" or re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", repo), "invalid project")
+    require(spec["branch"] in {"main", "master"} or
+            (repo, spec["branch"]) == ("nmslib/hnswlib", "develop") or
+            (key, repo, spec["branch"]) == ("spdlog", "gabime/spdlog", "v1.x"), "unexpected target branch")
+    return "https://github.com/" + repo
+
+
 def verify(root):
     root = root.resolve()
     require(not (root / "pickup.json").is_symlink(), "unexpected manifest link")
     spec = json.loads((root / "pickup.json").read_text(encoding="utf-8"))
     require(spec["schema"] == "speed-trials/pickup-1", "unsupported package")
     require(re.fullmatch(r"[a-z][a-z0-9-]*", spec["id"]), "invalid project ID")
-    require(re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", spec["repo"]), "invalid project")
-    require(spec["branch"] in {"main", "master"}, "unexpected target branch")
+    require(project_url(spec) == spec["upstream"], "unexpected project host")
     require(re.fullmatch(r"[a-f0-9]{40}", spec["base"]), "invalid base")
-    require(spec["timings"] == "exploratory_unverified_host", "unexpected timing status")
     files = spec["files"]
+    if "probe" in spec:
+        require(spec["timings"] == "counts_only" and all(row["method"] == "count" for row in spec["summary"]),
+                "expected work counts only")
+        require(spec["probe"] in {"checks/observe.py", "checks/response_queue.py", "checks/formdata.cjs"}
+                and {"probe.py", spec["probe"]} <= set(files), "missing or invalid count fixture")
+    else:
+        require(spec["timings"] == "exploratory_unverified_host", "unexpected timing status")
     for name, expected in files.items():
         require(re.fullmatch(r"(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-][a-zA-Z0-9._-]*", name), "invalid package path")
         path = root / name
@@ -181,7 +201,8 @@ def verify(root):
 def git_bytes(dest, *args):
     env = {key:value for key,value in os.environ.items() if not key.startswith("GIT_")}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
-    return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.hooksPath=/dev/null",
+    return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.whitespace=cr-at-eol",
+                                    "-c", "core.hooksPath=/dev/null",
                                     "-c", "core.fsmonitor=false", *args], cwd=dest, env=env)
 
 
@@ -199,7 +220,7 @@ def prepare(root, spec, dest, source=None, baseline=False, current=False, revisi
     def run(*args):
         return git_bytes(dest,*args).decode().strip()
 
-    url = str(source) if source else "https://github.com/" + spec["repo"] + ".git"
+    url = str(source) if source else project_url(spec) + ".git"
     rev = "refs/heads/" + spec["branch"] if current else revision or spec["base"]
     run("init", "--quiet")
     run("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--depth=1", url, rev)

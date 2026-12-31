@@ -1,0 +1,3 @@
+OBS|432 points|heap ID bytes|1024
+OBS|16383 points|heap ID bytes|32768
+OBS|16384 points|heap ID bytes|65536

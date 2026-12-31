@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+Scattered survivors,bytes in nonempty regions,count,base,1,1048576,release/base.txt
+Scattered survivors,bytes in nonempty regions,count,change,1,1048576,release/change.txt
+Scattered survivors payload,live chunk bytes,count,base,1,393216,release/base.txt
+Scattered survivors payload,live chunk bytes,count,change,1,393216,release/change.txt
+Both owners live,bytes in nonempty regions,count,base,1,1048576,release/base.txt
+Both owners live,bytes in nonempty regions,count,change,1,1048576,release/change.txt
+Both owners live payload,live chunk bytes,count,base,1,589824,release/base.txt
+Both owners live payload,live chunk bytes,count,change,1,589824,release/change.txt
+Transient owner gone,bytes in nonempty regions,count,base,1,1048576,release/base.txt
+Transient owner gone,bytes in nonempty regions,count,change,1,524288,release/change.txt
+Transient owner gone payload,live chunk bytes,count,base,1,524288,release/base.txt
+Transient owner gone payload,live chunk bytes,count,change,1,524288,release/change.txt
+Refilled,bytes in nonempty regions,count,base,1,1048576,release/base.txt
+Refilled,bytes in nonempty regions,count,change,1,1048576,release/change.txt
+Refilled payload,live chunk bytes,count,base,1,1048576,release/base.txt
+Refilled payload,live chunk bytes,count,change,1,1048576,release/change.txt

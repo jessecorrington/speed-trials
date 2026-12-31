@@ -4,7 +4,7 @@ namespace Memory {
   export type Brief={id:"pgx"|"hiredis",name:string,base:string,repo:string,file:string,sha256:string,route_label:string,focus:string,path:"patch"|"discuss"|"coordinate",next:string,invariant:string,date:string,title:string}
   export type Pair=[number|string,number,number]
   export type Context={
-    chapters:[string,string,[string,string,string,string,string][]][],topics:Topic[],projects:Project[],
+    kits:Guide.LessonKit[],chapters:[string,string,[string,string,string,string,string][]][],topics:Topic[],projects:Project[],
     briefs:Record<Brief["id"],Brief>,studies:Record<Brief["id"],Footprint.Study>,
     controls:Record<"small"|"idle"|"full"|"narrow"|"trace",Pair[]>,
     own:string,origin:string,checksum:string,example:Footprint.Study,
@@ -47,6 +47,7 @@ namespace Memory {
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
+        ${c.kits.filter(k=>k.lessons.includes("memory/"+id)).map(k=>`<a href="../index.html#pickup/${k.id}">Review the ${e(k.name)} patch →</a>`).join("")}
         ${related.map(b=>`<a href="patches.html#${b.id}">Inspect the ${b.name} evidence →</a>`).join("")}
         ${n?`<a href="libraries.html?lesson=${id}">${count(n,"proposed investigation")} →</a>`:""}
         <a href="toolkit.html#scan">Scan an existing project →</a>
@@ -60,7 +61,7 @@ namespace Memory {
     Guide.useMemoryBook(chapters(c),id=>practice(c,id))
     if(c.topics.length!==Object.keys(Guide.lessons).length)throw Error("Catalog and examples disagree")
     for(const study of [c.example,...Object.values(c.studies)])Footprint.validate(study)
-    const {index,...lessons}=Guide.pages({catalog:c.topics.map(t=>[t.id,t.chapter,t.name,t.test,t.guard]),libraries:[],notes:[],kits:[]})
+    const {index,...lessons}=Guide.pages({catalog:c.topics.map(t=>[t.id,t.chapter,t.name,t.test,t.guard]),libraries:[],notes:[],kits:c.kits})
     return {...lessons,index:home(c),learn:Page("The memory handbook","Follow storage, lifetime and residency with interactive illustrations and counterexamples.",index.body),
       libraries:libraries(c),patches:patches(c),methods:methods(c),toolkit:toolkit(c),runs:runs(c),play:play(c)}
   }

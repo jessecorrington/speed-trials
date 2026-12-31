@@ -1,0 +1,29 @@
+diff --git a/qoi.h b/qoi.h
+index e09d3a43dc3ce04cdb2945f88b08beee1f691502..2d66bf1d07ba6a153d74425ad475e4d49fdf47bb 100644
+--- a/qoi.h
++++ b/qoi.h
+@@ -53,6 +53,9 @@ QOI_NO_STDIO before including this library.
+ 
+ This library uses malloc() and free(). To supply your own malloc implementation
+ you can define QOI_MALLOC and QOI_FREE before including this library.
++Optionally define QOI_REALLOC(ptr, size) to shrink encoded buffers that
++use less than half their allocation. It must be compatible with QOI_MALLOC
++and leave the original buffer intact on failure.
+ 
+ This library uses memset() to zero-initialize the index. To supply your own
+ implementation you can define QOI_ZEROARR before including this library.
+@@ -481,6 +484,14 @@ void *qoi_encode(const void *data, const qoi_desc *desc, int *out_len) {
+ 		bytes[p++] = qoi_padding[i];
+ 	}
+ 
++#ifdef QOI_REALLOC
++	if (p < max_size / 2) {
++		unsigned char *smaller = (unsigned char *) QOI_REALLOC(bytes, p);
++		if (smaller != NULL) {
++			bytes = smaller;
++		}
++	}
++#endif
+ 	*out_len = p;
+ 	return bytes;
+ }

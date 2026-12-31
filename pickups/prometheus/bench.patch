@@ -1,0 +1,35 @@
+diff --git a/prometheus/vec_delete_bench_test.go b/prometheus/vec_delete_bench_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a4a3168d3c903176b2ff7a22baca17dfa2ba6fc
+--- /dev/null
++++ b/prometheus/vec_delete_bench_test.go
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: Apache-2.0
++
++package prometheus
++
++import (
++	"fmt"
++	"strconv"
++	"testing"
++)
++
++// A filter miss keeps the set of metrics fixed across iterations and leaves
++// setup outside the region under test. Measure successful deletes separately.
++func BenchmarkDeletePartialMatchMiss(b *testing.B) {
++	for _, size := range []int{0, 1, 128, 4096} {
++		b.Run(fmt.Sprintf("metrics=%d", size), func(b *testing.B) {
++			v := NewGaugeVec(GaugeOpts{Name: "active", Help: "Active jobs."}, []string{"id", "region", "pool"})
++			for i := 0; i < size; i++ {
++				v.WithLabelValues(strconv.Itoa(i), "west", "cold")
++			}
++			labels := Labels{"pool": "hot"}
++			b.ReportAllocs()
++			for b.Loop() {
++				if deleted := v.DeletePartialMatch(labels); deleted != 0 {
++					b.Fatalf("deleted %d metrics on a miss", deleted)
++				}
++			}
++		})
++	}
++}

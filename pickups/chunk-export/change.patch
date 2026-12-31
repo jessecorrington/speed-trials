@@ -1,0 +1,41 @@
+diff --git a/whisper/convert.py b/whisper/convert.py
+index 9cc8b861bed092f87052bf5fec41eb9ace7550a9..1b449b742282edcd9ee5b36ccf648a8a77e4b936 100644
+--- a/whisper/convert.py
++++ b/whisper/convert.py
+@@ -59,6 +59,14 @@ _ALIGNMENT_HEADS = {
+ }
+ 
+ 
++def _file_sha256(path: str) -> str:
++    digest = hashlib.sha256()
++    with open(path, "rb") as reader:
++        for chunk in iter(lambda: reader.read(1024 * 1024), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
+ def _download(url: str, root: str) -> str:
+     os.makedirs(root, exist_ok=True)
+ 
+@@ -69,9 +77,7 @@ def _download(url: str, root: str) -> str:
+         raise RuntimeError(f"{download_target} exists and is not a regular file")
+ 
+     if os.path.isfile(download_target):
+-        with open(download_target, "rb") as f:
+-            model_bytes = f.read()
+-        if hashlib.sha256(model_bytes).hexdigest() == expected_sha256:
++        if _file_sha256(download_target) == expected_sha256:
+             return download_target
+         else:
+             warnings.warn(
+@@ -94,9 +100,7 @@ def _download(url: str, root: str) -> str:
+                 output.write(buffer)
+                 loop.update(len(buffer))
+ 
+-    with open(download_target, "rb") as fid:
+-        model_bytes = fid.read()
+-    if hashlib.sha256(model_bytes).hexdigest() != expected_sha256:
++    if _file_sha256(download_target) != expected_sha256:
+         raise RuntimeError(
+             "Model has been downloaded but the SHA256 checksum does not not match. Please retry loading the model."
+         )

@@ -1,0 +1,52 @@
+{
+  "repo": "allegro/bigcache",
+  "branch": "main",
+  "base": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "tip": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "id": "cold-stats",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "055c8a83fd9508ffd3349900f10197b76a6fa2df"
+    }
+  ],
+  "paths": [
+    "shard.go",
+    "bigcache.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/hot_cold"
+  ],
+  "topic": "hot_cold",
+  "location": {
+    "file": "shard.go",
+    "line": 17
+  },
+  "title": "Share the hooks used on collisions and removals",
+  "label": "Hot and cold fields",
+  "search": "shard memory configuration",
+  "first": "Could one cache own the logging and removal hooks for all its shards?",
+  "point": "For 64 shards, the shard and hook structs took 16,928 bytes instead of 17,920.",
+  "pitch": "Move the removal callback, verbosity flag and logger into one shared object. Leave the lookup map, queue, clock and per-shard counters in place.",
+  "invariant": "Keep collision logging, callback selection and per-shard statistics correct. Never share hooks across independent caches.",
+  "guard": "One shard grew from 280 to 296 bytes including the shared object. With a nil logger, the 64-shard case created one default logger instead of 64.",
+  "cost": "An extra pointer can make frequent collisions and removals slower. Concurrent default logging now uses one logger.",
+  "dataset": "Construct one and 64 shards. Account for the shared struct once, inspect logger identity, then force a key collision and deletion with a custom logger.",
+  "verified": "Checked the Go layout and cache behavior including append, reset, metadata and reuse. The sizes exclude logger internals, allocator rounding and stored values.",
+  "timing_plan": "Compare read-heavy and eviction-heavy loads with logging on and off. Record heap cost, lock contention and tail latency.",
+  "next": "Review the callback concurrency contract. Compare separately with the field-order and optional-metadata patches before attempting to combine them.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestEncodeDecode$' ."
+  ],
+  "primary": "For 64 shards, the shard and hook structs took 16,928 bytes instead of 17,920. Construct one and 64 shards. Account for the shared struct once, inspect logger identity, then force a key collision and deletion with a custom logger.",
+  "hit": "64 shards",
+  "miss": "1 shards",
+  "primary_lesson": "speed/hot_cold"
+}

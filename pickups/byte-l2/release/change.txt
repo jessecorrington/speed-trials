@@ -1,0 +1,4 @@
+OBS|Dimension 15|components on scalar source path|15
+OBS|Dimension 128|components on scalar source path|0
+OBS|Dimension 129|components on scalar source path|1
+OBS|Portable 128|components on scalar source path|128

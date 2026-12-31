@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+offAny,remaining abort listeners,count,base,1,8,release/base.txt
+offAny,remaining abort listeners,count,change,1,0,release/change.txt
+clearListeners,remaining abort listeners,count,base,1,8,release/base.txt
+clearListeners,remaining abort listeners,count,change,1,0,release/change.txt
+dispose,remaining abort listeners,count,base,1,0,release/base.txt
+dispose,remaining abort listeners,count,change,1,0,release/change.txt
+abort,remaining abort listeners,count,base,1,0,release/base.txt
+abort,remaining abort listeners,count,change,1,0,release/change.txt
+Second signal,remaining abort listeners,count,base,1,1,release/base.txt
+Second signal,remaining abort listeners,count,change,1,0,release/change.txt

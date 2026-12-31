@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Host,page size in bytes,count,base,1,16384,release/base.txt
+Host,page size in bytes,count,change,1,16384,release/change.txt
+Per worker,visited array bytes,count,base,1,262144,release/base.txt
+Per worker,visited array bytes,count,change,1,131072,release/change.txt
+Before full clear,nonzero stamps,count,base,1,65535,release/base.txt
+Before full clear,nonzero stamps,count,change,1,255,release/change.txt
+Spread,modeled host pages touched,count,base,1,16,release/base.txt
+Spread,modeled host pages touched,count,change,1,8,release/change.txt
+Clustered,modeled host pages touched,count,base,1,1,release/base.txt
+Clustered,modeled host pages touched,count,change,1,1,release/change.txt
+Default tag,bytes per entry,count,base,1,2,release/base.txt
+Default tag,bytes per entry,count,change,1,2,release/change.txt

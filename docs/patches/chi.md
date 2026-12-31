@@ -34,4 +34,4 @@ Return a local review with the patch, evidence for and against it and the smalle
 
 [Download pickup_chi.zip](../downloads/pickup_chi.zip)
 
-SHA-256 · `da9f6d3a70b9f36cb5759a425134830a5391819fb804fb44e263068d2d5b366e`
+SHA-256 · `04ba9f645cf508df6ae02c086f009c3ca29e25531b85d3826153d542733b8caf`

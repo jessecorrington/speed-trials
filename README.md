@@ -1,14 +1,16 @@
 # Speed Trials
 
+**84 candidate patches across 46 open-source projects in six languages.** Pick one, test it against current code and take the evidence upstream.
+
 [**Explore Speed Trials**](https://jessecorrington.com/projects/speed-trials/) · [Try the Go puzzle](https://jessecorrington.com/projects/speed-trials/copy.html) · [Speed handbook](https://jessecorrington.com/projects/speed-trials/learn/) · [Memory handbook](https://jessecorrington.com/projects/speed-trials/memory/learn.html)
 
-**Pick up a performance patch, verify it on current code and take it upstream.** I built Speed Trials with AI so you can start with a real change and finish with evidence another developer can reproduce.
+I built Speed Trials with AI so you can go from a performance question to a contribution someone else can reproduce. [Browse the 84 patch kits](https://jessecorrington.com/projects/speed-trials/patches/) or [choose a technique](https://jessecorrington.com/projects/speed-trials/patches/techniques.html). Each of the 41 speed lessons and 36 memory lessons has its own patch. Seven more kits explore alternatives and counterexamples.
 
-1. **Pick a patch.** [Choose one of five candidates](#pick-up-a-patch) or [start with hiredis](https://jessecorrington.com/projects/speed-trials/patches/hiredis). Check the project’s guidance, open issues and related pull requests. Some maintainers want a discussion first.
+1. **Pick a patch.** [Try the one-character parquet-go change](https://jessecorrington.com/projects/speed-trials/patches/boolean-runs) or [start with hiredis](https://jessecorrington.com/projects/speed-trials/patches/hiredis). Check the project’s guidance, open issues and related pull requests. Some maintainers want a discussion first.
 2. **Verify it.** Each kit prepares two copies of the same upstream commit, with the patch staged in one. Check that the output matches, measure the benefit and cost, and find an input where the change stops helping. [Try the Linux example](#try-one-on-linux) without a running Redis server.
 3. **Bring the evidence upstream.** Export your diff, observations, chart and draft. [Follow the contribution guide](CONTRIBUTING.md#continue-an-investigation) to open a discussion or pull request, respond to review and retest revisions. You decide what to submit. Speed Trials never posts for you.
 
-[Watch the 64-second walkthrough](https://jessecorrington.com/projects/speed-trials/walkthrough) or [follow it in text](docs/walkthrough.html#steps).
+[Watch the 64-second walkthrough](https://jessecorrington.com/projects/speed-trials/walkthrough) or [follow it in text](https://jessecorrington.com/projects/speed-trials/walkthrough.html#steps).
 
 ## Two results worth checking
 
@@ -17,7 +19,7 @@ These exploratory measurements came from one M4 Pro. The [Linux runs](https://je
 - **[Building a DNS table 19× faster](https://jessecorrington.com/projects/speed-trials/notes/zones.html)**. Adding one zone at a time copied a growing routing table. Batching updates by class cut median in-memory setup time for 4,096 zones from 82.3 ms to 4.28 ms.
 - **[46.9% less client CPU per Redis SET](https://jessecorrington.com/projects/speed-trials/notes/command.html)**. A [hiredis patch](https://jessecorrington.com/projects/speed-trials/patches/hiredis.html) cut allocator calls from eleven to one for a small SET. I measured the CPU savings with 64 commands in flight against a local Redis server.
 
-I’m sharing the whole collection, including 77 interactive lessons and research prompts for 58 libraries. It’s a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
+I’ve also included research prompts for 58 libraries. This is a finished personal project. Feel free to fork it and take it wherever you like. I don’t plan regular updates or support.
 
 ## Try one on Linux
 
@@ -39,7 +41,7 @@ You can [pick up a patch](#pick-up-a-patch) with a local kit, [scan a repository
 
 ## Try one without a stopwatch
 
-Open [the Go puzzle](docs/copy.html) in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
+Open [the Go puzzle](https://jessecorrington.com/projects/speed-trials/copy.html) in a browser. Predict the output before revealing the answer. The example includes compiler listings for macOS ARM64 and Linux x86-64. With a local Go toolchain you can check the behavior and run the scanner from the repository root.
 
 ~~~sh
 go test -v examples/array-copy/copy.go examples/array-copy/copy_test.go
@@ -50,19 +52,19 @@ The scanner flags the array loop in `Snapshot`. Read the test that replaces the 
 
 ## Learn the techniques
 
-Open `docs/learn/index.html` or **Learn** on the site. The [handbook](docs/learn/index.html) covers every catalog entry across seven chapters. No downloads or test runs are needed. Try a [GPU table upload](docs/learn/gpu_transfer.html), a [pointer chase](docs/learn/pointers.html), [temporary storage](docs/learn/allocation.html), [garbage collection](docs/learn/runtime.html) or [competing writers](docs/learn/atomics.html). Pause a trace, select **Pin for comparison**, then change one input. The two diagrams move together. Share both examples with **Link to comparison**, or try [a GPU table that changes between queries](docs/learn/gpu_transfer.html?inputs=5,8,1&step=5&compare=5,8,8). Each page links to deeper reading and a test designer. **Copy investigation prompt** carries the current model into a read-only source review.
+Open `docs/learn/index.html` or **Learn** on the site. The [handbook](https://jessecorrington.com/projects/speed-trials/learn/) covers every catalog entry across seven chapters. No downloads or test runs are needed. Try a [GPU table upload](https://jessecorrington.com/projects/speed-trials/learn/gpu_transfer.html), a [pointer chase](https://jessecorrington.com/projects/speed-trials/learn/pointers.html), [temporary storage](https://jessecorrington.com/projects/speed-trials/learn/allocation.html), [garbage collection](https://jessecorrington.com/projects/speed-trials/learn/runtime.html) or [competing writers](https://jessecorrington.com/projects/speed-trials/learn/atomics.html). Pause a trace, select **Pin for comparison**, then change one input. The two diagrams move together. Share both examples with **Link to comparison**, or try [a GPU table that changes between queries](https://jessecorrington.com/projects/speed-trials/learn/gpu_transfer.html?inputs=5,8,1&step=5&compare=5,8,8). Each page links to deeper reading and a test designer. **Copy investigation prompt** carries the current model into a read-only source review.
 
 The numbers in these diagrams are consequences of explicit assumptions. Never use them as project measurements. An exported illustration is labeled accordingly.
 
 ## Study memory footprint
 
-Open [Memory](docs/memory/index.html) in a browser. See how a 32-byte key can keep an 8 MiB response alive. Give the response a second owner and watch the copy change from a saving to an extra allocation. The [memory handbook](docs/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
+Open [Memory](https://jessecorrington.com/projects/speed-trials/memory/) in a browser. See how a 32-byte key can keep an 8 MiB response alive. Give the response a second owner and watch the copy change from a saving to an extra allocation. The [memory handbook](https://jessecorrington.com/projects/speed-trials/memory/learn.html) has 36 interactive lessons in nine chapters. Each links to a related speed question. The numbers in the lessons are illustrative.
 
-The [memory studies](docs/memory/patches.html) compare retained heap with reader size in pgx, and live heap requests with a compiler-reported stack frame in hiredis. They reuse two original patch kits. Read [what each counter means](docs/memory/methods.html) before interpreting either one. For an agent, try this read-only prompt.
+The [memory patch directory](https://jessecorrington.com/projects/speed-trials/patches/#track=memory) covers all 36 lessons. The [two earlier memory studies](https://jessecorrington.com/projects/speed-trials/memory/patches.html) compare retained heap with reader size in pgx, and live heap requests with a compiler-reported stack frame in hiredis. They reuse two original patch kits. Read [what each counter means](https://jessecorrington.com/projects/speed-trials/memory/methods.html) before interpreting either one. For an agent, try this read-only prompt.
 
 > Read `docs/memory/llms.txt` and `docs/memory/scans/pgx.md`. Explain the lifetime question, name the memory boundary and give me a counterexample. Compare it with `docs/memory/patches/pgx.md`. Use the supplied evidence only. No code execution, edits or publication.
 
-Try the [clickable Go example](docs/memory/toolkit.html#scan), choose one of [58 proposals](docs/memory/scans/index.md) or [supply a different project](docs/memory/scans/own.md). The [memory toolkit](memory/README.md) includes a read-only Go scanner, a deterministic Python exercise and an offline reporter. The [private run log](docs/memory/runs.html) accepts local records and exports raw rows, Markdown and charts. The two tracks have independent progress and study formats.
+Try the [clickable Go example](https://jessecorrington.com/projects/speed-trials/memory/toolkit.html#scan), choose one of [58 proposals](docs/memory/scans/index.md) or [supply a different project](docs/memory/scans/own.md). The [memory toolkit](memory/README.md) includes a read-only Go scanner, a deterministic Python exercise and an offline reporter. The [private run log](https://jessecorrington.com/projects/speed-trials/memory/runs.html) accepts local records and exports raw rows, Markdown and charts. The two tracks have independent progress and study formats.
 
 Use **Libraries → Shortlist** to restore or export a private list. The same file works in **Speed → Libraries → My queue**. Each track looks up project IDs in its own index and keeps its own selection. The [Memory feed](docs/memory/feed.json) includes only the archived comparisons with their limits.
 
@@ -78,19 +80,25 @@ Open `docs/index.html` locally. The interactive edition works offline. Browser q
 
 ## Find a lead
 
-1. Open [Scan a repo](docs/scan.html). Keep **My project** for the checkout already open in your agent. For a batch, paste public GitHub links or relative folder names, or open a saved library queue. Choose **PR / diff** for a change review.
+1. Open [Scan a repo](https://jessecorrington.com/projects/speed-trials/scan.html). Keep **My project** for the checkout already open in your agent. For a batch, paste public GitHub links or relative folder names, or open a saved library queue. Choose **PR / diff** for a change review.
 2. Choose **Copy scan prompt** and paste into Codex or Claude Code. Your agent reads the selected code and returns a report. The website never accesses your repositories. Use an approved environment for private code.
-3. In [Reports](docs/scan.html#report), open `speed-trials.json` or paste the JSON. Review the gaps, pick one finding and copy a follow-up prompt. You can save, resume or compare reports. Try the [fictional example](docs/scan.html#example) without an agent.
+3. In [Reports](https://jessecorrington.com/projects/speed-trials/scan.html#report), open `speed-trials.json` or paste the JSON. Review the gaps, pick one finding and copy a follow-up prompt. You can save, resume or compare reports. Try the [fictional example](https://jessecorrington.com/projects/speed-trials/scan.html#example) without an agent.
 
-The [scan guide](SCAN.md) covers the five sources, focus and depth, report format and [optional terminal kit](docs/downloads/scan.zip). The kit checks a report with Node 24+ or runs 21 syntax checks across local Go folders with a Go 1.22+ toolchain. The 77 handbook techniques support agent review across languages. A match alone shows no measured benefit.
+The [scan guide](SCAN.md) covers the five sources, focus and depth, report format and [optional terminal kit](https://jessecorrington.com/projects/speed-trials/downloads/scan.zip). The kit checks a report with Node 24+ or runs 21 syntax checks across local Go folders with a Go 1.22+ toolchain. The 77 handbook techniques support agent review across languages. A match alone shows no measured benefit.
+
+### Scan across projects
+
+To [try the approach behind this collection](https://jessecorrington.com/projects/speed-trials/scan.html#strategy), start with **GitHub**, **Folders** or **Queue**, choose both tracks and **Deep**, and leave the techniques open for the first pass. Import the report and open **Plan the next pass**. Pick an unexamined technique, find a project with the right workload and run a narrower review. A checked path with no useful change is worth recording, too.
+
+The [follow-up strategy and example prompt](SCAN.md#plan-the-next-pass) explain how to track gaps, add projects and turn one promising lead into a testable patch. [Try the example report](https://jessecorrington.com/projects/speed-trials/scan.html#example) without giving an agent access to your code.
 
 ## Optimize my own project
 
-Open [My project](docs/project.html) from either track or give your agent [PROJECT.md](PROJECT.md). Use the existing checkout and your regular review process. You can skip the public library index, forks and patch packages. A first prompt works without a profile or a toolkit download.
+Open [My project](https://jessecorrington.com/projects/speed-trials/project.html) from either track or give your agent [PROJECT.md](PROJECT.md). Use the existing checkout and your regular review process. You can skip the public library index, forks and patch packages. A first prompt works without a profile or a toolkit download.
 
 > Follow step 1 in the attached PROJECT.md for my own project. Inspect the current checkout read-only. Find one user action worth investigating, tell me what evidence supports it and what would disprove the idea. Stop with a local test plan. No execution, edits or publication.
 
-Choose **Inspect**, **Test** or **Decide** to match the help you need. The page creates a prompt and a private Markdown plan. Keep frame time or tail latency in your own harness. For time per operation it can prepare `case.json` for the [Speed runner](starter/README.md#bring-a-different-project). For a byte metric it can prepare an empty `study.json` for the [Memory run log](docs/memory/runs.html). A plan has no result until you supply evidence.
+Choose **Inspect**, **Test** or **Decide** to match the help you need. The page creates a prompt and a private Markdown plan. Keep frame time or tail latency in your own harness. For time per operation it can prepare `case.json` for the [Speed runner](starter/README.md#bring-a-different-project). For a byte metric it can prepare an empty `study.json` for the [Memory run log](https://jessecorrington.com/projects/speed-trials/memory/runs.html). A plan has no result until you supply evidence.
 
 ## Start with an agent
 
@@ -112,15 +120,65 @@ For a new investigation, choose [a library](docs/scans/index.md) or supply [the 
 
 ## Pick up a patch
 
-Open `docs/index.html` locally and choose **Patches**. Start with the code and evidence, or download the ZIP and give your agent the matching brief. Every package pins its base, carries the patch and upstream notices, and shows how to prepare two disposable trees. A fork is useful when you have a reviewed change you want to share.
+[Browse 84 kits across six languages](https://jessecorrington.com/projects/speed-trials/patches/) or [download the complete collection](https://jessecorrington.com/projects/speed-trials/downloads/patch_kits.zip). Open `docs/index.html` locally and choose **Patches**. Start with the code and evidence, or download the ZIP and give your agent the matching brief. Every package pins its base, carries the patch and upstream notices, and shows how to prepare two disposable trees. A fork is useful when you have a reviewed change you want to share.
+
+### Find work that fits
+
+[See one patch for every technique](https://jessecorrington.com/projects/speed-trials/patches/techniques.html), including the case that can make it lose. Filter by language, handbook, project name or next step. Start with [patches to review](https://jessecorrington.com/projects/speed-trials/patches/#route=patch) if you want a concrete upstream candidate. You can also [look for existing work to help with](https://jessecorrington.com/projects/speed-trials/patches/#route=coordinate), [explore a design question](https://jessecorrington.com/projects/speed-trials/patches/#route=discuss) or [keep an experiment local](https://jessecorrington.com/projects/speed-trials/patches/#route=local).
+
+The routes reflect an initial source and issue review. The 33 patches marked **Review a patch** still need a human review, project tests and a useful workload. For 18 kits, check who is already working on the problem. For 28, discuss the design first. The remaining five are local examples, including an inlining experiment that made every profile edge hot.
+
+| Try a technique | What changed in the fixture | What could reverse it |
+|---|---|---|
+| [parquet-go · recognize Boolean runs](https://jessecorrington.com/projects/speed-trials/patches/boolean-runs.html) | A one-character fix shrank a 519-byte encoding to 9 bytes for one mixed byte followed by 512 all-one bytes. | A four-byte input grew by one encoded byte. |
+| [Pillow · reuse image blocks](https://jessecorrington.com/projects/speed-trials/patches/arena-fit.html) | Eight images with a short final block took 0 resize calls instead of 16. | The optional cache must be enabled. Check mixed image sizes. |
+| [csv-parser · release the input buffer](https://jessecorrington.com/projects/speed-trials/patches/csv-tail.html) | An eight-byte tail retained 8 bytes instead of 65,536. | Copying a large tail can waste work. |
+| [bbolt · buffer a page dump](https://jessecorrington.com/projects/speed-trials/patches/dump-writes.html) | A 4 KiB page took 4 writer calls instead of 257 for identical output. | Check an already buffered writer and failures at flush. |
+| [Emittery · release callbacks](https://jessecorrington.com/projects/speed-trials/patches/abort-cleanup.html) | Removing eight subscriptions left zero listeners on a live signal, down from eight. | Check cancellation, repeated removal and a second signal. |
+| [Flatbush · narrow the IDs](https://jessecorrington.com/projects/speed-trials/patches/small-heap.html) | A 16,383-point index used 32,768 bytes for IDs instead of 65,536. | Add one point and check the width boundary. |
+| [MLX · quantize CLIP weights](https://jessecorrington.com/projects/speed-trials/patches/quant-scales.html) | The tiny model used 104,708 parameter bytes instead of 346,628, including conversion metadata. | Measure accuracy, peak memory during conversion and the cost to decode. |
+
+These are observations for the cases shown. A count of writer calls, for example, cannot tell you how many system calls reached a disk.
+
+### Other starting points
 
 | Kit | What to verify | How to approach upstream |
 |---|---|---|
 | [hiredis](https://jessecorrington.com/projects/speed-trials/patches/hiredis) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_hiredis.zip) | Compare allocator calls with stack use, including the ninth argument. | Prepare a PR if the trade-off holds. |
+| [Libevent](https://jessecorrington.com/projects/speed-trials/patches/libevent) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_libevent.zip) | Limit a scan to 62 legal starts in a 64-byte window. Test across buffer chains. | Compare early hits before proposing a PR. |
+| [Undici](https://jessecorrington.com/projects/speed-trials/patches/undici) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_undici.zip) | Update a field in place. Check duplicate names and a live iterator. | Retest against the browser compatibility suite. |
+| [miekg/dns v2](https://jessecorrington.com/projects/speed-trials/patches/dns) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_dns.zip) | Batch 1,024 startup registrations into one table update. Exercise a reload. | Discuss the API on Codeberg issue #1256. |
+| [spdlog](https://jessecorrington.com/projects/speed-trials/patches/spdlog) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_spdlog.zip) | Reuse formatting scratch space across 64 lines. Check capacity after a large line. | Include both fmt and std::format results. |
+| [Prometheus Go client](https://jessecorrington.com/projects/speed-trials/patches/prometheus) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_prometheus.zip) | Resolve one label once for 4,096 metrics. Include the empty-vector cost. | Coordinate on scope and the experimental package. |
+| [urllib3](https://jessecorrington.com/projects/speed-trials/patches/urllib3) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_urllib3.zip) | Skip the accumulator on a single-chunk read. Check fragmented data. | Check for overlapping work before opening a PR. |
+| [json-c](https://jessecorrington.com/projects/speed-trials/patches/jsonc) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_jsonc.zip) | Read a plain JSON Pointer key with one hash. Check null and escaped keys. | Bring the null-versus-missing regression. |
 | [chi](https://jessecorrington.com/projects/speed-trials/patches/chi) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_chi.zip) | Inspect the one-line router diff and the [snapshot counterexample](examples/array-copy/README.md). | Show how the PR preserves traversal behavior. |
 | [pgx](https://jessecorrington.com/projects/speed-trials/patches/pgx) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_pgx.zip) | Reproduce retained heap without a database. | Discuss when to release the old buffers first. |
 | [Apache Arrow Rust](https://jessecorrington.com/projects/speed-trials/patches/arrowrs) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_arrowrs.zip) | Compare short ASCII and non-ASCII columns. | Check who is working on the issue and coordinate. |
 | [Protobuf Go](https://jessecorrington.com/projects/speed-trials/patches/protobufgo) · [ZIP](https://jessecorrington.com/projects/speed-trials/downloads/pickup_protobufgo.zip) | Try tiny messages and measure a full RPC. | Discuss the slice reservation strategy first. |
+
+### Reproduce a work count
+
+79 kits include `probe.py`. Each checks behavior and compares work or storage on two source exports. Check the kit’s setup section before choosing one. Some cases require Arm instructions, an Apple GPU, a matching Go toolchain or optional Python packages. A lower count alone cannot establish a speedup. The [dated Linux study](https://jessecorrington.com/projects/speed-trials/linux.html) has its own ten examples and different revisions. Its elapsed times belong to that study.
+
+For a first run, open `undici/kit` from the combined download. Use Python 3.10+, Git 2.23+ and a recent Node.js with a global File API. Node 26 was checked. Read the README, patch, scripts and project rules first.
+
+~~~sh
+python3 -B take.py verify
+python3 -B take.py start ../work --current
+git -C ../work/trial diff --cached
+~~~
+
+Inspect `../work/CHECKS.md` and both source trees. Omit `--current` for the recorded commit. When ready to run the reviewed code in isolation, use `python3 -B probe.py ../work ../counts`. It checks both builds, writes the full observation set, and starts a review form tied to this exact revision and candidate tree. For the Undici case, verify the duplicate layout and the absent-key control. Add your own checks, machine, limitations and credit to `../counts/measured.json` before exporting.
+
+~~~sh
+python3 -B take.py finish ../work --evidence ../counts/measured.json
+python3 -B take.py check ../work --review ../work/review
+~~~
+
+Read `../work/review/preview.html` and `next.md`. A useful outcome can be a counterexample, an issue or a patch. No command sends anything upstream.
+
+### Read the archive
 
 For a zero-timing walkthrough, unpack the hiredis ZIP into a fresh folder and review its files. Run inside that folder with Python 3.10+.
 

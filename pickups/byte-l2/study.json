@@ -1,0 +1,69 @@
+{
+  "repo": "nmslib/hnswlib",
+  "branch": "develop",
+  "base": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "tip": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "id": "byte-l2",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "fbf6a8ccd47f5d99797f2d271964901d62cdf7ee"
+    }
+  ],
+  "paths": [
+    "hnswlib/space_l2.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/develop/CONTRIBUTING.md",
+  "related": [
+    [
+      "Added the NEON implementation for distance calculation and added the corresponding … #657",
+      "https://github.com/nmslib/hnswlib/pull/657"
+    ],
+    [
+      "Add support for Apple silicon #299",
+      "https://github.com/nmslib/hnswlib/pull/299"
+    ],
+    [
+      "PerformanceProvides NEON Optimized Implementations for ARM in HNSWlib #639",
+      "https://github.com/nmslib/hnswlib/issues/639"
+    ],
+    [
+      "Request for NEON/SVE Optimized Implementations for ARM in HNSWlib #637",
+      "https://github.com/nmslib/hnswlib/issues/637"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/simd",
+    "speed/dispatch"
+  ],
+  "topic": "simd",
+  "location": {
+    "file": "hnswlib/space_l2.h",
+    "line": 312
+  },
+  "title": "Dispatch byte distances to Arm NEON",
+  "label": "SIMD and tail dispatch",
+  "search": "NEON distance",
+  "first": "Is integer L2 already in scope for the ongoing Arm work?",
+  "point": "A 129-byte vector took eight 16-byte groups and a one-byte scalar tail. The portable build kept all 129 on the original path.",
+  "pitch": "The byte-distance class selects scalar or unrolled code by dimension. On Arm64 with NEON enabled, select an integer SIMD routine for eligible dimensions at construction. Widen squared unsigned differences before summing them.",
+  "invariant": "Match the exact integer distance for every supported input. Do not read past the tail. Keep short and portable paths and avoid expanding the signed-result contract.",
+  "guard": "Turn off manual vectorization, shift both inputs by up to three bytes and try an odd dimension. Fifteen components stay on the scalar path. Include maximum byte deltas and identical vectors.",
+  "cost": "A compiler may already vectorize scalar source. This counts which source path the selected function uses. Instruction count and total query time need separate checks.",
+  "dataset": "Arm64 C++14 builds with and without NO_MANUAL_VECTORIZATION. Fourteen lengths from zero to 33,025. Compare both argument orders and self-distance with a separate integer reference.",
+  "verified": "Both builds passed every length and offset. The manual path covered dimension 128 entirely in NEON groups. Portable builds used the scalar functions. Full index recall and x86 remain open.",
+  "timing_plan": "Compare the compiled instruction sequences and a distance-heavy index query. Include odd tails and the compiler’s own vectorized baseline before attributing a gain.",
+  "next": "Compare the open Arm changes in #657 and #299 and the requests in #639 and #637. Offer byte-distance cases to their authors first. Confirm scope before opening another change.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads. This check requires a native AArch64 host with NEON.",
+  "checks": [
+    "c++ -std=c++14 -fsyntax-only examples/cpp/example_search.cpp"
+  ],
+  "primary": "A 129-byte vector took eight 16-byte groups and a one-byte scalar tail. The portable build kept all 129 on the original path. Arm64 C++14 builds with and without NO_MANUAL_VECTORIZATION. Fourteen lengths from zero to 33,025. Compare both argument orders and self-distance with a separate integer reference.",
+  "hit": "Dimension 128",
+  "miss": "Dimension 15",
+  "primary_lesson": "speed/dispatch"
+}

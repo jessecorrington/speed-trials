@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+8 vectors,peak recursive split-plane stack bytes,count,base,1,0,release/base.txt
+8 vectors,peak recursive split-plane stack bytes,count,change,1,0,release/change.txt
+8 workspace,heap bytes for split planes,count,base,1,0,release/base.txt
+8 workspace,heap bytes for split planes,count,change,1,0,release/change.txt
+8 after build,remaining arena slots,count,base,1,0,release/base.txt
+8 after build,remaining arena slots,count,change,1,0,release/change.txt
+256 vectors,peak recursive split-plane stack bytes,count,base,1,448,release/base.txt
+256 vectors,peak recursive split-plane stack bytes,count,change,1,0,release/change.txt
+256 workspace,heap bytes for split planes,count,base,1,0,release/base.txt
+256 workspace,heap bytes for split planes,count,change,1,448,release/change.txt
+256 after build,remaining arena slots,count,base,1,0,release/base.txt
+256 after build,remaining arena slots,count,change,1,0,release/change.txt

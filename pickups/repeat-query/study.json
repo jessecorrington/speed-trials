@@ -1,0 +1,56 @@
+{
+  "repo": "msiemens/tinydb",
+  "branch": "master",
+  "base": "378f4af53c4f02fa70228fc21e2658fc2ec7c2db",
+  "tip": "378f4af53c4f02fa70228fc21e2658fc2ec7c2db",
+  "id": "repeat-query",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "17f453dcbaa9b75b60263494d37b32834b3a52bd"
+    }
+  ],
+  "paths": [
+    "tinydb/table.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.rst",
+  "related": [
+    [
+      "Clear the query cache on retained table objects after dropping tables #690",
+      "https://github.com/msiemens/tinydb/pull/690"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/cache"
+  ],
+  "topic": "cache",
+  "location": {
+    "file": "tinydb/table.py",
+    "line": 749
+  },
+  "title": "Count cached matches without copying the list",
+  "label": "Query cache",
+  "search": "count query cache",
+  "first": "Can a caller that only needs the length borrow the cache’s result list?",
+  "point": "A cached count over 256 matches copied zero document references instead of 256.",
+  "pitch": "Use the cached list internally for count and keep returning a fresh list to search callers. Preserve custom table search overrides.",
+  "invariant": "Return the correct count after inserts, removals and cache clears. Mutating the public result list must never change a later count.",
+  "guard": "An ordinary search still copied all 256 references. A cached empty query had no references to copy on either build.",
+  "cost": "The helper adds a branch and needs to preserve subclass and custom-cache contracts. A cold count can still materialize all documents.",
+  "dataset": "Trace slices of real warmed cache entries for 256, one and zero matches. Mutate public results, invalidate cached queries and exercise a custom table and an uncached query.",
+  "verified": "The same counts survived writes and the override check. Only references in list slices were counted. Document objects, storage reads and latency were not measured.",
+  "timing_plan": "Compare cold misses, warm counts and alternating writes at several selectivities. Include custom caches, query cost and memory retained by the cached results.",
+  "next": "Review TinyDB #690 for cache invalidation work. Run the table suite and write any maintainer message yourself, as the contributor guide requests. Write any issue or PR description yourself and review and understand all code before sharing it.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use an isolated CPython 3.13 interpreter. The fixture loads the local source without installing the target. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' tinydb/table.py"
+  ],
+  "primary": "A cached count over 256 matches copied zero document references instead of 256. Trace slices of real warmed cache entries for 256, one and zero matches. Mutate public results, invalidate cached queries and exercise a custom table and an uncached query.",
+  "hit": "Full",
+  "miss": "Full search",
+  "primary_lesson": "speed/cache"
+}

@@ -1,0 +1,5 @@
+OBS|Go allocator class|bytes per shard allocation|288
+OBS|Shard stride|bytes|280
+OBS|Queue stride|bytes|112
+OBS|Shard pointer array|bytes|64
+OBS|Offset of statistics|bytes|232

@@ -1,0 +1,52 @@
+{
+  "repo": "rsennrich/subword-nmt",
+  "branch": "master",
+  "base": "92d6139d07d30e12735a0af9e7f7f925ebe62c54",
+  "tip": "92d6139d07d30e12735a0af9e7f7f925ebe62c54",
+  "id": "bulk-words",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "49cc5ef5070c9c2cc2cacfc23f8fc30d09b85b46"
+    }
+  ],
+  "paths": [
+    "subword_nmt/learn_bpe.py",
+    "subword_nmt/get_vocab.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/native"
+  ],
+  "topic": "native",
+  "location": {
+    "file": "subword_nmt/learn_bpe.py",
+    "line": 97
+  },
+  "title": "Count a line of vocabulary in one call",
+  "label": "Native counting",
+  "search": "Counter update",
+  "first": "Could the vocabulary readers share a bulk counter for nonempty tokens?",
+  "point": "CPython’s native counter handled all 128 tokens instead of zero in each text and byte example.",
+  "pitch": "Pass the nonempty words of each line to Counter.update. Keep the exact space separator so an embedded tab still belongs to a word.",
+  "invariant": "Return the same frequencies and first-seen order for text, byte input, dictionary mode and worker shards.",
+  "guard": "Empty input sent no words down either path. Short lines can spend more time constructing iterators than they save.",
+  "cost": "The improvement depends on interpreter internals. Alternative runtimes may implement Counter.update differently.",
+  "dataset": "Use repeated words, a tab, Unicode and empty fields in the vocabulary reader. Wrap the CPython counting helper and inspect a worker’s serialized shard in memory.",
+  "verified": "Checked counts and ordering in the local interpreter. No end-to-end training, multi-process scaling or timing.",
+  "timing_plan": "Compare many short lines with long, repetitive and multilingual corpora on supported interpreters. Track tokens per second and peak temporaries.",
+  "next": "Run the subword-nmt tests and add fixtures for split boundaries across worker counts before proposing a shared helper.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use an isolated CPython 3.13 interpreter. The fixture loads the local source without installing the target. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' subword_nmt/learn_bpe.py subword_nmt/get_vocab.py"
+  ],
+  "primary": "CPython’s native counter handled all 128 tokens instead of zero in each text and byte example. Use repeated words, a tab, Unicode and empty fields in the vocabulary reader. Wrap the CPython counting helper and inspect a worker’s serialized shard in memory.",
+  "hit": "Text",
+  "miss": "Empty",
+  "primary_lesson": "speed/native"
+}

@@ -1,0 +1,51 @@
+{
+  "repo": "etcd-io/bbolt",
+  "branch": "main",
+  "base": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "tip": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "id": "dump-writes",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "8a2862e17910b2aa562d35f3336a1cb1aa907759"
+    }
+  ],
+  "paths": [
+    "cmd/bbolt/command/command_dump.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/io"
+  ],
+  "topic": "io",
+  "location": {
+    "file": "cmd/bbolt/command/command_dump.go",
+    "line": 80
+  },
+  "title": "Write a page dump in batches",
+  "label": "Buffered output",
+  "search": "dump buffer",
+  "first": "Would page-local buffering and forwarding write errors fit the dump command?",
+  "point": "A 4 KiB page produced 12,289 bytes of identical output in four writes instead of 257.",
+  "pitch": "Collect formatted lines in a small writer and flush once at the end of the page. Preserve a caller’s existing buffer and expose write failures.",
+  "invariant": "Keep the hexadecimal offsets, final newline, repeat markers and short-read behavior. Never flush a caller-owned buffer early.",
+  "guard": "An already buffered destination made one underlying call on both builds. A repeated-line page went from four writes to one.",
+  "cost": "The extra buffer consumes space and can delay visible output. Propagating an output error also changes the command’s behavior.",
+  "dataset": "Run bbolt’s dump command test and pass a 4 KiB sequence and a constant page through dumpPage. Count calls beneath the writer, hash the text and inject read and write errors.",
+  "verified": "Text digests matched for all three destinations. The candidate also surfaced failed writes. The fixture counts Go Write calls, which can differ from kernel calls.",
+  "timing_plan": "Compare pipes, regular files and buffered outputs. Trace actual system calls and check first-line delay as well as whole-command time.",
+  "next": "Separate the error-handling change if requested. Add the failing-writer case upstream and test a downstream consumer that closes early.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestDumpCommand_Run$' ./cmd/bbolt/command"
+  ],
+  "primary": "A 4 KiB page produced 12,289 bytes of identical output in four writes instead of 257. Run bbolt’s dump command test and pass a 4 KiB sequence and a constant page through dumpPage. Count calls beneath the writer, hash the text and inject read and write errors.",
+  "hit": "Mixed lines",
+  "miss": "Already buffered",
+  "primary_lesson": "speed/io"
+}

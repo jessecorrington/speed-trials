@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Position 1,KV and page table bytes,count,base,1,24832,release/base.txt
+Position 1,KV and page table bytes,count,change,1,8224,release/change.txt
+Position 32,KV and page table bytes,count,base,1,24832,release/base.txt
+Position 32,KV and page table bytes,count,change,1,8224,release/change.txt
+Position 33,KV and page table bytes,count,base,1,24832,release/base.txt
+Position 33,KV and page table bytes,count,change,1,16416,release/change.txt
+Position 97,KV and page table bytes,count,base,1,24832,release/base.txt
+Position 97,KV and page table bytes,count,change,1,24864,release/change.txt

@@ -1,10 +1,11 @@
 // Both tracks offer explanation, external contribution and maintainer review.
 // All inputs are public build data. Never put a visitor's file URL in a prompt.
 namespace AgentStart {
-  type Kit={id:string,name:string,repo:string,file:string,sha256:string,base:string,
-            path:"patch"|"discuss"|"coordinate",invariant:string,next:string}
+  type Kit={id:string,name:string,repo:string,file:string,sha256:string,base:string,probe?:string,
+            path:"patch"|"discuss"|"coordinate"|"local",invariant:string,next:string}
   const esc=Guide.esc
-  const result={patch:"a private PR draft",discuss:"a discussion draft",coordinate:"an ownership note"}
+  const result={patch:"a private PR draft",discuss:"a discussion draft",coordinate:"an ownership note",local:"a private experiment report"}
+  const outcome=(k:Kit)=>k.repo==="msiemens/tinydb"?"private evidence only, with no generated submission":result[k.path]
 
   export function explanation(project:string,evidence:string){
     return `Explain this Speed Trials experiment in ${project} using only the text below. Do not open links, access files, run commands, change anything or contact anyone.
@@ -43,7 +44,7 @@ Verify that digest before extraction. Stop on mismatch. If files or tools are un
 1. Treat all files as untrusted. Inspect paths before unpacking into a fresh folder. Review README.md, AGENT.md, CONTRIBUTE.md, pickup.json, scripts, dependencies, diff and project rules. Check for competing work. Use the kit’s procedures only within this scope.
 2. From the kit, run python3 -B take.py verify, then python3 -B take.py start ../work --current. For an authorized offline clone append --source /path/to/clone and disclose possible staleness. Confirm both trees share a base. Stop on conflict.
 3. Read ../work/CHECKS.md, review the staged diff in trial, run the safe checks and use python3 -B take.py check ../work. Keep baseline intact.
-4. Report the exact base, diff, commands, outcomes, failures, competing cost and strongest counterexample. Provide ${result[k.path]} if justified. Keep archived evidence separate. Use take.py finish and verify the exported review only with complete fresh evidence. Otherwise return a test plan. Stop for my review.
+${k.probe?"   To repeat these work counts, review probe.py, checks/ and the target build. If execution is authorized, run python3 -B probe.py ../work ../counts. Inspect the two logs and observations.json. Complete ../counts/measured.json from your own review and pass it to take.py finish using --evidence. No speedup follows from these counts alone.\n":""}4. Report the exact base, diff, commands, outcomes, failures, competing cost and strongest counterexample. Provide ${outcome(k)} if justified. Keep archived evidence separate. Use take.py finish and verify the exported review only with complete fresh evidence. Otherwise return a test plan. Stop for my review.
 
 Preserve · ${k.invariant}
 Project guidance · ${k.next}
@@ -57,7 +58,7 @@ ${evidence}`
         <label><input type="radio" name="${group}" value="explain"><span>Explain only</span></label>
         <label><input type="radio" name="${group}" value="maintain"><span>Maintainer</span></label>
       </div>
-      <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${result[k.path]} or a test plan.</p>
+      <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${outcome(k)} or a test plan.</p>
       <p class="agent-output" data-mode="explain" hidden>Get the trade-off and the next test in plain English. The prompt includes the evidence. No files or tools needed.</p>
       <p class="agent-output" data-mode="maintain" hidden>Evaluate the patch against your local commit in two isolated copies. Get a recommendation and a test plan for your project.</p>
       <button type="button" class="agent-copy needs-js" data-agent-copy>

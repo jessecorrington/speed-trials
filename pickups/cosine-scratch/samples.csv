@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+7 floats at 64 B,starting offsets sharing a line,count,base,1,15,release/base.txt
+7 floats at 64 B,starting offsets sharing a line,count,change,1,0,release/change.txt
+7 floats at 128 B,starting offsets sharing a line,count,base,1,31,release/base.txt
+7 floats at 128 B,starting offsets sharing a line,count,change,1,0,release/change.txt
+7 floats reserved,bytes per worker,count,base,1,28,release/base.txt
+7 floats reserved,bytes per worker,count,change,1,156,release/change.txt
+32 floats at 64 B,starting offsets sharing a line,count,base,1,15,release/base.txt
+32 floats at 64 B,starting offsets sharing a line,count,change,1,0,release/change.txt
+32 floats at 128 B,starting offsets sharing a line,count,base,1,31,release/base.txt
+32 floats at 128 B,starting offsets sharing a line,count,change,1,0,release/change.txt
+32 floats reserved,bytes per worker,count,base,1,128,release/base.txt
+32 floats reserved,bytes per worker,count,change,1,256,release/change.txt

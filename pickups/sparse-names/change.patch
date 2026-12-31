@@ -1,0 +1,47 @@
+diff --git a/hyperloglog.go b/hyperloglog.go
+index 25f33c0d48c8d77b0ffaf91b526aa74ba2d29772..6776d9f1fe48aac5ea363188e9426a7fbd1d7786 100644
+--- a/hyperloglog.go
++++ b/hyperloglog.go
+@@ -241,31 +241,22 @@ func (sk *Sketch) mergeSparse() {
+ 	slices.Sort(keys)
+ 
+ 	newList := newCompressedList(4*sk.tmpSet.Len() + sk.sparseList.Len())
+-	for iter, i := sk.sparseList.Iter(), 0; iter.HasNext() || i < len(keys); {
+-		if !iter.HasNext() {
++	i := 0
++	for iter := sk.sparseList.Iter(); iter.HasNext(); {
++		// Decode each existing gap once, even if several new keys
++		// belong before this value.
++		old := iter.Next()
++		for i < len(keys) && keys[i] < old {
+ 			newList.Append(keys[i])
+ 			i++
+-			continue
+-		}
+-
+-		if i >= len(keys) {
+-			newList.Append(iter.Next())
+-			continue
+ 		}
+-
+-		x1, adv := iter.Peek()
+-		x2 := keys[i]
+-		if x1 == x2 {
+-			newList.Append(x1)
+-			iter.Advance(x1, adv)
++		if i < len(keys) && keys[i] == old {
+ 			i++
+-		} else if x1 > x2 {
+-			newList.Append(x2)
+-			i++
+-		} else {
+-			newList.Append(x1)
+-			iter.Advance(x1, adv)
+ 		}
++		newList.Append(old)
++	}
++	for _, key := range keys[i:] {
++		newList.Append(key)
+ 	}
+ 
+ 	sk.sparseList = newList

@@ -1,0 +1,21 @@
+case,unit,method,version,sample,value,source
+Four images,mask decoder calls,count,base,1,4,release/base.txt
+Four images,mask decoder calls,count,change,1,1,release/change.txt
+Four images width,images in largest decoder call,count,base,1,1,release/base.txt
+Four images width,images in largest decoder call,count,change,1,4,release/change.txt
+Single mask,mask decoder calls,count,base,1,3,release/base.txt
+Single mask,mask decoder calls,count,change,1,1,release/change.txt
+Single mask width,images in largest decoder call,count,base,1,1,release/base.txt
+Single mask width,images in largest decoder call,count,change,1,3,release/change.txt
+One image,mask decoder calls,count,base,1,1,release/base.txt
+One image,mask decoder calls,count,change,1,1,release/change.txt
+One image width,images in largest decoder call,count,base,1,1,release/base.txt
+One image width,images in largest decoder call,count,change,1,1,release/change.txt
+Mixed shapes,mask decoder calls,count,base,1,2,release/base.txt
+Mixed shapes,mask decoder calls,count,change,1,2,release/change.txt
+Mixed shapes width,images in largest decoder call,count,base,1,1,release/base.txt
+Mixed shapes width,images in largest decoder call,count,change,1,1,release/change.txt
+Two prompts,mask decoder calls,count,base,1,2,release/base.txt
+Two prompts,mask decoder calls,count,change,1,2,release/change.txt
+Two prompts width,images in largest decoder call,count,base,1,1,release/base.txt
+Two prompts width,images in largest decoder call,count,change,1,1,release/change.txt

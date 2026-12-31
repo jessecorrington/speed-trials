@@ -1,0 +1,222 @@
+diff --git a/cmd/atomdns/atom/server.go b/cmd/atomdns/atom/server.go
+index 3a02b385e36d8d4b8ac26273fe42b37f04792f99..51a4c5cece267aa96d14a7f6532e3f6a515dc033 100644
+--- a/cmd/atomdns/atom/server.go
++++ b/cmd/atomdns/atom/server.go
+@@ -320,10 +320,14 @@ func (s *Server) parse(conf string, r io.Reader) (*global.Global, error) {
+ 	}
+ 	global.OnReset(func() { global.Reset() })
+ 
+-	return global, s.Setup(conf, global, blocks)
++	return global, s.setup(conf, global, blocks, true)
+ }
+ 
+ func (s *Server) Setup(conf string, global *global.Global, blocks []conffile.HandlerBlock) error {
++	return s.setup(conf, global, blocks, false)
++}
++
++func (s *Server) setup(conf string, global *global.Global, blocks []conffile.HandlerBlock, initial bool) error {
+ 	for _, b := range blocks {
+ 		if b.Keys != nil {
+ 			continue
+@@ -353,6 +357,16 @@ func (s *Server) Setup(conf string, global *global.Global, blocks []conffile.Han
+ 	}
+ 
+ 	const Unpack = 0
++	var pending map[uint16]map[string]dns.HandlerFunc
++	if initial {
++		count := 0
++		for _, b := range blocks {
++			count += len(b.Keys)
++		}
++		if count > 1 {
++			pending = make(map[uint16]map[string]dns.HandlerFunc)
++		}
++	}
+ 	for _, b := range blocks {
+ 		if b.Keys == nil {
+ 			continue
+@@ -454,10 +468,20 @@ func (s *Server) Setup(conf string, global *global.Global, blocks []conffile.Han
+ 				}
+ 				slog.Info(k+chaos, "handlers", slog.GroupValue(attrs...))
+ 			}
+-			s.mux.HandleFunc(k, handlers.Compile(hs), class)
++			if pending == nil {
++				s.mux.HandleFunc(k, handlers.Compile(hs), class)
++			} else {
++				if pending[class] == nil {
++					pending[class] = make(map[string]dns.HandlerFunc)
++				}
++				pending[class][k] = handlers.Compile(hs)
++			}
+ 			global.Registered[conffile.ZoneClass{Zone: k, Class: class}] = struct{}{}
+ 		}
+ 	}
++	for class, entries := range pending {
++		s.mux.HandleFuncsForBuild(entries, class)
++	}
+ 	return nil
+ }
+ 
+diff --git a/cmd/atomdns/atom/startup_test.go b/cmd/atomdns/atom/startup_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..98a8ab2c7ff19dc78860e7997d36472693eba171
+--- /dev/null
++++ b/cmd/atomdns/atom/startup_test.go
+@@ -0,0 +1,62 @@
++package atom
++
++import (
++	"log/slog"
++	"strings"
++	"testing"
++
++	"codeberg.org/miekg/dns"
++	"codeberg.org/miekg/dns/dnstest"
++)
++
++func TestZoneConstruction(t *testing.T) {
++	old := slog.Default()
++	slog.SetDefault(slog.New(slog.DiscardHandler))
++	defer slog.SetDefault(old)
++	const first = "old.example. {\n whoami\n}\n"
++	const common = "shared.example. {\n whoami\n}\n"
++	const added = "new.example. {\n whoami\n}\n"
++	if _, err := New("<duplicate>", strings.NewReader(first+first)); err == nil || !strings.Contains(err.Error(), "already registered") {
++		t.Fatalf("expected duplicate-zone error, got %v", err)
++	}
++	both, err := New("<classes>", strings.NewReader("both.example./IN {\n whoami\n}\nboth.example./CH {\n whoami\n}\n"))
++	if err != nil || len(both.global.Registered) != 2 {
++		t.Fatalf("separate classes: %v", err)
++	}
++
++	server, err := New("<zones>", strings.NewReader(first+common))
++	if err != nil {
++		t.Fatal(err)
++	}
++	check := func(name string, want int) {
++		t.Helper()
++		rec := dnstest.NewTestRecorder()
++		m := dns.NewMsg(name, dns.TypeA)
++		if err := m.Pack(); err != nil {
++			t.Fatal(err)
++		}
++		if err := m.Unpack(); err != nil {
++			t.Fatal(err)
++		}
++		server.mux.ServeDNS(t.Context(), rec, m)
++		if rec.Msg == nil {
++			t.Fatalf("%s: no reply", name)
++		}
++		if err := rec.Msg.Unpack(); err != nil {
++			t.Fatal(err)
++		}
++		if int(rec.Msg.Rcode) != want {
++			t.Fatalf("%s: got rcode %d, want %d", name, rec.Msg.Rcode, want)
++		}
++	}
++	check("old.example.", dns.RcodeSuccess)
++	check("child.shared.example.", dns.RcodeSuccess)
++	check("new.example.", dns.RcodeRefused)
++	server.config = []byte(common + added)
++	if err := server.Reload(); err != nil {
++		t.Fatal(err)
++	}
++	check("old.example.", dns.RcodeRefused)
++	check("child.shared.example.", dns.RcodeSuccess)
++	check("new.example.", dns.RcodeSuccess)
++}
+diff --git a/serve_mux.go b/serve_mux.go
+index 85097e72a3b0cfc2b8875741d2c71532921215d8..5a0b22bb907c3e2f7a658becf5103b6055f52c74 100644
+--- a/serve_mux.go
++++ b/serve_mux.go
+@@ -113,6 +113,21 @@ func (mux *ServeMux) Handle(pattern string, handler Handler, class ...uint16) {
+ 	mux.update(class, func(m map[string]Handler) { m[pattern] = handler })
+ }
+ 
++// HandleFuncsForBuild publishes one class during construction.
++// Experimental API. All names are checked before publication.
++func (mux *ServeMux) HandleFuncsForBuild(entries map[string]HandlerFunc, class uint16) {
++	for name := range entries {
++		if dnsutilCanonical(name) != name || name == "" {
++			panic("dns: pattern should be in canonical form: " + name)
++		}
++	}
++	mux.update([]uint16{class}, func(m map[string]Handler) {
++		for name, h := range entries {
++			m[name] = h
++		}
++	})
++}
++
+ // update calls f with a copy of the patterns for class, which defaults to [ClassINET], and then makes that
+ // copy the current one.
+ func (mux *ServeMux) update(class []uint16, f func(map[string]Handler)) {
+diff --git a/zone_batch_test.go b/zone_batch_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..30de537f5f280311f567f879fbc6f226b28c4495
+--- /dev/null
++++ b/zone_batch_test.go
+@@ -0,0 +1,63 @@
++package dns
++
++import (
++	"context"
++	"sync"
++	"testing"
++)
++
++func TestBuiltTable(t *testing.T) {
++	f := func(context.Context, ResponseWriter, *Msg) {}
++	m := NewServeMux()
++	m.HandleFunc("existing.", f)
++	orig := m.z.Load()
++	r := map[string]HandlerFunc{"example.": f, "child.example.": f}
++	m.HandleFuncsForBuild(r, ClassINET)
++	m.HandleFuncsForBuild(map[string]HandlerFunc{"other.": f}, ClassCHAOS)
++	delete(r, "example.")
++	if len((*orig)[ClassINET]) != 1 {
++		t.Fatal("mutated published table")
++	}
++	for _, c := range []struct {
++		in   string
++		t, c uint16
++		want string
++	}{
++		{"X.Child.example.", TypeA, ClassINET, "child.example."}, {"child.example.", TypeDS, ClassINET, "example."},
++		{"other.", TypeA, ClassINET, ""}, {"other.", TypeA, ClassCHAOS, "other."},
++		{"existing.", TypeA, ClassINET, "existing."}, {"missing.", TypeA, ClassINET, ""},
++	} {
++		h, z := m.match(c.in, c.t, c.c)
++		if z != c.want || (h == nil) != (c.want == "") {
++			t.Fatal(c, z)
++		}
++	}
++	before := m.z.Load()
++	func() {
++		defer func() {
++			if recover() == nil {
++				t.Fatal("missing invalid-input panic")
++			}
++		}()
++		m.HandleFuncsForBuild(map[string]HandlerFunc{"Extra": f, "ok.": f}, ClassINET)
++	}()
++	if m.z.Load() != before {
++		t.Fatal("partial publish")
++	}
++	var wg sync.WaitGroup
++	for range 4 {
++		wg.Go(func() {
++			for range 1000 {
++				if _, z := m.match("child.example.", TypeA, ClassINET); z != "child.example." {
++					t.Error(z)
++					return
++				}
++			}
++		})
++	}
++	for range 200 {
++		m.HandleFuncsForBuild(map[string]HandlerFunc{"another.": f}, ClassINET)
++		m.HandleRemove("another.")
++	}
++	wg.Wait()
++}

@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Update at threshold,buckets,count,base,1,2048,release/base.txt
+Update at threshold,buckets,count,change,1,1024,release/change.txt
+Table backing,bucket bytes,count,base,1,49152,release/base.txt
+Table backing,bucket bytes,count,change,1,24576,release/change.txt
+Insert new key,buckets,count,base,1,2048,release/base.txt
+Insert new key,buckets,count,change,1,2048,release/change.txt
+After deletes,buckets,count,base,1,8,release/base.txt
+After deletes,buckets,count,change,1,8,release/change.txt

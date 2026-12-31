@@ -166,6 +166,8 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
     chapters, topics, projects = records(directory)
     kits = {k["id"]:k for k in pickups["kits"] if k["id"] in ("pgx","hiredis")}
     studies, controls = archive(kits)
+    practice = [k for k in pickups["kits"] if any(l.startswith("memory/") for l in k["lessons"])]
+    leads = {k["primary_lesson"][7:]:k["id"] for k in practice if (k["primary_lesson"] or "").startswith("memory/")}
     js, cli = scripts
     folder = out/"memory"
     downloads = out/"downloads"
@@ -242,7 +244,7 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
                  toolkit=dict(url="downloads/memory.zip",sha256=digest_zip),own="memory/scans/own.md",
                  project=dict(page="project.html?goal=memory",guide="project.md"),
                  reach="Review priority only. Round 100 × the library snapshot's data_only score / 80 to nearest integer, halves up. No runtime proxy means no rating.",
-                 lessons=[dict(**t,url="memory/"+t["id"]+".html") for t in topics.values()],
+                 lessons=[dict(**t,url="memory/"+t["id"]+".html",kit=leads[t["id"]],patch="patches/"+leads[t["id"]]+".html") for t in topics.values()],
                  proposals=[dict(**p,brief="memory/scans/"+p["id"]+".md") for p in projects.values()],
                  studies=[dict(id=k["id"],base=k["base"],route=k["route_label"],sha256=k["sha256"],url="downloads/"+k["file"],
                                record="downloads/memory_"+k["id"]+".json",brief="memory/patches/"+k["id"]+".md",
@@ -268,12 +270,15 @@ def make(out, origin, css, restrictions, logo, scripts, directory, pickups, pack
              f"- [Handbook]({path}learn.html) · [Measurement boundaries]({path}methods.html)",
              f"- [pgx]({path}patches/pgx.md) · follow the discussion-first route",
              f"- [hiredis]({path}patches/hiredis.md) · compare heap requests with the separate stack cost",
+             f"- [Browse memory patch kits]({origin or '../'}index.html#pickups?track=memory) · The memory index links each lesson to its lead kit.",
              f"- [Reporting and scanner toolkit]({archive_url}) · SHA-256 `{digest_zip}`",
              f"- [Speed track]({base}llms.txt) · [License]({base}license.txt) · [Sources]({base}sources.md)","",
              "For an authorized patch follow the selected brief. Compare the exact archive digest before extracting. Read the project rules and source first. Use take.py only in a patch kit. Keep local evidence separate from archives. Stop for human review. No automatic Git actions, publishing or outreach.",""]
     write(folder/"llms.txt","\n".join(guide))
 
+    fields = ("id","name","title","lessons","primary_lesson","route_label","point")
     context=dict(chapters=chapters,topics=list(topics.values()),projects=list(projects.values()),briefs=briefs,
+                 kits=[{f:k[f] for f in fields} for k in practice],
                  studies=studies,controls=controls,own=own,origin=origin,checksum=digest_zip,
                  snapshot=directory["snapshot"],example=ownership.exercise(ownership.run()),scan=read("demo_scan.json"),
                  fixture=(TOOLS/"demo.go.txt").read_text(encoding="utf-8"))

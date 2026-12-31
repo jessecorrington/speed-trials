@@ -1,0 +1,41 @@
+case,unit,method,version,sample,value,source
+Strip,modeled 64-byte coordinate lines,count,base,1,64,release/base.txt
+Strip,modeled 64-byte coordinate lines,count,change,1,33,release/change.txt
+Strip reads,coordinate reads,count,base,1,512,release/base.txt
+Strip reads,coordinate reads,count,change,1,257,release/change.txt
+Strip storage,additional column bytes,count,base,1,0,release/base.txt
+Strip storage,additional column bytes,count,change,1,2048,release/change.txt
+Strip no column,modeled 64-byte coordinate lines,count,base,1,64,release/base.txt
+Strip no column,modeled 64-byte coordinate lines,count,change,1,64,release/change.txt
+Wide,modeled 64-byte coordinate lines,count,base,1,64,release/base.txt
+Wide,modeled 64-byte coordinate lines,count,change,1,96,release/change.txt
+Wide reads,coordinate reads,count,base,1,512,release/base.txt
+Wide reads,coordinate reads,count,change,1,512,release/change.txt
+Wide storage,additional column bytes,count,base,1,0,release/base.txt
+Wide storage,additional column bytes,count,change,1,2048,release/change.txt
+Wide no column,modeled 64-byte coordinate lines,count,base,1,64,release/base.txt
+Wide no column,modeled 64-byte coordinate lines,count,change,1,64,release/change.txt
+Default leaf,modeled 64-byte coordinate lines,count,base,1,16,release/base.txt
+Default leaf,modeled 64-byte coordinate lines,count,change,1,9,release/change.txt
+Default leaf reads,coordinate reads,count,base,1,128,release/base.txt
+Default leaf reads,coordinate reads,count,change,1,65,release/change.txt
+Default leaf storage,additional column bytes,count,base,1,0,release/base.txt
+Default leaf storage,additional column bytes,count,change,1,512,release/change.txt
+Default leaf no column,modeled 64-byte coordinate lines,count,base,1,16,release/base.txt
+Default leaf no column,modeled 64-byte coordinate lines,count,change,1,16,release/change.txt
+Tree,modeled 64-byte coordinate lines,count,base,1,14,release/base.txt
+Tree,modeled 64-byte coordinate lines,count,change,1,18,release/change.txt
+Tree reads,coordinate reads,count,base,1,76,release/base.txt
+Tree reads,coordinate reads,count,change,1,63,release/change.txt
+Tree storage,additional column bytes,count,base,1,0,release/base.txt
+Tree storage,additional column bytes,count,change,1,2056,release/change.txt
+Tree no column,modeled 64-byte coordinate lines,count,base,1,14,release/base.txt
+Tree no column,modeled 64-byte coordinate lines,count,change,1,14,release/change.txt
+Empty,modeled 64-byte coordinate lines,count,base,1,0,release/base.txt
+Empty,modeled 64-byte coordinate lines,count,change,1,0,release/change.txt
+Empty reads,coordinate reads,count,base,1,0,release/base.txt
+Empty reads,coordinate reads,count,change,1,0,release/change.txt
+Empty storage,additional column bytes,count,base,1,0,release/base.txt
+Empty storage,additional column bytes,count,change,1,0,release/change.txt
+Empty no column,modeled 64-byte coordinate lines,count,base,1,0,release/base.txt
+Empty no column,modeled 64-byte coordinate lines,count,change,1,0,release/change.txt

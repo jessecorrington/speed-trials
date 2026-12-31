@@ -1,0 +1,16 @@
+diff --git a/cmd/bbolt/command/command_compact.go b/cmd/bbolt/command/command_compact.go
+index 1402bf44731c7a15b470a33bed71471c764ce76f..09d8060a730990f563aa74e8dfe14180f989f9db 100644
+--- a/cmd/bbolt/command/command_compact.go
++++ b/cmd/bbolt/command/command_compact.go
+@@ -65,8 +65,9 @@ func (o *compactOptions) Run(cmd *cobra.Command, srcPath string) (err error) {
+ 	}
+ 	initialSize := fi.Size()
+ 
+-	// open source database.
+-	src, err := bolt.Open(srcPath, 0400, &bolt.Options{ReadOnly: true})
++	// Compaction walks every bucket. Let the OS use normal read-ahead
++	// and page aging for this mapping instead of forcing random access.
++	src, err := bolt.Open(srcPath, 0400, &bolt.Options{ReadOnly: true, NoMadviseRandom: true})
+ 	if err != nil {
+ 		return err
+ 	}

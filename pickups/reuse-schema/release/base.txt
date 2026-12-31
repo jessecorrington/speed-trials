@@ -1,0 +1,3 @@
+OBS|Repeated schema|converter constructions|12
+OBS|Alternating schema|converter constructions|12
+OBS|Wide schema|converter constructions|12

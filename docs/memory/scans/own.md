@@ -10,4 +10,4 @@ The optional Go syntax scanner is in the verified ZIP. Read README.md and its so
 
 [Memory toolkit](../../downloads/memory.zip)
 
-SHA-256 · `793a976e78afb764b354b3c63d7851b38de949d99f39390b5383034942ac2658`
+SHA-256 · `cb09dd720911471720ae61a3a0297dca65620490542dade5e5b79d59fbc3a16c`

@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+Repeated schema,converter constructions,count,base,1,12,release/base.txt
+Repeated schema,converter constructions,count,change,1,1,release/change.txt
+Alternating schema,converter constructions,count,base,1,12,release/base.txt
+Alternating schema,converter constructions,count,change,1,12,release/change.txt
+Wide schema,converter constructions,count,base,1,12,release/base.txt
+Wide schema,converter constructions,count,change,1,12,release/change.txt

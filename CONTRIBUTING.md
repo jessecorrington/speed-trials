@@ -17,13 +17,22 @@
 
 For automated reading, start with `docs/downloads/pickups.json`. Resolve relative links from the directory containing `llms.txt`. Identify a task by project, exact commit and ZIP digest. The `brief` field starts a review, `contribution` continues the work and `lesson_urls` points to the handbook. Give an offline agent the ZIP with the corresponding brief. Review the agent's work before acting. [GitHub's fork guide](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork) covers the final manual step.
 
+## Check a specific operation on both builds
+
+The [combined download](docs/downloads/patch_kits.zip) has separate folders for all 84 kits. Open one candidate’s `kit` folder. For a kit with `probe.py`, follow steps 1 through 5, review the fixture and the build rules, then run `python3 -B probe.py ../work ../counts` when you have permission to run the code. This creates scratch copies of both tracked trees outside the checkouts. Use a fresh output folder every time.
+
+Read both logs and `../counts/observations.json`. Fill in the context and missing costs in `../counts/measured.json`. Use `python3 -B take.py finish ../work --evidence ../counts/measured.json` for step 7 and verify the review. If the guard stayed flat, report that. If the primary count fell, still check what else got more expensive. Run timing studies on clean, uninstrumented builds only after confirming a quiet window.
+
 ## Take the result upstream
 
 Check the latest project instructions and related work again. A kit’s suggested route reflects what was known when it was prepared.
 
+- **Keep local.** Use the diff to test a mechanism or break an assumption. For example, QOI discourages performance PRs. Keep the experiment in your own copy.
 - **Someone is already working on it.** Offer a reproducer, an additional test or a review on the existing thread. Coordinate before opening another PR.
 - **The design needs agreement.** Start a discussion with the workload, the competing cost and the decision you need from maintainers. For example, ask when pgx should release a large buffer and show the case where overwriting every column removes the benefit.
 - **The project welcomes a patch.** Follow its contribution process. Keep the diff focused and include a regression test. In your PR, give the source revision, the exact commands, the input, a before/after comparison and a case that got worse or stayed the same. Link related work and disclose assistance according to project rules.
+
+Respect contribution rules even when the code applies cleanly. For example, hnswlib targets `develop`, Go uses Gerrit, and TinyDB asks contributors to write their own issue and PR descriptions. The local notes are for your own review.
 
 Keep the original export intact. A change to your patch or the upstream base can invalidate the measurements. Recheck the new diff, rerun the affected tests and update your evidence before replying to review. Follow CI and answer maintainers’ questions. If a regression outweighs the gain, explain what you learned and withdraw or revise the proposal.
 

@@ -5,14 +5,15 @@ type ResultSeries={
 }
 type ResearchKit={
   id:string,name:string,repo:string,branch:string,base:string,tip:string,date:string,route_label:string,
-  title:string,path:"patch"|"discuss"|"coordinate",label:string,pitch:string,point:string,first:string,
+  language:string,probe?:string,lessons:string[],primary_lesson:string|null,extras:string,disclosure:string,checked:string,checked_date:string,
+  title:string,path:"patch"|"discuss"|"coordinate"|"local",label:string,pitch:string,point:string,first:string,
   hit:string,miss:string,cost:string,guard:string,invariant:string,primary:string,machine:string,dataset:string,
   verified:string,next:string,archive:string,chart:string,draft:string,sha256:string,file:string,samples:string,topic:string,report_example:boolean,
   diff:Record<string,string>,paths:string[],summary:ResultSeries[],evidence_html:string,bench_path?:string,related:[string,string][],
   pinned:string,upstream:string,work:string,pulls:string,tracker:string,guide_url:string
 }
 type PickupDirectory={
-  kits:ResearchKit[],scans:Record<string,string>,own:string,start:string,current:string,disclosure:string,toolkit_sha256:string
+  lesson_titles:Record<string,string>,collection:{url:string,sha256:string,count:number},kits:ResearchKit[],scans:Record<string,string>,own:string,start:string,current:string,disclosure:string,toolkit_sha256:string
 }
 function kitFor(id:string){
   return DATA.pickups.kits.find(k=>k.id===id)
@@ -106,21 +107,23 @@ function noteAgent(n:Note){
 }
 function board(){
   const kits=DATA.pickups.kits
+  const languages=new Set(kits.map(k=>k.language)),projects=new Set(kits.map(k=>k.repo))
   main.innerHTML=`<section class="indexhead kithead"><div>
-    <p class="eyebrow">Patch library &nbsp; / &nbsp; ${kits.length} investigations</p>
+    <p class="eyebrow">Patch library &nbsp; / &nbsp; ${kits.length} kits · ${projects.size} projects · ${languages.size} languages</p>
     <h1>Pick a patch to take upstream.</h1>
-    <p>Check the project’s rules and open work. Each kit helps you test a patch on current code and turn your results into a pull request or discussion. You decide what to submit.</p></div>
+    <p>Choose a technique. Compare the patch with current code, test a case where it might lose and decide what’s worth taking upstream. Check the route before contacting anyone.</p></div>
     <div class="whyindex"><strong>First time here?</strong>
-    <p><a href="#pickup/hiredis">Start with hiredis →</a> Choose <strong>Work locally</strong> for the code and checks, <strong>Explain only</strong> to read the evidence or <strong>Maintainer</strong> to try a local commit.</p>
+    <p><a href="#pickup/hiredis">Start with hiredis →</a> Try the small Redis SET example or <a href="patches/techniques.html">browse one patch per lesson →</a></p>
     </div></section>
-    <div class="kitlist">${kits.map((k,i)=>`<a class="kitrow" href="#pickup/${k.id}">
-      <div class="kitproject"><span>${fill(i+1)}</span><strong>${e(k.name)}</strong></div>
-      <div><h2>${e(k.title)}</h2><p>${e(k.point)}</p></div>
-      ${kitLabel(k)}<span class="arrow" aria-hidden="true">→</span></a>`).join("")}</div>
-    <p class="small kitcaption">Each ZIP includes a pinned patch, checks, observations and a local draft. Historical Mac timings are exploratory. Inclusion does not imply endorsement.</p>
+    <div class="kitcontrols"><a href="downloads/patch_kits.zip" download>Download all ${kits.length} kits ↓</a></div>
+    <p class="kitempty" hidden>No kits match. Clear a filter or try another project.</p>
+    <div class="kitlist">${KitDirectory.rows(kits,DATA.pickups.lesson_titles)}</div>
+    <p class="small kitcaption">Each ZIP includes a pinned patch, checks, observations and a local draft. A lower count alone cannot show a speedup. Historical Mac timings are exploratory.</p>
+    <details class="kit-digest"><summary>Verify the combined download</summary><p>Compare the ZIP’s SHA-256 before opening a project’s <code>kit/README.md</code>.</p><code>${e(DATA.pickups.collection.sha256)}</code></details>
     <div class="agent-links"><a href="walkthrough.html#steps">From patch to proposal →</a><a href="llms.txt">Agent guide →</a><button class="text" data-get="pickups.json">Download JSON ↓</button></div>
     <div class="invite"><div><h3>Start with a different question</h3><p>Pick one of ${DATA.directory.libraries.length} libraries or run the toolkit on your own code.</p></div><div class="buttons"><a class="button primary" href="scan.html">Scan a repo →</a>${go("libraries","Browse libraries")}</div></div>
     ${suggestionBox()}`
+  KitDirectory.bind(main)
 }
 function displayValue(n:number){
   return n.toLocaleString("en-US",{maximumFractionDigits:3})
@@ -129,7 +132,7 @@ function kitCard(k:ResearchKit){
   const two=[k.hit,k.miss].map(key=>k.summary.find(s=>s.case===key)!)
   return `<div class="twocases"><div class="eyebrow">Archived evidence</div>
    ${two.map(s=>`<section><h3>${e(s.case)}</h3><div class="pairnumbers">${displayValue(s.base)} <i>→</i> ${displayValue(s.change)}</div><p>${e(s.unit)} · ${s.method==="count"?"single observation":"medians, "+s.n+" per side"}</p></section>`).join("")}
-   <p>Baseline → candidate. Timings are exploratory.</p></div>`
+   <p>Baseline → candidate. ${k.probe?"Counts only. No elapsed time measured.":"Timings are exploratory."}</p></div>`
 }
 function patchReader(k:ResearchKit){
   return Object.entries(k.diff).map(([file,patch],i)=>{
@@ -147,8 +150,11 @@ function patchReader(k:ResearchKit){
 }
 
 function comparison(k:ResearchKit){
-  const ready=k.path==="patch"?"I reviewed and tested my own fork against the current base.":k.path==="coordinate"?
-    "I checked ownership, coordinated with the project and tested my fork.":"The project invited code after discussion and I tested my fork."
+  if(k.id==="dns")return `<details class="comparebox"><summary>Discuss DNS v2 on Codeberg</summary>
+    <p>${referenceLink(k.tracker,"Check the DNS v2 issues on Codeberg")}. Compare the proposal with issue #1256.
+    Confirm how the project wants to handle startup and reloads before submitting code. GitHub hosts the v1 line.</p></details>`
+  if(k.path!=="patch")return ""
+  const ready="I reviewed and tested my own fork against the current base."
   return `<details class="comparebox"><summary>Open a GitHub comparison after review</summary>
     <p>Only continue if the project welcomes a patch. Maintainers can use their own project’s branch workflow. As an outside contributor, review the current diff and commit only intended files.
     ${k.bench_path?`Keep <code>${e(k.bench_path)}</code> in a separate first commit. See the included README.`:""}
@@ -190,13 +196,20 @@ function bindComparison(k:ResearchKit){
 }
 function pickupPage(k:ResearchKit){
   const d=DATA.pickups
-  const label=k.path==="patch"?"PR":k.path==="discuss"?"discussion":"coordination"
+  const privateNotes=k.path==="local"||k.repo==="msiemens/tinydb"
+  const label=privateNotes?"local notes":k.path==="patch"?"PR draft":k.path==="discuss"?"discussion draft":"coordination draft"
+  const lessonLinks=k.lessons.map(key=>{
+    const [track,id]=key.split("/")
+    const url=track==="memory"?"memory/"+id+".html":"#technique/"+id
+    return `<a href="${url}">${track==="memory"?"Memory":"Speed"} · ${e(d.lesson_titles[key])} →</a>`
+  }).join("")
+  const scan=libraryById(k.id)?`<a href="#library/${k.id}">${k.id==="dns"?"DNS v1":e(k.name)} scan idea →</a>`:""
   const sources=[[ "Project guidance",k.guide_url ],["Search issues",k.work],["Search PRs",k.pulls],...k.related]
   const changed=k.tip!==k.base
-  const checked=referenceLink(k.upstream+"/tree/"+k.tip,k.tip.slice(0,10))
+  const checked=referenceLink(k.checked,k.tip.slice(0,10))
   main.innerHTML=`<a class="backlink" href="#pickups">← All patches</a>
     <header class="kitintro"><div><div class="metas"><span class="eyebrow">${e(k.name)}</span>${kitLabel(k)}</div>
-     <h1>${e(k.title)}</h1></div>
+     <h1>${e(k.title)}</h1><p class="outcome">${e(k.point)}</p></div>
      ${patchAgent(k)}
      <div><p class="lede">${e(k.pitch)}</p>
      <p data-path="work" class="context">Maintaining this project? Choose <strong>Maintainer</strong> for an adoption review using your local commit. You can also review the diff and checks below.</p>
@@ -205,7 +218,7 @@ function pickupPage(k:ResearchKit){
     <section class="handoff-path" data-path="work" aria-label="Contribution workflow">
       <div><span>01</span><div><b>Start from upstream</b><p>Check for existing work. Compare two copies of the same upstream commit.</p></div></div>
       <div><span>02</span><div><b>Edit and verify</b><p>Check correctness, test a realistic workload and look for a regression.</p></div></div>
-      <div><span>03</span><div><b>${k.path==="patch"?"Review a PR draft":k.path==="discuss"?"Prepare a discussion":"Check ownership"}</b><p>${k.path==="patch"?"Bring the diff, tests and trade-offs to maintainers if the change holds up.":k.path==="discuss"?"Share a reproducer and ask about the design before proposing code.":"Check related work and offer tests to the person working on the issue."}</p></div></div>
+      <div><span>03</span><div><b>${privateNotes?"Review the trade-off":k.path==="patch"?"Review a PR draft":k.path==="discuss"?"Prepare a discussion":"Check ownership"}</b><p>${privateNotes?"Keep your technical notes private. Do not submit generated text.":k.path==="patch"?"Bring the diff, tests and trade-offs to maintainers if the change holds up.":k.path==="discuss"?"Share a reproducer and ask about the design before proposing code.":"Check related work and offer tests to the person working on the issue."}</p></div></div>
     </section>
     <section class="handoff-path" data-path="maintain" aria-label="Maintainer evaluation" hidden>
       <div><span>01</span><div><b>Start from your revision</b><p>Check the caller and confirm the change still applies.</p></div></div>
@@ -228,9 +241,10 @@ function pickupPage(k:ResearchKit){
     <p>Check the ZIP digest before unpacking into a fresh directory. Read the README, patches and scripts. From the kit folder, use Python 3.10+ and Git 2.23+ to fetch the current ${e(k.branch)} branch once. The kit stages the patch in one of two isolated checkouts. This setup runs no project code.</p>
     <pre class="contribution-start"><code>${e(d.current)}</code></pre>
     <p class="small">For an offline start, append <code>--source /path/to/clone</code> to the start command. Work in <code>../work/trial</code>. Leave <code>../work/baseline</code> untouched. Review <code>../work/CHECKS.md</code> for this project’s tests.</p>
+    <p><strong>What you need.</strong> ${e(k.extras)}</p>
     <p><strong>Previous checks.</strong> ${e(k.verified)}</p>
     <details><summary>Reproduce the archived revision instead</summary>
-      <p>Use the recorded base for a historical comparison. Start in a fresh folder. The patch also applied to ${checked} on ${shortDate(k.date)}. ${changed?"That revision was newer than the study base. ":""}Check current code again before proposing changes.</p>
+      <p>Use the recorded base for a historical comparison. Start in a fresh folder. The patch applied to ${checked} on ${shortDate(k.checked_date)}. ${changed?"That revision was newer than the study base. ":""}Check current code again before proposing changes.</p>
       <pre><code>${e(d.start)}</code></pre></details></div>
      <div data-path="maintain" hidden>
        <h3>Rehearse against your local commit</h3>
@@ -244,18 +258,26 @@ python3 -B take.py check ../work</code></pre>
     </section>
     <section><div class="eyebrow">02 &nbsp; / &nbsp; Inspect the evidence</div><h2>What did the test miss?</h2>
      <p>${e(k.cost)}</p>
-     <div class="disclose">${e(d.disclosure)} ${e(k.machine)}</div>
+     <div class="disclose">${e(k.disclosure)} ${e(k.machine)}</div>
      <p>${e(k.dataset)}</p>${k.evidence_html}
      <div class="buttons"><button type="button" class="button" id="kit-csv">Download observations <span>↓</span></button>
        <button type="button" class="button" id="kit-png">Save chart PNG ↓</button>
        <button type="button" class="text" id="kit-svg">SVG ↓</button></div>
      <details class="kit-history"><summary>View the archived chart and reproduce it</summary>
-       <img id="kit-plot" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(k.chart)}" alt="Archived observations from the preceding table. Each panel has its own scale.">
+       <img id="kit-plot" src="${e(k.chart)}" alt="Archived observations from the preceding table. Each panel has its own scale.">
        <p>To rebuild this chart, table and Markdown from the packaged samples, run the following offline from the reviewed kit. Open <code>../history/preview.html</code>.</p>
        <pre><code>python3 -B take.py archive ../history</code></pre></details>
      <h3>What to measure next</h3>
      <dl class="brief"><dt>Primary</dt><dd>${e(k.primary)}</dd><dt>Guard</dt><dd>${e(k.guard)}</dd></dl>
      <div data-path="work">
+     ${k.probe?`<h3>Run the work count</h3>
+     <p>Inspect <code>probe.py</code>, <code>${e(k.probe)}</code> and the target build first. This runs project code in two disposable copies. Use an isolated environment and an unused output directory.</p>
+     <pre class="count-command"><code>python3 -B probe.py ../work ../counts</code></pre>
+     <p>Inspect both logs and <code>observations.json</code> in <code>../counts</code>. Complete <code>measured.json</code> there with your build, checks and limitations. The guard may leave a cost unmeasured. Describe it before exporting.</p>
+     <pre><code>python3 -B take.py finish ../work --evidence ../counts/measured.json
+python3 -B take.py check ../work --review ../work/review</code></pre>
+     <p>Open <code>../work/review/preview.html</code> to inspect the draft, chart and diff. If the patch changes, rerun the check in a fresh output directory.</p>
+     <details><summary>Use a different test or a revised patch</summary>`:""}
      <p>Stage only your intended changes. Check the comparison before collecting evidence. If the candidate changed, create a fresh form and repeat the checks. Use the workspace you chose throughout.</p>
      <pre><code>python3 -B take.py check ../work
 # After editing and staging a revised candidate
@@ -264,6 +286,7 @@ python3 -B take.py form ../work ../work/revised.json</code></pre>
      <pre><code>python3 -B take.py finish ../work
 python3 -B take.py check ../work --review ../work/review</code></pre>
      <p class="small">For a revision, add <code>--evidence ../work/revised.json</code> to finish. See <code>CONTRIBUTE.md</code> for CSV input and additional reviewed paths. Open <code>../work/review/preview.html</code> to copy Markdown or save the chart. The folder includes raw samples, statistics, the complete diff and <code>next.md</code>. To pick up in a fresh session, use <strong>Copy follow-up prompt</strong> in the review and give your agent the kit, workspace and review folder.</p>
+     ${k.probe?"</details>":""}
      ${k.report_example?`<p>Try the included report on allocation calls and stack space. It reads existing counters without running a benchmark.</p><pre><code>python3 -B take.py report checks/example.json</code></pre>`:""}
      </div>
     </section>
@@ -275,14 +298,15 @@ python3 -B take.py check ../work --review ../work/review</code></pre>
     </section>
     <section data-path="explain" hidden><div class="eyebrow">03 &nbsp; / &nbsp; Learn the technique</div><h2>Where else could it work?</h2>
       <p>Explore an illustrated example, change one assumption and look for the point where the trade-off flips.</p>
-      <div class="buttons"><a class="button" href="#technique/${k.topic}">${e(topic(k.topic)[2])} →</a></div>
+      <div class="buttons">${lessonLinks}</div>
     </section>
     <section data-path="work"><div class="eyebrow">03 &nbsp; / &nbsp; ${e(k.route_label)}</div><h2>${e(k.first)}</h2>
      <p>${e(k.next)}</p>
      <div class="references">${sources.map(([name,url])=>referenceLink(url,name)).join("")}</div>
-     <div class="buttons"><button type="button" class="button" id="kit-draft">Save ${label} draft <span>↓</span></button>
-       ${k.path==="patch"?"":referenceLink(k.tracker,"View issue tracker")}</div>
-     <p class="small">Use the project’s current template. Include your own checks, identify earlier work and state how an agent helped. You submit the proposal yourself. <a href="walkthrough.html#upstream">Follow up on review</a> and repeat the checks if the code changes. A counterexample can help too.</p>
+     <div class="buttons"><button type="button" class="button" id="kit-draft">Save ${label} <span>↓</span></button>
+       ${k.path==="patch"||privateNotes?"":referenceLink(k.tracker,"View issue tracker")}</div>
+     ${privateNotes?`<p class="small">Keep these results for local review. Do not submit the generated notes.</p>`:
+       `<p class="small">Follow the project’s current guidance. Include your own checks, credit earlier work and state how an agent helped. <a href="walkthrough.html#upstream">Follow up on review</a> and repeat the checks if the code changes.</p>`}
      ${comparison(k)}
     </section></div>
     <aside class="kitside">${kitCard(k)}
@@ -292,10 +316,9 @@ python3 -B take.py check ../work --review ../work/review</code></pre>
       <details><summary>Check the ZIP</summary><p>Compare the SHA-256 digest before extraction. Matching bytes alone cannot establish trust.</p>
        <code>${e(k.sha256)}</code></details>
       </div>
-      <div class="nextlinks"><h3>Explore further</h3><a href="#library/${k.id}">${e(k.name)} scan idea →</a>
-      <a href="#technique/${k.topic}">${e(topic(k.topic)[2])} →</a><a href="#pickups">All patches →</a></div>
+      <div class="nextlinks"><h3>Explore further</h3>${lessonLinks}${scan}<a href="#pickups">All patches →</a></div>
     </aside></div>`
-  el("kit-svg").onclick=()=>save(k.id+"_archive.svg",k.chart,"image/svg+xml")
+  el("kit-svg").onclick=()=>saveLink(k.id+"_archive.svg",k.chart)
   el("kit-png").onclick=async()=>{
     try{
       const plot=el<HTMLImageElement>("kit-plot")
@@ -316,7 +339,7 @@ python3 -B take.py check ../work --review ../work/review</code></pre>
     const filename=item.dataset.patch!
     item.onclick=()=>save(filename,k.diff[filename],"text/plain;charset=utf-8")
   }
-  bindComparison(k)
+  if(k.path==="patch")bindComparison(k)
   const selector=main.querySelector<HTMLElement>(".kitintro .agent-modes")!
   function describeRoute(){
     const mode=selector.querySelector<HTMLInputElement>("input:checked")!.value

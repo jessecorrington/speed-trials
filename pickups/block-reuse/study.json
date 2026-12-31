@@ -1,0 +1,52 @@
+{
+  "repo": "VictoriaMetrics/fastcache",
+  "branch": "master",
+  "base": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "tip": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "id": "block-reuse",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "dae43dd635becd2d2353ee7188d99503f8106d10"
+    }
+  ],
+  "paths": [
+    "malloc_mmap.go",
+    "malloc_heap.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/slabs"
+  ],
+  "topic": "allocator",
+  "location": {
+    "file": "malloc_mmap.go",
+    "line": 32
+  },
+  "title": "Fill the busiest slab first",
+  "label": "Slab fragmentation",
+  "search": "chunks fragmentation",
+  "first": "Would regrouping the free list during an idle period create more wholly unused mappings?",
+  "point": "After the short-lived owner exited, eight occupied chunks fit in one 524,288-byte region instead of two.",
+  "pitch": "Keep live addresses stable. Reorder available chunks so new allocations first fill the gaps in regions with the most survivors.",
+  "invariant": "Preserve every payload and free slot through repeated regrouping, refill and return. The operation must never move a live chunk.",
+  "guard": "Both builds still needed two regions while both owners were alive and when completely refilled.",
+  "cost": "Scanning the mappings takes temporary memory and holds the global allocation lock. An idle mapping still needs a separate release policy.",
+  "dataset": "Use two real mappings reduced to eight 64 KiB chunks each. Keep five survivors in one and one in the other, reuse three slots and drop the transient survivor.",
+  "verified": "Checked the number of nonempty regions and address ownership. This patch leaves mappings intact. No OS release or RSS result.",
+  "timing_plan": "Replay correlated and random lifetimes with production region sizes. Measure allocator stalls, free space, completely idle regions and reuse rates.",
+  "next": "Compare this placement policy with the independent release patch. Discuss whether a global idle-time operation is a suitable interface.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use Linux or macOS. The fixture uses vendored dependencies and the mmap implementation.",
+  "checks": [
+    "go test -mod=vendor -count=1 -v -run '^TestCacheDel$' ."
+  ],
+  "primary": "After the short-lived owner exited, eight occupied chunks fit in one 524,288-byte region instead of two. Use two real mappings reduced to eight 64 KiB chunks each. Keep five survivors in one and one in the other, reuse three slots and drop the transient survivor.",
+  "hit": "Transient owner gone",
+  "miss": "Scattered survivors",
+  "primary_lesson": "memory/slabs"
+}

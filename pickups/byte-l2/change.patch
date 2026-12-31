@@ -1,0 +1,54 @@
+diff --git a/hnswlib/space_l2.h b/hnswlib/space_l2.h
+index 236fd72cefb2d24aa411c1546ccfd1719f3bff19..018c473521388d55f49a859cf287ccb7806ca5df 100644
+--- a/hnswlib/space_l2.h
++++ b/hnswlib/space_l2.h
+@@ -1,6 +1,10 @@
+ #pragma once
+ #include "hnswlib.h"
+ 
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(NO_MANUAL_VECTORIZATION)
++#include <arm_neon.h>
++#endif
++
+ namespace hnswlib {
+ 
+ static float
+@@ -303,6 +307,25 @@ static int L2SqrI(const void* __restrict pVect1, const void* __restrict pVect2,
+     return (res);
+ }
+ 
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(NO_MANUAL_VECTORIZATION)
++static int L2SqrINeon(const void *left, const void *right, const void *qty_ptr) {
++    const auto *a = static_cast<const unsigned char *>(left);
++    const auto *b = static_cast<const unsigned char *>(right);
++    size_t n = *static_cast<const size_t *>(qty_ptr);
++    uint32x4_t sum = vdupq_n_u32(0);
++    while (n >= 16) {
++        uint8x16_t diff = vabdq_u8(vld1q_u8(a), vld1q_u8(b));
++        uint8x8_t lo = vget_low_u8(diff), hi = vget_high_u8(diff);
++        sum = vpadalq_u16(sum, vmull_u8(lo, lo));
++        sum = vpadalq_u16(sum, vmull_u8(hi, hi));
++        a += 16;
++        b += 16;
++        n -= 16;
++    }
++    return static_cast<int>(vaddvq_u32(sum)) + L2SqrI(a, b, &n);
++}
++#endif
++
+ class L2SpaceI : public SpaceInterface<int> {
+     DISTFUNC<int> fstdistfunc_;
+     size_t data_size_;
+@@ -310,6 +333,12 @@ class L2SpaceI : public SpaceInterface<int> {
+ 
+  public:
+     L2SpaceI(size_t dim) {
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(NO_MANUAL_VECTORIZATION)
++        // Keep the portable code for short vectors and out-of-range bounds.
++        if (dim >= 16 && dim <= 2147483647u / (255u * 255u)) {
++            fstdistfunc_ = L2SqrINeon;
++        } else
++#endif
+         if (dim % 4 == 0) {
+             fstdistfunc_ = L2SqrI4x;
+         } else {

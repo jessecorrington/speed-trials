@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+One 64 KiB chunk,BytesIO objects,count,base,1,64,release/base.txt
+One 64 KiB chunk,BytesIO objects,count,change,1,0,release/change.txt
+Across 512 B chunks,BytesIO objects,count,base,1,64,release/base.txt
+Across 512 B chunks,BytesIO objects,count,change,1,64,release/change.txt
+Exact 1 KiB chunks,BytesIO objects,count,base,1,0,release/base.txt
+Exact 1 KiB chunks,BytesIO objects,count,change,1,0,release/change.txt
+Uneven 1500 B chunks,BytesIO objects,count,base,1,64,release/base.txt
+Uneven 1500 B chunks,BytesIO objects,count,change,1,43,release/change.txt

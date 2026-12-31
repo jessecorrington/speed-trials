@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+One survivor per region,free bytes still mapped,count,base,1,917504,release/base.txt
+One survivor per region,free bytes still mapped,count,change,1,917504,release/change.txt
+One idle region,free bytes still mapped,count,base,1,983040,release/base.txt
+One idle region,free bytes still mapped,count,change,1,458752,release/change.txt
+Returned to OS,unmapped bytes,count,base,1,0,release/base.txt
+Returned to OS,unmapped bytes,count,change,1,524288,release/change.txt
+After refill and return,free bytes still mapped,count,base,1,1572864,release/base.txt
+After refill and return,free bytes still mapped,count,change,1,0,release/change.txt

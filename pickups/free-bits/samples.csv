@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Stride 1,map entries,count,base,1,1024,release/base.txt
+Stride 1,map entries,count,change,1,16,release/change.txt
+Stride 1 fields,key and value bytes,count,base,1,9216,release/base.txt
+Stride 1 fields,key and value bytes,count,change,1,256,release/change.txt
+Stride 64,map entries,count,base,1,1024,release/base.txt
+Stride 64,map entries,count,change,1,1024,release/change.txt
+Stride 64 fields,key and value bytes,count,base,1,9216,release/base.txt
+Stride 64 fields,key and value bytes,count,change,1,16384,release/change.txt

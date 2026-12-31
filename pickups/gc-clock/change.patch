@@ -1,0 +1,21 @@
+diff --git a/sqlite_utils/cli.py b/sqlite_utils/cli.py
+index 2c65fdcff85fe999734b12e1d29cba8303e85b5a..32af62a42190e2846246975da7728a3489615336 100644
+--- a/sqlite_utils/cli.py
++++ b/sqlite_utils/cli.py
+@@ -7,7 +7,6 @@ import itertools
+ import json
+ import os
+ import pathlib
+-import pdb  # noqa: T100
+ import string
+ import sys
+ import textwrap
+@@ -3385,6 +3384,8 @@ def convert(
+                 try:
+                     return fn_(value)
+                 except Exception as ex:  # noqa: BLE001
++                    import pdb  # noqa: T100
++
+                     print("\nException raised, dropping into pdb...:", ex)
+                     pdb.post_mortem(ex.__traceback__)
+                     sys.exit(1)

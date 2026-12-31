@@ -1,0 +1,66 @@
+{
+  "repo": "GeeeekExplorer/nano-vllm",
+  "branch": "main",
+  "base": "bb823b3e06983d71485a8e1f23715ebd87d98ef8",
+  "tip": "bb823b3e06983d71485a8e1f23715ebd87d98ef8",
+  "id": "chunked-pages",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "95fbb7e93edd768a9d4022dbb4af5fb45faf4621"
+    }
+  ],
+  "paths": [
+    "nanovllm/engine/block_manager.py",
+    "nanovllm/engine/scheduler.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [
+    [
+      "fix: allocate missing blocks for chunked prefill requests #285",
+      "https://github.com/GeeeekExplorer/nano-vllm/pull/285"
+    ],
+    [
+      "tests: add CPU-only unit tests for the scheduler and KV cache #284",
+      "https://github.com/GeeeekExplorer/nano-vllm/pull/284"
+    ],
+    [
+      "perf(block_manager): reuse matched block IDs during prefix cache allocation #317",
+      "https://github.com/GeeeekExplorer/nano-vllm/pull/317"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "memory/kv_cache",
+    "speed/pages"
+  ],
+  "topic": "pages",
+  "location": {
+    "file": "nanovllm/engine/block_manager.py",
+    "line": 75
+  },
+  "title": "Assign KV blocks as each prompt chunk arrives",
+  "label": "Paged attention",
+  "search": "chunked prefill allocate",
+  "first": "Can the scheduler assign only the pages it needs for the current prefill chunk?",
+  "point": "The first 193 tokens of a 2,049-token prompt received one KV block instead of nine. The final chunk still needed nine.",
+  "pitch": "Keep admission based on the whole prompt. Grow the block table at chunk boundaries and reuse already assigned prefix blocks. This relies on the partial request staying first until prefill finishes.",
+  "invariant": "Preserve token order, slots, prefix reference counts, preemption and the final partial block. Check every later chunk that crosses a page boundary. Keep the existing default behavior for direct allocation callers.",
+  "guard": "A prompt that fit in one batch received nine blocks immediately on both versions. The synthetic mixed batch had the same total prefill table size.",
+  "cost": "The device pool is preallocated. A shorter logical table cannot release GPU memory by itself. Each later chunk must extend its table and a different scheduling policy might consume reserved capacity.",
+  "dataset": "Exercise the CPU scheduler and block manager with aligned and uneven prompts, concurrent sequences, shared prefixes and preemption. Run the actual table-padding function with a NumPy replacement for the device upload. Put token IDs in the mapped slots and check every prefix.",
+  "verified": "The scheduler produced matching token histories. The int32 tables for uneven prefill totaled 360 bytes before and 220 after. This counts modeled upload payloads. The fixture omits CUDA, attention math and the model.",
+  "timing_plan": "Check real attention outputs and prefix hits on a GPU. Record uploaded table bytes, block reuse, admission failures and first-token delay for short, long and shared prompts.",
+  "next": "Review #285 on chunk boundaries, #284 on CPU tests and #317 on cached block IDs. Share the boundary cases before proposing code. The pinned base already assigns the full prompt on admission.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.12.14.",
+  "extras": "Use CPython 3.12. The fixture imports only the CPU scheduler, sequence and block manager. It substitutes a configuration object and a NumPy table for the CUDA upload. In an isolated Python environment, provide NumPy 2.6.0, xxhash 4.1.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' nanovllm/engine/block_manager.py nanovllm/engine/scheduler.py"
+  ],
+  "primary": "The first 193 tokens of a 2,049-token prompt received one KV block instead of nine. The final chunk still needed nine. Exercise the CPU scheduler and block manager with aligned and uneven prompts, concurrent sequences, shared prefixes and preemption. Run the actual table-padding function with a NumPy replacement for the device upload. Put token IDs in the mapped slots and check every prefix.",
+  "hit": "Uneven chunks",
+  "miss": "Uneven chunks final",
+  "primary_lesson": "memory/kv_cache"
+}

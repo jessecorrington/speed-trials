@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Low keys,varints encoded,count,base,1,67,release/base.txt
+Low keys,varints encoded,count,change,1,5,release/change.txt
+Low key stream,encoded gap bytes,count,base,1,73,release/base.txt
+Low key stream,encoded gap bytes,count,change,1,73,release/change.txt
+Duplicate and low,varints encoded,count,base,1,65,release/base.txt
+Duplicate and low,varints encoded,count,change,1,5,release/change.txt
+High keys,varints encoded,count,base,1,67,release/base.txt
+High keys,varints encoded,count,change,1,67,release/change.txt
+Middle,varints encoded,count,base,1,66,release/base.txt
+Middle,varints encoded,count,change,1,10,release/change.txt
+Last overlap,varints encoded,count,base,1,64,release/base.txt
+Last overlap,varints encoded,count,change,1,64,release/change.txt

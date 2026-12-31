@@ -1,0 +1,51 @@
+{
+  "repo": "axiomhq/hyperloglog",
+  "branch": "main",
+  "base": "2543215c099aa4ece7cfee879c7c4a23ed5a9193",
+  "tip": "2543215c099aa4ece7cfee879c7c4a23ed5a9193",
+  "id": "sparse-names",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "80b898f69927c666f3f47c997b27861392ad05e6"
+    }
+  ],
+  "paths": [
+    "hyperloglog.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/Contributing.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/sparse"
+  ],
+  "topic": "sparse",
+  "location": {
+    "file": "hyperloglog.go",
+    "line": 232
+  },
+  "title": "Decode each old gap once during a sparse merge",
+  "label": "Sparse merge",
+  "search": "mergeSparse",
+  "first": "Can a single pass through the old keys replace repeated peeks?",
+  "point": "Merging 126 low keys into a 64-key list decoded 64 old gaps instead of 190.",
+  "pitch": "Take the next existing key, consume all smaller incoming keys and emit an equal key once. Advance the decoder only when its value is consumed.",
+  "invariant": "Preserve sorted unique keys, the exact compressed bytes, the last value, member count and empty temporary set.",
+  "guard": "Adding only high keys still required 64 decodes on each build. This approach re-encodes the entire suffix.",
+  "cost": "The loop reorganizes branches and may lose to a direct suffix copy when few keys change. The two merge patches overlap.",
+  "dataset": "Combine ordered gaps with low, high, middle and duplicate keys. Count decoder entries during merge and compare bytes and iteration with a sorted, deduplicated reference.",
+  "verified": "The focused cases and upstream no-zero-delta test passed. This counts logical gap decodes before the output is read back.",
+  "timing_plan": "Compare the current merge, the one-pass merge and the suffix-copy approach at several densities. Include merge allocations and subsequent estimate time.",
+  "next": "Check HyperLogLog’s recent sparse-list changes. Propose a shared distribution test before choosing one merge strategy.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestHLL_MergeSparse_NoZeroDeltas$' ."
+  ],
+  "primary": "Merging 126 low keys into a 64-key list decoded 64 old gaps instead of 190. Combine ordered gaps with low, high, middle and duplicate keys. Count decoder entries during merge and compare bytes and iteration with a sorted, deduplicated reference.",
+  "hit": "Low keys",
+  "miss": "High keys",
+  "primary_lesson": "speed/sparse"
+}

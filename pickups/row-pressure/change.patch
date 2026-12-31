@@ -1,0 +1,79 @@
+diff --git a/index.js b/index.js
+index 545536f8d7f2acd6b298ef955da9bfbe01fb02c4..3cb97d8d40b93fa9ca338065bde2698e5c1f8d87 100644
+--- a/index.js
++++ b/index.js
+@@ -189,7 +189,7 @@ class CsvParser extends Transform {
+     } else {
+       if (!skip) {
+         const byteOffset = this.bytesRead - buffer.length + start
+-        this.writeRow(cells, byteOffset)
++        return this.writeRow(cells, byteOffset)
+       }
+     }
+   }
+@@ -217,9 +217,9 @@ class CsvParser extends Transform {
+     }, {})
+ 
+     if (this.options.outputByteOffset) {
+-      this.push({ row, byteOffset })
++      return this.push({ row, byteOffset })
+     } else {
+-      this.push(row)
++      return this.push(row)
+     }
+   }
+ 
+@@ -234,7 +234,6 @@ class CsvParser extends Transform {
+       data = Buffer.from(data)
+     }
+ 
+-    const { escape, quote } = this.options
+     let start = 0
+     let buffer = data
+     this.bytesRead += data.byteLength
+@@ -245,9 +244,28 @@ class CsvParser extends Transform {
+       this._prev = null
+     }
+ 
++    this._scan(data, buffer, start, start, cb)
++  }
++
++  _read (size) {
++    const pending = this._pending
++    if (!pending) return super._read(size)
++    this._pending = null
++    this._scan(pending.data, pending.buffer, pending.start, pending.offset, pending.cb)
++  }
++
++  _destroy (err, done) {
++    const pending = this._pending
++    this._pending = null
++    if (pending) pending.cb(err)
++    super._destroy(err, done)
++  }
++
++  _scan (data, buffer, start, offset, cb) {
++    const { escape, quote } = this.options
+     const bufferLength = buffer.length
+ 
+-    for (let i = start; i < bufferLength; i++) {
++    for (let i = offset; i < bufferLength; i++) {
+       const chr = buffer[i]
+       const nextChr = i + 1 < bufferLength ? buffer[i + 1] : null
+ 
+@@ -281,9 +299,14 @@ class CsvParser extends Transform {
+         }
+ 
+         if (chr === this.options.newline) {
+-          this.parseLine(buffer, this.state.previousEnd, i + 1)
++          const ready = this.parseLine(buffer, this.state.previousEnd, i + 1)
+           this.state.previousEnd = i + 1
+           this.state.rowLength = 0
++          if (ready === false && i + 1 < bufferLength) {
++            // Resume at the next record when the reader asks for more.
++            this._pending = { data, buffer, start, offset: i + 1, cb }
++            return
++          }
+         }
+       }
+     }

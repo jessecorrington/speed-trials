@@ -1,0 +1,54 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "graph-csr",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "24e5f8f2d77fb8ca155d440010c4a3aa0fc0f51d"
+    }
+  ],
+  "paths": [
+    "gcn/datasets.py",
+    "gcn/gcn.py",
+    "gcn/main.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/sparse",
+    "memory/csr"
+  ],
+  "topic": "sparse",
+  "location": {
+    "file": "gcn/datasets.py",
+    "line": 114
+  },
+  "title": "Store edges instead of a square matrix",
+  "label": "Sparse graph convolution",
+  "search": "gcn sparse",
+  "first": "Is an optional CSR path worth maintaining for larger sparse graphs?",
+  "point": "On a 64-node graph, the adjacency arrays shrank from 16,384 bytes to 1,764. On eight fully connected nodes they grew.",
+  "pitch": "Keep normalized edges in compressed sparse row form. Expand row boundaries for accumulation, gather only the connected feature vectors and add their weighted messages.",
+  "invariant": "Match dense outputs and input gradients within floating-point tolerance, with duplicate edges, self edges and an isolated node.",
+  "guard": "On the small dense graph, weights, column IDs and row boundaries consumed 548 bytes against 256.",
+  "cost": "Scatter operations and temporary edge messages can exceed the persistent savings. Summation order and gradient cost matter.",
+  "dataset": "The check supplies local synthetic node and edge files, disables downloads and exercises a layer and a multilayer model on the MLX CPU backend.",
+  "verified": "Eager and compiled outputs matched the dense path within tolerance, as did eager input gradients. Counts cover stored adjacency arrays only.",
+  "timing_plan": "Test actual graph degree distributions, edge-message peaks, accelerator support and convergence over multiple seeds before deciding on a default.",
+  "next": "Start with the opt-in flag. Ask whether the example should teach sparse representation or stay focused on dense graph convolution.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Checked with MLX on CPU. This fixture builds its graph locally. In an isolated Python environment, provide MLX 0.33.0, NumPy 2.6.0, SciPy 1.18.1, requests 2.34.2. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' gcn/datasets.py gcn/gcn.py gcn/main.py"
+  ],
+  "primary": "On a 64-node graph, the adjacency arrays shrank from 16,384 bytes to 1,764. On eight fully connected nodes they grew. The check supplies local synthetic node and edge files, disables downloads and exercises a layer and a multilayer model on the MLX CPU backend.",
+  "hit": "64 nodes",
+  "miss": "8 nodes",
+  "primary_lesson": "memory/csr"
+}

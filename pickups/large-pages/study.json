@@ -1,0 +1,56 @@
+{
+  "repo": "nmslib/hnswlib",
+  "branch": "develop",
+  "base": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "tip": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "id": "large-pages",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "313c09757a8735cf76fae3f4ca4c05ab91b88532"
+    }
+  ],
+  "paths": [
+    "hnswlib/visited_list_pool.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/develop/CONTRIBUTING.md",
+  "related": [
+    [
+      "revise visited_list_pool.h #291",
+      "https://github.com/nmslib/hnswlib/pull/291"
+    ]
+  ],
+  "path": "discuss",
+  "lessons": [
+    "speed/pages"
+  ],
+  "topic": "pages",
+  "location": {
+    "file": "hnswlib/visited_list_pool.h",
+    "line": 8
+  },
+  "title": "Fit more visit stamps on each page",
+  "label": "Page footprint",
+  "search": "vl_type",
+  "first": "Are shorter visit stamps worth more frequent full-array clears for sparse searches?",
+  "point": "On the 16 KiB host-page model, 128 spread-out marks touched eight pages instead of 16.",
+  "pitch": "Offer a one-byte visit stamp in place of the two-byte default. Keep the generation reset and zero sentinel so searches can reuse the same array.",
+  "invariant": "Produce identical nearest neighbors and distances even when the stamp wraps. Keep the default type and compile every translation unit consistently.",
+  "guard": "Clustered marks stayed on one page. The shorter counter allows 255 nonzero stamps before clearing, down from 65,535.",
+  "cost": "A full clear can dominate tail latency and memory traffic. The compile-time switch affects a public type and can break mixed builds.",
+  "dataset": "Use the host page size and the actual element width to group 128 array offsets on aligned pages. Force wrap in a standalone list and a 96-point graph, then compare search output.",
+  "verified": "Checked resets, query digests and the unchanged default build. Modeled pages exclude base misalignment. No actual TLB miss or page-fault counts.",
+  "timing_plan": "Compare page translations, clear frequency, working set and worst-case search latency across index sizes, concurrency and page sizes. Include long-running reuse.",
+  "next": "Review hnswlib #291 and visited-list reuse work. Keep this exploratory until wrap costs and build compatibility are understood.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads.",
+  "checks": [
+    "c++ -std=c++14 -fsyntax-only examples/cpp/example_search.cpp"
+  ],
+  "primary": "On the 16 KiB host-page model, 128 spread-out marks touched eight pages instead of 16. Use the host page size and the actual element width to group 128 array offsets on aligned pages. Force wrap in a standalone list and a 96-point graph, then compare search output.",
+  "hit": "Spread",
+  "miss": "Before full clear",
+  "primary_lesson": "speed/pages"
+}

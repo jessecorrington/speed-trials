@@ -1,0 +1,19 @@
+case,unit,method,version,sample,value,source
+Full,document references copied on count,count,base,1,256,release/base.txt
+Full,document references copied on count,count,change,1,0,release/change.txt
+Full slices,cache slices on count,count,base,1,1,release/base.txt
+Full slices,cache slices on count,count,change,1,0,release/change.txt
+Full search,document references copied on search,count,base,1,256,release/base.txt
+Full search,document references copied on search,count,change,1,256,release/change.txt
+One,document references copied on count,count,base,1,1,release/base.txt
+One,document references copied on count,count,change,1,0,release/change.txt
+One slices,cache slices on count,count,base,1,1,release/base.txt
+One slices,cache slices on count,count,change,1,0,release/change.txt
+One search,document references copied on search,count,base,1,1,release/base.txt
+One search,document references copied on search,count,change,1,1,release/change.txt
+Empty,document references copied on count,count,base,1,0,release/base.txt
+Empty,document references copied on count,count,change,1,0,release/change.txt
+Empty slices,cache slices on count,count,base,1,1,release/base.txt
+Empty slices,cache slices on count,count,change,1,0,release/change.txt
+Empty search,document references copied on search,count,base,1,0,release/base.txt
+Empty search,document references copied on search,count,change,1,0,release/change.txt

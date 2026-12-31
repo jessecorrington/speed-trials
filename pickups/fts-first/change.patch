@@ -1,0 +1,26 @@
+diff --git a/sqlite_utils/db.py b/sqlite_utils/db.py
+index 74586304cae8f4195711257842eb972564a17d23..f08d64d554ae7697f5673e59ab87e16311d50fa1 100644
+--- a/sqlite_utils/db.py
++++ b/sqlite_utils/db.py
+@@ -4044,6 +4044,7 @@ class Table(Queryable):
+                         AND sql LIKE '%VIRTUAL TABLE%USING FTS%'
+                     )
+                 )
++            LIMIT 1
+         """).strip()
+         escaped_name = (
+             self.name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+@@ -4056,11 +4057,8 @@ class Table(Queryable):
+             "not_like2": f'%VIRTUAL TABLE%USING FTS%content={quoted_name}"%',
+             "table": self.name,
+         }
+-        rows = self.db.execute(sql, args).fetchall()
+-        if len(rows) == 0:
+-            return None
+-        else:
+-            return rows[0][0]
++        row = self.db.execute(sql, args).fetchone()
++        return row[0] if row is not None else None
+ 
+     def optimize(self) -> "Table":
+         "Run the ``optimize`` operation against the associated full-text search index table."

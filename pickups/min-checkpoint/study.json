@@ -1,0 +1,51 @@
+{
+  "repo": "karpathy/minGPT",
+  "branch": "master",
+  "base": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+  "tip": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+  "id": "min-checkpoint",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "106e0ca2b10692d5882882bd4d263d8d4037f3be"
+    }
+  ],
+  "paths": [
+    "mingpt/model.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "local",
+  "lessons": [
+    "memory/checkpoint"
+  ],
+  "topic": "runtime",
+  "location": {
+    "file": "mingpt/model.py",
+    "line": 270
+  },
+  "title": "Keep block inputs and recompute the attention layers",
+  "label": "Activation checkpointing",
+  "search": "checkpoint blocks",
+  "first": "Would a training-only switch be useful for the teaching model?",
+  "point": "In a three-block training step, storage saved for backward fell from 429,188 to 33,668 bytes.",
+  "pitch": "A forward pass normally saves intermediates for every block. Let a trainer opt in to PyTorch’s non-reentrant checkpoint for each block, recomputing those intermediates as needed. Evaluation and no-grad calls keep the original route.",
+  "invariant": "Match the logits, loss, every parameter gradient and random generator state with dropout active. Leave the default off.",
+  "guard": "Compare evaluation with gradients enabled. Both versions saved 375,940 bytes. Check a no-grad call and a model with one layer.",
+  "cost": "Recomputation adds work in backward. The hook counts unique non-model storage saved at the end of forward, including inputs. It excludes parameters, buffers, allocator overhead, backward peaks and the rest of the training process.",
+  "dataset": "A seeded CPU model with three 32-wide blocks, two heads, a 64-token vocabulary and two sequences of length 16. Storage hooks deduplicate untyped storages and exclude model-owned data.",
+  "verified": "Checked the full forward and backward pass with dropout, the evaluation control and a no-grad training call. All gradients and outputs matched exactly on this build. No downloaded weights or corpus.",
+  "timing_plan": "Run training steps across depth and sequence length. Measure peak memory across both passes and charge for recomputation, including any effect on batch size.",
+  "next": "The README calls minGPT semi-archived. Use this as a teaching or fork experiment. Ask about interest and supported PyTorch versions before proposing changes.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "The fixture uses CPU tensors and locally created parameters. Use a clean working directory and no external checkpoint. In an isolated Python environment, provide PyTorch 2.16.0, NumPy 2.6.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' mingpt/model.py"
+  ],
+  "primary": "In a three-block training step, storage saved for backward fell from 429,188 to 33,668 bytes. A seeded CPU model with three 32-wide blocks, two heads, a 64-token vocabulary and two sequences of length 16. Storage hooks deduplicate untyped storages and exclude model-owned data.",
+  "hit": "Training with dropout",
+  "miss": "Evaluation with gradients",
+  "primary_lesson": null
+}

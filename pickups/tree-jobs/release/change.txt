@@ -1,0 +1,8 @@
+OBS|Six CPUs two trees|CPU workers started|2
+OBS|Six CPUs two trees output|trees built|2
+OBS|Unknown CPU count|CPU workers started|1
+OBS|Unknown CPU count output|trees built|2
+OBS|Explicit two workers|CPU workers started|2
+OBS|Explicit two workers output|trees built|4
+OBS|Four workers one tree|CPU workers started|1
+OBS|Four workers one tree output|trees built|1

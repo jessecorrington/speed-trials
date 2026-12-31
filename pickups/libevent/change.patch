@@ -1,0 +1,88 @@
+diff --git a/buffer.c b/buffer.c
+index 2af45a708f713427f30800ab120db6d516bf0ba6..e96bddac0ba09ae613039c42b1f864c9e16500d5 100644
+--- a/buffer.c
++++ b/buffer.c
+@@ -2754,7 +2754,7 @@ struct evbuffer_ptr
+ evbuffer_search_range(struct evbuffer *buffer, const char *what, size_t len, const struct evbuffer_ptr *start, const struct evbuffer_ptr *end)
+ {
+ 	struct evbuffer_ptr pos;
+-	struct evbuffer_chain *chain, *last_chain = NULL;
++	struct evbuffer_chain *chain;
+ 	const unsigned char *p;
+ 	char first;
+ 
+@@ -2769,9 +2769,6 @@ evbuffer_search_range(struct evbuffer *buffer, const char *what, size_t len, con
+ 		pos.internal_.pos_in_chain = 0;
+ 	}
+ 
+-	if (end)
+-		last_chain = end->internal_.chain;
+-
+ 	if (!len || len > EV_SSIZE_MAX)
+ 		goto done;
+ 
+@@ -2781,17 +2778,26 @@ evbuffer_search_range(struct evbuffer *buffer, const char *what, size_t len, con
+ 		const unsigned char *start_at =
+ 		    chain->buffer + chain->misalign +
+ 		    pos.internal_.pos_in_chain;
+-		p = memchr(start_at, first,
+-		    chain->off - pos.internal_.pos_in_chain);
++		size_t scan = chain->off - pos.internal_.pos_in_chain;
++		if (end) {
++			/* Only search positions where the whole match can fit.
++			 * It may span multiple chains, even if the first byte
++			 * has to be in this one. */
++			size_t remaining;
++			if (pos.pos >= end->pos)
++				goto not_found;
++			remaining = (size_t)(end->pos - pos.pos);
++			if (remaining < len)
++				goto not_found;
++			if (scan > remaining - len + 1)
++				scan = remaining - len + 1;
++		}
++		p = memchr(start_at, first, scan);
+ 		if (p) {
+ 			pos.pos += p - start_at;
+ 			pos.internal_.pos_in_chain += p - start_at;
+-			if (!evbuffer_ptr_memcmp(buffer, &pos, what, len)) {
+-				if (end && pos.pos + (ev_ssize_t)len > end->pos)
+-					goto not_found;
+-				else
+-					goto done;
+-			}
++			if (!evbuffer_ptr_memcmp(buffer, &pos, what, len))
++				goto done;
+ 			++pos.pos;
+ 			++pos.internal_.pos_in_chain;
+ 			if (pos.internal_.pos_in_chain == chain->off) {
+@@ -2799,8 +2805,6 @@ evbuffer_search_range(struct evbuffer *buffer, const char *what, size_t len, con
+ 				pos.internal_.pos_in_chain = 0;
+ 			}
+ 		} else {
+-			if (chain == last_chain)
+-				goto not_found;
+ 			pos.pos += chain->off - pos.internal_.pos_in_chain;
+ 			chain = pos.internal_.chain = chain->next;
+ 			pos.internal_.pos_in_chain = 0;
+diff --git a/test/regress_buffer.c b/test/regress_buffer.c
+index b337f30e88a60775241fcf7c20ee8f7b8371a897..20438cf418483abf4a66c49fb707988156531ccf 100644
+--- a/test/regress_buffer.c
++++ b/test/regress_buffer.c
+@@ -1935,6 +1935,16 @@ test_evbuffer_search(void *ptr)
+ 	pos = evbuffer_search(buf, "tat", 3, &pos);
+ 	tt_int_op(pos.pos, ==, 10);
+ 
++	/* A match may span a chain boundary and end exactly at the
++	 * exclusive upper bound. Moving the bound back excludes it. */
++	evbuffer_ptr_set(buf, &pos, 2, EVBUFFER_PTR_SET);
++	evbuffer_ptr_set(buf, &end, 7, EVBUFFER_PTR_SET);
++	pos = evbuffer_search_range(buf, "lofo", 4, &pos, &end);
++	tt_int_op(pos.pos, ==, 3);
++	evbuffer_ptr_set(buf, &end, 6, EVBUFFER_PTR_SET);
++	pos = evbuffer_search_range(buf, "lofo", 4, &pos, &end);
++	tt_int_op(pos.pos, ==, -1);
++
+ 	/* test bounded search. */
+ 	/* Set "end" to the first t in "attack". */
+ 	evbuffer_ptr_set(buf, &end, 12, EVBUFFER_PTR_SET);

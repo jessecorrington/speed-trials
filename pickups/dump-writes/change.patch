@@ -1,0 +1,40 @@
+diff --git a/cmd/bbolt/command/command_dump.go b/cmd/bbolt/command/command_dump.go
+index f0b0aeb585f97ae018614cea8b7ae0ac0e359de9..f486954bab2cf20af5a9fa1ea2132aa5a13069d1 100644
+--- a/cmd/bbolt/command/command_dump.go
++++ b/cmd/bbolt/command/command_dump.go
+@@ -1,6 +1,7 @@
+ package command
+ 
+ import (
++	"bufio"
+ 	"bytes"
+ 	"fmt"
+ 	"io"
+@@ -77,6 +78,13 @@ func dumpPage(w io.Writer, r io.ReaderAt, pageID uint64, pageSize uint64) error
+ 		return io.ErrUnexpectedEOF
+ 	}
+ 
++	// Batch the per-line writes without flushing a caller's own buffer.
++	var out *bufio.Writer
++	if _, buffered := w.(*bufio.Writer); !buffered {
++		out = bufio.NewWriter(w)
++		w = out
++	}
++
+ 	// write out to writer in 16-byte lines.
+ 	var prev []byte
+ 	var skipped bool
+@@ -104,7 +112,11 @@ func dumpPage(w io.Writer, r io.ReaderAt, pageID uint64, pageSize uint64) error
+ 		// save the previous line.
+ 		prev = line
+ 	}
+-	fmt.Fprint(w, "\n")
+-
++	if _, err := fmt.Fprint(w, "\n"); err != nil {
++		return err
++	}
++	if out != nil {
++		return out.Flush()
++	}
+ 	return nil
+ }

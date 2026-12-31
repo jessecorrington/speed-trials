@@ -1,0 +1,4 @@
+OBS|8 tokens|weight mapping heap bytes|240
+OBS|256 tokens|weight mapping heap bytes|240
+OBS|Quantized table and scales|mapped payload bytes|12288
+MATCH|701a352ec975a09fa1edd9fa2700e967c6f11ebd5a0c5efb56731a4ed8cf6f65

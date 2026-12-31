@@ -1,0 +1,52 @@
+{
+  "repo": "mapbox/geobuf",
+  "branch": "master",
+  "base": "30e3c72136f1785ebd2d6e88a472f7de9e15806e",
+  "tip": "30e3c72136f1785ebd2d6e88a472f7de9e15806e",
+  "id": "property-dict",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "48dff3b4244e86ce46f081451e18837048cd44f1"
+    }
+  ],
+  "paths": [
+    "encode.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/codec",
+    "memory/dictionary"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "encode.js",
+    "line": 119
+  },
+  "title": "Store repeated property strings once",
+  "label": "Property dictionaries",
+  "search": "duplicate values",
+  "first": "Could the encoder reuse a string value index within each property group?",
+  "point": "A feature with 32 copies of one string shrank from 679 to 244 encoded bytes.",
+  "pitch": "Geobuf already stores key and value indexes. Assign a string one slot within a group and reuse its number. Keep nested objects separate.",
+  "invariant": "Decode the same geometry and properties, including mixed types, empty strings, Unicode and independently mutable objects.",
+  "guard": "All distinct strings took 701 bytes on both sides. The additional map is pure overhead on that input.",
+  "cost": "Dictionary lookups consume CPU and temporary memory. Confirm interoperability with other readers that may expect one value per property.",
+  "dataset": "Encode a point with one, eight and 32 distinct strings, then a mixed collection with custom fields. Use the locked pbf 4.0.1 package and round-trip the results.",
+  "verified": "The counter reads the full encoded length. Results describe these fixtures and the project’s decoder only.",
+  "timing_plan": "Try real map layers with repeated labels, uncommon strings and mostly unique attributes. Compare encoding throughput, temporary heap and wire size.",
+  "next": "Verify interoperability with another Geobuf decoder. Offer the string-only case first so object identity stays unchanged.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. Supply the reviewed pbf 4.0.1 archive referenced in package-lock.json. Export SPEED_TRIALS_PBF as the absolute path to pbf-4.0.1.tgz. The fixture checks the locked SHA-512 and the extracted JavaScript digest before loading it. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check encode.js"
+  ],
+  "primary": "A feature with 32 copies of one string shrank from 679 to 244 encoded bytes. Encode a point with one, eight and 32 distinct strings, then a mixed collection with custom fields. Use the locked pbf 4.0.1 package and round-trip the results.",
+  "hit": "1 distinct values",
+  "miss": "32 distinct values",
+  "primary_lesson": "memory/dictionary"
+}

@@ -1,0 +1,53 @@
+{
+  "repo": "nodejs/undici",
+  "branch": "main",
+  "base": "24e27aeef35993cb2dfd2fc4bdf76d0c732f659c",
+  "tip": "24e27aeef35993cb2dfd2fc4bdf76d0c732f659c",
+  "id": "undici",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "ebaa83ef27fabcdfdac15c136cc9abf859d3fc71"
+    }
+  ],
+  "paths": [
+    "lib/web/fetch/formdata.js",
+    "test/fetch/formdata.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/formdata.cjs",
+  "title": "Replace a form field without rebuilding the entry list",
+  "label": "In-place compaction",
+  "topic": "copies",
+  "path": "patch",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "search": "FormData.set",
+  "related": [
+    [
+      "Earlier duplicate-field fix #1017",
+      "https://github.com/nodejs/undici/pull/1017"
+    ]
+  ],
+  "pitch": "A form with 1,024 fields had 256 entries named tag. Replacing that field created 1,791 temporary entry slots in arrays returned by slice and filter. A read cursor and a write cursor kept the first position, skipped later duplicates and used zero such slots.",
+  "point": "1,791 temporary entry slots → 0 when every fourth field has the same name.",
+  "invariant": "Convert the name and value before inspecting the list. Preserve insertion order, File identity and filename conversion, live iterator behavior and the no-match append path. Check every internal consumer of the private entry list for aliases.",
+  "primary": "Try FormData.set on a large form with a repeated name. Count only references copied into arrays returned by slice and filter for that call.",
+  "guard": "Try one field, an absent key, a unique key near the end, duplicate runs and an iterator already in progress. Repeat with a value whose conversion appends another field.",
+  "cost": "The compacted array can retain backing capacity. Index writes and truncation can cost more on tiny forms. The counter excludes the final array, JavaScript heap size, garbage collection and request encoding.",
+  "machine": "Apple M4 Pro, macOS arm64, Node.js 26.8.1. The fixture loads FormData from the prepared checkout.",
+  "dataset": "The fixture checks 511 duplicate layouts for lists of zero through eight fields against a separate list model, then checks File and reentrant conversion. For the counts it wraps slice and filter only around set, counts returned entry slots and restores both methods before validating the output.",
+  "verified": "The two focused upstream files passed on the base and candidate (31 and 32 tests). The independent list model and the four count cases passed on both. Full Web Platform Tests remain to be run.",
+  "next": "Read the earlier first-entry fix, check for work on the same method and run the project’s FormData Web Platform Tests. Include a case with a live iterator in any proposal. Review Undici’s contributor certificate yourself.",
+  "checks": [
+    "node --test test/fetch/formdata.js test/fetch/formdata-inspect-custom.js"
+  ],
+  "extras": "The count fixture requires a recent Node.js with File available globally. Node.js 26 was checked. It imports the local module without npm install or network traffic.",
+  "timing_plan": "Warm both Node processes. Set a fresh field once per prepared form so duplicate removal cannot change the next input. Sweep 1, 16 and 1,024 fields with and without duplicates. Charge for retained heap after replacing many large forms and repeat with multipart encoding.",
+  "first": "Do callers update duplicate fields often enough to justify a separate compaction loop?",
+  "hit": "Every fourth field",
+  "miss": "No matching field",
+  "lessons": [
+    "speed/copies"
+  ],
+  "primary_lesson": "speed/copies"
+}

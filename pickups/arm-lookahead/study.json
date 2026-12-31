@@ -1,0 +1,51 @@
+{
+  "repo": "nmslib/hnswlib",
+  "branch": "develop",
+  "base": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "tip": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "id": "arm-lookahead",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "fb5d7154f62c8ef805755050a3e87376321b9f44"
+    }
+  ],
+  "paths": [
+    "hnswlib/hnswalg.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/develop/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/prefetch"
+  ],
+  "topic": "prefetch",
+  "location": {
+    "file": "hnswlib/hnswalg.h",
+    "line": 406
+  },
+  "title": "Look ahead one neighbor during Arm graph search",
+  "label": "Prefetch",
+  "search": "Arm prefetch",
+  "first": "Can a one-neighbor lookahead cover any part of a vector load?",
+  "point": "The 192-vector fixture issued 1,264 new read hints. Search results matched. Whether any hint saved time remains open.",
+  "pitch": "The base-layer traversal already has x86 lookahead. On Arm64, prefetch the data for the next valid neighbor when it is still unvisited. Retain the project’s switch to disable hints.",
+  "invariant": "Never look past the final neighbor. Keep the exact result order, metric totals and ability to turn prefetch off. Do not change which nodes are visited.",
+  "guard": "A one-node graph issued no hints. Try very short vectors that are already hot and a graph with many repeated neighbors.",
+  "cost": "Hints add instructions, another visited-array read and possible cache pollution. They may arrive too late. Counting issued hints cannot establish a reduction in stalled cycles.",
+  "dataset": "Use the Arm64 graph walker, a singleton and 192 seeded eight-dimensional vectors. Count executed hint sites in a disposable copy. Repeat with HNSWLIB_USE_PREFETCH set to zero.",
+  "verified": "Nine searches and a two-reader check matched IDs, distances and totals. Disabling prefetch produced the same data with zero hints. No hardware counters were sampled.",
+  "timing_plan": "Compare disabled, one-ahead and two-ahead policies across actual vector sizes and working sets. Measure stalls and end-to-end neighbor search, including extra traffic.",
+  "next": "Review the open ARM support work with maintainers before suggesting a default. Keep this as an experiment if there is no end-to-end benefit.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads. This check requires a native AArch64 host with NEON.",
+  "checks": [
+    "c++ -std=c++14 -fsyntax-only examples/cpp/example_search.cpp"
+  ],
+  "primary": "The 192-vector fixture issued 1,264 new read hints. Search results matched. Whether any hint saved time remains open. Use the Arm64 graph walker, a singleton and 192 seeded eight-dimensional vectors. Count executed hint sites in a disposable copy. Repeat with HNSWLIB_USE_PREFETCH set to zero.",
+  "hit": "192 vectors",
+  "miss": "1 vectors",
+  "primary_lesson": "speed/prefetch"
+}

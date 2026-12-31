@@ -1,0 +1,2 @@
+OBS|RGB pixels|input bytes passed to MLX|602112
+OBS|Mean and deviation|input bytes passed to MLX|0

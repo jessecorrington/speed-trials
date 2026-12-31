@@ -1,0 +1,51 @@
+{
+  "repo": "simonw/sqlite-utils",
+  "branch": "main",
+  "base": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "tip": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "id": "fts-first",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "edf2e8f3a26cba3dbb3ebd9e0f209a962c01bfb4"
+    }
+  ],
+  "paths": [
+    "sqlite_utils/db.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/pushdown"
+  ],
+  "topic": "pushdown",
+  "location": {
+    "file": "sqlite_utils/db.py",
+    "line": 4031
+  },
+  "title": "Stop after the first matching search index",
+  "label": "SQLite result limit",
+  "search": "detect_fts",
+  "first": "Can discovery ask SQLite for just one matching name when it will use only the first?",
+  "point": "A table with eight full-text indexes handed eight names to Python. LIMIT 1 handed it one.",
+  "pitch": "Put the bound inside SQLite and fetch one row. Keep the existing predicates for quotes, wildcards and virtual tables.",
+  "invariant": "Preserve the selected index for the tested schema and the None result when there is no match.",
+  "guard": "A single matching index still returns one name. A miss still has to search for a match.",
+  "cost": "SQL without ORDER BY gives no ordering guarantee. A different query plan could pick another matching index.",
+  "dataset": "Create zero, one and eight FTS5 indexes on an in-memory table. Count names crossing the cursor boundary. Test an underscore lookalike, a virtual table and removal of the first match.",
+  "verified": "The selected name matched on the tested SQLite build. The fixture counts returned names only, without attributing a change in SQLite page reads.",
+  "timing_plan": "Check real schemas with several full-text indexes and the usual single index. Compare VM work, query plans and lookup time.",
+  "next": "Ask how ambiguous matches should be resolved before proposing the LIMIT. Include the existing quoted-name regression cases.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "In an isolated Python environment, provide click, click-default-group, pluggy, sqlite-fts4, python-dateutil, tabulate. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' sqlite_utils/db.py"
+  ],
+  "primary": "A table with eight full-text indexes handed eight names to Python. LIMIT 1 handed it one. Create zero, one and eight FTS5 indexes on an in-memory table. Count names crossing the cursor boundary. Test an underscore lookalike, a virtual table and removal of the first match.",
+  "hit": "8 matching indexes",
+  "miss": "1 matching indexes",
+  "primary_lesson": "speed/pushdown"
+}

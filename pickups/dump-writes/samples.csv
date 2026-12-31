@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Mixed lines,underlying Write calls,count,base,1,257,release/base.txt
+Mixed lines,underlying Write calls,count,change,1,4,release/change.txt
+Mixed lines output,bytes emitted,count,base,1,12289,release/base.txt
+Mixed lines output,bytes emitted,count,change,1,12289,release/change.txt
+Repeated lines,underlying Write calls,count,base,1,4,release/base.txt
+Repeated lines,underlying Write calls,count,change,1,1,release/change.txt
+Repeated lines output,bytes emitted,count,base,1,107,release/base.txt
+Repeated lines output,bytes emitted,count,change,1,107,release/change.txt
+Already buffered,underlying Write calls,count,base,1,1,release/base.txt
+Already buffered,underlying Write calls,count,change,1,1,release/change.txt
+Already buffered output,bytes emitted,count,base,1,12289,release/base.txt
+Already buffered output,bytes emitted,count,change,1,12289,release/change.txt

@@ -1,0 +1,51 @@
+{
+  "repo": "tidwall/hashmap",
+  "branch": "master",
+  "base": "e128c7c0599b6d15d68345d07dd373cf26c8904d",
+  "tip": "e128c7c0599b6d15d68345d07dd373cf26c8904d",
+  "id": "overwrite",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "0cfc7a137ad9c7db24d19a7ba3c90df74bda7e39"
+    }
+  ],
+  "paths": [
+    "map.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/buckets"
+  ],
+  "topic": "allocation",
+  "location": {
+    "file": "map.go",
+    "line": 126
+  },
+  "title": "Update a full hash table without growing it",
+  "label": "Growth on overwrite",
+  "search": "resize",
+  "first": "Should a replacement probe for an existing key before growing at the threshold?",
+  "point": "Updating the 870 keys at the growth threshold kept 1,024 buckets instead of 2,048.",
+  "pitch": "Compute the hash once. At the threshold, share Get’s probe and replace the old value in place. Allocate a larger table only for a missing key.",
+  "invariant": "Return the previous value and found flag. Preserve zero-value maps, collisions, deletion and growth when inserting.",
+  "guard": "The next distinct key grows both tables to 2,048 buckets.",
+  "cost": "A miss at the boundary needs another probe before the resize. Sharing the helper may affect Get inlining.",
+  "dataset": "Fill a Go integer map to the 85% growth threshold, update every value, insert a distinct key and delete everything. Bucket bytes include key, value and metadata.",
+  "verified": "On this 64-bit build the table backing shrank from 49,152 to 24,576 bytes during updates. This excludes transient resize cost and heap overhead.",
+  "timing_plan": "Check insert-only, read-heavy and update-heavy workloads against Get as well as Set. Look for extra probes and inspect generated code.",
+  "next": "Port the overwrite case into map_test.go and ask about scan order expectations after a replacement.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestEmpty$' ."
+  ],
+  "primary": "Updating the 870 keys at the growth threshold kept 1,024 buckets instead of 2,048. Fill a Go integer map to the 85% growth threshold, update every value, insert a distinct key and delete everything. Bucket bytes include key, value and metadata.",
+  "hit": "Update at threshold",
+  "miss": "Insert new key",
+  "primary_lesson": "memory/buckets"
+}

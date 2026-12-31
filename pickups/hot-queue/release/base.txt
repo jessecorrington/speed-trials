@@ -1,0 +1,5 @@
+OBS|Compare while filling|modeled 4 KiB key pages|16
+OBS|Heap entry|bytes moved per heap slot|64
+OBS|All arrays|backing capacity in bytes|65536
+OBS|All records|distinct payloads returned|1425
+MATCH|06f812065e01e43a5b2cd9e63bc04568d159ba7b19d767b46d3e851a9e3485d6

@@ -80,6 +80,7 @@ namespace Memory {
   export function patches(c:Context){
     return Page("Memory patch studies","Trace the evidence and counterexamples for pgx and hiredis.",
       `<div class="mem-reader">${title("Archived evidence","Memory patch studies","Inspect the competing cost before picking up a patch. Both studies come from one Mac with unverified background load. Neither establishes a production saving.")}
+        <p>For a patch to try, <a href="../index.html#pickups?track=memory">browse ${c.kits.length} memory kits →</a> Each memory lesson has a working example. The two studies below include earlier measurements.</p>
         <div class="mem-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓</a><a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓</a></div>
         ${study(c,"pgx")}${study(c,"hiredis")}
         <div class="mem-offer"><div><h3>Have a different workload?</h3><p>Start from the source, choose your observation point and keep the controls with the result.</p></div>${btn("toolkit.html","Design a test →",true)}</div>

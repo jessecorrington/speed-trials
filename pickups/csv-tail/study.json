@@ -1,0 +1,53 @@
+{
+  "repo": "mafintosh/csv-parser",
+  "branch": "master",
+  "base": "3629a97cc456d009686656b4df4aee860ef781fe",
+  "tip": "3629a97cc456d009686656b4df4aee860ef781fe",
+  "id": "csv-tail",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "fc1656c51c0f16440b4d8e41e856a5c465c966ed"
+    }
+  ],
+  "paths": [
+    "index.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/.github/CONTRIBUTING.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/stream",
+    "memory/views",
+    "memory/stream"
+  ],
+  "topic": "stream",
+  "location": {
+    "file": "index.js",
+    "line": 297
+  },
+  "title": "Keep eight bytes between CSV chunks",
+  "label": "CSV buffer ownership",
+  "search": "buffer memory",
+  "first": "Could the parser own tiny pending rows when the input slab is much larger?",
+  "point": "An eight-byte tail kept 65,536 bytes alive through the parser. The patch holds eight.",
+  "pitch": "Take just the incomplete row into the next read. Copy it into an independent buffer only when its backing store is at least 64 KiB and the tail spans less than an eighth of it.",
+  "invariant": "Preserve raw fields, quoted newlines, UTF-8 splits, byte offsets and row length errors.",
+  "guard": "A half-full tail still borrows the large store. Raw fields retained by a reader can keep it alive independently.",
+  "cost": "Small copies add allocation and memory traffic. The two cutoffs need evidence from different chunk sizes.",
+  "dataset": "The check reads the pending buffer’s backing length between two writes. It also splits quoted, raw, CRLF and multibyte inputs at different offsets.",
+  "verified": "The pending reference shrank in the small-tail case. This says nothing about process RSS, other owners or very long rows.",
+  "timing_plan": "Replay byte streams with real chunk distributions, slow readers and retained raw fields. Compare heap, external buffers and delivered rows per second.",
+  "next": "Bring the split cases to csv-parser’s stream tests. Keep the copy only if fewer live slabs justify the cost.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check index.js"
+  ],
+  "primary": "An eight-byte tail kept 65,536 bytes alive through the parser. The patch holds eight. The check reads the pending buffer’s backing length between two writes. It also splits quoted, raw, CRLF and multibyte inputs at different offsets.",
+  "hit": "8 byte tail",
+  "miss": "32768 byte tail",
+  "primary_lesson": "memory/views"
+}

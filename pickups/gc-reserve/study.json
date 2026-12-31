@@ -1,0 +1,52 @@
+{
+  "repo": "KimMachineGun/automemlimit",
+  "branch": "main",
+  "base": "6f653a60367e9d72f32b4b1201fb3d9ad866e643",
+  "tip": "6f653a60367e9d72f32b4b1201fb3d9ad866e643",
+  "id": "gc-reserve",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "a5b88f41bc19151896a4f90f896de103d1a5f791"
+    }
+  ],
+  "paths": [
+    "memlimit/provider.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/runtime",
+    "memory/headroom"
+  ],
+  "topic": "runtime",
+  "location": {
+    "file": "memlimit/provider.go",
+    "line": 21
+  },
+  "title": "Keep fixed headroom outside Go’s soft limit",
+  "label": "GC headroom",
+  "search": "reserve memory",
+  "first": "Should a fixed non-Go reserve be subtracted before applying the configured ratio?",
+  "point": "With 512 MiB available and a 7/8 ratio, reserving 96 MiB moved the runtime limit from 448 to 364 MiB.",
+  "pitch": "Let the provider account for a known native allocation or sibling process before applying the safety ratio.",
+  "invariant": "Preserve explicit GOMEMLIMIT, provider errors and the zero-reserve default. Reject an exhausted budget without unsigned wraparound.",
+  "guard": "A zero reserve kept the same 448 MiB limit. An explicit environment setting took priority in both builds.",
+  "cost": "A lower runtime target can cause more frequent GC. A configured minimum may also override the intended headroom.",
+  "dataset": "Feed a synthetic limit into the real setup path in a disposable Go test process. Read the runtime limit and exercise insufficient space, provider failures and overrides.",
+  "verified": "Verified a policy setting. No actual memory pressure, collection count, cgroup enforcement or residency measurement.",
+  "timing_plan": "Evaluate alongside a known native allocation under a real limit. Record live heap, total process peak, GC CPU, pauses and request latency.",
+  "next": "Agree on how the reserve composes with WithMin and provider errors. Add integration tests for environment and cgroup precedence.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestParseMountInfoLine$' ./memlimit"
+  ],
+  "primary": "With 512 MiB available and a 7/8 ratio, reserving 96 MiB moved the runtime limit from 448 to 364 MiB. Feed a synthetic limit into the real setup path in a disposable Go test process. Read the runtime limit and exercise insufficient space, provider failures and overrides.",
+  "hit": "Reserve 96 MiB",
+  "miss": "Reserve 0 MiB",
+  "primary_lesson": "memory/headroom"
+}

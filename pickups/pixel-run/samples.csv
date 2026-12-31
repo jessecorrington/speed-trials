@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Constant pixels,outer decode iterations,count,base,1,249,release/base.txt
+Constant pixels,outer decode iterations,count,change,1,5,release/change.txt
+Constant payload,encoded chunk bytes,count,base,1,5,release/base.txt
+Constant payload,encoded chunk bytes,count,change,1,5,release/change.txt
+Changing pixels,outer decode iterations,count,base,1,249,release/base.txt
+Changing pixels,outer decode iterations,count,change,1,249,release/change.txt
+Changing payload,encoded chunk bytes,count,base,1,1245,release/base.txt
+Changing payload,encoded chunk bytes,count,change,1,1245,release/change.txt
+Six at a time pixels,outer decode iterations,count,base,1,249,release/base.txt
+Six at a time pixels,outer decode iterations,count,change,1,83,release/change.txt
+Six at a time payload,encoded chunk bytes,count,base,1,247,release/base.txt
+Six at a time payload,encoded chunk bytes,count,change,1,247,release/change.txt

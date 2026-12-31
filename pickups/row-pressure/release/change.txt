@@ -1,0 +1,4 @@
+OBS|128 records|rows queued before reads|16
+OBS|128 drained|rows consumed|128
+OBS|5 records|rows queued before reads|5
+OBS|5 drained|rows consumed|5

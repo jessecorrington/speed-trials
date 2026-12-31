@@ -1,0 +1,6 @@
+OBS|New layout|database pages with sampled values|28
+OBS|New layout small pages|modeled 4 KiB pages|28
+OBS|New layout large pages|modeled 16 KiB pages|9
+OBS|Default|database pages with sampled values|28
+OBS|Default small pages|modeled 4 KiB pages|28
+OBS|Default large pages|modeled 16 KiB pages|9

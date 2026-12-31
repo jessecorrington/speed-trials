@@ -1,0 +1,41 @@
+diff --git a/encode.js b/encode.js
+index 58d2a33eda4efc2e5efc0c42c5500e47dca9fc24..ed54781942fa6aa74139c234b28d0a80111a3a4b 100644
+--- a/encode.js
++++ b/encode.js
+@@ -13,7 +13,7 @@ const geometryTypes = {
+ };
+ 
+ export function encode(obj, pbf) {
+-    keys = {};
++    keys = Object.create(null);
+     keysArr = [];
+     dim = 0;
+     e = 1;
+@@ -23,7 +23,14 @@ export function encode(obj, pbf) {
+     e = Math.min(e, maxPrecision);
+     const precision = Math.ceil(Math.log(e) / Math.LN10);
+ 
+-    for (const key of keysArr) pbf.writeStringField(1, key);
++    // Varints below 128 take one byte. Reserve the shortest IDs for
++    // frequent keys, retaining encounter order for equal frequencies.
++    if (keysArr.length > 128) keysArr.sort((a, b) => keys[b] - keys[a]);
++    for (let i = 0; i < keysArr.length; i++) {
++        const key = keysArr[i];
++        keys[key] = i;
++        pbf.writeStringField(1, key);
++    }
+     if (dim !== 2) pbf.writeVarintField(2, dim);
+     if (precision !== 6) pbf.writeVarintField(3, precision);
+ 
+@@ -77,7 +84,10 @@ function analyzePoint(point) {
+ 
+ function saveKey(key) {
+     if (keys[key] === undefined) {
+-        keys[key] = keysArr.push(key) - 1;
++        keysArr.push(key);
++        keys[key] = 1;
++    } else {
++        keys[key]++;
+     }
+ }
+ 

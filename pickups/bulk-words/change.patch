@@ -1,0 +1,41 @@
+diff --git a/subword_nmt/get_vocab.py b/subword_nmt/get_vocab.py
+index 60040c132adf48cc50302763ddf6a4a06da9113b..56bcc6403b02b12a5858910db0962ee58f608d90 100755
+--- a/subword_nmt/get_vocab.py
++++ b/subword_nmt/get_vocab.py
+@@ -42,9 +42,7 @@ def get_vocab(train_file, vocab_file):
+     c = Counter()
+ 
+     for line in train_file:
+-        for word in line.strip('\r\n ').split(' '):
+-            if word:
+-                c[word] += 1
++        c.update(filter(None, line.strip('\r\n ').split(' ')))
+ 
+     for key,f in sorted(c.items(), key=lambda x: x[1], reverse=True):
+         vocab_file.write(key+" "+ str(f) + "\n")
+diff --git a/subword_nmt/learn_bpe.py b/subword_nmt/learn_bpe.py
+index 0d8460bd8f60a520d6ee9da89b1838126e905ab8..8271d7d9408f66ae1803c5cd1bb640fc10c0671b 100755
+--- a/subword_nmt/learn_bpe.py
++++ b/subword_nmt/learn_bpe.py
+@@ -94,9 +94,7 @@ def get_vocabulary(fobj, is_dict=False, is_bytes=False, num_workers=1):
+         if num_workers > 1:
+             warnings.warn("In parallel mode, the input cannot be STDIN. Using 1 processor instead.")
+         for i, line in enumerate(fobj):
+-            for word in line.strip(strip_chars).split(split_char):
+-                if word:
+-                    vocab[word] += 1
++            vocab.update(filter(None, line.strip(strip_chars).split(split_char)))
+     elif num_workers > 1:
+ 
+         mode = 'rb' if is_bytes else 'r'
+@@ -149,9 +147,7 @@ def _get_vocabulary(infile, outfile, is_bytes, begin, end):
+             assert 0 <= pos < 1e20, "Bad new line separator, e.g. '\\r'"
+             if end > 0 and pos > end:
+                 break
+-            for word in line.strip(strip_chars).split(split_char):
+-                if word:
+-                    vocab[word] += 1
++            vocab.update(filter(None, line.strip(strip_chars).split(split_char)))
+             line = f.readline()
+     with open(outfile, 'wb') as f:
+         pickle.dump(vocab, f)

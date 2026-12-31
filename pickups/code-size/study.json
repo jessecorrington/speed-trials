@@ -1,0 +1,60 @@
+{
+  "repo": "mapbox/geobuf",
+  "branch": "master",
+  "base": "30e3c72136f1785ebd2d6e88a472f7de9e15806e",
+  "tip": "30e3c72136f1785ebd2d6e88a472f7de9e15806e",
+  "id": "code-size",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "eee50e731db129a598f8ba981a26c95b3da37c68"
+    }
+  ],
+  "paths": [
+    "encode.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [
+    [
+      "keys can be serialized in the wrong order #90",
+      "https://github.com/mapbox/geobuf/issues/90"
+    ],
+    [
+      "Geobuf format and streaming writes #37",
+      "https://github.com/mapbox/geobuf/issues/37"
+    ]
+  ],
+  "path": "discuss",
+  "lessons": [
+    "speed/codec"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "encode.js",
+    "line": 78
+  },
+  "title": "Give frequent map keys the shortest IDs",
+  "label": "Dictionary order",
+  "search": "key encoding",
+  "first": "Is a smaller wire representation worth changing the order of the global key dictionary?",
+  "point": "A 65-feature collection shrank from 6,504 to 6,000 bytes when frequent keys arrived late.",
+  "pitch": "Count key occurrences during the existing analysis pass. Beyond 128 keys, stably sort the dictionary by frequency so popular IDs fit in one byte.",
+  "invariant": "Keep decoded features, key order within each object, coordinates and repeated encodings deterministic. Existing readers must accept the changed bytes.",
+  "guard": "Exactly 128 keys, all-unique keys and frequent keys arriving first gave equal byte counts on both builds.",
+  "cost": "Counting and sorting add work. Byte differences can invalidate golden files, content addresses and caches even when decoded objects match.",
+  "dataset": "Put 128 one-off names before eight recurring names across 64 features. Reverse their order and test the one-byte boundary using the project’s pinned Pbf codec.",
+  "verified": "Checked round trips, deterministic encoding and property order in JavaScript. Other implementations and compressed transport sizes remain open.",
+  "timing_plan": "Measure encoder CPU, decoder CPU and raw and compressed bytes on real feature collections. Include small below-threshold dictionaries.",
+  "next": "Review Geobuf #90 and the streaming discussion in #37. Check other decoders and fixture stability before proposing a different ordering.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. Supply the reviewed pbf 4.0.1 archive referenced in package-lock.json. Export SPEED_TRIALS_PBF as the absolute path to pbf-4.0.1.tgz. The fixture checks the locked SHA-512 and the extracted JavaScript digest before loading it. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check encode.js"
+  ],
+  "primary": "A 65-feature collection shrank from 6,504 to 6,000 bytes when frequent keys arrived late. Put 128 one-off names before eight recurring names across 64 features. Reverse their order and test the one-byte boundary using the project’s pinned Pbf codec.",
+  "hit": "Frequent last",
+  "miss": "Frequent first",
+  "primary_lesson": "speed/codec"
+}

@@ -1,0 +1,62 @@
+{
+  "repo": "spotify/annoy",
+  "branch": "main",
+  "base": "379f744667aba6b40ba3db8a07678df173a88f74",
+  "tip": "379f744667aba6b40ba3db8a07678df173a88f74",
+  "id": "split-workspace",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "dd13768ba151af95a93d975a2de00c74a826975a"
+    }
+  ],
+  "paths": [
+    "src/annoylib.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.rst",
+  "related": [
+    [
+      "Replace malloc with alloca to allocate on the stack #435",
+      "https://github.com/spotify/annoy/pull/435"
+    ],
+    [
+      "Stack overflow for large datasets #490",
+      "https://github.com/spotify/annoy/issues/490"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/lifetime",
+    "memory/stacks",
+    "memory/arenas"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "src/annoylib.h",
+    "line": 1384
+  },
+  "title": "Give recursive split planes a worker lifetime",
+  "label": "Stack budgets",
+  "search": "alloca split",
+  "first": "Is a worker-owned scratch arena preferable for deep tree builds?",
+  "point": "The 256-vector build moved 448 bytes of live recursive split planes from the stack to a worker arena.",
+  "pitch": "Keep a stable heap slot per active depth. Siblings and later trees reuse it while the parent plane remains valid through both recursive calls.",
+  "invariant": "Preserve seeded splits and query results. Keep every worker’s storage separate and release it after the build.",
+  "guard": "Eight vectors needed no planes on either path. For the larger input the heap took on all 448 bytes and released the slots after building.",
+  "cost": "Heap allocations, a directory and a retained high-water mark can cost more for shallow trees. Other stack temporaries remain.",
+  "dataset": "Build three trees from 24-dimensional inputs in a single worker. Instrument plane lifetimes and workspace release, then compare seeded query outputs.",
+  "verified": "Checked the scoped plane bytes and result digest. The fixture excludes other alloca calls, full thread-stack use and parallel builds.",
+  "timing_plan": "Test high dimensions, deep splits, bounded thread stacks and parallel workers. Record total stack peaks, heap peaks and build times together.",
+  "next": "Read the history of #435 and #490 first. Exercise multi-worker builds under sanitizers before suggesting any reversal of an earlier allocation decision.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads.",
+  "checks": [
+    "c++ -x c++ -std=c++14 -fsyntax-only src/annoylib.h"
+  ],
+  "primary": "The 256-vector build moved 448 bytes of live recursive split planes from the stack to a worker arena. Build three trees from 24-dimensional inputs in a single worker. Instrument plane lifetimes and workspace release, then compare seeded query outputs.",
+  "hit": "256 vectors",
+  "miss": "256 workspace",
+  "primary_lesson": "memory/stacks"
+}

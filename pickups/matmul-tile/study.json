@@ -1,0 +1,51 @@
+{
+  "repo": "karpathy/llama2.c",
+  "branch": "master",
+  "base": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "tip": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "id": "matmul-tile",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "4b04ae60e2a48c71f2407ed5fa85e6aa086a46e1"
+    }
+  ],
+  "paths": [
+    "run.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/tiles"
+  ],
+  "topic": "tiles",
+  "location": {
+    "file": "run.c",
+    "line": 217
+  },
+  "title": "Feed four dot products with each input visit",
+  "label": "Register tiling",
+  "search": "matmul loop",
+  "first": "Can the portable kernel reuse one input across four rows without compromising vectorization?",
+  "point": "For 16 rows of 257 weights, the loop visited input elements 1,028 times instead of 4,112.",
+  "pitch": "Accumulate four rows together so one input value feeds four products. Keep the addition order within each dot product and finish leftover rows separately.",
+  "invariant": "Match an independent dot-product reference, leave output canaries untouched and handle nonmultiples of four.",
+  "guard": "Three rows kept all 771 visits. Seventeen rows took 1,285 visits instead of 4,369 after the scalar tail.",
+  "cost": "Extra accumulators can increase register pressure or reduce work available to OpenMP threads. The compiler may already reuse input loads.",
+  "dataset": "Instrument source-level input visits for three matrix heights with 257 columns. Compile the CPU kernel with contraction disabled and compare every output.",
+  "verified": "The local single-threaded build passed the numerical checks. These are source visits. No hardware load, bandwidth or throughput claim.",
+  "timing_plan": "Inspect generated vector instructions and cache traffic across model shapes, CPUs, compiler flags and OpenMP thread counts. Check logits before throughput.",
+  "next": "Compare with other llama2.c matmul proposals. Split the portable and threaded evaluations so a single-core win cannot hide a scaling loss.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -std=c11 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -fsyntax-only run.c"
+  ],
+  "primary": "For 16 rows of 257 weights, the loop visited input elements 1,028 times instead of 4,112. Instrument source-level input visits for three matrix heights with 257 columns. Compile the CPU kernel with contraction disabled and compare every output.",
+  "hit": "16 output rows",
+  "miss": "3 output rows",
+  "primary_lesson": "speed/tiles"
+}

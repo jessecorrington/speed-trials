@@ -1,0 +1,9 @@
+OBS|Full|document references copied on count|256
+OBS|Full slices|cache slices on count|1
+OBS|Full search|document references copied on search|256
+OBS|One|document references copied on count|1
+OBS|One slices|cache slices on count|1
+OBS|One search|document references copied on search|1
+OBS|Empty|document references copied on count|0
+OBS|Empty slices|cache slices on count|1
+OBS|Empty search|document references copied on search|0

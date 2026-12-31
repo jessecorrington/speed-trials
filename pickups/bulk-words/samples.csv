@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Text,tokens handled by native counter,count,base,1,0,release/base.txt
+Text,tokens handled by native counter,count,change,1,128,release/change.txt
+Text total,words returned,count,base,1,128,release/base.txt
+Text total,words returned,count,change,1,128,release/change.txt
+Bytes,tokens handled by native counter,count,base,1,0,release/base.txt
+Bytes,tokens handled by native counter,count,change,1,128,release/change.txt
+Bytes total,words returned,count,base,1,128,release/base.txt
+Bytes total,words returned,count,change,1,128,release/change.txt
+Empty,tokens handled by native counter,count,base,1,0,release/base.txt
+Empty,tokens handled by native counter,count,change,1,0,release/change.txt
+Empty total,words returned,count,base,1,0,release/base.txt
+Empty total,words returned,count,change,1,0,release/change.txt

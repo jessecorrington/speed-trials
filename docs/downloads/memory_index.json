@@ -8,7 +8,7 @@
   "libraries": "downloads/library_index.json",
   "toolkit": {
     "url": "downloads/memory.zip",
-    "sha256": "793a976e78afb764b354b3c63d7851b38de949d99f39390b5383034942ac2658"
+    "sha256": "cb09dd720911471720ae61a3a0297dca65620490542dade5e5b79d59fbc3a16c"
   },
   "own": "memory/scans/own.md",
   "project": {
@@ -24,7 +24,9 @@
       "test": "Trace a slice from the input slab into a long-lived result. Compare a borrowed range with an owned copy.",
       "guard": "Keep a second borrower alive and count the temporary overlap during copying.",
       "metric": "Distinct backing bytes reachable after release",
-      "url": "memory/views.html"
+      "url": "memory/views.html",
+      "kit": "csv-tail",
+      "patch": "patches/csv-tail.html"
     },
     {
       "id": "slots",
@@ -33,7 +35,9 @@
       "test": "After a wide response, decode a narrow one into the reused container. Inspect stale references outside the visible length.",
       "guard": "Hold an active reader, try a full overwrite and check the clearing work per call.",
       "metric": "Distinct expired payload bytes still reachable",
-      "url": "memory/slots.html"
+      "url": "memory/slots.html",
+      "kit": "pgx",
+      "patch": "patches/pgx.html"
     },
     {
       "id": "arenas",
@@ -42,7 +46,9 @@
       "test": "Separate temporary storage from results that outlive the request. Compare retained capacity after each phase.",
       "guard": "Try many small survivors, count the second region and preserve destruction order.",
       "metric": "Arena bytes held after request completion",
-      "url": "memory/arenas.html"
+      "url": "memory/arenas.html",
+      "kit": "value-arena",
+      "patch": "patches/value-arena.html"
     },
     {
       "id": "listeners",
@@ -51,7 +57,9 @@
       "test": "Follow a completed task through a callback registry into captured state. Pair registration with ownership-aware cleanup.",
       "guard": "Include cancellation and concurrent delivery. Check callback identity and legitimate late consumers.",
       "metric": "Bytes reachable only through expired registrations",
-      "url": "memory/listeners.html"
+      "url": "memory/listeners.html",
+      "kit": "abort-cleanup",
+      "patch": "patches/abort-cleanup.html"
     },
     {
       "id": "padding",
@@ -60,7 +68,9 @@
       "test": "Check field offsets and array stride on the target ABI. Reorder private fields and compare against the allocator class.",
       "guard": "Preserve external layout, serialized order, atomic alignment and compatibility across targets.",
       "metric": "Array stride and total allocated bytes",
-      "url": "memory/padding.html"
+      "url": "memory/padding.html",
+      "kit": "field-order",
+      "patch": "patches/field-order.html"
     },
     {
       "id": "offsets",
@@ -69,7 +79,9 @@
       "test": "Replace full addresses inside one bounded region with offsets. Include the base and any metadata in the comparison.",
       "guard": "Exercise the last valid offset, null and overflow. Keep the region stable for every borrower.",
       "metric": "Bytes per valid reference including its base",
-      "url": "memory/offsets.html"
+      "url": "memory/offsets.html",
+      "kit": "small-heap",
+      "patch": "patches/small-heap.html"
     },
     {
       "id": "nullable",
@@ -78,7 +90,9 @@
       "test": "Compare inline optional fields with a validity bitmap and a compact side array. Include lookup metadata.",
       "guard": "Make every field present. Check rank lookups, inserts, ordering and null versus default semantics.",
       "metric": "Bytes per row including indexes and validity",
-      "url": "memory/nullable.html"
+      "url": "memory/nullable.html",
+      "kit": "rare-object",
+      "patch": "patches/rare-object.html"
     },
     {
       "id": "bits",
@@ -87,7 +101,9 @@
       "test": "Test packing small finite states into a bit stream with a documented maximum. Count the unused bits in the last byte.",
       "guard": "Cross a byte boundary and the maximum state. Check concurrent writes and reject out-of-range codes.",
       "metric": "Packed bytes including final padding",
-      "url": "memory/bits.html"
+      "url": "memory/bits.html",
+      "kit": "free-bits",
+      "patch": "patches/free-bits.html"
     },
     {
       "id": "dictionary",
@@ -96,7 +112,9 @@
       "test": "Count distinct values and compare raw storage with dictionary bytes plus one code per entry.",
       "guard": "Try all-unique inputs and a code-width boundary. Include dictionary lifetime and build cost.",
       "metric": "Dictionary and code bytes per batch",
-      "url": "memory/dictionary.html"
+      "url": "memory/dictionary.html",
+      "kit": "property-dict",
+      "patch": "patches/property-dict.html"
     },
     {
       "id": "prefix",
@@ -105,7 +123,9 @@
       "test": "Use sorted keys to store a shared prefix once per group with periodic full-key restarts.",
       "guard": "Vary common-prefix length and random seek frequency. Include index offsets, comparison order and reconstruction scratch.",
       "metric": "Encoded key and restart bytes",
-      "url": "memory/prefix.html"
+      "url": "memory/prefix.html",
+      "kit": "shared-keys",
+      "patch": "patches/shared-keys.html"
     },
     {
       "id": "varints",
@@ -114,7 +134,9 @@
       "test": "Record a base and variable-width gaps for sorted IDs. Count the actual bytes for the whole sequence.",
       "guard": "Include a large jump, duplicate, unsorted input and out-of-range data. Check random access and decode time.",
       "metric": "Encoded bytes per ordered sequence",
-      "url": "memory/varints.html"
+      "url": "memory/varints.html",
+      "kit": "delta-copy",
+      "patch": "patches/delta-copy.html"
     },
     {
       "id": "rle",
@@ -123,7 +145,9 @@
       "test": "Group consecutive equal values. Count both value bytes and bounded run lengths after splitting long runs.",
       "guard": "Alternate values and cross the maximum run length. Preserve order, decoding limits and exact output.",
       "metric": "Bytes for all value and length pairs",
-      "url": "memory/rle.html"
+      "url": "memory/rle.html",
+      "kit": "boolean-runs",
+      "patch": "patches/boolean-runs.html"
     },
     {
       "id": "reserve",
@@ -132,7 +156,9 @@
       "test": "Compare a size hint with the observed length distribution and record each growth operation.",
       "guard": "Overestimate the common case, underestimate a large one and count overlapping old and new buffers.",
       "metric": "Largest simultaneous capacity during construction",
-      "url": "memory/reserve.html"
+      "url": "memory/reserve.html",
+      "kit": "protobufgo",
+      "patch": "patches/protobufgo.html"
     },
     {
       "id": "trim",
@@ -141,7 +167,9 @@
       "test": "After one large request, compare keeping capacity with moving the surviving elements into smaller storage.",
       "guard": "Repeat the burst immediately. Check aliases and transient memory during the move.",
       "metric": "Capacity held after a burst",
-      "url": "memory/trim.html"
+      "url": "memory/trim.html",
+      "kit": "queue-trim",
+      "patch": "patches/queue-trim.html"
     },
     {
       "id": "buckets",
@@ -150,7 +178,9 @@
       "test": "Measure bucket capacity, control storage and occupancy after construction and deletion.",
       "guard": "Test a growth boundary, skewed probes, tombstones, lookup latency and the cost of rehashing.",
       "metric": "Bytes per live key including empty buckets",
-      "url": "memory/buckets.html"
+      "url": "memory/buckets.html",
+      "kit": "overwrite",
+      "patch": "patches/overwrite.html"
     },
     {
       "id": "csr",
@@ -159,7 +189,9 @@
       "test": "Compare a dense matrix against values, column indexes and row boundaries for the same sparse result.",
       "guard": "Try dense rows, duplicates, empty rows and a wider index. Preserve the meaning of missing and explicit zero.",
       "metric": "Value and index bytes per matrix",
-      "url": "memory/csr.html"
+      "url": "memory/csr.html",
+      "kit": "graph-csr",
+      "patch": "patches/graph-csr.html"
     },
     {
       "id": "stream",
@@ -168,7 +200,9 @@
       "test": "Replace materialization with bounded chunks. Include input staging, live output and any state across chunks.",
       "guard": "Check partial reads, very large records, a slow sink and cancellation after a prefix has escaped.",
       "metric": "Peak live input and output bytes",
-      "url": "memory/stream.html"
+      "url": "memory/stream.html",
+      "kit": "chunk-export",
+      "patch": "patches/chunk-export.html"
     },
     {
       "id": "scratch",
@@ -177,7 +211,9 @@
       "test": "Build an interval diagram of scratch buffers and let disjoint phases use the same storage.",
       "guard": "Overlap two operations and verify that no reader, device or callback still owns a buffer before reuse.",
       "metric": "Largest scratch reservation across phases",
-      "url": "memory/scratch.html"
+      "url": "memory/scratch.html",
+      "kit": "query-scratch",
+      "patch": "patches/query-scratch.html"
     },
     {
       "id": "pressure",
@@ -186,7 +222,9 @@
       "test": "Measure outstanding payload bytes across producer and consumer boundaries. Limit admission before materializing the next payload.",
       "guard": "Check a blocked producer, retries and buffering in the previous stage. Preserve delivery and cancellation.",
       "metric": "Peak payload bytes across both sides of the queue",
-      "url": "memory/pressure.html"
+      "url": "memory/pressure.html",
+      "kit": "row-pressure",
+      "patch": "patches/row-pressure.html"
     },
     {
       "id": "workers",
@@ -195,7 +233,9 @@
       "test": "Account for one shared working set plus private buffers for each simultaneous worker. Compare bounded admission.",
       "guard": "Include waiting requests, service latency, throughput and uneven task sizes.",
       "metric": "Peak simultaneous private and shared bytes",
-      "url": "memory/workers.html"
+      "url": "memory/workers.html",
+      "kit": "worker-limit",
+      "patch": "patches/worker-limit.html"
     },
     {
       "id": "classes",
@@ -204,7 +244,9 @@
       "test": "Compare the requested size to actual usable capacity. Test either side of a size-class boundary.",
       "guard": "Include allocator metadata, alignment requirements and the next smaller and larger classes.",
       "metric": "Allocator capacity for the live objects",
-      "url": "memory/classes.html"
+      "url": "memory/classes.html",
+      "kit": "shard-layout",
+      "patch": "patches/shard-layout.html"
     },
     {
       "id": "slabs",
@@ -213,7 +255,9 @@
       "test": "Trace long-lived objects across pages. Group similar lifetimes so more whole slabs can become free.",
       "guard": "Try scattered survivors and account for any moving cost, stable-address requirements and allocator caches.",
       "metric": "Bytes in nonempty slabs after release",
-      "url": "memory/slabs.html"
+      "url": "memory/slabs.html",
+      "kit": "block-reuse",
+      "patch": "patches/block-reuse.html"
     },
     {
       "id": "stacks",
@@ -222,7 +266,9 @@
       "test": "Compare per-call scratch multiplied by the deepest live chain with an explicitly reusable workspace.",
       "guard": "Check recursion, reentrancy, nested callbacks, overflow and the number of active stacks.",
       "metric": "Maximum live frame and scratch bytes on one call chain",
-      "url": "memory/stacks.html"
+      "url": "memory/stacks.html",
+      "kit": "split-workspace",
+      "patch": "patches/split-workspace.html"
     },
     {
       "id": "purge",
@@ -231,7 +277,9 @@
       "test": "Track the transition from application-free to allocator-free and then to reclaimable or released pages.",
       "guard": "Reuse the pages soon after the purge. Check faults, zeroing, latency and the allocator’s actual return policy.",
       "metric": "Resident anonymous bytes after a documented idle period",
-      "url": "memory/purge.html"
+      "url": "memory/purge.html",
+      "kit": "idle-pages",
+      "patch": "patches/idle-pages.html"
     },
     {
       "id": "cow",
@@ -240,7 +288,9 @@
       "test": "Compare physical page sharing before and after workers mutate inherited data. Sum proportional shares across the cohort.",
       "guard": "Dirty one byte on every page. Compare the original owner, children and a case with no sharing.",
       "metric": "Physical bytes represented by the cohort’s proportional shares",
-      "url": "memory/cow.html"
+      "url": "memory/cow.html",
+      "kit": "preload-freeze",
+      "patch": "patches/preload-freeze.html"
     },
     {
       "id": "mapped",
@@ -249,7 +299,9 @@
       "test": "Compare an eager file copy to reading only touched pages from a mapping. Track anonymous and file-backed charges separately.",
       "guard": "Touch every page and include a warm file cache, page faults, file lifetime and truncation behavior.",
       "metric": "Resident bytes for the selected process and file range",
-      "url": "memory/mapped.html"
+      "url": "memory/mapped.html",
+      "kit": "mapped-checkpoint",
+      "patch": "patches/mapped-checkpoint.html"
     },
     {
       "id": "hot_pages",
@@ -258,7 +310,9 @@
       "test": "Group frequently read fields on fewer pages and track which diagnostic fields are touched later.",
       "guard": "Touch all cold fields. Include references, extra strides and unchanged required data.",
       "metric": "Distinct bytes on pages touched by the trace",
-      "url": "memory/hot_pages.html"
+      "url": "memory/hot_pages.html",
+      "kit": "hot-queue",
+      "patch": "patches/hot-queue.html"
     },
     {
       "id": "page_size",
@@ -267,7 +321,9 @@
       "test": "Compare the pages touched by a sparse address trace at two page sizes. Separate virtual reservation from actual backing.",
       "guard": "Fill every region densely. Record actual huge-page promotion, page faults and translation pressure.",
       "metric": "Committed payload pages for an identical access trace",
-      "url": "memory/page_size.html"
+      "url": "memory/page_size.html",
+      "kit": "compact-pages",
+      "patch": "patches/compact-pages.html"
     },
     {
       "id": "eviction",
@@ -276,7 +332,9 @@
       "test": "Replay the same request sequence through item-count and byte limits. Track actual entry weights and evictions.",
       "guard": "Include an oversized entry, external references, concurrent fills and a miss storm. Check hit rate and backend cost.",
       "metric": "Maximum charged bytes after cache admission",
-      "url": "memory/eviction.html"
+      "url": "memory/eviction.html",
+      "kit": "weighted-lru",
+      "patch": "patches/weighted-lru.html"
     },
     {
       "id": "pool_cap",
@@ -285,7 +343,9 @@
       "test": "Compare a reusable pool with and without a return-size cutoff. Include the number of idle workers.",
       "guard": "Repeat oversized requests to expose allocator churn. Keep in-flight readers separate from idle capacity.",
       "metric": "Idle pooled capacity after returning all buffers",
-      "url": "memory/pool_cap.html"
+      "url": "memory/pool_cap.html",
+      "kit": "pool-limit",
+      "patch": "patches/pool-limit.html"
     },
     {
       "id": "lazy",
@@ -294,7 +354,9 @@
       "test": "Create a per-instance index only for callers that use it. Count the lazy holder and any synchronization object.",
       "guard": "Enable the feature for every instance. Check first-use latency, simultaneous initialization and error behavior.",
       "metric": "Retained feature bytes at a fixed observation point",
-      "url": "memory/lazy.html"
+      "url": "memory/lazy.html",
+      "kit": "lazy-stats",
+      "patch": "patches/lazy-stats.html"
     },
     {
       "id": "headroom",
@@ -303,7 +365,9 @@
       "test": "Compare a fixed live set under two collection targets. Record retained heap, new allocation volume and collection work separately.",
       "guard": "Grow the live set and include roots, non-heap allocations, latency and time spent in collection.",
       "metric": "Peak managed heap over a matched allocation schedule",
-      "url": "memory/headroom.html"
+      "url": "memory/headroom.html",
+      "kit": "gc-reserve",
+      "patch": "patches/gc-reserve.html"
     },
     {
       "id": "weights",
@@ -312,7 +376,9 @@
       "test": "Compare full-width weights to quantized groups including scale, offset and padding bytes.",
       "guard": "Use tiny groups and an outlier-heavy accuracy suite. Account for dequantization scratch and accuracy loss.",
       "metric": "Weight and calibration bytes per layer",
-      "url": "memory/weights.html"
+      "url": "memory/weights.html",
+      "kit": "quant-scales",
+      "patch": "patches/quant-scales.html"
     },
     {
       "id": "kv_cache",
@@ -321,7 +387,9 @@
       "test": "Allocate attention key and value storage in blocks on demand. Include partial blocks and per-sequence block tables.",
       "guard": "Use short uneven prompts, a full context, shared prefixes and realistic concurrency. Check exact attention behavior.",
       "metric": "Allocated key, value and page-table bytes per batch",
-      "url": "memory/kv_cache.html"
+      "url": "memory/kv_cache.html",
+      "kit": "chunked-pages",
+      "patch": "patches/chunked-pages.html"
     },
     {
       "id": "checkpoint",
@@ -330,7 +398,9 @@
       "test": "Record the activations retained for backward execution and recompute discarded values from saved boundaries.",
       "guard": "Include temporary recomputation peaks, random state, gradient agreement, side effects and extra execution time.",
       "metric": "Maximum simultaneous activation bytes",
-      "url": "memory/checkpoint.html"
+      "url": "memory/checkpoint.html",
+      "kit": "word-checkpoint",
+      "patch": "patches/word-checkpoint.html"
     },
     {
       "id": "gpu_tiles",
@@ -339,7 +409,9 @@
       "test": "Compare a resident input and output with bounded device tiles. Account separately for host staging and simultaneous transfers.",
       "guard": "Include partial tiles, halos, double buffering, synchronization, device pools and transfer time.",
       "metric": "Peak device buffer bytes for the same output",
-      "url": "memory/gpu_tiles.html"
+      "url": "memory/gpu_tiles.html",
+      "kit": "sam-tiles",
+      "patch": "patches/sam-tiles.html"
     }
   ],
   "proposals": [
@@ -1459,7 +1531,7 @@
       "id": "hiredis",
       "base": "19a4db2a35f566e1d3f515b11d031020e090bd2f",
       "route": "Review a patch",
-      "sha256": "e344a56d3a168a457b75024465e4e583d9db8083910a811d83479569b12e7d95",
+      "sha256": "4e09240dab25adbb68f9805aa59cfa2d07165df7870f09b5ae29245b5e2b5dc0",
       "url": "downloads/pickup_hiredis.zip",
       "record": "downloads/memory_hiredis.json",
       "brief": "memory/patches/hiredis.md",
@@ -1469,7 +1541,7 @@
       "id": "pgx",
       "base": "e2af963a22aee973e9c4c407c2037c0fb78b65b3",
       "route": "Discuss first",
-      "sha256": "ae1190fe0743ebc9c5b889f36f226fd8545fcd45b3503956b5aa414e6680c2d7",
+      "sha256": "f10f19760c8a12ebad049cb701990717d2093e082093af4578ffda2517fb40e2",
       "url": "downloads/pickup_pgx.zip",
       "record": "downloads/memory_pgx.json",
       "brief": "memory/patches/pgx.md",

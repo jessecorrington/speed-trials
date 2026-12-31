@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+60 byte insert,cached payload bytes,count,base,1,92,release/base.txt
+60 byte insert,cached payload bytes,count,change,1,60,release/change.txt
+8 byte insert,cached payload bytes,count,base,1,40,release/base.txt
+8 byte insert,cached payload bytes,count,change,1,40,release/change.txt
+100 byte insert,cached payload bytes,count,base,1,132,release/base.txt
+100 byte insert,cached payload bytes,count,change,1,32,release/change.txt
+Three distinct queries,cached ASCII payload bytes,count,base,1,96,release/base.txt
+Three distinct queries,cached ASCII payload bytes,count,change,1,64,release/change.txt

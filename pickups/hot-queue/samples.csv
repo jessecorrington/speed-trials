@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Compare while filling,modeled 4 KiB key pages,count,base,1,16,release/base.txt
+Compare while filling,modeled 4 KiB key pages,count,change,1,4,release/change.txt
+Heap entry,bytes moved per heap slot,count,base,1,64,release/base.txt
+Heap entry,bytes moved per heap slot,count,change,1,16,release/change.txt
+All arrays,backing capacity in bytes,count,base,1,65536,release/base.txt
+All arrays,backing capacity in bytes,count,change,1,77824,release/change.txt
+All records,distinct payloads returned,count,base,1,1425,release/base.txt
+All records,distinct payloads returned,count,change,1,1425,release/change.txt

@@ -1,0 +1,9 @@
+OBS|4 bit|parameter bytes including metadata|104708
+OBS|4 bit overhead|scale and bias table bytes|8960
+OBS|4 bit output|embedding vectors|6
+OBS|8 bit|parameter bytes including metadata|140548
+OBS|8 bit overhead|scale and bias table bytes|8960
+OBS|8 bit output|embedding vectors|6
+OBS|Default|parameter bytes including metadata|346628
+OBS|Default overhead|scale and bias table bytes|0
+OBS|Default output|embedding vectors|6

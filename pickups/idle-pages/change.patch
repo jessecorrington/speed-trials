@@ -1,0 +1,92 @@
+diff --git a/malloc_heap.go b/malloc_heap.go
+index 54846f40f080f1d53bfc51495f6f19daeb3dd07c..4fb34ab0e5bc2487dd7c7d0b66cea4e511b20399 100644
+--- a/malloc_heap.go
++++ b/malloc_heap.go
+@@ -3,6 +3,11 @@
+ 
+ package fastcache
+ 
++// ReleaseIdle returns zero on platforms where chunks live on the Go heap.
++func ReleaseIdle() uint64 {
++	return 0
++}
++
+ func getChunk() []byte {
+ 	return make([]byte, chunkSize)
+ }
+diff --git a/malloc_mmap.go b/malloc_mmap.go
+index c636b385f31b8cb139ce3431a09c225c4061b029..33152bcd1b9c0fd68370539084f1724625a131ac 100644
+--- a/malloc_mmap.go
++++ b/malloc_mmap.go
+@@ -16,6 +16,7 @@ const chunksPerAlloc = 1024
+ var (
+ 	freeChunks     []*[chunkSize]byte
+ 	freeChunksLock sync.Mutex
++	mappings       [][]byte
+ )
+ 
+ func getChunk() []byte {
+@@ -27,6 +28,7 @@ func getChunk() []byte {
+ 		if err != nil {
+ 			panic(fmt.Errorf("cannot allocate %d bytes via mmap: %s", chunkSize*chunksPerAlloc, err))
+ 		}
++		mappings = append(mappings, data)
+ 		for len(data) > 0 {
+ 			p := (*[chunkSize]byte)(unsafe.Pointer(&data[0]))
+ 			freeChunks = append(freeChunks, p)
+@@ -41,6 +43,55 @@ func getChunk() []byte {
+ 	return p[:]
+ }
+ 
++// ReleaseIdle unmaps fully unused regions across all caches and returns
++// the number of bytes released. Call during idle periods only. This holds
++// the global allocation lock while scanning the chunks and unmapping.
++func ReleaseIdle() uint64 {
++	freeChunksLock.Lock()
++	defer freeChunksLock.Unlock()
++
++	if len(freeChunks) < chunksPerAlloc {
++		return 0
++	}
++	free := make(map[*[chunkSize]byte]bool, len(freeChunks))
++	for _, p := range freeChunks {
++		free[p] = true
++	}
++	var released uint64
++	kept := mappings[:0]
++	var slots [chunksPerAlloc]*[chunkSize]byte
++	for _, data := range mappings {
++		idle := true
++		for i := 0; i < len(data); i += chunkSize {
++			p := (*[chunkSize]byte)(data[i:])
++			slots[i/chunkSize] = p
++			if !free[p] {
++				idle = false
++				break
++			}
++		}
++		if !idle || unix.Munmap(data) != nil {
++			kept = append(kept, data)
++			continue
++		}
++		for _, p := range slots {
++			delete(free, p)
++		}
++		released += uint64(len(data))
++	}
++	clear(mappings[len(kept):])
++	mappings = kept
++	unused := freeChunks[:0]
++	for _, p := range freeChunks {
++		if free[p] {
++			unused = append(unused, p)
++		}
++	}
++	clear(freeChunks[len(unused):])
++	freeChunks = unused
++	return released
++}
++
+ func putChunk(chunk []byte) {
+ 	if chunk == nil {
+ 		return

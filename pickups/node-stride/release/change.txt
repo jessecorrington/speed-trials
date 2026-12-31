@@ -1,0 +1,4 @@
+OBS|Reader|bytes per struct|64
+OBS|Padding|unused layout bytes|6
+OBS|Fields|declared field bytes|58
+OBS|Parsed source|prefix bytes|33

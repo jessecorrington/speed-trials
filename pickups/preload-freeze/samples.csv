@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+Default,inherited records on cyclic GC lists,count,base,1,192,release/base.txt
+Default,inherited records on cyclic GC lists,count,change,1,192,release/change.txt
+Freeze requested,inherited records on cyclic GC lists,count,base,1,192,release/base.txt
+Freeze requested,inherited records on cyclic GC lists,count,change,1,0,release/change.txt
+Parent records,unchanged records,count,base,1,192,release/base.txt
+Parent records,unchanged records,count,change,1,192,release/change.txt

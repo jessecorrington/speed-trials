@@ -1,0 +1,6 @@
+OBS|Compound key|table_info queries|2
+OBS|Data selects|row queries|1
+OBS|Implicit rowid|table_info queries|2
+OBS|Missing table|table_info queries|0
+OBS|After DDL|table_info queries|2
+MATCH|230b57c37f7db29b527c05d3d185857d19efbfc5363825209450ed2a0a7a7cfe

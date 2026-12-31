@@ -1,0 +1,36 @@
+diff --git a/clip/model.py b/clip/model.py
+index 63873a74437b5966d307f14722b0f87b379bfe2b..a39d3bd2d936b325b382e84006f4fac6e43d2206 100644
+--- a/clip/model.py
++++ b/clip/model.py
+@@ -352,7 +352,14 @@ class CLIPModel(nn.Module):
+         )
+ 
+     @staticmethod
+-    def from_pretrained(path: str):
++    def from_pretrained(path: str, *, weight_bits: Optional[int] = None):
++        """Load full weights, optionally quantizing eligible linear layers for inference.
++
++        Use 4 or 8 bits per weight. Layers with partial 64-value groups stay
++        in the original precision. Loading still needs the full checkpoint.
++        """
++        if weight_bits is not None and weight_bits not in (4, 8):
++            raise ValueError("weight_bits must be 4, 8 or None")
+         path = Path(path)
+ 
+         with open(path / "config.json", "r") as fid:
+@@ -399,6 +406,15 @@ class CLIPModel(nn.Module):
+ 
+         weights = model.sanitize(weights)
+         model.load_weights(list(weights.items()))
++        if weight_bits is not None:
++            nn.quantize(
++                model,
++                group_size=64,
++                bits=weight_bits,
++                class_predicate=lambda _, layer: (
++                    isinstance(layer, nn.Linear) and layer.weight.shape[-1] % 64 == 0
++                ),
++            )
+         return model
+ 
+     @staticmethod

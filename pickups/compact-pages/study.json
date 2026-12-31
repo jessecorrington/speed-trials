@@ -1,0 +1,52 @@
+{
+  "repo": "etcd-io/bbolt",
+  "branch": "main",
+  "base": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "tip": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "id": "compact-pages",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "ad84aafac690fe2e000afea7413679cf89007e92"
+    }
+  ],
+  "paths": [
+    "cmd/bbolt/command/command_compact.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/pages",
+    "memory/page_size"
+  ],
+  "topic": "pages",
+  "location": {
+    "file": "cmd/bbolt/command/command_compact.go",
+    "line": 75
+  },
+  "title": "Choose the destination page size during compaction",
+  "label": "Page granularity",
+  "search": "compact page size",
+  "first": "Would an explicit page size for a fresh output file help migration?",
+  "point": "The same 43 value samples occupied 28 database pages with 4 KiB pages and seven with 16 KiB pages.",
+  "pitch": "Allow compact to create an empty destination with a chosen page size. Compare offsets after reopening to see how much of the change survives at OS page granularity.",
+  "invariant": "Keep bucket sequences and every value. Reject invalid sizes, aliases of the source and attempts to change an existing database’s layout.",
+  "guard": "On a modeled 4 KiB system the sample touched 28 versus 26 pages. The default layout stayed the same.",
+  "cost": "Larger pages can amplify writes and waste space for small buckets. Existing files and mixed environments need explicit handling.",
+  "dataset": "Create 384 keyed 256-byte values with a fixed 4 KiB default. Reopen the compacted file, check the transaction and group the first byte of every ninth value by mapping-relative offset.",
+  "verified": "Reopened both layouts and checked the contents. OS page counts are models. No faults, TLB activity or I/O latency measured.",
+  "timing_plan": "Replay sequential and random reads, small writes and cold opens on both system page sizes. Record file size, faults, bytes written and latency distributions.",
+  "next": "Discuss the flag and compatibility rules with bbolt maintainers. Add nested buckets, overflow records and cross-platform reopen tests.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestCompactCommand_NoArgs$' ./cmd/bbolt/command"
+  ],
+  "primary": "The same 43 value samples occupied 28 database pages with 4 KiB pages and seven with 16 KiB pages. Create 384 keyed 256-byte values with a fixed 4 KiB default. Reopen the compacted file, check the transaction and group the first byte of every ninth value by mapping-relative offset.",
+  "hit": "New layout",
+  "miss": "New layout small pages",
+  "primary_lesson": "memory/page_size"
+}

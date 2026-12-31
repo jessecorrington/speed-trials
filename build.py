@@ -4,6 +4,7 @@ import argparse
 import base64
 import csv
 import datetime
+import gzip
 import hashlib
 import html
 import json
@@ -348,14 +349,74 @@ def patch_evidence(summary):
             "Paired Δ is the median of candidate minus baseline within matched pairs. Lower counts pairs where the "
             "candidate was strictly lower. A dash means the observations were unpaired."))
 
-def patch_pages(out,static,logo,pickups,origin,credit):
+def technique_menu(path, head, logo, pickups, origin, code):
+    """A direct route from every lesson to a different upstream candidate, even without JS."""
+    leads={k["primary_lesson"]:k for k in pickups["kits"] if k["primary_lesson"]}
+    title=f"{len(leads)} techniques, {len(leads)} patches"
+    intro="Choose a lesson, inspect its patch and try the case that could overturn the result."
+    rows=[]
+    for key,topic in pickups["lesson_titles"].items():
+        track,slug=key.split("/")
+        kit=leads[key]
+        lesson=("../memory/" if track=="memory" else "../learn/")+slug+".html"
+        rows.append(
+            f'<article class="kitrow technique-row" data-language="{escape(kit["language"])}" data-route="{kit["path"]}" '
+            f'data-track="{track}" data-terms="{escape(kit["repo"]+" "+kit["label"])}" data-lead="{key}">'
+            f'<div><small class="kitlanguage">{track.title()} · {escape(kit["language"])}</small>'
+            f'<a class="tech-topic" href="{lesson}">{escape(topic)} →</a></div>'
+            f'<div><h2><a href="{kit["id"]}.html">{escape(kit["name"])} · {escape(kit["title"])}</a></h2>'
+            f'<p>{escape(kit["point"])}</p><p class="tech-guard"><b>Try this too</b> {escape(kit["guard"])}</p></div>'
+            f'<span class="routebadge {kit["path"]}">{escape(kit["route_label"])}</span></article>')
+    address=origin+"patches/techniques.html" if origin else ""
+    path.write_text(head+preview_tags(title,intro,address)+"<title>"+title+" · Speed Trials</title><body>"
+                    '<a href="#contribute" class="skip">Skip to content</a>'
+                    '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'
+                    '<a href="index.html">All patch kits</a></header>'
+                    '<main class="page" id="contribute"><div class="indexhead kithead"><div>'
+                    '<p class="eyebrow">Handbook / Try it in a real project</p><h1>'+title+'</h1><p>'+intro+'</p></div>'
+                    '<div class="whyindex"><strong>What the numbers mean</strong><p>Each result belongs to its own workload. '
+                    'Fewer operations can still take more time. Historical timings are exploratory.</p></div></div>'
+                    '<div class="kitcontrols"><a href="index.html">Browse all '+str(len(pickups["kits"]))+' kits →</a></div>'
+                    '<p class="kitempty" hidden>No kits match. Clear a filter or try another project.</p>'
+                    '<div class="kitlist">'+''.join(rows)+'</div></main><script>'+code+'</script></body></html>',encoding="utf-8")
+
+
+def patch_pages(out,static,logo,pickups,origin,credit,directory):
     """Give each project its own shareable address without JavaScript or a server."""
     folder=out/"patches"
     folder.mkdir(exist_ok=True)
-    written=set()
-    for k in pickups["kits"]:
+    kits = pickups["kits"]
+    menu = folder/"index.html"
+    address = origin+"patches/" if origin else ""
+    title = f"{len(kits)} performance patch kits"
+    fields=("id","repo","name","language","title","point","label","path","route_label","lessons")
+    context=dict(kits=[{field:k[field] for field in fields} for k in kits],titles=pickups["lesson_titles"])
+    renderer=directory+'\nconst data=JSON.parse(require("node:fs").readFileSync(0,"utf8"));process.stdout.write(KitDirectory.rows(data.kits,data.titles,true))'
+    links=subprocess.run(["node","-e",renderer],input=json.dumps(context),text=True,stdout=subprocess.PIPE,check=True).stdout
+    code=directory+'\nKitDirectory.bind(document.getElementById("contribute"),true)'
+    check("</script" not in code.lower(),"invalid directory script")
+    menu_head=static.replace("default-src 'none';","default-src 'none'; script-src '"+script_hash(code.encode())+"';")
+    by_lesson=folder/"techniques.html"
+    technique_menu(by_lesson,menu_head,logo,pickups,origin,code)
+    menu.write_text(menu_head+preview_tags(title,pickups["disclosure"],address)+'<title>'+title+' · Speed Trials</title><body>'
+                    '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
+                    '<main class="page" id="contribute"><div class="indexhead"><div><h1>'+title+'</h1>'
+                    f'<p>Pick a project from {len(set(k["repo"] for k in kits))} codebases. Try the patch, check the trade-off and follow its suggested next step. '
+                    'Start with <a href="hiredis.html">hiredis</a> for a small C change.</p></div>'
+                    '<a class="button" href="../downloads/patch_kits.zip" download>Download all kits ↓</a></div>'
+                    '<div class="kitcontrols"><a href="techniques.html">Explore by technique →</a></div><p class="kitempty" hidden>No kits match. Clear a filter or try another project.</p>'
+                    '<div class="kitlist">'+links+'</div><p class="small kitcaption">'+escape(pickups["disclosure"])+'</p>'
+                    '<p class="small">Combined ZIP SHA-256 · <code>'+pickups["collection"]["sha256"]+'</code></p>'
+                    '</main><script>'+code+'</script></body></html>',encoding="utf-8")
+    written={menu, by_lesson, out/"downloads/patch_kits.zip"}
+    for k in kits:
         key=k["id"]
         page=folder/(key+".html")
+        lessons=" · ".join('<a href="'+escape(("../memory/" if key.startswith("memory/") else "../learn/")+
+                            key.split("/")[1]+'.html')+'">'+escape(pickups["lesson_titles"][key])+'</a>' for key in k["lessons"])
+        related=" · ".join(link(url,label) for label,url in k["related"])
+        closing=("Keep these notes private. Do not submit generated text." if k["path"]=="local" or k["repo"]=="msiemens/tinydb"
+                 else 'Follow the project’s rules. <a href="../walkthrough.html#upstream">Take your results upstream</a> only when the project welcomes them.')
         agent=folder/(key+".md")
         contribute=folder/(key+"-contribute.md")
         package="downloads/"+k["file"]
@@ -363,40 +424,45 @@ def patch_pages(out,static,logo,pickups,origin,credit):
         agent.write_text(handoff.linked_brief(k["agent"],k["file"],k["sha256"],origin),encoding="utf-8")
         contribute.write_text(handoff.linked_brief(k["contribute"],k["file"],k["sha256"],origin),encoding="utf-8")
         name=k["name"]+" · "+k["title"]
-        meta=preview_tags(name,k["point"]+" "+k["route_label"]+". Exploratory evidence.",public)
+        meta=preview_tags(name,k["point"]+" "+k["route_label"]+(". Work counts only." if k.get("probe") else ". Exploratory evidence."),public)
         actions=('<div class="buttons"><a class="button primary" href="../index.html#pickup/'+key+'">Work on this patch →</a>'
                  '<a class="button" href="../'+package+'" download>Download ZIP ↓</a>'
                  '<a class="button" href="'+key+'.md" download>Read-only brief ↓</a></div>')
         info=(static+meta+'<title>'+escape(name)+' · Speed Trials</title><body>'
               '<header class="top standalone"><a class="brand" href="../index.html">'+logo+'</a>'+credit+'</header>'
-              '<main class="page"><article class="reader story"><a class="back" href="../index.html#pickups">← All patches</a>'
+              '<main class="page"><article class="reader story"><a class="back" href="index.html">← All patches</a>'
               '<div class="eyebrow">'+escape(k["name"])+' &nbsp; / &nbsp; '+escape(k["route_label"])+'</div>'
-              '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["pitch"])+'</p>'+actions+
+              '<h1>'+escape(k["title"])+'</h1><p class="lede">'+escape(k["point"])+'</p>'+actions+
+              '<p>'+escape(k["pitch"])+'</p>'
               '<p>Choose <strong>Work locally</strong> to compare two copies of the current upstream commit, '
-              'run the project checks and prepare a draft with your results. Copy the prompt into your coding agent '
+              'run the project checks and review the results. Copy the prompt into your coding agent '
               'or follow the <a href="'+key+'-contribute.md">manual contribution guide</a>. '
               'Maintainers can choose <strong>Maintainer</strong> to review a local commit.</p>'+
               '<p class="small">ZIP SHA-256 &nbsp; <code>'+k["sha256"]+'</code></p>'
               '<p>'+link(k["pinned"],k["repo"]+" @ "+k["base"][:10])+' · '+link(k["guide_url"],"Project guidance")+'</p>'+
+              '<p>Try the lesson · '+lessons+'</p>'+('<p>Related work · '+related+'</p>' if related else '')+
               section("What to check",k["invariant"])+section("What could get worse?",k["cost"])+
-              '<h3>Archived observations</h3><div class="disclose">'+escape(pickups["disclosure"])+'</div>'
+              '<h3>Archived observations</h3><div class="disclose">'+escape(k["disclosure"])+'</div>'
               '<p>'+escape(k["machine"]+" "+k["dataset"])+'</p>'+k["evidence_html"]+
-              section("Previous checks",k["verified"])+section("Next question",k["first"])+
+              section("Setup",k["extras"])+section("Previous checks",k["verified"])+section("Next question",k["first"])+
               '<p>'+escape(k["next"])+'</p><p>'+link(k["work"],"Search issues")+' · '+link(k["pulls"],"Search pull requests")+'</p>'
               '<section class="callout"><h3>Start locally</h3><p>Inspect the ZIP, read its README and review the scripts first. '
               'Run these offline checks from the unpacked folder with Python 3.10 or newer.</p>'
               '<pre><code>python3 -B take.py verify\npython3 -B take.py archive ../history</code></pre>'
               '<p>Open <code>../history/preview.html</code> to inspect the archived data. To prepare both checkouts, '
               'run <code>python3 -B take.py start ../work --current</code> after reviewing the code and authorizing the fetch. Omit <code>--current</code> to reproduce the pinned revision. '
-              'Follow <code>CONTRIBUTE.md</code> for checks, charts and the local draft.</p>'
-              '<p>Check the project’s rules and existing work. <a href="../walkthrough.html#upstream">Take your results upstream</a> through the discussion or pull request you choose to submit.</p>'
+              'Follow <code>CONTRIBUTE.md</code> for checks, charts and the local draft.</p>'+
+              ('<p>To reproduce the count, inspect the code, dependencies and fixture before authorizing execution. '
+               'Then run <code>python3 -B probe.py ../work ../counts</code> in the kit. Check both logs and complete '
+               '<code>../counts/measured.json</code> before exporting the review.</p>' if k.get("probe") else '')+
+              '<p>'+closing+'</p>'
               '</section>'+actions+'</article></main></body></html>')
         page.write_text(info,encoding="utf-8")
         written.update({page,agent,contribute})
     return written
 
 def client_scripts():
-    app=("judge","queue","libraries","agent","handoffs","app")
+    app=("judge","queue","libraries","agent","kit_directory","handoffs","app")
     scan=("model","prompts","workspace","viewer","cli")
     lessons=sorted((SRC/"lessons").glob("*.ts"),key=lambda p:(p.stem!="base",p.stem))
     memory=sorted((SRC/"memory").glob("*.ts"),key=lambda p:(p.stem!="art",p.stem))
@@ -422,7 +488,7 @@ def client_scripts():
         project=(target/"judge.js").read_text()+"\n"+(target/"project.js").read_text()
         model, prompts, workspace, viewer, scan_cli = [(target/"scan"/(p+".js")).read_text() for p in scan]
         scan_scripts=(model,"\n".join([(target/"queue.js").read_text(),prompts,workspace,viewer]),scan_cli)
-        return guide+"\n"+main,player,guide,(track,cli),project,scan_scripts
+        return guide+"\n"+main,player,guide,(track,cli),project,scan_scripts,(target/"kit_directory.js").read_text()
 
 def project_page(out,origin,css,restrictions,logo,project):
     """Use the same three instructions in agent prompts, downloads and the plain-text guide."""
@@ -465,7 +531,8 @@ def handbook(out,origin,css,restrictions,logo,guide,catalog,libraries,notes,kits
     def fields(rows,*keys):
         return [{k:r[k] for k in keys} for r in rows]
     context=dict(catalog=catalog,libraries=fields(libraries,"id","name","test","evidence"),
-                 notes=fields(notes,"id","title","topic"),kits=fields(kits,"id","name","topic"))
+                 notes=fields(notes,"id","title","topic"),
+                 kits=fields(kits,"id","name","lessons","primary_lesson","point","route_label","title"))
     with tempfile.TemporaryDirectory() as tmp:
         renderer=Path(tmp)/"render.cjs"
         renderer.write_text(guide+'\nprocess.stdout.write(JSON.stringify(Guide.pages(JSON.parse(require("node:fs").readFileSync(0,"utf8")))))\n')
@@ -542,11 +609,11 @@ def homepage(proofs, kits, repo):
     depth=int(command["query"]["case"].rsplit("_",1)[1])
     pipeline=rows[f"SET pipeline {depth}"]
     before,after=zones["before"]/1e6,zones["after"]/1e6
-    description=("Pick a performance patch, test it against current code and take the evidence upstream. "
-                 "Five patch kits include code, checks and drafts for maintainers.")
+    description=(f"Explore {len(kits)} candidate performance patches across {len(set(k['repo'] for k in kits))} open-source projects. "
+                 "Pick one, verify it on current code and take the evidence upstream.")
     return description,member(SRC,"welcome.html").read_text().format(
         source_link=" &nbsp; · &nbsp; "+link(repo,"GitHub") if repo else "",
-        kit_count=len(kits), factor=round(before/after), zones=zones["query"]["n"], before=f"{before:.3g}",
+        kit_count=len(kits), project_count=len(set(k["repo"] for k in kits)), lesson_count=len({l for k in kits for l in k["lessons"]}), factor=round(before/after), zones=zones["query"]["n"], before=f"{before:.3g}",
         after=f"{after:.3g}", relative=100*after/before, saved=command["saved"],
         calls_before=int(calls["base"]), calls_after=int(calls["change"]), depth=depth, pairs=pipeline["n"])
 
@@ -563,7 +630,7 @@ def make():
     out.mkdir(parents=True,exist_ok=True)
     (out/"license.txt").write_bytes(terms)
     (out/"sources.md").write_bytes(member(ROOT,"SOURCES.md").read_bytes())
-    media=("favicon.svg","touch_icon.png","walkthrough.mp4","walkthrough.png","buckets.svg","share.png","go_puzzle.png")
+    media=("favicon.svg","touch_icon.png","walkthrough.mp4","walkthrough.png","buckets.svg","share.png","patches.png","go_puzzle.png")
     for asset in media:
         (out/asset).write_bytes(member(SRC,asset).read_bytes())
     downloads=out/"downloads"
@@ -599,13 +666,20 @@ def make():
     pickups=handoff.make(ROOT,downloads,directory,catalog,origin,pack)
     for kit in pickups["kits"]:
         kit["evidence_html"]=patch_evidence(kit["summary"])
-        kit["chart"]=charts.image(kit["repo"],kit["base"],kit["summary"],"unverified",archive=True)
+        svg=charts.image(kit["repo"],kit["base"],kit["summary"],"unverified",archive=True)
+        if origin:
+            chart=kit["id"]+"_archive.svg"
+            (downloads/chart).write_text(svg,encoding="utf-8")
+            kit["chart"]="downloads/"+chart
+        else:
+            # A file URL would taint the canvas used for PNG exports.
+            kit["chart"]="data:image/svg+xml;base64,"+base64.b64encode(svg.encode()).decode("ascii")
     gpu=gpu_example(downloads)
     check(len({n["id"] for n in notes})==len(notes),"duplicate note")
     check(all(n["topic"] in {x[0] for x in catalog} for n in notes),"unknown topic")
     feed={"version":"https://jsonfeed.org/version/1.1","title":"Speed Trials · Performance notes","items":[]}
     if origin:feed.update(home_page_url=origin,feed_url=origin+"feed.json")
-    main_js,player,guide,memory_scripts,project,scan_scripts=client_scripts()
+    main_js,player,guide,memory_scripts,project,scan_scripts,kit_directory=client_scripts()
     css=(SRC/"style.css").read_text()
     handbook_css=css+"\n"+(SRC/"handbook.css").read_text()
     racer=base64.b64encode(member(SRC,"racer.svg").read_bytes()).decode()
@@ -619,7 +693,7 @@ def make():
     static=page_head("../")+styles
     credit=link(repo,"GitHub") if repo else "Field notes"
     report=link(repo+"/issues","Corrections") if repo else ""
-    extra_pages=patch_pages(out,static,logo,pickups,origin,credit)
+    extra_pages=patch_pages(out,static,logo,pickups,origin,credit,kit_directory)
     extra_pages.update(handoff.scan_pages(out/"scans",pickups,directory["libraries"],origin))
     extra_pages.update(handbook(out,origin,handbook_css,restrictions,logo,guide,catalog,directory["libraries"],notes,pickups["kits"]))
     app_css=handbook_css+"\n"+(SRC/"agent.css").read_text()
@@ -677,10 +751,17 @@ def make():
     (out/"feed.json").write_text(json.dumps(feed,indent=2,ensure_ascii=False)+"\n")
     names={n["pack"] for n in notes}|{"starter.zip","toolkit.zip","library_index.json","gpu_offload.zip","pickups.json"}
     names.update(k["file"] for k in pickups["kits"])
-    def embedded(path):
-        return None if origin else base64.b64encode(path.read_bytes()).decode()
-    assets={name:embedded(downloads/name) for name in sorted(names)}
-    assets["feed.json"]=embedded(out/"feed.json")
+    # The offline edition keeps the same sibling downloads as the hosted site.
+    # Browsers open file:// JSON inline instead of honoring the download attribute.
+    # Keep a small compressed copy only for JSON, ZIPs already download from disk.
+    assets={name:None for name in sorted(names|{"feed.json"})}
+    if not origin:
+        for name in assets:
+            if name.endswith(".json"):
+                source=out/name if name=="feed.json" else downloads/name
+                assets[name]=base64.b64encode(gzip.compress(source.read_bytes(),mtime=0)).decode()
+    if origin:
+        names.update(k["id"]+"_archive.svg" for k in pickups["kits"])
     for sub in ["","pilot"]:
         files=sorted((ROOT/"samples"/sub).glob("*_*.json"),key=lambda p:read(p)["timestamp"])
         records.extend(read(p) for p in files)
@@ -694,9 +775,16 @@ def make():
     security=restrictions+" script-src '"+script_hash(code.encode())+"'"
     agent_link='<a href="llms.txt" type="text/plain">Agent reference</a>'
     description,welcome=homepage(proofs,pickups["kits"],repo)
+    kit_count=len(pickups["kits"])
+    project_count=len({k["repo"] for k in pickups["kits"]})
+    language_count=len({k["language"] for k in pickups["kits"]})
+    card=member(SRC,"share.html").read_text()
+    check(f"<b>{kit_count}</b>" in card and f"{project_count} open-source projects <i>·</i> {language_count} languages" in card,
+          "Refresh the patch counts in share.html and recapture patches.png per edition.md")
+    title=f"Speed Trials · {kit_count} performance patches to explore"
     app_css+="\n"+member(SRC,"home.css").read_text()
     final=(head+'<meta http-equiv="Content-Security-Policy" content="'+security+'">'
-           '<title>Speed Trials · Take a performance patch upstream</title><style>'+app_css+'</style><body>'
+           '<title>'+title+'</title><style>'+app_css+'</style><body>'
            '<a class="skip" href="#main">Skip to content</a><header class="top paired"><a class="brand" href="#home">'+logo+'</a>'
            +memory_track.switch(False)+'<nav id="nav" aria-label="Sections"></nav></header>'
            '<main class="page" id="main" tabindex="-1">'+welcome+'</main><footer><span>Speed Trials &nbsp; / &nbsp; Open source</span>'
@@ -710,8 +798,8 @@ def make():
            '<a href="memory/index.html">Memory footprint</a> · '
            '<a href="patches/hiredis.html">Read a patch review</a> · <a href="scans/index.md">Choose a project</a> · '
            '<a href="notes/'+notes[0]["id"]+'.html">Read the latest finding</a>.</noscript>'+script+'</body></html>')
-    meta=preview_tags("Speed Trials · Take a performance patch upstream",description,
-                      origin,origin+"share.png" if origin else "","The Speed Trials motorcycle between two checkered flags.")
+    meta=preview_tags(title,description,origin,origin+"patches.png" if origin else "",
+                      f"Speed Trials. {kit_count} performance patches to try across {project_count} open-source projects in {language_count} languages.")
     meta+='<link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt">'
     meta+='<link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json">'
     meta+='<link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json">'

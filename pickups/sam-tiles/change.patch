@@ -1,0 +1,33 @@
+diff --git a/segment_anything/segment_anything/automatic_mask_generator.py b/segment_anything/segment_anything/automatic_mask_generator.py
+index d293d50a473e30485953d5c7ff2213b220e9c038..2c0838f52807fd7a0ece072d197d65e2810c0900 100644
+--- a/segment_anything/segment_anything/automatic_mask_generator.py
++++ b/segment_anything/segment_anything/automatic_mask_generator.py
+@@ -410,16 +410,19 @@ def non_max_supression(
+     boxes = boxes[sort_index]
+ 
+     n_boxes = boxes.shape[0]
+-    ious = batched_iou(boxes, boxes)
+-    ious -= mx.eye(n_boxes)
+-
+-    ious = np.array(ious)
+     keep = np.ones(n_boxes, dtype=np.bool_)
+-    for i, iou in enumerate(ious):
+-        if not keep[i]:
++    # Only the current rows are needed. Keep every column and the original
++    # score order so suppression across tile boundaries is unchanged.
++    tile = 128
++    for start in range(0, n_boxes, tile):
++        end = min(start + tile, n_boxes)
++        if not keep[start:end].any():
+             continue
+-
+-        condition = iou <= iou_threshold
+-        keep = keep & condition
++        block = batched_iou(boxes[start:end], boxes)
++        ious = np.array(block - mx.eye(end - start, n_boxes, k=start))
++        for i in range(start, end):
++            if keep[i]:
++                keep &= ious[i - start] <= iou_threshold
++        del block, ious
+ 
+     return sort_index[mx.array(np.where(keep)[0])]

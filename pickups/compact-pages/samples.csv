@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+New layout,database pages with sampled values,count,base,1,28,release/base.txt
+New layout,database pages with sampled values,count,change,1,7,release/change.txt
+New layout small pages,modeled 4 KiB pages,count,base,1,28,release/base.txt
+New layout small pages,modeled 4 KiB pages,count,change,1,26,release/change.txt
+New layout large pages,modeled 16 KiB pages,count,base,1,9,release/base.txt
+New layout large pages,modeled 16 KiB pages,count,change,1,7,release/change.txt
+Default,database pages with sampled values,count,base,1,28,release/base.txt
+Default,database pages with sampled values,count,change,1,28,release/change.txt
+Default small pages,modeled 4 KiB pages,count,base,1,28,release/base.txt
+Default small pages,modeled 4 KiB pages,count,change,1,28,release/change.txt
+Default large pages,modeled 16 KiB pages,count,base,1,9,release/base.txt
+Default large pages,modeled 16 KiB pages,count,change,1,9,release/change.txt

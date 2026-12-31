@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+128 boxes,largest IoU result bytes,count,base,1,65536,release/base.txt
+128 boxes,largest IoU result bytes,count,change,1,65536,release/change.txt
+513 boxes,largest IoU result bytes,count,base,1,1052676,release/base.txt
+513 boxes,largest IoU result bytes,count,change,1,262656,release/change.txt
+513 boxes work,IoU calls,count,base,1,1,release/base.txt
+513 boxes work,IoU calls,count,change,1,5,release/change.txt
+Suppressed rows,IoU result bytes produced,count,base,1,1052676,release/base.txt
+Suppressed rows,IoU result bytes produced,count,change,1,262656,release/change.txt

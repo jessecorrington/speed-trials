@@ -1,0 +1,51 @@
+{
+  "repo": "msiemens/tinydb",
+  "branch": "master",
+  "base": "378f4af53c4f02fa70228fc21e2658fc2ec7c2db",
+  "tip": "378f4af53c4f02fa70228fc21e2658fc2ec7c2db",
+  "id": "weighted-lru",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "07b2bc7dd0f695b0ee6b76f5bf506591911da0c2"
+    }
+  ],
+  "paths": [
+    "tinydb/utils.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.rst",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/eviction"
+  ],
+  "topic": "cache",
+  "location": {
+    "file": "tinydb/utils.py",
+    "line": 43
+  },
+  "title": "Give a query cache a byte budget",
+  "label": "Weighted LRU",
+  "search": "cache size memory",
+  "first": "Would an optional weighted cache be useful through Table.query_cache_class?",
+  "point": "Three distinct TinyDB queries cached 96 bytes of ASCII payload. A 64-byte budget kept 64.",
+  "pitch": "Use a caller-supplied weight alongside the entry limit. Evict least-recently-used entries until both fit, and bypass a result larger than the budget.",
+  "invariant": "Preserve query results, cache invalidation, recency and replacement. Reject invalid weights before overwriting a good entry.",
+  "guard": "An eight-byte insert left both caches at 40 bytes. An oversized result skipped admission entirely.",
+  "cost": "Charging results and storing weights adds work and can increase misses. Values that change size after admission need a different policy.",
+  "dataset": "Replay inserts of different weights with recency changes, deletion, clear and replacement. Then search a memory-backed TinyDB table and insert a new matching document.",
+  "verified": "The count includes selected payload fields. Keys, Python objects, the weights map and database storage are outside this budget.",
+  "timing_plan": "Replay a skewed query trace. Compare cache hits, recomputation, metadata weight and end-to-end latency under both limits.",
+  "next": "Discuss an extension or cookbook recipe with TinyDB first. Include a case where the larger result is also the most popular. Write any issue or PR description yourself and review and understand all code before sharing it.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use an isolated CPython 3.13 interpreter. The fixture loads the local source without installing the target. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' tinydb/utils.py"
+  ],
+  "primary": "Three distinct TinyDB queries cached 96 bytes of ASCII payload. A 64-byte budget kept 64. Replay inserts of different weights with recency changes, deletion, clear and replacement. Then search a memory-backed TinyDB table and insert a new matching document.",
+  "hit": "Three distinct queries",
+  "miss": "100 byte insert",
+  "primary_lesson": "memory/eviction"
+}

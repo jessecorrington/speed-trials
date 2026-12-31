@@ -1,0 +1,9 @@
+MATCH|98c9f1ba937eb36456a769e49ae1d50859ccd25bbdf1fb80bd825b0886a62ca3
+OBS|Mixed lines|underlying Write calls|257
+OBS|Mixed lines output|bytes emitted|12289
+MATCH|46814e27622501bffcf58a9d506bd7ca9e24dea2f61c6b483396a94edef597af
+OBS|Repeated lines|underlying Write calls|4
+OBS|Repeated lines output|bytes emitted|107
+MATCH|98c9f1ba937eb36456a769e49ae1d50859ccd25bbdf1fb80bd825b0886a62ca3
+OBS|Already buffered|underlying Write calls|1
+OBS|Already buffered output|bytes emitted|12289

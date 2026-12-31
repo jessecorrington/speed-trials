@@ -14,7 +14,7 @@ from take import describe, digest, evidence_form, git_bytes, prepare, report, re
 def options(commands):
     start = commands.add_parser("start", help="fetch one revision, prepare a baseline and staged trial, and create a form")
     start.add_argument("work", type=Path)
-    start.add_argument("--source", type=Path, help="use a local Git repository instead of GitHub")
+    start.add_argument("--source", type=Path, help="use a local Git repository instead of a public fetch")
     target = start.add_mutually_exclusive_group()
     target.add_argument("--current", action="store_true", help="resolve the upstream branch once for both trees")
     target.add_argument("--revision", help="use a specific 40-character commit for both trees")
@@ -165,6 +165,11 @@ Keep the results for this build separate. Record exact commands and outcomes, in
         if spec.get("alternative_commands"):
             alternative="\n".join(spec["alternative_commands"]).replace("../work",relative)
             runbook+="\n"+spec["alternative"]+"\n\n~~~sh\n"+alternative+"\n~~~\n"
+    if spec.get("probe"):
+        runbook += ("\nThis command runs project code in two fresh source exports. "
+                    "It writes the full comparison to `../counts/observations.json`. Complete "
+                    "`../counts/measured.json` and use it with `finish --evidence` for a count review. "
+                    "Name any costs that the guard leaves unmeasured.\n")
     exclusive(work/"CHECKS.md",runbook)
     print("Ready for local review:",work/"CHECKS.md")
     print("Inspect the diff, review the checks, then record your evidence in",work/"mine.json")
@@ -231,6 +236,9 @@ def archive(root,spec,out):
     title = f"# {spec['repo']} · Historical evidence\n\n"
     note = ("**Archive only.** Apple M4 Pro, quiet conditions unverified. All timings are exploratory. "
             "No checks were repeated on a new build. Use a separate report for new observations.\n\n")
+    if spec.get("probe"):
+        note = ("**Archive only.** These counts describe the work in a single fixture on each build. "
+                "They cannot establish a time, memory or energy saving. No new code ran.\n\n")
     text = title+note+f"Recorded revision `{spec['base']}`\n\n"+spec["machine"]+"\n\n"+spec["dataset"]+"\n\n"
     text += charts.markdown(spec["summary"])+"\n\n"+spec["cost"]+"\n"
     charts.write(out,spec,spec["base"],spec["summary"],"unverified",text,archive=True,
@@ -242,8 +250,11 @@ def resume_prompt(spec,info):
     task={
         "patch": "Prepare a local PR preview using the current project template. Show the base and head, title, proposed body, any image and the exact files that would be submitted. Check the history as well as the final tree. Ask for my decision before any commit, fork, upload, push or PR.",
         "discuss": "Prepare a short design question with the smallest reproducer and the trade-off. The project needs a discussion first. Do not prepare a PR or post the question.",
+        "local": "Keep this experiment local. Explain the result, caveats and stopping point. Do not draft or suggest an upstream submission.",
         "coordinate": "Check who owns this change and what work may already be underway. Draft an ownership question for my review. Do not claim work, prepare a PR or send a message."
     }[spec["path"]]
+    if spec["repo"] == "msiemens/tinydb":
+        task = "Summarize technical evidence and ownership privately. TinyDB requires the contributor to write the issue or PR description. Do not draft messages or submissions."
     return f"""Resume my private Speed Trials review for {spec['repo']} · {spec['title']}.
 
 Upstream revision · {info['revision']}
@@ -267,18 +278,27 @@ def next_steps(spec,info):
     name = spec["id"]
     repo = spec["repo"]
     route = spec["path"]
+    if route == "local" or repo == "msiemens/tinydb":
+        return f"""# Private technical notes · {repo}
+
+{spec['next']}
+
+Check the [project guidance]({spec['guide_url']}). Review the exact candidate tree `{info['candidate_tree']}` and verify the results. Keep the review files private. Do not submit generated text. For another local review use resume.md.
+"""
     text = f"""# {spec['route_label']} · {repo}
 
 {spec['next']}
 
 Read the [project guidance]({spec['guide_url']}) and check [issues]({spec['work']}) and [recent changes]({spec['pulls']}). Confirm the base and current project template, trim the local notes, credit prior work and disclose assistance. Compare the exact candidate tree `{info['candidate_tree']}` with your finished patch. Recheck any changes and collect new evidence. Never include this report folder or a scratch harness in the project diff.
 
-For another agent, use the follow-up prompt in `preview.html` or `resume.md`. Give it access to this folder, the workspace and the kit. Keep the generated files intact. Customize a separate copy of `draft.md` named `submission.md`. The comparison renders in plain GitHub Markdown. To attach an image, open `preview.html` and save the PNG. Review it for private data. Upload only with permission.
+For another agent, use the follow-up prompt in `preview.html` or `resume.md`. Give it access to this folder, the workspace and the kit. Keep the generated files intact. Work on a separate copy of `draft.md`. The comparison renders in Markdown. To attach an image, open `preview.html` and save the PNG. Review it for private data. Upload only with permission.
 """
     if route != "patch":
         return text+"\nStop here for "+("ownership coordination" if route=="coordinate" else "design discussion")+". Do not send a patch until the project has invited one. If invited, follow the package README and the project’s current instructions.\n"
     return text+f"""
 ## Optional handoff after explicit permission
+
+Customize a separate copy of `draft.md` named `submission.md`.
 
 The helper performs no publication. Submit only if the contributor approves the destination, exact diff, message and any attachments. The CLI commands below assume a personal same-name fork, current default branch and standard `trial-{name}` branch. Use GitHub’s branch selectors for other layouts.
 

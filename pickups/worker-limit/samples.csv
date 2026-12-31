@@ -1,0 +1,25 @@
+case,unit,method,version,sample,value,source
+Long line,requested pool processes,count,base,1,8,release/base.txt
+Long line,requested pool processes,count,change,1,1,release/change.txt
+Long line partials,temporary counter files,count,base,1,8,release/base.txt
+Long line partials,temporary counter files,count,change,1,1,release/change.txt
+Even lines,requested pool processes,count,base,1,8,release/base.txt
+Even lines,requested pool processes,count,change,1,8,release/change.txt
+Even lines partials,temporary counter files,count,base,1,8,release/base.txt
+Even lines partials,temporary counter files,count,change,1,8,release/change.txt
+Skew,requested pool processes,count,base,1,8,release/base.txt
+Skew,requested pool processes,count,change,1,2,release/change.txt
+Skew partials,temporary counter files,count,base,1,8,release/base.txt
+Skew partials,temporary counter files,count,change,1,2,release/change.txt
+Tiny,requested pool processes,count,base,1,8,release/base.txt
+Tiny,requested pool processes,count,change,1,1,release/change.txt
+Tiny partials,temporary counter files,count,base,1,8,release/base.txt
+Tiny partials,temporary counter files,count,change,1,1,release/change.txt
+No input,requested pool processes,count,base,1,8,release/base.txt
+No input,requested pool processes,count,change,1,1,release/change.txt
+No input partials,temporary counter files,count,base,1,8,release/base.txt
+No input partials,temporary counter files,count,change,1,1,release/change.txt
+No newline,requested pool processes,count,base,1,8,release/base.txt
+No newline,requested pool processes,count,change,1,1,release/change.txt
+No newline partials,temporary counter files,count,base,1,8,release/base.txt
+No newline partials,temporary counter files,count,change,1,1,release/change.txt

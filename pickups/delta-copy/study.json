@@ -1,0 +1,51 @@
+{
+  "repo": "axiomhq/hyperloglog",
+  "branch": "main",
+  "base": "2543215c099aa4ece7cfee879c7c4a23ed5a9193",
+  "tip": "2543215c099aa4ece7cfee879c7c4a23ed5a9193",
+  "id": "delta-copy",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "f5fdb2e95398c24b9b5c4869ff8c25f4d9076c15"
+    }
+  ],
+  "paths": [
+    "hyperloglog.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/Contributing.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/varints"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "hyperloglog.go",
+    "line": 232
+  },
+  "title": "Splice unchanged varint gaps into a sparse sketch",
+  "label": "Delta-coded IDs",
+  "search": "mergeSparse delta",
+  "first": "Can the sparse merge copy an already encoded suffix once its first gap is fixed?",
+  "point": "Adding three low keys to a sorted list re-encoded five gaps instead of 67. Both streams used 73 bytes.",
+  "pitch": "After the new keys run out, encode one old key against its new predecessor. Every later delta has the same base as before, so copy the remaining bytes.",
+  "invariant": "Preserve count, last key, duplicate removal, sorted iteration and the exact variable-length representation.",
+  "guard": "Appending only high keys still encoded every gap.",
+  "cost": "The merge now counts duplicates and handles a separate suffix path. It still allocates a destination and copies the stored bytes.",
+  "dataset": "Exercise tiny gaps, one- and two-byte boundaries, duplicate IDs, interleaved keys and the largest unsigned ID. Compare with a fresh sorted reference encoding.",
+  "verified": "The check counts calls to encode a gap and checks the complete list and iterator. The public sketch’s overall estimate cost is open.",
+  "timing_plan": "Try real insert orders and near-dense sketches. Measure whole merges, allocated bytes and the transition to dense storage.",
+  "next": "Ask whether the suffix case occurs often enough in actual sparse merges. Include random overlap tests before proposing it.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestHLL_MergeSparse_NoZeroDeltas$' ."
+  ],
+  "primary": "Adding three low keys to a sorted list re-encoded five gaps instead of 67. Both streams used 73 bytes. Exercise tiny gaps, one- and two-byte boundaries, duplicate IDs, interleaved keys and the largest unsigned ID. Compare with a fresh sorted reference encoding.",
+  "hit": "Low keys",
+  "miss": "High keys",
+  "primary_lesson": "memory/varints"
+}

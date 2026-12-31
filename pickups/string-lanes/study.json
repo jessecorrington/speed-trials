@@ -1,0 +1,56 @@
+{
+  "repo": "DaveGamble/cJSON",
+  "branch": "master",
+  "base": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+  "tip": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+  "id": "string-lanes",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "7a3f7e21d594c943ef078a38e8fdbc4b59d2a7dc"
+    }
+  ],
+  "paths": [
+    "cJSON.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/.github/CONTRIBUTING.md",
+  "related": [
+    [
+      "Bounded bulk copy for unescaped strings #1139",
+      "https://github.com/DaveGamble/cJSON/pull/1139"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/simd"
+  ],
+  "topic": "simd",
+  "location": {
+    "file": "cJSON.c",
+    "line": 840
+  },
+  "title": "Skip plain JSON in sixteen-byte groups",
+  "label": "Arm SIMD",
+  "search": "parse_string NEON",
+  "first": "Can the parser use a bounded vector prefix before the existing escape scanner?",
+  "point": "A 512-byte plain string skipped 512 bytes in NEON groups and ran zero scalar iterations in the first scan.",
+  "pitch": "Compare complete 16-byte groups with quote and backslash on AArch64. Hand the first interesting group and every short tail to the original scanner.",
+  "invariant": "Preserve decoded text, consumed offsets, surrogate handling, malformed-input behavior and the portable path. No load may cross the supplied buffer.",
+  "guard": "Seven bytes still took seven scalar iterations. An escape at the start preserved all 65 scalar iterations and added a vector check.",
+  "cost": "A second pass still copies the string. Branches, compiler support and an early escape can erase any first-pass benefit.",
+  "dataset": "Run cJSON’s string tests. Put bounded strings at the end of a protected-page fixture, vary alignment and escape position, and compare output and offsets with the portable build.",
+  "verified": "The native compiler emitted a vector reduction. Checked parsed bytes and errors across builds, including a scalar-only compile. No cycles or wall time measured.",
+  "timing_plan": "Compare stock and candidate across string lengths and escape densities on several Arm CPUs. Inspect actual instructions and include the second pass.",
+  "next": "Coordinate with cJSON #1139 on the separate copy pass. Confirm portability and sanitizer coverage before suggesting architecture-specific code.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C compiler with C89 mode. This check requires a native AArch64 host with NEON.",
+  "checks": [
+    "cc -std=c89 -fsyntax-only cJSON.c"
+  ],
+  "primary": "A 512-byte plain string skipped 512 bytes in NEON groups and ran zero scalar iterations in the first scan. Run cJSON’s string tests. Put bounded strings at the end of a protected-page fixture, vary alignment and escape position, and compare output and offsets with the portable build.",
+  "hit": "Long",
+  "miss": "Early escape",
+  "primary_lesson": "speed/simd"
+}

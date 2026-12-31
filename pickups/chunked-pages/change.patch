@@ -1,0 +1,52 @@
+diff --git a/nanovllm/engine/block_manager.py b/nanovllm/engine/block_manager.py
+index a48989ca090431cf794573b983d1e7da93a05f2f..824d7235b8a7138deac71bd27dc01d1ec0b3a4b7 100644
+--- a/nanovllm/engine/block_manager.py
++++ b/nanovllm/engine/block_manager.py
+@@ -72,7 +72,7 @@ class BlockManager:
+             return -1
+         return num_cached_blocks
+ 
+-    def allocate(self, seq: Sequence, num_cached_blocks: int):
++    def allocate(self, seq: Sequence, num_cached_blocks: int, num_tokens: int | None = None):
+         assert not seq.block_table
+         h = -1
+         for i in range(num_cached_blocks):
+@@ -87,9 +87,16 @@ class BlockManager:
+                 self.free_block_ids.remove(block_id)
+                 self.used_block_ids.add(block_id)
+             seq.block_table.append(block_id)
+-        for i in range(num_cached_blocks, seq.num_blocks):
+-            seq.block_table.append(self._allocate_block())
+         seq.num_cached_tokens = num_cached_blocks * self.block_size
++        if num_tokens is None:
++            num_tokens = seq.num_tokens - seq.num_cached_tokens
++        self.extend_prefill(seq, num_tokens)
++
++    def extend_prefill(self, seq: Sequence, num_tokens: int):
++        end = seq.num_cached_tokens + num_tokens
++        needed = (end + self.block_size - 1) // self.block_size
++        for _ in range(len(seq.block_table), needed):
++            seq.block_table.append(self._allocate_block())
+ 
+     def deallocate(self, seq: Sequence):
+         for block_id in reversed(seq.block_table):
+diff --git a/nanovllm/engine/scheduler.py b/nanovllm/engine/scheduler.py
+index d15979d3b68544e9fd6325a41e4c7a75c6af9fc8..5985a6e2be18bda8cabee2834e6596dd9fcfdec9 100644
+--- a/nanovllm/engine/scheduler.py
++++ b/nanovllm/engine/scheduler.py
+@@ -41,9 +41,13 @@ class Scheduler:
+                 num_tokens = seq.num_tokens - seq.num_cached_tokens
+             if remaining < num_tokens and scheduled_seqs:  # only allow chunked prefill for the first seq
+                 break
+-            if not seq.block_table:
+-                self.block_manager.allocate(seq, num_cached_blocks)
+             seq.num_scheduled_tokens = min(num_tokens, remaining)
++            # Admission still checks the entire prompt. A partial prefill stays
++            # first in the waiting queue until its final chunk.
++            if not seq.block_table:
++                self.block_manager.allocate(seq, num_cached_blocks, seq.num_scheduled_tokens)
++            else:
++                self.block_manager.extend_prefill(seq, seq.num_scheduled_tokens)
+             num_batched_tokens += seq.num_scheduled_tokens
+             if seq.num_cached_tokens + seq.num_scheduled_tokens == seq.num_tokens:
+                 seq.status = SequenceStatus.RUNNING

@@ -1,0 +1,23 @@
+diff --git a/index.js b/index.js
+index 545536f8d7f2acd6b298ef955da9bfbe01fb02c4..986e74ab580cd2c5f30416f55c5d8517eb0f056d 100644
+--- a/index.js
++++ b/index.js
+@@ -294,8 +294,16 @@ class CsvParser extends Transform {
+     }
+ 
+     if (bufferLength - this.state.previousEnd < data.length) {
+-      this._prev = data
+-      this.state.previousEnd -= (bufferLength - data.length)
++      // Only an unfinished row can be needed by the next chunk. A tiny
++      // view into a large input would keep the entire backing store live.
++      const tail = data.subarray(data.length - (bufferLength - this.state.previousEnd))
++      this.state.previousEnd = 0
++      if (data.buffer.byteLength >= 65536 && tail.length < data.buffer.byteLength / 8) {
++        this._prev = Buffer.allocUnsafeSlow(tail.length)
++        tail.copy(this._prev)
++      } else {
++        this._prev = tail
++      }
+       return cb()
+     }
+ 

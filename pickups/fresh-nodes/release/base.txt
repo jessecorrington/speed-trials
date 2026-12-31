@@ -1,0 +1,2 @@
+OBS|Fresh slots|free-list links followed|133
+OBS|Recycled slots|free-list links followed|45

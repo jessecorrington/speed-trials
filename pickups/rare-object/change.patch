@@ -1,0 +1,105 @@
+diff --git a/arena.go b/arena.go
+index 1a512d5f35acc07d5eb991b35a6a138d81f4f77a..f49eff4d367ded8358a569820fb88ad357c11325 100644
+--- a/arena.go
++++ b/arena.go
+@@ -36,7 +36,7 @@ func (a *Arena) Reset() {
+ func (a *Arena) NewObject() *Value {
+ 	v := a.c.getValue()
+ 	v.t = TypeObject
+-	v.o.reset()
++	v.o = a.c.getObject()
+ 	return v
+ }
+ 
+diff --git a/parser.go b/parser.go
+index f9f5ce4989fe24bd37abafa57fa5a7fdbcd31e8d..92ce1feff29ee4df3ec4dd78a416c0cc137c9245 100644
+--- a/parser.go
++++ b/parser.go
+@@ -52,8 +52,24 @@ func (p *Parser) ParseBytes(b []byte) (*Value, error) {
+ 	return p.Parse(b2s(b))
+ }
+ 
++// Objects are optional. Keep their headers in stable, reusable blocks so
++// growing the directory never moves an object held by a parent value.
++const objectBlockSize = 16
++
+ type cache struct {
+-	vs []Value
++	vs      []Value
++	objects []*[objectBlockSize]Object
++	used    int
++}
++
++func (c *cache) getObject() *Object {
++	block := c.used / objectBlockSize
++	if block == len(c.objects) {
++		c.objects = append(c.objects, new([objectBlockSize]Object))
++	}
++	o := &c.objects[block][c.used%objectBlockSize]
++	c.used++
++	return o
+ }
+ 
+ func (c *cache) reset() {
+@@ -62,6 +78,7 @@ func (c *cache) reset() {
+ 		vs[i].reset()
+ 	}
+ 	c.vs = vs[:0]
++	c.used = 0
+ }
+ 
+ func (c *cache) getValue() *Value {
+@@ -222,13 +239,13 @@ func (c *cache) parseObject(s string, depth int) (*Value, string, error) {
+ 	if s[0] == '}' {
+ 		v := c.getValue()
+ 		v.t = TypeObject
+-		v.o.reset()
++		v.o = c.getObject()
+ 		return v, s[1:], nil
+ 	}
+ 
+ 	o := c.getValue()
+ 	o.t = TypeObject
+-	o.o.reset()
++	o.o = c.getObject()
+ 	for {
+ 		var err error
+ 		kv := o.o.getKV()
+@@ -580,14 +597,17 @@ func (o *Object) Visit(f func(key []byte, v *Value)) {
+ // Value cannot be used from concurrent goroutines.
+ // Use per-goroutine parsers or ParserPool instead.
+ type Value struct {
+-	o Object
++	o *Object
+ 	a []*Value
+ 	s string
+ 	t Type
+ }
+ 
+ func (v *Value) reset() {
+-	v.o.reset()
++	if v.o != nil {
++		v.o.reset()
++		v.o = nil
++	}
+ 
+ 	clear(v.a)
+ 	v.a = v.a[:0]
+@@ -757,7 +777,7 @@ func (v *Value) GetObject(keys ...string) *Object {
+ 	if v == nil || v.t != TypeObject {
+ 		return nil
+ 	}
+-	return &v.o
++	return v.o
+ }
+ 
+ // GetArray returns array value by the given keys path.
+@@ -887,7 +907,7 @@ func (v *Value) Object() (*Object, error) {
+ 	if v.t != TypeObject {
+ 		return nil, fmt.Errorf("value doesn't contain object; it contains %s", v.Type())
+ 	}
+-	return &v.o, nil
++	return v.o, nil
+ }
+ 
+ // Array returns the underlying JSON array for the v.

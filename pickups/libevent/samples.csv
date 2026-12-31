@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+64 byte window,bytes passed to memchr,count,base,1,65536,release/base.txt
+64 byte window,bytes passed to memchr,count,change,1,62,release/change.txt
+Unbounded miss,bytes passed to memchr,count,base,1,65536,release/base.txt
+Unbounded miss,bytes passed to memchr,count,change,1,65536,release/change.txt
+Too short to match,bytes passed to memchr,count,base,1,65536,release/base.txt
+Too short to match,bytes passed to memchr,count,change,1,0,release/change.txt
+Full window,bytes passed to memchr,count,base,1,65536,release/base.txt
+Full window,bytes passed to memchr,count,change,1,65534,release/change.txt

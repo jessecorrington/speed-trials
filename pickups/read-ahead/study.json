@@ -1,0 +1,60 @@
+{
+  "repo": "etcd-io/bbolt",
+  "branch": "main",
+  "base": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "tip": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "id": "read-ahead",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "e6aac4bf99e1681a578771a5cbcfa32aa2b57978"
+    }
+  ],
+  "paths": [
+    "cmd/bbolt/command/command_compact.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [
+    [
+      "Linux page faults under MADV_RANDOM #939",
+      "https://github.com/etcd-io/bbolt/issues/939"
+    ],
+    [
+      "Add option NoMadviseRandom to skip madvise(MADV_RANDOM) on the data mmap #1356",
+      "https://github.com/etcd-io/bbolt/pull/1356"
+    ]
+  ],
+  "path": "patch",
+  "lessons": [
+    "speed/mapping"
+  ],
+  "topic": "mapping",
+  "location": {
+    "file": "cmd/bbolt/command/command_compact.go",
+    "line": 68
+  },
+  "title": "Let the OS read ahead during compaction",
+  "label": "Mapping advice",
+  "search": "NoMadviseRandom",
+  "first": "Should the compact command opt out of random access advice on its input?",
+  "point": "The compact command sent one random-access hint to the source mapping before the change and zero afterward.",
+  "pitch": "The command traverses every bucket. Use the existing NoMadviseRandom option on that read-only input so the OS can apply its default read-ahead policy.",
+  "invariant": "Keep the source byte-identical, the destination consistent and normal read-only opens unchanged.",
+  "guard": "Normal read-only opens still sent one hint. The output database still sent seven during this build.",
+  "cost": "Bucket order can differ from physical file order. Speculative reads can increase I/O and evict data useful to other processes.",
+  "dataset": "Compact a small database with 384 records and a bucket sequence. Instrument the Unix mmap branch, compare input bytes and check every reopened value and transaction.",
+  "verified": "Verified the mapping request on macOS. A change in kernel behavior, faults or elapsed time requires evidence on the intended OS.",
+  "timing_plan": "On Linux compare cold and warm compact runs for contiguous and fragmented databases. Record major and minor faults, bytes read and wall time.",
+  "next": "Read bbolt #939 and #1356. Establish how physical file order affects the CLI before extending any default to other callers.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestCompactCommand_NoArgs$' ./cmd/bbolt/command"
+  ],
+  "primary": "The compact command sent one random-access hint to the source mapping before the change and zero afterward. Compact a small database with 384 records and a bucket sequence. Instrument the Unix mmap branch, compare input bytes and check every reopened value and transaction.",
+  "hit": "Compact source",
+  "miss": "Normal read-only open",
+  "primary_lesson": "speed/mapping"
+}

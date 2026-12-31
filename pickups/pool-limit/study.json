@@ -1,0 +1,51 @@
+{
+  "repo": "valyala/fastjson",
+  "branch": "master",
+  "base": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "tip": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "id": "pool-limit",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "57221b8d68653423cc6eedad6fdfbadc42c928bc"
+    }
+  ],
+  "paths": [
+    "pool.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/pool_cap"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "pool.go",
+    "line": 28
+  },
+  "title": "Keep outlier buffers out of a JSON pool",
+  "label": "Parser return cutoff",
+  "search": "pool memory",
+  "first": "Would callers benefit from an input-capacity limit when returning a parser?",
+  "point": "Four large parsers offered 557,056 bytes of input capacity to the pool. A 64 KiB cutoff offered zero.",
+  "pitch": "An optional PutWithLimit checks capacity at return time. Existing Put callers keep their current behavior.",
+  "invariant": "Preserve decoded values and error handling. Relinquish every parser and its children after either return method.",
+  "guard": "Four small parsers still offered 1,152 bytes. A stream of large inputs would lose reuse.",
+  "cost": "A fresh buffer next time may cost more than keeping the old one. The input cutoff misses large Value caches and cannot bound the pool as a whole.",
+  "dataset": "Collect four parsers before returning any. Count bytes at the actual sync.Pool admission site and check the exact boundary, a negative cutoff and reuse after a parse error.",
+  "verified": "These are bytes admitted at return time. Go may discard pool entries, and the check makes no claim about live heap or RSS.",
+  "timing_plan": "Compare bursts, steady large messages and mostly small inputs. Track subsequent allocations, collection work and tail latency with several cutoffs.",
+  "next": "Ask whether an example using caller-side admission would fit better than extending the public pool API.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestParserPool$' ."
+  ],
+  "primary": "Four large parsers offered 557,056 bytes of input capacity to the pool. A 64 KiB cutoff offered zero. Collect four parsers before returning any. Count bytes at the actual sync.Pool admission site and check the exact boundary, a negative cutoff and reuse after a parse error.",
+  "hit": "Four parsers of 131072",
+  "miss": "Four parsers of 256",
+  "primary_lesson": "memory/pool_cap"
+}

@@ -1,0 +1,55 @@
+diff --git a/json_pointer.c b/json_pointer.c
+index b99d91e6b382fa122a63522990b7eec15dabc153..ec6b80a92179c45af2e584cce7473c6bc173441e 100644
+--- a/json_pointer.c
++++ b/json_pointer.c
+@@ -298,6 +298,22 @@ int json_pointer_get(struct json_object *obj, const char *path, struct json_obje
+ 	struct json_pointer_get_result jpres;
+ 	int rc;
+ 
++	/* A single unescaped object key needs neither a mutable copy of the
++	 * path nor its stored spelling for a subsequent parent operation. */
++	if (obj && path && path[0] == '/' && json_object_is_type(obj, json_type_object) &&
++	    !strpbrk(path + 1, "/~"))
++	{
++		struct json_object *member;
++		if (!json_object_object_get_ex(obj, path + 1, &member))
++		{
++			errno = ENOENT;
++			return -1;
++		}
++		if (res)
++			*res = member;
++		return 0;
++	}
++
+ 	rc = json_pointer_get_internal(obj, path, &jpres);
+ 	if (rc)
+ 		return rc;
+diff --git a/tests/test_json_pointer.c b/tests/test_json_pointer.c
+index 56688f6cb6452de5985347e85c8a1f756f14c4f7..1c775e48fede3fd206cecab9fb6108eb0afa0563 100644
+--- a/tests/test_json_pointer.c
++++ b/tests/test_json_pointer.c
+@@ -98,6 +98,23 @@ static void test_example_get(void)
+ 	assert(json_object_equal(jo2, jo1));
+ 	printf("PASSED - GET - ENTIRE OBJECT WORKED\n");
+ 
++	/* A missing member leaves the caller's output alone. A JSON null
++	 * succeeds and sets that same output to NULL. */
++	{
++		struct json_object *members = json_tokener_parse("{\"\":null,\"a/b\":7}");
++		jo2 = jo1;
++		errno = 0;
++		assert(json_pointer_get(members, "/missing", &jo2) == -1);
++		assert(errno == ENOENT);
++		assert(jo2 == jo1);
++		assert(json_pointer_get(members, "/", &jo2) == 0);
++		assert(jo2 == NULL);
++		assert(json_pointer_get(members, "/", NULL) == 0);
++		assert(json_pointer_get(members, "/a~1b", &jo2) == 0);
++		assert(json_object_get_int(jo2) == 7);
++		json_object_put(members);
++	}
++
+ 	/* Test /foo == ['bar', 'baz']  */
+ 	jo3 = json_object_new_array();
+ 	json_object_array_add(jo3, json_object_new_string("bar"));

@@ -1,0 +1,53 @@
+diff --git a/lib/web/fetch/formdata.js b/lib/web/fetch/formdata.js
+index c42deafe2d7552264c032f73b4d19ca9b22be6ca..2dd8e879680e6a0b7f872ccba95a9ba256e38c29 100644
+--- a/lib/web/fetch/formdata.js
++++ b/lib/web/fetch/formdata.js
+@@ -151,11 +151,19 @@ class FormData {
+     // replace the first such entry with entry and remove the others.
+     const idx = this.#state.findIndex((entry) => entry.name === name)
+     if (idx !== -1) {
+-      this.#state = [
+-        ...this.#state.slice(0, idx),
+-        entry,
+-        ...this.#state.slice(idx + 1).filter((entry) => entry.name !== name)
+-      ]
++      const entries = this.#state
++      entries[idx] = entry
++      // Keep the first position and close gaps left by later duplicates.
++      let write = idx + 1
++      for (let read = write; read < entries.length; read++) {
++        if (entries[read].name !== name) {
++          if (write !== read) {
++            entries[write] = entries[read]
++          }
++          write++
++        }
++      }
++      entries.length = write
+     } else {
+       // 4. Otherwise, append entry to this’s entry list.
+       this.#state.push(entry)
+diff --git a/test/fetch/formdata.js b/test/fetch/formdata.js
+index 42db7bbbc2b10b2c07887b6d833479cfce2f98ca..3ff6c97b5cfc9952b15c01e211893300d148d466 100644
+--- a/test/fetch/formdata.js
++++ b/test/fetch/formdata.js
+@@ -5,6 +5,19 @@ const { FormData, Response, Request } = require('../../')
+ const { isFormDataLike } = require('../../lib/core/util')
+ const { inspect } = require('node:util')
+ 
++test('set preserves order and live iteration across duplicate fields', (t) => {
++  const form = new FormData()
++  for (const key of ['a', 'tag', 'b', 'tag', 'tag', 'c', 'tag']) {
++    form.append(key, key)
++  }
++  const entries = form.entries()
++  t.assert.deepStrictEqual(entries.next().value, ['a', 'a'])
++  form.set('tag', 'new')
++  t.assert.deepStrictEqual([...entries], [['tag', 'new'], ['b', 'b'], ['c', 'c']])
++  form.set('d', 'last')
++  t.assert.deepStrictEqual([...form.keys()], ['a', 'tag', 'b', 'c', 'd'])
++})
++
+ test('arg validation', (t) => {
+   const form = new FormData()
+ 

@@ -1,0 +1,8 @@
+OBS|Frequent last|wire bytes|6000
+OBS|Frequent last count|restored features|65
+OBS|At boundary|wire bytes|5864
+OBS|At boundary count|restored features|65
+OBS|All once|wire bytes|2246
+OBS|All once count|restored features|2
+OBS|Frequent first|wire bytes|6000
+OBS|Frequent first count|restored features|65

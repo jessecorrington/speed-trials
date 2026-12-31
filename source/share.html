@@ -18,7 +18,24 @@
   strong { font-size: 8.4vw; line-height: 1; letter-spacing: -.035em; }
   #puzzle img { width: 54vw }
   .label { color: #a4f1d2; font: 600 2vw/1.25 monospace; text-transform: uppercase; letter-spacing: .14em }
+  #patches { display:none }
+  #patches:target { display:grid; justify-items:center; grid-template-rows:auto auto auto; gap:1.8vw }
+  #patches:target ~ main { display:none }
+  #patches .wordmark { display:flex; align-items:center; gap:1.4vw; font-size:5.5vw; font-weight:800; letter-spacing:-.065em; transform:skewX(-7deg) }
+  #patches img { width:13vw }
+  #patches .headline { display:flex; align-items:center; gap:3.3vw; padding:0 1.2vw 1.7vw 0 }
+  #patches b { font-size:24vw; line-height:1; letter-spacing:-.018em; color:#09664e; transform:skewX(-9deg) }
+  #patches strong { font-size:7.3vw; letter-spacing:-.048em; line-height:.97 }
+  #patches .facts { font-size:3.35vw; font-weight:650; letter-spacing:-.035em }
+  #patches .facts i { color:#d44816; margin:0 .5vw }
 </style>
+<main id="patches">
+  <div class="flag"></div>
+  <div class="wordmark"><img src="racer.svg" alt="">Speed Trials</div>
+  <div class="headline"><b>84</b><strong>performance<br>patches to try</strong></div>
+  <div class="facts">46 open-source projects <i>·</i> 6 languages</div>
+  <div class="flag"></div>
+</main>
 <main id="puzzle">
   <span class="label">Speed Trials &nbsp; / &nbsp; Go puzzle</span>
   <img src="buckets.svg" alt="">

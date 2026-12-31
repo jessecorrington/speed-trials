@@ -1,0 +1,21 @@
+case,unit,method,version,sample,value,source
+Compiler profile,edges tagged hot,count,base,1,4678,release/base.txt
+Compiler profile,edges tagged hot,count,change,1,4970,release/change.txt
+Compiler profile ties,equal-weight edges excluded,count,base,1,292,release/base.txt
+Compiler profile ties,equal-weight edges excluded,count,change,1,0,release/change.txt
+Full coverage,edges tagged hot,count,base,1,4970,release/base.txt
+Full coverage,edges tagged hot,count,change,1,4970,release/change.txt
+Full coverage ties,equal-weight edges excluded,count,base,1,0,release/base.txt
+Full coverage ties,equal-weight edges excluded,count,change,1,0,release/change.txt
+Empty,edges tagged hot,count,base,1,0,release/base.txt
+Empty,edges tagged hot,count,change,1,0,release/change.txt
+Empty ties,equal-weight edges excluded,count,base,1,0,release/base.txt
+Empty ties,equal-weight edges excluded,count,change,1,0,release/change.txt
+Six edges,edges tagged hot,count,base,1,4,release/base.txt
+Six edges,edges tagged hot,count,change,1,6,release/change.txt
+Six edges ties,equal-weight edges excluded,count,base,1,2,release/base.txt
+Six edges ties,equal-weight edges excluded,count,change,1,0,release/change.txt
+Installed PGO Off,direct calls to BS.NS in A,count,base,1,2,release/base.txt
+Installed PGO Off,direct calls to BS.NS in A,count,change,1,2,release/change.txt
+Installed PGO On,direct calls to BS.NS in A,count,base,1,0,release/base.txt
+Installed PGO On,direct calls to BS.NS in A,count,change,1,0,release/change.txt

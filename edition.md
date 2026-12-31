@@ -28,7 +28,7 @@ node checks/handbook_browser.ts --preview ../site-preview --project
 node checks/handbook_browser.ts --preview ../site-preview --scan
 ~~~
 
-The personal website serves this folder as a static snapshot under `public/projects/speed-trials/`. Keep the offline `docs/` build in this repository. To refresh the two social images, capture [the share layout](source/share.html) at 1200 × 630 as `source/share.png` and the same page with `#puzzle` as `source/go_puzzle.png`. Rebuild after changing the images.
+The personal website serves this folder as a static snapshot under `public/projects/speed-trials/`. Keep the offline `docs/` build in this repository. The homepage preview shows the patch, project and language counts. When they change, update [the share layout](source/share.html), open it with `#patches` and capture the 1200 × 630 viewport as `source/patches.png`. The default layout produces `source/share.png` for the Linux study and `#puzzle` produces `source/go_puzzle.png`. Rebuild after changing the images.
 
 The browser tests use the [browser check dependencies](README.md#rebuild-and-check) and answer requests from disk with networking disabled. Keep `walkthrough.html`, its poster and the MP4 together. The guide works without scripting or video playback. The homepage links to it without preloading the movie. Keep the `learn` directory intact with its shared CSS and script. Each page contains the lesson, default diagram, references and a question in the HTML.
 

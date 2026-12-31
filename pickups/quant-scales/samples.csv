@@ -1,0 +1,19 @@
+case,unit,method,version,sample,value,source
+4 bit,parameter bytes including metadata,count,base,1,346628,release/base.txt
+4 bit,parameter bytes including metadata,count,change,1,104708,release/change.txt
+4 bit overhead,scale and bias table bytes,count,base,1,0,release/base.txt
+4 bit overhead,scale and bias table bytes,count,change,1,8960,release/change.txt
+4 bit output,embedding vectors,count,base,1,6,release/base.txt
+4 bit output,embedding vectors,count,change,1,6,release/change.txt
+8 bit,parameter bytes including metadata,count,base,1,346628,release/base.txt
+8 bit,parameter bytes including metadata,count,change,1,140548,release/change.txt
+8 bit overhead,scale and bias table bytes,count,base,1,0,release/base.txt
+8 bit overhead,scale and bias table bytes,count,change,1,8960,release/change.txt
+8 bit output,embedding vectors,count,base,1,6,release/base.txt
+8 bit output,embedding vectors,count,change,1,6,release/change.txt
+Default,parameter bytes including metadata,count,base,1,346628,release/base.txt
+Default,parameter bytes including metadata,count,change,1,346628,release/change.txt
+Default overhead,scale and bias table bytes,count,base,1,0,release/base.txt
+Default overhead,scale and bias table bytes,count,change,1,0,release/change.txt
+Default output,embedding vectors,count,base,1,6,release/base.txt
+Default output,embedding vectors,count,change,1,6,release/change.txt

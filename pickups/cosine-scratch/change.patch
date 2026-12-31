@@ -1,0 +1,59 @@
+diff --git a/python_bindings/bindings.cpp b/python_bindings/bindings.cpp
+index 9d2c10827da252714affb15dbe34b30ca69cbdfd..3f7568c5dff6c1df55bfb302acb7f953411eb311 100644
+--- a/python_bindings/bindings.cpp
++++ b/python_bindings/bindings.cpp
+@@ -74,6 +74,12 @@ inline void ParallelFor(size_t start, size_t end, size_t numThreads, Function fn
+ }
+ 
+ 
++// Leave a whole 128-byte gap. Consecutive writers cannot touch the
++// same 64- or 128-byte line, even if the allocation is not line-aligned.
++inline size_t normalization_stride(size_t dim, size_t threads) {
++    return dim + (threads > 1 ? 128 / sizeof(float) : 0);
++}
++
+ inline void assert_true(bool expr, const std::string & msg) {
+     // Not using HNSWLIB_THROW_RUNTIME_ERROR here, because it expects a static
+     // string constant, and because we currently always compile the Python
+@@ -291,10 +297,11 @@ class Index {
+                     appr_alg->addPoint((void*)items.data(row), (size_t)id, replace_deleted);
+                     });
+             } else {
+-                std::vector<float> norm_array(num_threads * dim);
++                const size_t stride = normalization_stride(dim, num_threads);
++                std::vector<float> norm_array(num_threads * stride);
+                 ParallelFor(start, rows, num_threads, [&](size_t row, size_t threadId) {
+                     // normalize vector:
+-                    size_t start_idx = threadId * dim;
++                    size_t start_idx = threadId * stride;
+                     normalize_vector((float*)items.data(row), (norm_array.data() + start_idx));
+ 
+                     size_t id = ids.size() ? ids.at(row) : (cur_l + row);
+@@ -656,11 +663,12 @@ class Index {
+                     }
+                 });
+             } else {
+-                std::vector<float> norm_array(num_threads * features);
++                const size_t stride = normalization_stride(features, num_threads);
++                std::vector<float> norm_array(num_threads * stride);
+                 ParallelFor(0, rows, num_threads, [&](size_t row, size_t threadId) {
+                     float* data = (float*)items.data(row);
+ 
+-                    size_t start_idx = threadId * dim;
++                    size_t start_idx = threadId * stride;
+                     normalize_vector((float*)items.data(row), (norm_array.data() + start_idx));
+ 
+                     std::priority_queue<std::pair<dist_t, hnswlib::labeltype >> result = appr_alg->searchKnn(
+@@ -888,9 +896,10 @@ class BFIndex {
+                     }
+                 });
+             } else {
+-                std::vector<float> norm_array(num_threads * features);
++                const size_t stride = normalization_stride(features, num_threads);
++                std::vector<float> norm_array(num_threads * stride);
+                 ParallelFor(0, rows, num_threads, [&](size_t row, size_t threadId) {
+-                    size_t start_idx = threadId * dim;
++                    size_t start_idx = threadId * stride;
+                     normalize_vector((float*)items.data(row), norm_array.data() + start_idx);
+ 
+                     std::priority_queue<std::pair<dist_t, hnswlib::labeltype >> result = alg->searchKnn(

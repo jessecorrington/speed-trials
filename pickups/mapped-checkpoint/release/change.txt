@@ -1,0 +1,4 @@
+OBS|Opt in|eager tensor record bytes|0
+OBS|Serialized result|export bytes|11712
+MATCH|607ba6d9db7b7a6ebc269efa0248507067b75b37b7c5ddbe241c2719e7daa3be
+OBS|Default path|eager tensor record bytes|273600

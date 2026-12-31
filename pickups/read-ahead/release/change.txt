@@ -1,0 +1,3 @@
+OBS|Compact source|MADV_RANDOM requests|0
+OBS|Compact destination|MADV_RANDOM requests|7
+OBS|Normal read-only open|MADV_RANDOM requests|1

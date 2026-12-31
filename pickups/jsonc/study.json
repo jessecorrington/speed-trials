@@ -1,0 +1,56 @@
+{
+  "repo": "json-c/json-c",
+  "branch": "master",
+  "base": "c378624bcd0beb4b47ff4869c954f6603e9963e0",
+  "tip": "c378624bcd0beb4b47ff4869c954f6603e9963e0",
+  "id": "jsonc",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "b29292c1d2fe610ca8b4d615e671f1630573f985"
+    }
+  ],
+  "paths": [
+    "json_pointer.c",
+    "tests/test_json_pointer.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "title": "Look up a plain JSON Pointer key just once",
+  "label": "Single-key fast path",
+  "path": "patch",
+  "topic": "fastpath",
+  "guide": "blob/master/README.md",
+  "search": "json_pointer_get",
+  "related": [
+    [
+      "Null array member behavior #990",
+      "https://github.com/json-c/json-c/pull/990"
+    ]
+  ],
+  "pitch": "For a pointer such as /user, the general walker copies the path and looks up the member again to recover its stored key. A read-only lookup can return the member directly. The fixture recorded one key hash instead of two.",
+  "point": "2 key hashes → 1 for /user. An escaped slash still needs two.",
+  "invariant": "Restrict the shortcut to a single unescaped member of an object. Keep the root pointer, empty key, arrays, escaped tokens, error codes, JSON null and a missing key distinct. Leave the caller’s output unchanged on failure.",
+  "primary": "Compare json_pointer_get with a short, plain member. Count the hash function calls on the object without changing the hash results.",
+  "guard": "Try a slash encoded as ~1, a tilde as ~0, nested objects, array access, an empty member and missing or null values. Include long tokens that only reveal an escape near the end.",
+  "cost": "A delimiter scan can add work to long keys and to requests that fall back to the general parser. The extra branch duplicates object-lookup behavior. Actual latency and allocation cost still need measuring.",
+  "machine": "Apple M4 Pro, macOS arm64, Apple Clang 21.0.0, CMake 4.4.3. Static Release build.",
+  "dataset": "One object contains plain, empty, escaped, null, array and nested members. The fixture wraps the existing linkhash hash callbacks on the root and child, resets the count per call and checks returned values. Failed lookups and root behavior are tested separately.",
+  "verified": "All 37 upstream CTest cases passed on the base and trial. Both builds passed the six observed lookups and the independent missing-key, invalid-path and null checks. No application traffic was used.",
+  "next": "Read the prior null-member fix and check current JSON Pointer changes. Keep the write and parent APIs untouched. Include the long-key fallback and null-versus-missing regression when discussing the shortcut.",
+  "checks": [
+    "build=\"$(mktemp -d)\"",
+    "cmake -S . -B \"$build\" -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DDISABLE_WERROR=ON -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build \"$build\"",
+    "ctest --test-dir \"$build\" --output-on-failure"
+  ],
+  "extras": "Use CMake and a C compiler. The standalone fixture links a local static library. It never installs a replacement system library.",
+  "timing_plan": "Use the caller in checks/pointer.c with the hash wrapper removed. Exercise hits and misses on both small and large objects, vary the path mix and check total parsing and lookup cost on a real document.",
+  "first": "What share of lookups in a real caller are simple one-member reads?",
+  "hit": "Plain member",
+  "miss": "Escaped slash",
+  "lessons": [
+    "speed/fastpath"
+  ],
+  "primary_lesson": "speed/fastpath"
+}

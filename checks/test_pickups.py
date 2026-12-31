@@ -16,6 +16,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import handoff
+import probe
 import take
 from checks.check_onboarding import check_site
 
@@ -97,6 +98,64 @@ class Statistics(unittest.TestCase):
             take.report(spec,form)
 
 
+class Probes(unittest.TestCase):
+    def test_incomplete_duplicate_or_incompatible_logs_are_not_evidence(self):
+        expected = {"large":"bytes", "guard":"calls"}
+        good = "configure output\nOBS|large|bytes|24\nOBS|guard|calls|0\n"
+        self.assertEqual(probe.observations(good, expected), {"large":24, "guard":0})
+        for log in ("", good.split("OBS|guard")[0], good*2, good.replace("|bytes|","|KB|"),
+                    good.replace("|0","|-1"), good.replace("|0","|1.2"), good+"OBS|oops"):
+            with self.assertRaises(ValueError):
+                probe.observations(log, expected)
+
+    def test_untrusted_or_mismatched_output_cannot_be_counted_as_correct(self):
+        log="OBS|arrays|writes|1\nMATCH|"+"a"*64+"\n"
+        with self.assertRaisesRegex(ValueError, "malformed output digest"):
+            probe.output_digests(log+"MATCH|bad\n")
+        spec=dict(summary=[dict(case="arrays",unit="writes")],match_count=1,probe="checks/observe.py")
+        for second in (log.replace("a"*64,"b"*64), log.split("MATCH")[0]):
+            with TemporaryDirectory() as folder, patch("probe.subprocess.run") as run:
+                outputs=iter((log,second))
+                run.side_effect=lambda *args,**kw: kw["stdout"].write(next(outputs).encode())
+                with self.assertRaisesRegex(ValueError, "outputs differ|number of output digests"):
+                    probe.compare(spec,{},Path(folder))
+
+    def test_duplicate_and_mismatched_lesson_assignments_fail_closed(self):
+        topics={"speed/queues":"Queues","memory/queues":"Backlog"}
+        a=dict(id="short",lessons=["speed/queues"],primary_lesson="speed/queues")
+        b=dict(id="bound",lessons=["memory/queues"],primary_lesson="memory/queues")
+        self.assertEqual(handoff.lesson_index([a,b],topics),{"speed/queues":"short","memory/queues":"bound"})
+        for bad in ([a],[a,b,dict(a,id="repeat")],[a,dict(b,lessons=["speed/queues"])],
+                    [a,dict(b,lessons=["memory/queues","memory/bogus"])]):
+            with self.assertRaises(ValueError):
+                handoff.lesson_index(bad,topics)
+
+    def test_only_known_project_can_use_special_branch_or_forge(self):
+        for spec in (dict(id="other", repo="gabime/spdlog",branch="v1.x"),
+                     dict(id="dns", repo="alt/dns",branch="main",path="discuss"),
+                     dict(id="dns", repo="miekg/dns",branch="main",path="patch"),
+                     dict(id="other", repo="other/hnswlib",branch="develop"),
+                     dict(id="other", repo="karpathy/llama2.c.git",branch="main"),
+                     dict(id="other", repo="foo/..",branch="main"),
+                     dict(id="chi", repo="go-chi/chi",branch="../main")):
+            with self.assertRaises(ValueError):
+                take.project_url(spec)
+
+    def test_combined_download_preserves_the_same_verified_kits(self):
+        index = read(DOWNLOADS/"pickups.json")
+        file = DOWNLOADS/"patch_kits.zip"
+        self.assertEqual(index["collection"]["sha256"], take.digest(file))
+        with ZipFile(file) as full, TemporaryDirectory() as tmp:
+            self.assertTrue(all(not x.startswith("/") and ".." not in x for x in full.namelist()))
+            full.extractall(tmp)
+            for entry in index["pickups"]:
+                with self.subTest(project=entry["id"]):
+                    folder=Path(tmp)/entry["id"]/"kit"
+                    spec=take.verify(folder)
+                    self.assertEqual(spec["summary"],entry["summary"])
+                    self.assertEqual(spec["id"],entry["id"])
+
+
 class Downloads(unittest.TestCase):
     def test_hosted_pages_accept_clean_urls_only_for_the_same_page(self):
         index = read(DOWNLOADS/"pickups.json")
@@ -153,6 +212,10 @@ class Downloads(unittest.TestCase):
         index = read(DOWNLOADS/"pickups.json")
         libs = {l["id"]:l for l in read(DOWNLOADS/"library_index.json")["libraries"]}
         selected = read(ROOT/"pickups/selection.json")
+        extra = read(ROOT/"pickups/projects.json")
+        targets = {**extra, **libs}
+        self.assertTrue(set(extra).isdisjoint(libs))
+        self.assertEqual(set(selected) - set(libs), set(extra))
         self.assertEqual(set(index["scan_briefs"]),set(libs))
         self.assertEqual([k["id"] for k in index["pickups"]],list(selected))
         self.assertEqual(take.digest(DOWNLOADS/"toolkit.zip"),index["toolkit"]["sha256"])
@@ -186,7 +249,23 @@ class Downloads(unittest.TestCase):
                 for rel,expected in selected[k["id"]].items():
                     self.assertEqual(take.digest(work/rel),expected)
                 self.assertEqual(spec["summary"],k["summary"])
-                self.assertEqual(spec["upstream"],libs[k["id"]]["upstream"])
+                expected={"dns":"https://codeberg.org/miekg/dns","urllib3":"https://github.com/urllib3/urllib3"}
+                self.assertEqual(spec["upstream"],expected.get(k["id"],targets[k["id"]]["upstream"]))
+                if spec.get("probe"):
+                    self.assertTrue({"probe.py",spec["probe"]}<=set(names))
+                    units = {s["case"]:s["unit"] for s in spec["summary"]}
+                    for side in ["base","change"]:
+                        raw = (work/"release"/(side+".txt")).read_text()
+                        self.assertEqual(probe.observations(raw, units), {s["case"]:s[side] for s in spec["summary"]})
+                    self.assertIn("probe.py ../work ../counts", (work/"CONTRIBUTE.md").read_text())
+                    self.assertNotIn("earlier timing data", (work/"proposal.md").read_text())
+                if k["path"] != "patch":
+                    self.assertNotIn("push -u fork", (work/"README.md").read_text())
+                if k["path"] == "local" or k["repo"] == "msiemens/tinydb":
+                    self.assertIn("Do not submit generated text", (work/"proposal.md").read_text())
+                if k["id"]=="dns":
+                    self.assertIn("/src/commit/"+spec["base"],spec["pinned"])
+                    self.assertNotIn("github.com/YOUR_LOGIN", (work/"README.md").read_text())
                 self.assertEqual((work/"AGENT.md").read_text(),k["agent"])
                 self.assertIn(k["base"],(work/"proposal.md").read_text())
                 self.assertIn(k["next"],(work/"README.md").read_text())

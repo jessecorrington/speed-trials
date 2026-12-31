@@ -2,7 +2,7 @@
   "repo": "apache/arrow-rs",
   "branch": "main",
   "base": "45163a5a177c2bda191b10d8876abdd4628d0e87",
-  "tip": "84c8e82d859f9aeaf864a6bbde946d971b3f7c80",
+  "tip": "24082cb2b864e05c3ceaaffd6cb18ea4b8cdd3a6",
   "id": "arrowrs",
   "steps": [
     {
@@ -46,18 +46,25 @@
   "cost": "The extra branch can cost time for short non-ASCII strings. The repeated 東京 case went in the wrong direction in the archived run.",
   "machine": "rustc 1.100.1, release benchmarking on macOS arm64. All comparisons are from one host.",
   "dataset": "Eight paired runs of Criterion means per validation case over 20,000 views, with deterministic random lengths and a mixed distribution. The reader series is 24 paired full-batch runs on 86,581 OurAirports records with 15 text columns. Construction was excluded. The reader corpus and harness are outside this kit.",
-  "verified": "The benchmark step and resulting implementation reproduce the recorded Git trees. Both changed files also matched on the later tested main commit. Historical library and documentation tests passed. They were not rerun during the packaging check.",
+  "verified": "The archived two-step patch still applied to the checked main commit. Separate builds with Rust 1.101.0 passed 99 baseline and 100 candidate arrow-data unit tests, plus 13 documentation tests on each build. The trial included validate_inline_utf8. Cargo formatting passed. No timings were collected for this recheck.",
   "next": "Check issue ownership, comments and related PRs under AGENTS.md before taking work. Issue #7014 concerns a different SIMD strategy. Do not claim or close it based on this example. Coordinate first. Keep the benchmark as the first commit. Follow the current fork Actions instructions and disclose AI assistance.",
   "checks": [
     "git submodule update --init",
+    "export CARGO_TARGET_DIR=\"$PWD/target\"",
     "cargo test -p arrow-data validate_inline_utf8",
     "cargo test -p arrow-data",
     "cargo fmt --all -- --check"
   ],
-  "extras": "Review the submodules before fetching. Read the workspace guide for the other checks. The author should benchmark the benchmark-only commit against the implementation commit before submitting. Pass the actual new benchmark commit SHA as baseline.ref where requested.",
+  "extras": "Use a separate Cargo target directory per checkout, even when an environment variable normally shares it. The new test must appear and pass on the trial. A run with zero matching tests proves nothing. Review the submodules before fetching. Read the workspace guide for the other checks. The author should benchmark the benchmark-only commit against the implementation commit before submitting. Pass the actual new benchmark commit SHA as baseline.ref where requested.",
   "benchmark": "cargo bench -p arrow --bench array_data_validate -- validate_view",
   "first": "Are short ASCII columns frequent enough in the intended reader to justify the added branch on non-ASCII input?",
   "point": "The extra test can help one string distribution and hurt another.",
   "hit": "Fixed ASCII",
-  "miss": "Repeated 東京"
+  "miss": "Repeated 東京",
+  "checked_date": "2026-12-31",
+  "lessons": [
+    "speed/fastpath",
+    "speed/simd"
+  ],
+  "primary_lesson": null
 }

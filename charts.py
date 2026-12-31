@@ -84,6 +84,8 @@ def image(repo, revision, summary, status, archive=False):
     title = "Archived observations" if archive else "Contributor observations"
     note = "Exploratory · unverified host" if archive else (
         "Exploratory · host " + status if status not in ("idle observed","controlled load") else "Self-reported · " + status)
+    if all(s["method"] == "count" for s in summary):
+        note = "Counts only · no timing"
     rect(0,0,1120,117,ink)
     rect(42,25,7,66,"#ff8050")
     label(68,51,repo,30,"#ffffff",700,limit=630)

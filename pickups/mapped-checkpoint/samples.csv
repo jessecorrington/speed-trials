@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+Opt in,eager tensor record bytes,count,base,1,273600,release/base.txt
+Opt in,eager tensor record bytes,count,change,1,0,release/change.txt
+Serialized result,export bytes,count,base,1,11712,release/base.txt
+Serialized result,export bytes,count,change,1,11712,release/change.txt
+Default path,eager tensor record bytes,count,base,1,273600,release/base.txt
+Default path,eager tensor record bytes,count,change,1,273600,release/change.txt

@@ -1,0 +1,5 @@
+OBS|64 keys|updates to busiest counter|64
+OBS|64 keys snapshot|total after two additions|128
+OBS|1 keys|updates to busiest counter|64
+OBS|1 keys snapshot|total after two additions|128
+OBS|Cache header|bytes|57392

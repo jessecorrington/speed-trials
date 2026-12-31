@@ -1,0 +1,75 @@
+diff --git a/malloc_heap.go b/malloc_heap.go
+index 54846f40f080f1d53bfc51495f6f19daeb3dd07c..2b8ac8ef49ceffa56fb8df120174553e6f726b0e 100644
+--- a/malloc_heap.go
++++ b/malloc_heap.go
+@@ -3,6 +3,9 @@
+ 
+ package fastcache
+ 
++// PackFreeChunks has no effect where chunks live on the Go heap.
++func PackFreeChunks() {}
++
+ func getChunk() []byte {
+ 	return make([]byte, chunkSize)
+ }
+diff --git a/malloc_mmap.go b/malloc_mmap.go
+index c636b385f31b8cb139ce3431a09c225c4061b029..358033ca7bd4941db52d1ef6414be980f66be70c 100644
+--- a/malloc_mmap.go
++++ b/malloc_mmap.go
+@@ -16,6 +16,7 @@ const chunksPerAlloc = 1024
+ var (
+ 	freeChunks     []*[chunkSize]byte
+ 	freeChunksLock sync.Mutex
++	mappings       [][]byte
+ )
+ 
+ func getChunk() []byte {
+@@ -27,6 +28,7 @@ func getChunk() []byte {
+ 		if err != nil {
+ 			panic(fmt.Errorf("cannot allocate %d bytes via mmap: %s", chunkSize*chunksPerAlloc, err))
+ 		}
++		mappings = append(mappings, data)
+ 		for len(data) > 0 {
+ 			p := (*[chunkSize]byte)(unsafe.Pointer(&data[0]))
+ 			freeChunks = append(freeChunks, p)
+@@ -41,6 +43,40 @@ func getChunk() []byte {
+ 	return p[:]
+ }
+ 
++// PackFreeChunks rearranges the shared free list so subsequent
++// allocations prefer partially occupied mappings. It does not move live
++// data or unmap memory. Call only in an idle period, as the scan holds
++// the global allocation lock.
++func PackFreeChunks() {
++	freeChunksLock.Lock()
++	defer freeChunksLock.Unlock()
++	if len(mappings) < 2 || len(freeChunks) < 2 {
++		return
++	}
++	free := make(map[*[chunkSize]byte]bool, len(freeChunks))
++	for _, p := range freeChunks {
++		free[p] = true
++	}
++	// getChunk pops from the end, so append the busiest regions' free slots last.
++	byFree := make([][]*[chunkSize]byte, chunksPerAlloc+1)
++	available := make([]*[chunkSize]byte, 0, chunksPerAlloc)
++	for _, data := range mappings {
++		available = available[:0]
++		for i := 0; i < len(data); i += chunkSize {
++			p := (*[chunkSize]byte)(data[i:])
++			if free[p] {
++				available = append(available, p)
++			}
++		}
++		n := len(available)
++		byFree[n] = append(byFree[n], available...)
++	}
++	freeChunks = freeChunks[:0]
++	for i := chunksPerAlloc; i > 0; i-- {
++		freeChunks = append(freeChunks, byFree[i]...)
++	}
++}
++
+ func putChunk(chunk []byte) {
+ 	if chunk == nil {
+ 		return

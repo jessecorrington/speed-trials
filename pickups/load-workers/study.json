@@ -1,0 +1,52 @@
+{
+  "repo": "VictoriaMetrics/fastcache",
+  "branch": "master",
+  "base": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "tip": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "id": "load-workers",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "49e3e2bb7460d356d26d9ac55473191d25142b33"
+    }
+  ],
+  "paths": [
+    "file.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/queues",
+    "memory/workers"
+  ],
+  "topic": "queues",
+  "location": {
+    "file": "file.go",
+    "line": 164
+  },
+  "title": "Restore a snapshot with a bounded set of readers",
+  "label": "Worker admission",
+  "search": "load workers",
+  "first": "Should the reader respect the local CPU limit like the snapshot writer does?",
+  "point": "Six files held 852,180 bytes of decoder buffers at a barrier. Two workers held 284,060 and still drained all six.",
+  "pitch": "Queue the snapshot paths and cap the number of readers at GOMAXPROCS. A snapshot may come from a much larger machine.",
+  "invariant": "Restore every saved key, handle empty files and report an error only after every scheduled file has been visited.",
+  "guard": "With a single file each version opened one reader with the same 142,030 bytes of buffers.",
+  "cost": "A CPU-based limit may underuse slow storage. The path queue also retains names until workers drain it.",
+  "dataset": "With two logical processors, pause each reader after construction. Count the vendored Snappy buffers and live readers, then release them. Add empty files and a malformed file.",
+  "verified": "The gate measures allowed simultaneous buffer capacity. It is an intentionally synchronized case and does not establish peak production memory or throughput.",
+  "timing_plan": "Compare realistic snapshots with uneven file sizes on local and network storage. Record open descriptors, allocations and time to the first usable cache.",
+  "next": "Check the restore suite and race detector. Discuss whether callers need a separate I/O concurrency option.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use Linux or macOS. The fixture uses vendored dependencies and the mmap implementation.",
+  "checks": [
+    "go test -mod=vendor -count=1 -v -run '^TestCacheDel$' ."
+  ],
+  "primary": "Six files held 852,180 bytes of decoder buffers at a barrier. Two workers held 284,060 and still drained all six. With two logical processors, pause each reader after construction. Count the vendored Snappy buffers and live readers, then release them. Add empty files and a malformed file.",
+  "hit": "6 snapshot files",
+  "miss": "1 snapshot files",
+  "primary_lesson": "speed/queues"
+}

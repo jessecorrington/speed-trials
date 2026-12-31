@@ -1,0 +1,52 @@
+diff --git a/cmd/bbolt/command/command_compact.go b/cmd/bbolt/command/command_compact.go
+index 1402bf44731c7a15b470a33bed71471c764ce76f..cb004ee14a7c6803408ecfe7e1ae2fa49cf7a9f8 100644
+--- a/cmd/bbolt/command/command_compact.go
++++ b/cmd/bbolt/command/command_compact.go
+@@ -15,6 +15,7 @@ type compactOptions struct {
+ 	dstPath   string
+ 	txMaxSize int64
+ 	dstNoSync bool
++	pageSize  int
+ }
+ 
+ func newCompactCommand() *cobra.Command {
+@@ -42,10 +43,14 @@ func (o *compactOptions) AddFlags(fs *pflag.FlagSet) {
+ 	fs.StringVarP(&o.dstPath, "output", "o", "", "")
+ 	fs.Int64Var(&o.txMaxSize, "tx-max-size", 65536, "")
+ 	fs.BoolVar(&o.dstNoSync, "no-sync", false, "")
++	fs.IntVar(&o.pageSize, "page-size", 0, "New database page size in bytes (default: OS page size)")
+ 	_ = cobra.MarkFlagRequired(fs, "output")
+ }
+ 
+ func (o *compactOptions) Validate(srcPath string) (err error) {
++	if n := o.pageSize; n != 0 && (n < 1024 || n > 65536 || n&(n-1) != 0) {
++		return errors.New("page size must be a power of two from 1024 to 65536")
++	}
+ 	if o.dstPath == "" {
+ 		return errors.New("output file required")
+ 	}
+@@ -60,8 +65,13 @@ func (o *compactOptions) Run(cmd *cobra.Command, srcPath string) (err error) {
+ 	if err != nil {
+ 		return err
+ 	}
+-	if dstInfo, err := os.Stat(o.dstPath); err == nil && os.SameFile(fi, dstInfo) {
+-		return ErrCompactSourceIsDestination
++	if dstInfo, err := os.Stat(o.dstPath); err == nil {
++		if os.SameFile(fi, dstInfo) {
++			return ErrCompactSourceIsDestination
++		}
++		if o.pageSize != 0 && dstInfo.Size() != 0 {
++			return errors.New("page size requires a new or empty destination")
++		}
+ 	}
+ 	initialSize := fi.Size()
+ 
+@@ -73,7 +83,7 @@ func (o *compactOptions) Run(cmd *cobra.Command, srcPath string) (err error) {
+ 	defer src.Close()
+ 
+ 	// open destination database.
+-	dst, err := bolt.Open(o.dstPath, fi.Mode(), &bolt.Options{NoSync: o.dstNoSync})
++	dst, err := bolt.Open(o.dstPath, fi.Mode(), &bolt.Options{NoSync: o.dstNoSync, PageSize: o.pageSize})
+ 	if err != nil {
+ 		return err
+ 	}

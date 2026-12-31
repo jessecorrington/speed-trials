@@ -1,0 +1,25 @@
+case,unit,method,version,sample,value,source
+Short tail,realloc calls,count,base,1,16,release/base.txt
+Short tail,realloc calls,count,change,1,0,release/change.txt
+Short tail storage,cached bytes,count,base,1,4352,release/base.txt
+Short tail storage,cached bytes,count,change,1,4352,release/change.txt
+Two full blocks,realloc calls,count,base,1,0,release/base.txt
+Two full blocks,realloc calls,count,change,1,0,release/change.txt
+Two full blocks storage,cached bytes,count,base,1,8192,release/base.txt
+Two full blocks storage,cached bytes,count,change,1,8192,release/change.txt
+Cache disabled,realloc calls,count,base,1,0,release/base.txt
+Cache disabled,realloc calls,count,change,1,0,release/change.txt
+Cache disabled storage,cached bytes,count,base,1,0,release/base.txt
+Cache disabled storage,cached bytes,count,change,1,0,release/change.txt
+One cached block,realloc calls,count,base,1,0,release/base.txt
+One cached block,realloc calls,count,change,1,0,release/change.txt
+One cached block storage,cached bytes,count,base,1,4096,release/base.txt
+One cached block storage,cached bytes,count,change,1,4096,release/change.txt
+Aligned rows,realloc calls,count,base,1,16,release/base.txt
+Aligned rows,realloc calls,count,change,1,0,release/change.txt
+Aligned rows storage,cached bytes,count,base,1,4382,release/base.txt
+Aligned rows storage,cached bytes,count,change,1,4382,release/change.txt
+Three blocks,realloc calls,count,base,1,16,release/base.txt
+Three blocks,realloc calls,count,change,1,0,release/change.txt
+Three blocks storage,cached bytes,count,base,1,8960,release/base.txt
+Three blocks storage,cached bytes,count,change,1,8960,release/change.txt

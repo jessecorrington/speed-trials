@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+DATA request,bytes per struct,count,base,1,40,release/base.txt
+DATA request,bytes per struct,count,change,1,32,release/change.txt
+Internal gaps,padding bytes,count,base,1,11,release/base.txt
+Internal gaps,padding bytes,count,change,1,3,release/change.txt
+Payload,backing bytes,count,base,1,3,release/base.txt
+Payload,backing bytes,count,change,1,3,release/change.txt
+DATA frame,wire bytes,count,base,1,12,release/base.txt
+DATA frame,wire bytes,count,change,1,12,release/change.txt

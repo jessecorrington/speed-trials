@@ -1,0 +1,51 @@
+diff --git a/src/urllib3/response.py b/src/urllib3/response.py
+index 70ac64e2887d05edf4655516c863ab32dfc9d5a1..18740ebfe42febbb5877701a161820419546b7f2 100644
+--- a/src/urllib3/response.py
++++ b/src/urllib3/response.py
+@@ -436,9 +436,20 @@ class BytesQueueBuffer:
+         elif n < 0:
+             raise ValueError("n should be > 0")
+ 
+-        if len(self.buffer[0]) == n and isinstance(self.buffer[0], bytes):
++        if n <= len(self.buffer[0]):
++            first = self.buffer[0]
++            if n == len(first):
++                result = first if isinstance(first, bytes) else bytes(first)
++                self.buffer.popleft()
++                self._size -= n
++                return result
++
++            # Only a read spanning multiple chunks needs an accumulator.
++            view = first if isinstance(first, memoryview) else memoryview(first)
++            result = view[:n].tobytes()
++            self.buffer[0] = view[n:]
+             self._size -= n
+-            return self.buffer.popleft()
++            return result
+ 
+         fetched = 0
+         ret = io.BytesIO()
+diff --git a/test/test_response.py b/test/test_response.py
+index e210b33dda36adac13057c0be827759c3a8cbeaf..c64967be9228ea51a8b5652b0cda2a8e750dbf55 100644
+--- a/test/test_response.py
++++ b/test/test_response.py
+@@ -84,6 +84,19 @@ class TestBytesQueueBuffer:
+         with pytest.raises(RuntimeError, match="buffer is empty"):
+             assert buffer.get(10)
+ 
++    def test_partial_then_exact_read_with_next_chunk(self) -> None:
++        q = BytesQueueBuffer()
++        q.put(b"abcdef")
++        tail = b"next"
++        q.put(tail)
++        for expected in (b"a", b"bc", b"def"):
++            actual = q.get(len(expected))
++            assert type(actual) is bytes
++            assert actual == expected
++        assert len(q) == len(tail)
++        assert q.get(len(tail)) is tail
++        assert len(q) == 0
++
+     def test_read_too_much(self) -> None:
+         buffer = BytesQueueBuffer()
+         buffer.put(b"foo")

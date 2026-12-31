@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+Short,scalar prefix iterations,count,base,1,7,release/base.txt
+Short,scalar prefix iterations,count,change,1,7,release/change.txt
+Short vector,bytes skipped in NEON blocks,count,base,1,0,release/base.txt
+Short vector,bytes skipped in NEON blocks,count,change,1,0,release/change.txt
+Tail,scalar prefix iterations,count,base,1,33,release/base.txt
+Tail,scalar prefix iterations,count,change,1,1,release/change.txt
+Tail vector,bytes skipped in NEON blocks,count,base,1,0,release/base.txt
+Tail vector,bytes skipped in NEON blocks,count,change,1,32,release/change.txt
+Long,scalar prefix iterations,count,base,1,512,release/base.txt
+Long,scalar prefix iterations,count,change,1,0,release/change.txt
+Long vector,bytes skipped in NEON blocks,count,base,1,0,release/base.txt
+Long vector,bytes skipped in NEON blocks,count,change,1,512,release/change.txt
+Early escape,scalar prefix iterations,count,base,1,65,release/base.txt
+Early escape,scalar prefix iterations,count,change,1,65,release/change.txt
+Early escape vector,bytes skipped in NEON blocks,count,base,1,0,release/base.txt
+Early escape vector,bytes skipped in NEON blocks,count,change,1,0,release/change.txt

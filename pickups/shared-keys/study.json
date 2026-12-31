@@ -1,0 +1,51 @@
+{
+  "repo": "syndtr/goleveldb",
+  "branch": "master",
+  "base": "126854af5e6d8295ef8e8bee3040dd8380ae72e8",
+  "tip": "126854af5e6d8295ef8e8bee3040dd8380ae72e8",
+  "id": "shared-keys",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "309bfd1f992eab6daaac05096c9fa58e38aadaef"
+    }
+  ],
+  "paths": [
+    "leveldb/table/writer.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/prefix"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "leveldb/table/writer.go",
+    "line": 62
+  },
+  "title": "Keep the prefix already in the previous key",
+  "label": "Prefix sharing in sorted tables",
+  "search": "block prefix",
+  "first": "Can the writer reuse the prefix length it has already computed?",
+  "point": "For 64 keys sharing a path, the previous-key buffer took 214 appended bytes instead of 2,368.",
+  "pitch": "Keep the prefix already owned by the block writer and append only the differing suffix. Restart entries still take a full key.",
+  "invariant": "Keep the private key independent of the input. Preserve sorted order, random lookups and every byte of the resulting table.",
+  "guard": "Disjoint keys or restarting at every key still appended 2,368 bytes.",
+  "cost": "Growing a slice may copy the retained prefix internally. The shorter append may have little impact compared with compression and file I/O.",
+  "dataset": "Write sorted keys, overwrite the caller’s buffer immediately, compare full table digests, then look up all keys in reverse. Include growing and shrinking key lengths.",
+  "verified": "Both encodings produced the same 576-byte table for shared paths. The counter only reports bytes passed to append for the private key.",
+  "timing_plan": "Test real key distributions, block sizes, restart intervals and compression settings. Separate allocator copies from requested append bytes.",
+  "next": "Check project activity first. Offer a targeted table writer test showing caller reuse at restart boundaries.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "gofmt -e -l leveldb/table/writer.go"
+  ],
+  "primary": "For 64 keys sharing a path, the previous-key buffer took 214 appended bytes instead of 2,368. Write sorted keys, overwrite the caller’s buffer immediately, compare full table digests, then look up all keys in reverse. Include growing and shrinking key lengths.",
+  "hit": "Shared path",
+  "miss": "Disjoint",
+  "primary_lesson": "memory/prefix"
+}

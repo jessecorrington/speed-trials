@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+Masked training,non-model storage bytes saved for backward,count,base,1,161792,release/base.txt
+Masked training,non-model storage bytes saved for backward,count,change,1,12544,release/change.txt
+Masked training visits,first encoder layer entries,count,base,1,1,release/base.txt
+Masked training visits,first encoder layer entries,count,change,1,2,release/change.txt
+Unmasked training,non-model storage bytes saved for backward,count,base,1,161792,release/base.txt
+Unmasked training,non-model storage bytes saved for backward,count,change,1,12544,release/change.txt
+Unmasked training visits,first encoder layer entries,count,base,1,1,release/base.txt
+Unmasked training visits,first encoder layer entries,count,change,1,2,release/change.txt
+Two pending graphs,non-model storage bytes saved for backward,count,base,1,243584,release/base.txt
+Two pending graphs,non-model storage bytes saved for backward,count,change,1,19456,release/change.txt
+Two pending graphs visits,first encoder layer entries,count,base,1,2,release/base.txt
+Two pending graphs visits,first encoder layer entries,count,change,1,4,release/change.txt
+Evaluation,non-model storage bytes saved for backward,count,base,1,74496,release/base.txt
+Evaluation,non-model storage bytes saved for backward,count,change,1,74496,release/change.txt
+Evaluation visits,first encoder layer entries,count,base,1,1,release/base.txt
+Evaluation visits,first encoder layer entries,count,change,1,1,release/change.txt

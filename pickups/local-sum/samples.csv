@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+64 keys,updates to busiest counter,count,base,1,64,release/base.txt
+64 keys,updates to busiest counter,count,change,1,9,release/change.txt
+64 keys snapshot,total after two additions,count,base,1,128,release/base.txt
+64 keys snapshot,total after two additions,count,change,1,128,release/change.txt
+1 keys,updates to busiest counter,count,base,1,64,release/base.txt
+1 keys,updates to busiest counter,count,change,1,64,release/change.txt
+1 keys snapshot,total after two additions,count,base,1,128,release/base.txt
+1 keys snapshot,total after two additions,count,change,1,128,release/change.txt
+Cache header,bytes,count,base,1,57392,release/base.txt
+Cache header,bytes,count,change,1,59440,release/change.txt

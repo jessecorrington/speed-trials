@@ -1,0 +1,51 @@
+{
+  "repo": "leethomason/tinyxml2",
+  "branch": "master",
+  "base": "8224e427b655b83dae5e2298f1e6919523a78737",
+  "tip": "8224e427b655b83dae5e2298f1e6919523a78737",
+  "id": "fresh-nodes",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "1e2426812201a32a65cd8900f935d6303f39ca29"
+    }
+  ],
+  "paths": [
+    "tinyxml2.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/readme.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/pointers"
+  ],
+  "topic": "pointers",
+  "location": {
+    "file": "tinyxml2.h",
+    "line": 369
+  },
+  "title": "Walk fresh XML slots in address order",
+  "label": "Pointer chasing",
+  "search": "MemPoolT free list",
+  "first": "Can the pool reserve its linked list for recycled nodes?",
+  "point": "Allocating 133 fresh slots followed zero free-list links. The original followed 133.",
+  "pitch": "When the recycled list is empty, live allocations identify the next untouched slot in the last block. Avoid writing and following a chain through fresh memory.",
+  "invariant": "Recycling must reuse only freed slots. Clear, malformed input and reparsing must preserve ownership and the pool’s tracking counters.",
+  "guard": "Both versions followed 45 links for 45 recycled slots. A steady pool may rarely need the fresh path.",
+  "cost": "Address arithmetic replaces a pointer load. The invariant fails if a later change discards holes without fixing the live count.",
+  "dataset": "Instrument the pool link read, cross a block boundary, free a subset, refill and exercise valid and invalid documents through the parser.",
+  "verified": "Checked the local C++ build, slot uniqueness and reuse. No cache or latency measurements.",
+  "timing_plan": "Compare fresh documents with repeatedly cleared documents, interleaved deletions and varying node sizes. Include initialization time.",
+  "next": "Run the upstream XML suite with memory sanitizers and audit tracking, Clear and block boundaries before proposing the change.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads.",
+  "checks": [
+    "c++ -std=c++14 -fsyntax-only tinyxml2.cpp"
+  ],
+  "primary": "Allocating 133 fresh slots followed zero free-list links. The original followed 133. Instrument the pool link read, cross a block boundary, free a subset, refill and exercise valid and invalid documents through the parser.",
+  "hit": "Fresh slots",
+  "miss": "Recycled slots",
+  "primary_lesson": "speed/pointers"
+}

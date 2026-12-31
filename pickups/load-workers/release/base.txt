@@ -1,0 +1,4 @@
+OBS|1 snapshot files|simultaneous decoder buffer bytes|142030
+OBS|1 files drained|opened readers|1
+OBS|6 snapshot files|simultaneous decoder buffer bytes|852180
+OBS|6 files drained|opened readers|6

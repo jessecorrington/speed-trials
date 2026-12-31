@@ -1,0 +1,12 @@
+OBS|Short tail|realloc calls|16
+OBS|Short tail storage|cached bytes|4352
+OBS|Two full blocks|realloc calls|0
+OBS|Two full blocks storage|cached bytes|8192
+OBS|Cache disabled|realloc calls|0
+OBS|Cache disabled storage|cached bytes|0
+OBS|One cached block|realloc calls|0
+OBS|One cached block storage|cached bytes|4096
+OBS|Aligned rows|realloc calls|16
+OBS|Aligned rows storage|cached bytes|4382
+OBS|Three blocks|realloc calls|16
+OBS|Three blocks storage|cached bytes|8960

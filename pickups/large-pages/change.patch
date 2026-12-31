@@ -1,0 +1,19 @@
+diff --git a/hnswlib/visited_list_pool.h b/hnswlib/visited_list_pool.h
+index 2e201ec4b88f8a625dbbb190cf4041433400b4ca..421766959dc08bf351bb38ee448a71f1bebbb0f9 100644
+--- a/hnswlib/visited_list_pool.h
++++ b/hnswlib/visited_list_pool.h
+@@ -5,7 +5,14 @@
+ #include <deque>
+ 
+ namespace hnswlib {
++// Optional smaller visit tags reduce the pages spanned by each search
++// worker's list. They need a full clear every 255 uses instead of 65535.
++// Use the same configuration in all translation units.
++#ifdef HNSWLIB_COMPACT_VISITED_LIST
++typedef unsigned char vl_type;
++#else
+ typedef unsigned short int vl_type;
++#endif
+ 
+ class VisitedList {
+  public:

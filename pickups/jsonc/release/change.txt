@@ -1,0 +1,6 @@
+OBS|Plain member|key hashes|1
+OBS|Escaped slash|key hashes|2
+OBS|Escaped tilde|key hashes|2
+OBS|Two levels|key hashes|3
+OBS|Empty key|key hashes|1
+OBS|Array member|key hashes|1

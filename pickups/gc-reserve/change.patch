@@ -1,0 +1,30 @@
+diff --git a/memlimit/provider.go b/memlimit/provider.go
+index 70c730d17286606f516638c0d5384e272eff0d58..6b1094b21ac5392c2f37113a7b7fc0d541dfaff6 100644
+--- a/memlimit/provider.go
++++ b/memlimit/provider.go
+@@ -16,6 +16,25 @@ func Limit(limit uint64) Provider {
+ 	}
+ }
+ 
++// ApplyReserve leaves reserved bytes for non-Go memory before Set applies
++// its ratio and minimum. A minimum above the remaining budget can override
++// this headroom. Exhausting a finite limit returns an error.
++func ApplyReserve(provider Provider, reserved uint64) Provider {
++	if reserved == 0 {
++		return provider
++	}
++	return func() (uint64, error) {
++		limit, err := provider()
++		if err != nil {
++			return 0, err
++		}
++		if limit <= reserved {
++			return 0, fmt.Errorf("reserved bytes %d exhaust memory limit %d", reserved, limit)
++		}
++		return limit - reserved, nil
++	}
++}
++
+ // ApplyRatio wraps provider and applies ratio to its result.
+ // The ratio must be in (0.0, 1.0].
+ func ApplyRatio(provider Provider, ratio float64) Provider {

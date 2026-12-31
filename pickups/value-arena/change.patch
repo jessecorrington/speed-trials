@@ -1,0 +1,52 @@
+diff --git a/arena.go b/arena.go
+index 1a512d5f35acc07d5eb991b35a6a138d81f4f77a..d28c23effba51af5523a7bf49e646cd9b68f4f0c 100644
+--- a/arena.go
++++ b/arena.go
+@@ -28,6 +28,47 @@ func (a *Arena) Reset() {
+ 	a.c.reset()
+ }
+ 
++// Copy keeps a subtree independently of the parser or arena that owns v.
++// The copy is valid until a.Reset. As with MarshalTo, v must be acyclic.
++// A node referenced multiple times is copied separately for each use.
++func (a *Arena) Copy(v *Value) *Value {
++	if v == nil {
++		return nil
++	}
++	switch v.t {
++	case TypeObject:
++		dst := a.NewObject()
++		dst.o.keysUnescaped = v.o.keysUnescaped
++		for _, item := range v.o.kvs {
++			dst.o.kvs = append(dst.o.kvs, kv{a.copyText(item.k), a.Copy(item.v)})
++		}
++		return dst
++	case TypeArray:
++		dst := a.NewArray()
++		for _, child := range v.a {
++			dst.a = append(dst.a, a.Copy(child))
++		}
++		return dst
++	case TypeTrue:
++		return a.NewTrue()
++	case TypeFalse:
++		return a.NewFalse()
++	case TypeNull:
++		return a.NewNull()
++	default:
++		dst := a.c.getValue()
++		dst.t = v.t
++		dst.s = a.copyText(v.s)
++		return dst
++	}
++}
++
++func (a *Arena) copyText(s string) string {
++	start := len(a.b)
++	a.b = append(a.b, s...)
++	return b2s(a.b[start:])
++}
++
+ // NewObject returns new empty object value.
+ //
+ // New entries may be added to the returned object via Set call.

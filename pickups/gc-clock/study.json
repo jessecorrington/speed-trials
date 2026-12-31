@@ -1,0 +1,51 @@
+{
+  "repo": "simonw/sqlite-utils",
+  "branch": "main",
+  "base": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "tip": "ede1f8ff4d8b0c3de3559bebe92ee57c2d2bc564",
+  "id": "gc-clock",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "311407f9432c6a862623b0564410c5fc86f5d0c5"
+    }
+  ],
+  "paths": [
+    "sqlite_utils/cli.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/runtime"
+  ],
+  "topic": "runtime",
+  "location": {
+    "file": "sqlite_utils/cli.py",
+    "line": 10
+  },
+  "title": "Keep the debugger out of routine CLI startup",
+  "label": "Cold and warm imports",
+  "search": "pdb import",
+  "first": "Could sqlite-utils wait until a conversion actually needs the debugger?",
+  "point": "Cold help imported 256 additional modules instead of 262. A successful conversion no longer imported pdb.",
+  "pitch": "The optional debugger is used only inside one error handler. Import it there so routine commands skip its initialization work.",
+  "invariant": "Preserve help, successful conversion, rollback and the post-mortem callback when a conversion fails with the debug flag.",
+  "guard": "A second help call loaded zero new modules in both builds. A host that already imported the debugger can hide the difference.",
+  "cost": "This moves import cost to an error path. Python and dependency versions affect the module set, and fewer imports may have little effect on startup.",
+  "dataset": "Use a fresh isolated interpreter and call the CLI directly twice. Convert a local row, then stub the debugger for a failing conversion. Import Click’s test runner only after measuring imports.",
+  "verified": "The debug callback ran once and the failed update left the previous value intact. Counts exclude third-party plugins. Startup time and GC pauses remain open.",
+  "timing_plan": "Compare cold subprocess invocations, long-lived embedding and first error latency across supported Python versions with representative plugins.",
+  "next": "Run the full conversion suite and check the debug flag manually in a terminal. Keep test-runner imports outside the measured startup path.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "In an isolated Python environment, provide click, click-default-group, pluggy, sqlite-fts4, python-dateutil, tabulate. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' sqlite_utils/cli.py"
+  ],
+  "primary": "Cold help imported 256 additional modules instead of 262. A successful conversion no longer imported pdb. Use a fresh isolated interpreter and call the CLI directly twice. Convert a local row, then stub the debugger for a failing conversion. Import Click’s test runner only after measuring imports.",
+  "hit": "Cold imports",
+  "miss": "Warm imports",
+  "primary_lesson": "speed/runtime"
+}

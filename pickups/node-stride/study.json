@@ -1,0 +1,51 @@
+{
+  "repo": "golang/go",
+  "branch": "master",
+  "base": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "tip": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "id": "node-stride",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "62843f1012225877dc67432fd203862a18036608"
+    }
+  ],
+  "paths": [
+    "src/cmd/go/internal/imports/read.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/packing"
+  ],
+  "topic": "packing",
+  "location": {
+    "file": "src/cmd/go/internal/imports/read.go",
+    "line": 17
+  },
+  "title": "Group the import reader’s small fields",
+  "label": "Packing and alignment",
+  "search": "importReader padding",
+  "first": "Is there measurable stack or heap pressure from these parser states?",
+  "point": "The Go command’s import reader shrank from 72 to 64 bytes. Its fields still occupied 58 bytes.",
+  "pitch": "Move the two byte-sized fields together after the naturally aligned fields. Leave the parser’s byte handling untouched.",
+  "invariant": "Preserve comments, byte-order marks, import boundaries, syntax errors and the source prefix returned to the caller.",
+  "guard": "The parsed prefix stayed at 33 bytes in both builds. A short-lived reader may stay on the stack or be optimized away.",
+  "cost": "A smaller struct can make no difference in a larger frame. Go also has related readers whose source should stay easy to compare.",
+  "dataset": "Compile the pinned reader with its own unit tests. Inspect field sizes, offsets and alignment and parse a BOM-prefixed source with two imports.",
+  "verified": "The focused checks and upstream reader tests passed on arm64. No change to total stack size, allocation count or command startup has been established.",
+  "timing_plan": "Inspect escape analysis and actual stack frames for the caller. Compare cold and warm import scans on a realistic source tree and several architectures.",
+  "next": "Check the related readers in go/build, cmd/go/internal/build and modindex. Stop if compiler output or real workloads give no reason to reorder. Check Go’s contribution guide and issue process. Go reviews code on Gerrit.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use a complete Go installation with its matching source tree. The probe uses a disposable export and leaves GOROOT intact. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "gofmt -e -l src/cmd/go/internal/imports/read.go"
+  ],
+  "primary": "The Go command’s import reader shrank from 72 to 64 bytes. Its fields still occupied 58 bytes. Compile the pinned reader with its own unit tests. Inspect field sizes, offsets and alignment and parse a BOM-prefixed source with two imports.",
+  "hit": "Reader",
+  "miss": "Fields",
+  "primary_lesson": "speed/packing"
+}

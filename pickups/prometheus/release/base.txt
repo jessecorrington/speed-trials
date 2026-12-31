@@ -1,0 +1,5 @@
+OBS|4096 metrics|label name lookups|4096
+OBS|Curried region|label name lookups|2048
+OBS|Unknown label|label name lookups|4096
+OBS|One metric|label name lookups|1
+OBS|Empty vector|label name lookups|0

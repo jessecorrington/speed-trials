@@ -77,7 +77,7 @@ class EditionTests(unittest.TestCase):
         terms = (BASE / "LICENSE").read_bytes()
         self.assertEqual((root / "license.txt").read_bytes(), terms)
         self.assertEqual((root / "sources.md").read_bytes(), (BASE / "SOURCES.md").read_bytes())
-        for name in ("walkthrough.mp4", "walkthrough.png", "favicon.svg", "touch_icon.png", "buckets.svg", "share.png", "go_puzzle.png"):
+        for name in ("walkthrough.mp4", "walkthrough.png", "favicon.svg", "touch_icon.png", "buckets.svg", "share.png", "patches.png", "go_puzzle.png"):
             self.assertEqual((root / name).read_bytes(), (BASE / "source" / name).read_bytes())
         for page in root.rglob("*.html"):
             with self.subTest(page=page):
@@ -104,7 +104,13 @@ class EditionTests(unittest.TestCase):
             with zipfile.ZipFile(path) as pack:
                 # The tested multi-example starter extracts into one self-contained folder.
                 prefix = "ten_changes/" if path.name == "ten_changes.zip" else ""
-                self.assertEqual(pack.read(prefix+"SOURCES.md"), (BASE / "SOURCES.md").read_bytes())
+                if prefix:
+                    # This dated study deliberately retains its original terms and checksums.
+                    original = BASE / "field-notes" / "linux" / "ten_changes.zip"
+                    self.assertEqual(path.read_bytes(), original.read_bytes())
+                    self.assertTrue(pack.read(prefix+"SOURCES.md"))
+                else:
+                    self.assertEqual(pack.read("SOURCES.md"), (BASE / "SOURCES.md").read_bytes())
                 self.assertEqual(pack.read(prefix+"LICENSE"), terms)
                 if path.name == "array_copy.zip":
                     for name in ("copy.go", "copy_test.go", "darwin_arm64.txt", "linux_amd64.txt"):

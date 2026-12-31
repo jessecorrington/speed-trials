@@ -15,7 +15,7 @@ Six trials per result shape used eight pooled connections, a 1,048,448-byte fiel
 
 ## Review scope
 
-Discuss first · Start with an issue or discussion under pgx’s contribution guidance. Compare #845 and #2752 without assuming they have the same cause. Bring the reduced reproducer, object size cost and alternative cleanup points. Offer code only if the maintainer wants it.
+Discuss first · Start with a minimal issue under pgx’s contribution guidance. Unless an exception applies, an unsolicited PR may be closed without review. Compare #845 and #2752 without assuming the same cause. Bring the reduced reproducer and reader size cost. Offer code if the maintainer wants it.
 Keep all work local. Do not post, fork, commit, push, sign agreements or claim an issue. Do not modify an existing checkout.
 
 For this read-only review, use the observations above. Summarize the trade-off, the limits of the evidence and the next test. Explicitly distinguish archived observations from anything you personally verified. If a capability is unavailable, state what you skipped. Do not download files, run code or make changes for this first review.
@@ -34,4 +34,4 @@ Return a local review with the patch, evidence for and against it and the smalle
 
 [Download pickup_pgx.zip](../downloads/pickup_pgx.zip)
 
-SHA-256 · `ae1190fe0743ebc9c5b889f36f226fd8545fcd45b3503956b5aa414e6680c2d7`
+SHA-256 · `f10f19760c8a12ebad049cb701990717d2093e082093af4578ffda2517fb40e2`

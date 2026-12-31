@@ -1,0 +1,17 @@
+OBS|Compiler profile|percentage calculations|4679
+OBS|Compiler profile hot|selected edges|4678
+OBS|Inline profile|percentage calculations|4
+OBS|Inline profile hot|selected edges|3
+OBS|Tie boundary|percentage calculations|101
+OBS|Tie boundary hot|selected edges|100
+OBS|Empty|percentage calculations|0
+OBS|Empty hot|selected edges|0
+OBS|Off calls|direct calls to BS.NS in A|2
+OBS|Off code|machine code bytes in A|240
+MATCH|8a815844602d2b7651954d683ca45f269cde6b220a85346ed7e0d32475718319
+OBS|Matched calls|direct calls to BS.NS in A|0
+OBS|Matched code|machine code bytes in A|576
+MATCH|c999c2bc95016fa8d8c8195460c568ea83a8f7954b4f317cfbaa0fcfa3815f3b
+OBS|Shifted calls|direct calls to BS.NS in A|2
+OBS|Shifted code|machine code bytes in A|240
+MATCH|8a815844602d2b7651954d683ca45f269cde6b220a85346ed7e0d32475718319

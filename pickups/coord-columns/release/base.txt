@@ -1,0 +1,20 @@
+OBS|Strip|modeled 64-byte coordinate lines|64
+OBS|Strip reads|coordinate reads|512
+OBS|Strip storage|additional column bytes|0
+OBS|Strip no column|modeled 64-byte coordinate lines|64
+OBS|Wide|modeled 64-byte coordinate lines|64
+OBS|Wide reads|coordinate reads|512
+OBS|Wide storage|additional column bytes|0
+OBS|Wide no column|modeled 64-byte coordinate lines|64
+OBS|Default leaf|modeled 64-byte coordinate lines|16
+OBS|Default leaf reads|coordinate reads|128
+OBS|Default leaf storage|additional column bytes|0
+OBS|Default leaf no column|modeled 64-byte coordinate lines|16
+OBS|Tree|modeled 64-byte coordinate lines|14
+OBS|Tree reads|coordinate reads|76
+OBS|Tree storage|additional column bytes|0
+OBS|Tree no column|modeled 64-byte coordinate lines|14
+OBS|Empty|modeled 64-byte coordinate lines|0
+OBS|Empty reads|coordinate reads|0
+OBS|Empty storage|additional column bytes|0
+OBS|Empty no column|modeled 64-byte coordinate lines|0

@@ -35,4 +35,4 @@ Return a local review with the patch, evidence for and against it and the smalle
 
 [Download pickup_hiredis.zip](../downloads/pickup_hiredis.zip)
 
-SHA-256 · `e344a56d3a168a457b75024465e4e583d9db8083910a811d83479569b12e7d95`
+SHA-256 · `4e09240dab25adbb68f9805aa59cfa2d07165df7870f09b5ae29245b5e2b5dc0`

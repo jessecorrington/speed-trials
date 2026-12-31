@@ -1,0 +1,578 @@
+{
+  "abort-cleanup": {
+    "id": "abort-cleanup",
+    "name": "Emittery",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/sindresorhus/emittery"
+  },
+  "arena-fit": {
+    "id": "arena-fit",
+    "name": "Pillow · storage",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/python-pillow/Pillow"
+  },
+  "arm-lookahead": {
+    "id": "arm-lookahead",
+    "name": "hnswlib · Arm",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/nmslib/hnswlib"
+  },
+  "block-reuse": {
+    "id": "block-reuse",
+    "name": "fastcache · slab reuse",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/VictoriaMetrics/fastcache"
+  },
+  "boolean-runs": {
+    "id": "boolean-runs",
+    "name": "parquet-go",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/parquet-go/parquet-go"
+  },
+  "bulk-words": {
+    "id": "bulk-words",
+    "name": "subword-nmt",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/rsennrich/subword-nmt"
+  },
+  "byte-l2": {
+    "id": "byte-l2",
+    "name": "hnswlib · byte vectors",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/nmslib/hnswlib"
+  },
+  "chunk-export": {
+    "id": "chunk-export",
+    "name": "MLX Examples · Whisper downloads",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "chunked-pages": {
+    "id": "chunked-pages",
+    "name": "nano-vLLM · KV pages",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/GeeeekExplorer/nano-vllm"
+  },
+  "clip-attention": {
+    "id": "clip-attention",
+    "name": "MLX Examples · CLIP",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "code-size": {
+    "id": "code-size",
+    "name": "Geobuf · key order",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mapbox/geobuf"
+  },
+  "cold-stats": {
+    "id": "cold-stats",
+    "name": "BigCache · shared callbacks",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/allegro/bigcache"
+  },
+  "compact-pages": {
+    "id": "compact-pages",
+    "name": "bbolt · compaction",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/etcd-io/bbolt"
+  },
+  "coord-columns": {
+    "id": "coord-columns",
+    "name": "KDBush · narrow ranges",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mourner/kdbush"
+  },
+  "cosine-scratch": {
+    "id": "cosine-scratch",
+    "name": "hnswlib · cosine",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/nmslib/hnswlib"
+  },
+  "csv-tail": {
+    "id": "csv-tail",
+    "name": "csv-parser",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mafintosh/csv-parser"
+  },
+  "delta-copy": {
+    "id": "delta-copy",
+    "name": "HyperLogLog · sparse lists",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/axiomhq/hyperloglog"
+  },
+  "dump-writes": {
+    "id": "dump-writes",
+    "name": "bbolt · page dump",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/etcd-io/bbolt"
+  },
+  "executor-cycle": {
+    "id": "executor-cycle",
+    "name": "tqdm · worker callbacks",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/tqdm/tqdm"
+  },
+  "field-order": {
+    "id": "field-order",
+    "name": "Go HTTP/2 · queued data",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/golang/go"
+  },
+  "free-bits": {
+    "id": "free-bits",
+    "name": "bbolt · integrity checks",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/etcd-io/bbolt"
+  },
+  "fresh-nodes": {
+    "id": "fresh-nodes",
+    "name": "TinyXML-2",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/leethomason/tinyxml2"
+  },
+  "fts-first": {
+    "id": "fts-first",
+    "name": "sqlite-utils · index discovery",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/simonw/sqlite-utils"
+  },
+  "gather-send": {
+    "id": "gather-send",
+    "name": "redis-py",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/redis/redis-py"
+  },
+  "gc-clock": {
+    "id": "gc-clock",
+    "name": "sqlite-utils · CLI startup",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/simonw/sqlite-utils"
+  },
+  "gc-reserve": {
+    "id": "gc-reserve",
+    "name": "automemlimit",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/KimMachineGun/automemlimit"
+  },
+  "gpu-batch": {
+    "id": "gpu-batch",
+    "name": "MLX Examples · Segment Anything",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "graph-csr": {
+    "id": "graph-csr",
+    "name": "MLX Examples · graph convolution",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "graph-metrics": {
+    "id": "graph-metrics",
+    "name": "hnswlib · counters",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/nmslib/hnswlib"
+  },
+  "header-bounds": {
+    "id": "header-bounds",
+    "name": "BigCache · entry encoding",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/allegro/bigcache"
+  },
+  "hot-queue": {
+    "id": "hot-queue",
+    "name": "geoindex",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/tidwall/geoindex"
+  },
+  "idle-pages": {
+    "id": "idle-pages",
+    "name": "fastcache · idle mappings",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/VictoriaMetrics/fastcache"
+  },
+  "large-pages": {
+    "id": "large-pages",
+    "name": "hnswlib · visit stamps",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/nmslib/hnswlib"
+  },
+  "lazy-stats": {
+    "id": "lazy-stats",
+    "name": "BigCache · optional metadata",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/allegro/bigcache"
+  },
+  "load-workers": {
+    "id": "load-workers",
+    "name": "fastcache · restoring snapshots",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/VictoriaMetrics/fastcache"
+  },
+  "local-sum": {
+    "id": "local-sum",
+    "name": "fastcache · lookup counters",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/VictoriaMetrics/fastcache"
+  },
+  "mapped-checkpoint": {
+    "id": "mapped-checkpoint",
+    "name": "llama2.c · checkpoint export",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/karpathy/llama2.c"
+  },
+  "matmul-tile": {
+    "id": "matmul-tile",
+    "name": "llama2.c · matrix rows",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/karpathy/llama2.c"
+  },
+  "min-checkpoint": {
+    "id": "min-checkpoint",
+    "name": "minGPT",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/karpathy/minGPT"
+  },
+  "node-stride": {
+    "id": "node-stride",
+    "name": "Go command · import reader",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/golang/go"
+  },
+  "overwrite": {
+    "id": "overwrite",
+    "name": "tidwall/hashmap",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/tidwall/hashmap"
+  },
+  "paged-kv": {
+    "id": "paged-kv",
+    "name": "llama2.c · attention",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/karpathy/llama2.c"
+  },
+  "pgo-cutoff": {
+    "id": "pgo-cutoff",
+    "name": "Go compiler · hot edges",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/golang/go"
+  },
+  "pgo-ties": {
+    "id": "pgo-ties",
+    "name": "Go compiler · inlining",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/golang/go"
+  },
+  "pixel-run": {
+    "id": "pixel-run",
+    "name": "QOI",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/phoboslab/qoi"
+  },
+  "pool-limit": {
+    "id": "pool-limit",
+    "name": "fastjson · parser reuse",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/valyala/fastjson"
+  },
+  "preload-freeze": {
+    "id": "preload-freeze",
+    "name": "Gunicorn",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/benoitc/gunicorn"
+  },
+  "property-dict": {
+    "id": "property-dict",
+    "name": "Geobuf",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mapbox/geobuf"
+  },
+  "quant-scales": {
+    "id": "quant-scales",
+    "name": "MLX Examples · CLIP weights",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "query-scratch": {
+    "id": "query-scratch",
+    "name": "llama2.c · workspace",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/karpathy/llama2.c"
+  },
+  "queue-trim": {
+    "id": "queue-trim",
+    "name": "BigCache · reset",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/allegro/bigcache"
+  },
+  "rare-object": {
+    "id": "rare-object",
+    "name": "fastjson · rare objects",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/valyala/fastjson"
+  },
+  "read-ahead": {
+    "id": "read-ahead",
+    "name": "bbolt · compaction read-ahead",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/etcd-io/bbolt"
+  },
+  "repeat-query": {
+    "id": "repeat-query",
+    "name": "TinyDB · cached counts",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/msiemens/tinydb"
+  },
+  "reuse-schema": {
+    "id": "reuse-schema",
+    "name": "d3-dsv",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/d3/d3-dsv"
+  },
+  "row-pressure": {
+    "id": "row-pressure",
+    "name": "csv-parser · slow readers",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mafintosh/csv-parser"
+  },
+  "sam-tiles": {
+    "id": "sam-tiles",
+    "name": "MLX Examples · SAM",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "shard-layout": {
+    "id": "shard-layout",
+    "name": "BigCache · shard layout",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/allegro/bigcache"
+  },
+  "shared-keys": {
+    "id": "shared-keys",
+    "name": "GoLevelDB",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/syndtr/goleveldb"
+  },
+  "small-blocks": {
+    "id": "small-blocks",
+    "name": "QOI · encoder allocations",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/phoboslab/qoi"
+  },
+  "small-heap": {
+    "id": "small-heap",
+    "name": "Flatbush",
+    "languages": [
+      "JavaScript"
+    ],
+    "upstream": "https://github.com/mourner/flatbush"
+  },
+  "sparse-names": {
+    "id": "sparse-names",
+    "name": "HyperLogLog · merge order",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/axiomhq/hyperloglog"
+  },
+  "split-workspace": {
+    "id": "split-workspace",
+    "name": "Annoy · tree workspace",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/spotify/annoy"
+  },
+  "sqlite-columns": {
+    "id": "sqlite-columns",
+    "name": "sqlite-utils · schema",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/simonw/sqlite-utils"
+  },
+  "string-lanes": {
+    "id": "string-lanes",
+    "name": "cJSON · string scanner",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/DaveGamble/cJSON"
+  },
+  "token-row": {
+    "id": "token-row",
+    "name": "llama2.c · int8",
+    "languages": [
+      "C"
+    ],
+    "upstream": "https://github.com/karpathy/llama2.c"
+  },
+  "tree-jobs": {
+    "id": "tree-jobs",
+    "name": "Annoy · CPU workers",
+    "languages": [
+      "C++"
+    ],
+    "upstream": "https://github.com/spotify/annoy"
+  },
+  "value-arena": {
+    "id": "value-arena",
+    "name": "fastjson · surviving values",
+    "languages": [
+      "Go"
+    ],
+    "upstream": "https://github.com/valyala/fastjson"
+  },
+  "wan-pixels": {
+    "id": "wan-pixels",
+    "name": "MLX Examples · Wan",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/ml-explore/mlx-examples"
+  },
+  "weighted-lru": {
+    "id": "weighted-lru",
+    "name": "TinyDB",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/msiemens/tinydb"
+  },
+  "word-checkpoint": {
+    "id": "word-checkpoint",
+    "name": "PyTorch Examples · word model",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/pytorch/examples"
+  },
+  "worker-limit": {
+    "id": "worker-limit",
+    "name": "subword-nmt · vocabulary workers",
+    "languages": [
+      "Python"
+    ],
+    "upstream": "https://github.com/rsennrich/subword-nmt"
+  }
+}

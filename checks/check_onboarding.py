@@ -28,6 +28,32 @@ class Links(HTMLParser):
             self.links.append(dict(attrs))
 
 
+class TechniqueRows(HTMLParser):
+    """Follow the two visible links in each static lesson row, with scripts off."""
+
+    def __init__(self, data, base):
+        super().__init__()
+        self.base = base
+        self.rows = {}
+        self.active = None
+        self.feed(data.decode("utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == "article" and "data-lead" in fields:
+            name = fields["data-lead"]
+            check(name not in self.rows and self.active is None, "duplicate or nested technique row")
+            self.active = name
+            self.rows[name] = []
+        if tag == "a" and self.active is not None:
+            self.rows[self.active].append(urljoin(self.base, fields["href"]))
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.active = None
+
+
 def markdown_links(text, base):
     return [(label, urljoin(base, path)) for label, path in re.findall(r"\[([^\]]+)\]\(([^)\s]+)\)", text)]
 
@@ -153,10 +179,28 @@ def check_site(start, save=None, preview=None):
     all_steps = {url for _,url in steps}
     check(path["Try hiredis"] == next(urljoin(base, p["brief"]) for p in index["pickups"] if p["id"]=="hiredis"),
           "starter brief missing")
+    collection = index["collection"]
+    combined = urljoin(base, collection["url"])
+    check(combined in all_steps and collection["count"] == len(index["pickups"]), "incorrect collection listing")
+    menu, menu_url = get(urljoin(base, "patches/index.html"))
+    choices = {urljoin(menu_url,l["href"]) for l in Links(menu).links if "href" in l}
+    check(combined in choices and collection["sha256"].encode() in menu, "missing bundle or digest")
+    reference = urljoin(menu_url, "techniques.html")
+    check(reference in choices, "static patch menu doesn't link to the technique index")
+    reference_page, reference_url = get(reference)
+    pairs = TechniqueRows(reference_page, reference_url).rows
+    check(set(pairs) == set(index["lesson_kits"]), "incomplete technique index")
+    with fetch_archive(combined, collection["sha256"], "patch_kits.zip") as full:
+        check_terms(full)
+        members = full.namelist()
+        check(len(members)==len(set(members)) and all(not n.startswith("/") and ".." not in n for n in members),
+              "unexpected collection path")
+        manifests = {k["id"]:full.read(k["id"]+"/kit/pickup.json") for k in index["pickups"]}
     for k in index["pickups"]:
         key = k["id"]
         check(re.fullmatch(r"[a-z][a-z0-9-]*", key), "unsafe project id")
         brief, contribution, page, url = (urljoin(base, k[field]) for field in ("brief","contribution","page","url"))
+        check(page in choices, "missing no-script listing for "+key)
         check({brief,contribution,page,url} <= all_steps, "missing entry for " + key)
         check_brief(brief, k["agent"], url, k["sha256"])
         page_bytes, final_url = get(page)
@@ -169,8 +213,9 @@ def check_site(start, save=None, preview=None):
             check(any(urljoin(final_url,l["href"])==contribution for l in Links(page_bytes).links),
                   "no local contribution guide on "+key)
             check(z.getinfo("pickup.json").file_size < 1_000_000, "unexpected manifest size")
+            check(manifests[key] == z.read("pickup.json"), "collection differs from standalone ZIP for "+key)
             spec = json.loads(z.read("pickup.json"))
-            check(all(k[field] == spec[field] for field in ("id","repo","base","summary","timings")),
+            check(all(k[field] == spec[field] for field in ("id","repo","base","tip","checked_date","summary","timings","language","disclosure","upstream","lessons","primary_lesson","path")),
                   "package differs from the catalog for " + key)
             check(set(spec["files"]) | {"pickup.json"} == set(z.namelist()), "unexpected package contents")
             check(any(name.startswith("upstream/") for name in spec["files"]), "missing upstream notices")
@@ -188,8 +233,20 @@ def check_site(start, save=None, preview=None):
     expected={t[0] for t in catalog}
     check(expected==set(index["lesson_urls"]),"incomplete handbook directory")
     check(chapters=={urljoin(base,v) for v in index["lesson_urls"].values()},"handbook and agent directory disagree")
+    kits={p["id"]:p for p in index["pickups"]}
+    seen={}
+    def check_lesson(name, article, address, lesson_url):
+        key=index["lesson_kits"].get(name)
+        check(key in kits and key not in seen.values(), "missing or duplicate lead kit for "+name)
+        check(name==kits[key]["primary_lesson"] and name in kits[key]["lessons"], "incorrect lead kit for "+name)
+        links=[(l["data-kit"],urljoin(address,l["href"])) for l in Links(article).links if "data-kit" in l]
+        check(links==[(key,urljoin(base,kits[key]["page"]))],"lesson links to the wrong patch for "+name)
+        check(pairs[name] == [lesson_url, links[0][1]], "wrong lesson or kit link in the technique index for "+name)
+        seen[name]=key
+
     for topic in sorted(expected):
-        article,_=get(urljoin(base,index["lesson_urls"][topic]))
+        article,article_url=get(urljoin(base,index["lesson_urls"][topic]))
+        check_lesson("speed/"+topic,article,article_url,urljoin(base,index["lesson_urls"][topic]))
         check(all(mark in article for mark in (f'data-model="{topic}"'.encode(),b"<svg ",b'Illustrative model',
                    b'What the model leaves out',b'Further reading',b'Check your understanding')),
               "incomplete static lesson "+topic)
@@ -238,10 +295,16 @@ def check_site(start, save=None, preview=None):
     contents = {urljoin(book_url,l["href"]) for l in Links(book).links if "data-lesson" in l}
     lookup = {t["id"]:urljoin(mbase,t["url"]) for t in memory["lessons"]}
     check(contents==set(lookup.values()) and len(lookup)==len(memory["lessons"]), "memory lesson links disagree")
-    for key,dest in lookup.items():
-        page,_ = get(dest)
+    for lesson in memory["lessons"]:
+        key=lesson["id"]
+        page,page_url = get(lookup[key])
+        check_lesson("memory/"+key,page,page_url,lookup[key])
+        target=kits[seen["memory/"+key]]
+        check(lesson["kit"]==target["id"] and urljoin(mbase,lesson["patch"])==urljoin(base,target["page"]),
+              "memory lesson handoff differs from patch directory for "+key)
         check(f'data-model="{key}"'.encode() in page and b"Illustrative model" in page and b"data-metric=" in page,
               "missing static memory lesson "+key)
+    check(seen==index["lesson_kits"] and set(seen)==set(index["lesson_titles"]), "lesson coverage mismatch")
     mkit = memory["toolkit"]
     archive = urljoin(mbase,mkit["url"])
     check(memory_links["Reporting and scanner toolkit"]==archive and mkit["sha256"].encode() in raw,

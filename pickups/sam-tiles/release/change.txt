@@ -1,0 +1,4 @@
+OBS|128 boxes|largest IoU result bytes|65536
+OBS|513 boxes|largest IoU result bytes|262656
+OBS|513 boxes work|IoU calls|5
+OBS|Suppressed rows|IoU result bytes produced|262656

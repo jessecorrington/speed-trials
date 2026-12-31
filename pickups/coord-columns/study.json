@@ -1,0 +1,51 @@
+{
+  "repo": "mourner/kdbush",
+  "branch": "main",
+  "base": "a54aba994dd208665e71875e083407959c5d4617",
+  "tip": "a54aba994dd208665e71875e083407959c5d4617",
+  "id": "coord-columns",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "a17963071ca69c67bc419fbf481064b29ff95373"
+    }
+  ],
+  "paths": [
+    "index.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/soa"
+  ],
+  "topic": "soa",
+  "location": {
+    "file": "index.js",
+    "line": 133
+  },
+  "title": "Scan X coordinates before fetching Y",
+  "label": "Structure of arrays",
+  "search": "range coords",
+  "first": "Would an optional X column help clients that repeatedly search narrow vertical strips?",
+  "point": "For one matching point in a 256-point leaf, the search touched 33 modeled coordinate lines instead of 64.",
+  "pitch": "Keep the serialized index intact. Optionally copy X values into a contiguous column and fetch an interleaved Y only when X passes the range test.",
+  "invariant": "Return the same IDs in the same order across data types. Preserve radius searches, the original bytes and the ability to release the extra column.",
+  "guard": "The wide query touched 96 lines instead of 64. A multi-level tree also regressed from 14 to 18. Preparing 256 double coordinates cost 2,048 bytes.",
+  "cost": "Preparing a column takes a pass and more memory. A caller that mutates the backing buffer can invalidate the column.",
+  "dataset": "Trace typed-array reads for strips, full ranges, a default-size leaf, an empty index and a tree. Group addresses into aligned 64-byte lines and repeat without the column.",
+  "verified": "Compared exact outputs, buffer round trips and KDBush’s Node tests. The trace counts distinct modeled lines, independent of actual cache misses.",
+  "timing_plan": "Measure preparation and repeated query time together, varying selectivity, node size and read count. Compare just delaying the Y read before adding a column.",
+  "next": "Discuss the static-index contract and whether callers need a prepared view. Avoid a format change and test shared-buffer lifetimes.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check index.js"
+  ],
+  "primary": "For one matching point in a 256-point leaf, the search touched 33 modeled coordinate lines instead of 64. Trace typed-array reads for strips, full ranges, a default-size leaf, an empty index and a tree. Group addresses into aligned 64-byte lines and repeat without the column.",
+  "hit": "Strip",
+  "miss": "Wide",
+  "primary_lesson": "speed/soa"
+}

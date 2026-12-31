@@ -1,0 +1,51 @@
+{
+  "repo": "mafintosh/csv-parser",
+  "branch": "master",
+  "base": "3629a97cc456d009686656b4df4aee860ef781fe",
+  "tip": "3629a97cc456d009686656b4df4aee860ef781fe",
+  "id": "row-pressure",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "7f877e2043bde677b72a1c06582eaf2c0a8d51e0"
+    }
+  ],
+  "paths": [
+    "index.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/.github/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/pressure"
+  ],
+  "topic": "queues",
+  "location": {
+    "file": "index.js",
+    "line": 284
+  },
+  "title": "Pause CSV parsing inside a large chunk",
+  "label": "Backpressure inside a chunk",
+  "search": "backpressure",
+  "first": "Can a slow reader stop row production in the middle of an input buffer?",
+  "point": "A paused reader had 128 parsed rows queued. With the patch it held 16 and still received all 128.",
+  "pitch": "When push reports a full readable side, save the scan position and resume at the next record on demand. Carry the original quote and byte-offset state.",
+  "invariant": "Preserve order, exact offsets, quoted newlines, errors after a pause and destruction of a stalled stream.",
+  "guard": "A five-row input queued five rows on both sides. Pausing can keep the original input slab alive longer.",
+  "cost": "Suspension adds state and can interact with Transform callbacks, cancellation and consumer reentrancy.",
+  "dataset": "Write a split buffer while withholding reads. Inspect readableLength, drain through async iteration, then check an overlong row and an early destroy.",
+  "verified": "The result is a queue depth for the local Node release. Total live bytes and all stream lifecycle interleavings remain open.",
+  "timing_plan": "Test tiny and large chunks with fast and delayed consumers, recording queued rows, backing-store retention, throughput and completion latency.",
+  "next": "Add pipe, cancellation and reentrant reader tests across supported Node versions. Review the other CSV buffer patch separately before combining them.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check index.js"
+  ],
+  "primary": "A paused reader had 128 parsed rows queued. With the patch it held 16 and still received all 128. Write a split buffer while withholding reads. Inspect readableLength, drain through async iteration, then check an overlong row and an early destroy.",
+  "hit": "128 records",
+  "miss": "5 records",
+  "primary_lesson": "memory/pressure"
+}

@@ -1,0 +1,70 @@
+diff --git a/bigcache.go b/bigcache.go
+index ea234b40d149ed1ea207771b2486e52b1ae808a7..faf93c4ab2559bf64625a608e626f3898886fdb2 100644
+--- a/bigcache.go
++++ b/bigcache.go
+@@ -73,7 +73,8 @@ func (c *Cache) SetBig(k, v []byte) {
+ //
+ // k contents may be modified after returning from GetBig.
+ func (c *Cache) GetBig(dst, k []byte) (r []byte) {
+-	atomic.AddUint64(&c.bigStats.GetBigCalls, 1)
++	keyHash := xxhash.Sum64(k)
++	atomic.AddUint64(&c.bigReads[keyHash%uint64(len(c.bigReads))].calls, 1)
+ 	subkey := getSubkeyBuf()
+ 	dstWasNil := dst == nil
+ 	defer func() {
+@@ -86,7 +87,7 @@ func (c *Cache) GetBig(dst, k []byte) (r []byte) {
+ 	}()
+ 
+ 	// Read and parse metavalue
+-	subkey.B = c.Get(subkey.B[:0], k)
++	subkey.B, _ = c.buckets[keyHash%bucketsCount].Get(subkey.B[:0], k, keyHash, true)
+ 	if len(subkey.B) == 0 {
+ 		// Nothing found.
+ 		return dst
+diff --git a/fastcache.go b/fastcache.go
+index 9358a2b42b664682c014adf6052a2670e2e4a120..f22de380abbba3d05485c7878f2b611c1cd73684 100644
+--- a/fastcache.go
++++ b/fastcache.go
+@@ -98,6 +98,13 @@ func (bs *BigStats) reset() {
+ 	atomic.StoreUint64(&bs.InvalidValueHashErrors, 0)
+ }
+ 
++// Keep independently updated lookup counters a cache line apart on
++// machines with 64 or 128 byte lines.
++type bigReadCounter struct {
++	calls uint64
++	_     [120]byte
++}
++
+ // Cache is a fast thread-safe inmemory cache optimized for big number
+ // of entries.
+ //
+@@ -112,6 +119,7 @@ type Cache struct {
+ 	buckets [bucketsCount]bucket
+ 
+ 	bigStats BigStats
++	bigReads [16]bigReadCounter
+ }
+ 
+ // New returns new cache with the given maxBytes capacity in bytes.
+@@ -197,6 +205,9 @@ func (c *Cache) Reset() {
+ 		c.buckets[i].Reset()
+ 	}
+ 	c.bigStats.reset()
++	for i := range c.bigReads {
++		atomic.StoreUint64(&c.bigReads[i].calls, 0)
++	}
+ }
+ 
+ // UpdateStats adds cache stats to s.
+@@ -206,7 +217,9 @@ func (c *Cache) UpdateStats(s *Stats) {
+ 	for i := range c.buckets[:] {
+ 		c.buckets[i].UpdateStats(s)
+ 	}
+-	s.GetBigCalls += atomic.LoadUint64(&c.bigStats.GetBigCalls)
++	for i := range c.bigReads {
++		s.GetBigCalls += atomic.LoadUint64(&c.bigReads[i].calls)
++	}
+ 	s.SetBigCalls += atomic.LoadUint64(&c.bigStats.SetBigCalls)
+ 	s.TooBigKeyErrors += atomic.LoadUint64(&c.bigStats.TooBigKeyErrors)
+ 	s.InvalidMetavalueErrors += atomic.LoadUint64(&c.bigStats.InvalidMetavalueErrors)

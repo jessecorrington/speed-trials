@@ -1,0 +1,37 @@
+diff --git a/index.js b/index.js
+index a78b6cdbd7feac0629c0cef4d7be69f934405c54..f46b32318506c517ed4b3c1975a5fe2ee7405a76 100644
+--- a/index.js
++++ b/index.js
+@@ -13,8 +13,9 @@ let smallCounts;
+ 
+ // Binary min-heap of node and item ids by squared distance.
+ class Heap {
+-    constructor() {
+-        this.ids = new Uint32Array(64);
++    /** @param {boolean} narrow */
++    constructor(narrow) {
++        this.ids = narrow ? new Uint16Array(64) : new Uint32Array(64);
+         this.dists = new Float64Array(64);
+         this.size = 0;
+     }
+@@ -24,7 +25,8 @@ class Heap {
+         let pos = this.size++;
+         if (pos === this.ids.length) {
+             const capacity = pos * 2;
+-            const ids = new Uint32Array(capacity), dists = new Float64Array(capacity);
++            const ids = this.ids instanceof Uint16Array ? new Uint16Array(capacity) : new Uint32Array(capacity);
++            const dists = new Float64Array(capacity);
+             ids.set(this.ids);
+             dists.set(this.dists);
+             this.ids = ids;
+@@ -433,7 +435,9 @@ export default class Flatbush {
+         let nearest = -1;
+ 
+         // Clear the cache so nested neighbors() calls get their own heap.
+-        const heap = this._heap || new Heap();
++        // The largest node offset is boxes.length - 4. Tagged leaf ids
++        // are below 2 * numItems, so the same bound covers both kinds.
++        const heap = this._heap || new Heap(boxes.length <= 0x10000);
+         this._heap = null;
+         heap.size = 0;
+ 

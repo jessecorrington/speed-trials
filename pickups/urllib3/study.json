@@ -1,0 +1,57 @@
+{
+  "repo": "urllib3/urllib3",
+  "branch": "main",
+  "base": "7323ae37bcb51dca5d9f02d54c49e351e63bb58c",
+  "tip": "7323ae37bcb51dca5d9f02d54c49e351e63bb58c",
+  "id": "urllib3",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "86e0022f3ec3eeabaf288914cd6ffcea8561765e"
+    }
+  ],
+  "paths": [
+    "src/urllib3/response.py",
+    "test/test_response.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/response_queue.py",
+  "title": "Read a response slice without a temporary BytesIO",
+  "label": "Single-chunk reads",
+  "path": "coordinate",
+  "topic": "stream",
+  "guide": "blob/main/docs/contributing.rst",
+  "search": "BytesQueueBuffer",
+  "related": [
+    [
+      "Earlier memoryview work #3711",
+      "https://github.com/urllib3/urllib3/pull/3711"
+    ],
+    [
+      "Whole-buffer reads #3236",
+      "https://github.com/urllib3/urllib3/pull/3236"
+    ]
+  ],
+  "pitch": "Serving one 64 KiB response chunk in 1 KiB reads built 64 BytesIO accumulators. The candidate copies the requested slice directly to bytes and keeps a view of the remainder. Reads spanning several chunks still use the accumulator.",
+  "point": "64 BytesIO objects → 0 for one 64 KiB chunk. Reads across smaller chunks still use 64.",
+  "invariant": "Return bytes and preserve identity on an exact bytes hit. Keep the queue length, partial views and subsequent chunks in order. Check empty reads, over-reads, zero and negative lengths, get_all and repeated reads.",
+  "primary": "Read a single 64 KiB queue entry in 64 calls of 1 KiB. Count constructions of the module’s BytesIO accumulator and check every byte.",
+  "guard": "Run the same 1 KiB reads over 512-byte, 1 KiB and 1,500-byte chunks. Check mixed partial and exact reads with another entry still queued. Track how long a small suffix pins its original allocation.",
+  "cost": "A memoryview can keep its full backing chunk alive. Returned bytes still need storage. Fewer accumulator objects do not demonstrate smaller peak memory or faster HTTP responses.",
+  "machine": "Apple M4 Pro, macOS arm64, CPython 3.14.7. The fixture imports the selected source checkout directly.",
+  "dataset": "The fixture checks 72 split points and seven read widths on a 71-byte payload. It then serves the same 64 KiB payload in four chunk layouts. A temporary module-local wrapper counts BytesIO construction only during get. A local version string replaces the generated package metadata.",
+  "verified": "The direct queue tests passed on both versions (6 on the base, 7 on the candidate). Six memory-profile cases per build were excluded. The independent fixture checked 504 split and width combinations and all four count cases. Full HTTP and memory profiling remain open.",
+  "next": "Read the two prior queue optimizations. Check issues and pending PRs, then coordinate with the existing contributor if the work overlaps. Follow urllib3’s policy on duplicate solutions before opening a PR. Include a real decoder and peak memory in a follow-up.",
+  "checks": [
+    "python3 -m pytest -q test/test_response.py::TestBytesQueueBuffer -k \"not memory_usage\""
+  ],
+  "extras": "The standalone fixture uses only Python and the checked-out package. The upstream command requires a separate test environment for each checkout following urllib3’s contributor guide. Run the project’s memory checks separately when profiling is authorized.",
+  "timing_plan": "Compare single-chunk and fragmented reads with a fixed decompressed payload and a real HTTPResponse reader. Charge for returned bytes and check peak live heap with a small unread tail. Repeat on the Python versions supported by the project.",
+  "first": "Does this reduce response-read cost across the chunk sizes real decoders produce?",
+  "hit": "One 64 KiB chunk",
+  "miss": "Across 512 B chunks",
+  "lessons": [
+    "speed/stream"
+  ],
+  "primary_lesson": "speed/stream"
+}

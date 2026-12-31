@@ -1,0 +1,20 @@
+diff --git a/sqlite_utils/db.py b/sqlite_utils/db.py
+index 74586304cae8f4195711257842eb972564a17d23..f0548e1b1f1a75c7793af5cedf76dd1e1e92e2a7 100644
+--- a/sqlite_utils/db.py
++++ b/sqlite_utils/db.py
+@@ -2212,12 +2212,13 @@ class Queryable:
+         """
+         # This method is defined on Queryable so it serves views too, which
+         # have no pks property - sort pk columns into declaration order here
++        columns = self.columns
+         pk_columns = sorted(
+-            (column for column in self.columns if column.is_pk),
++            (column for column in columns if column.is_pk),
+             key=lambda column: column.is_pk,
+         )
+         pks = [column.name for column in pk_columns]
+-        select_parts = [quote_identifier(column.name) for column in self.columns]
++        select_parts = [quote_identifier(column.name) for column in columns]
+         if not pks:
+             # rowid is left unquoted: it is not a real column, and SQLite
+             # turns a double-quoted identifier that does not resolve into a

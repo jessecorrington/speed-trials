@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Cold help,debugger modules imported,count,base,1,3,release/base.txt
+Cold help,debugger modules imported,count,change,1,0,release/change.txt
+Cold imports,additional modules loaded,count,base,1,262,release/base.txt
+Cold imports,additional modules loaded,count,change,1,256,release/change.txt
+Warm help,debugger modules imported,count,base,1,3,release/base.txt
+Warm help,debugger modules imported,count,change,1,0,release/change.txt
+Warm imports,additional modules loaded,count,base,1,0,release/base.txt
+Warm imports,additional modules loaded,count,change,1,0,release/change.txt
+Normal conversion,pdb modules loaded,count,base,1,1,release/base.txt
+Normal conversion,pdb modules loaded,count,change,1,0,release/change.txt
+Debug error,post-mortem callbacks,count,base,1,1,release/base.txt
+Debug error,post-mortem callbacks,count,change,1,1,release/change.txt

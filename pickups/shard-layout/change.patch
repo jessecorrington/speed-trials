@@ -1,0 +1,62 @@
+diff --git a/queue/bytes_queue.go b/queue/bytes_queue.go
+index 4cc43fe2b1f28b00811a6ea1052981df89e19a0a..9b721fc2f90ae1182fee95a964c484321bc55b91 100644
+--- a/queue/bytes_queue.go
++++ b/queue/bytes_queue.go
+@@ -23,7 +23,6 @@ var (
+ // BytesQueue is a non-thread safe queue type of fifo based on bytes array.
+ // For every push operation index of entry is returned. It can be used to read the entry later
+ type BytesQueue struct {
+-	full         bool
+ 	array        []byte
+ 	capacity     int
+ 	maxCapacity  int
+@@ -31,7 +30,8 @@ type BytesQueue struct {
+ 	tail         int
+ 	count        int
+ 	rightMargin  int
+-	headerBuffer []byte
++	headerBuffer [binary.MaxVarintLen64]byte
++	full         bool
+ 	verbose      bool
+ }
+ 
+@@ -66,7 +66,6 @@ func NewBytesQueue(capacity int, maxCapacity int, verbose bool) *BytesQueue {
+ 		array:        make([]byte, capacity),
+ 		capacity:     capacity,
+ 		maxCapacity:  maxCapacity,
+-		headerBuffer: make([]byte, binary.MaxVarintLen32),
+ 		tail:         leftMarginIndex,
+ 		head:         leftMarginIndex,
+ 		rightMargin:  leftMarginIndex,
+@@ -141,8 +140,8 @@ func (q *BytesQueue) allocateAdditionalMemory(minimum int) {
+ }
+ 
+ func (q *BytesQueue) push(data []byte, len int) {
+-	headerEntrySize := binary.PutUvarint(q.headerBuffer, uint64(len))
+-	q.copy(q.headerBuffer, headerEntrySize)
++	headerEntrySize := binary.PutUvarint(q.headerBuffer[:], uint64(len))
++	q.copy(q.headerBuffer[:], headerEntrySize)
+ 
+ 	q.copy(data, len-headerEntrySize)
+ 
+diff --git a/shard.go b/shard.go
+index ca75886b7fd27ed1b0413201d58fe076e983c202..e3d20a704395f39f6bb8c0182fcd9413f44f67da 100644
+--- a/shard.go
++++ b/shard.go
+@@ -21,14 +21,14 @@ type cacheShard struct {
+ 	entryBuffer []byte
+ 	onRemove    onRemoveCallback
+ 
+-	isVerbose    bool
+-	statsEnabled bool
+ 	logger       Logger
+ 	clock        clock
+ 	lifeWindow   uint64
+ 
+ 	hashmapStats map[uint64]uint32
+ 	stats        shardStats
++	isVerbose    bool
++	statsEnabled bool
+ 	cleanEnabled bool
+ }
+ 

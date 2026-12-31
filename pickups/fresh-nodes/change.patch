@@ -1,0 +1,38 @@
+diff --git a/tinyxml2.h b/tinyxml2.h
+index 048f854392341ed5c00e66701f2fbc5e6c0af52d..9f4808a3748d082ada33a1d2946b90e6ff43f9cb 100644
+--- a/tinyxml2.h
++++ b/tinyxml2.h
+@@ -365,21 +365,20 @@ public:
+     }
+ 
+     virtual void* Alloc() override{
+-        if ( !_root ) {
+-            // Need a new block.
+-            Block* block = new Block;
+-            _blockPtrs.Push( block );
+-
+-            Item* blockItems = block->items;
+-            for( size_t i = 0; i < ITEMS_PER_BLOCK - 1; ++i ) {
+-                blockItems[i].next = &(blockItems[i + 1]);
++        Item* result;
++        if ( _root ) {
++            result = _root;
++            _root = _root->next;
++        }
++        else {
++            // With no recycled items, the live count is also the number
++            // of slots handed out from the blocks so far.
++            const size_t next = _currentAllocs % ITEMS_PER_BLOCK;
++            if ( next == 0 ) {
++                _blockPtrs.Push( new Block );
+             }
+-            blockItems[ITEMS_PER_BLOCK - 1].next = 0;
+-            _root = blockItems;
++            result = &_blockPtrs[_blockPtrs.Size() - 1]->items[next];
+         }
+-        Item* const result = _root;
+-        TIXMLASSERT( result != 0 );
+-        _root = _root->next;
+ 
+         ++_currentAllocs;
+         if ( _currentAllocs > _maxAllocs ) {

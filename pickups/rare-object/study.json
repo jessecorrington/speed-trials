@@ -1,0 +1,57 @@
+{
+  "repo": "valyala/fastjson",
+  "branch": "master",
+  "base": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "tip": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "id": "rare-object",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "632baef47f0dedca874e4f703ab0209f796876b9"
+    }
+  ],
+  "paths": [
+    "parser.go",
+    "arena.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [
+    [
+      "Preserve addresses of parsed values #136",
+      "https://github.com/valyala/fastjson/pull/136"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "memory/nullable"
+  ],
+  "topic": "hot_cold",
+  "location": {
+    "file": "parser.go",
+    "line": 582
+  },
+  "title": "Store object headers only for JSON objects",
+  "label": "Rare fields",
+  "search": "Value cache",
+  "first": "Can an optional object directory preserve fastjson’s ownership and copy semantics?",
+  "point": "With one object in every 64 entries, cache and header storage fell from 49,144 to 33,336 bytes.",
+  "pitch": "Use the existing JSON type tag to identify objects. A stable side table supplies their headers in blocks of 16 instead of embedding a header in every Value.",
+  "invariant": "Keep empty objects, nulls and missing keys distinct. Preserve live references when the directory grows and reset reused objects cleanly.",
+  "guard": "For all objects, header storage grew to 49,456 bytes from 49,144. Reusing the cache retained its previous capacity.",
+  "cost": "An extra pointer changes aliasing risks for shallow copies and adds an indirection. Blocks and child buffers can remain live after a burst.",
+  "dataset": "Construct 512 entries at two object densities. Count allocated slice capacities and header sizes, repeat after a burst and exercise parser and arena mutation.",
+  "verified": "Checked the local value layout and focused arena, deletion and mutation tests. Totals exclude child storage and allocator overhead. Copy compatibility still needs review.",
+  "timing_plan": "Measure retained heap, pointer scanning and parse and lookup throughput across realistic object densities and reuse intervals.",
+  "next": "Audit shallow Value copies and existing cache work including #136. Require explicit copy and reset tests before discussing the layout.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestObjectDelSet$' ."
+  ],
+  "primary": "With one object in every 64 entries, cache and header storage fell from 49,144 to 33,336 bytes. Construct 512 entries at two object densities. Count allocated slice capacities and header sizes, repeat after a burst and exercise parser and arena mutation.",
+  "hit": "Object every 64",
+  "miss": "Object every 1",
+  "primary_lesson": "memory/nullable"
+}

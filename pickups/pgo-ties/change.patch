@@ -1,0 +1,34 @@
+diff --git a/src/cmd/compile/internal/inline/inl.go b/src/cmd/compile/internal/inline/inl.go
+index 6d162da26395f89db55286a9f9c839078a73a74a..1028b8863211c25691524a6dcb46c0dcdb91a141 100644
+--- a/src/cmd/compile/internal/inline/inl.go
++++ b/src/cmd/compile/internal/inline/inl.go
+@@ -141,19 +141,22 @@ func PGOInlinePrologue(p *pgoir.Profile) {
+ // hotNodesFromCDF computes an edge weight threshold and the list of hot
+ // nodes that make up the given percentage of the CDF. The threshold, as
+ // a percent, is the lower bound of weight for nodes to be considered hot
+-// (currently only used in debug prints) (in case of equal weights,
+-// comparing with the threshold may not accurately reflect which nodes are
+-// considered hot).
++// (currently only used in debug prints). Edges tied at the cutoff
++// are classified together, independently of symbol ordering.
+ func hotNodesFromCDF(p *pgoir.Profile) (float64, []pgo.NamedCallEdge) {
+ 	cum := int64(0)
+ 	for i, n := range p.NamedEdgeMap.ByWeight {
+ 		w := p.NamedEdgeMap.Weight[n]
+ 		cum += w
+ 		if pgo.WeightInPercentage(cum, p.TotalWeight) > inlineCDFHotCallSiteThresholdPercent {
+-			// nodes[:i+1] to include the very last node that makes it to go over the threshold.
+-			// (Say, if the CDF threshold is 50% and one hot node takes 60% of weight, we want to
+-			// include that node instead of excluding it.)
+-			return pgo.WeightInPercentage(w, p.TotalWeight), p.NamedEdgeMap.ByWeight[:i+1]
++			// Include the edge crossing the threshold and the rest of its
++			// weight class. The profile is ordered by descending weight.
++			edges := p.NamedEdgeMap.ByWeight
++			end := i + 1
++			for end < len(edges) && p.NamedEdgeMap.Weight[edges[end]] == w {
++				end++
++			}
++			return pgo.WeightInPercentage(w, p.TotalWeight), edges[:end]
+ 		}
+ 	}
+ 	return 0, p.NamedEdgeMap.ByWeight

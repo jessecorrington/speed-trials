@@ -1,0 +1,3 @@
+OBS|Reserve 96 MiB|Go soft limit in bytes|381681664
+OBS|Reserve 0 MiB|Go soft limit in bytes|469762048
+OBS|Explicit environment|runtime change in bytes|0

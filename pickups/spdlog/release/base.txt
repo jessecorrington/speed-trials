@@ -1,0 +1,5 @@
+OBS|64 long lines|calls growing scratch|64
+OBS|64 short lines|calls growing scratch|0
+OBS|One long line|calls growing scratch|1
+OBS|Long then short|calls growing scratch|1
+OBS|Capacity before last short line|bytes|250

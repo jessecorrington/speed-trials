@@ -1,0 +1,28 @@
+diff --git a/src/dsv.js b/src/dsv.js
+index 17838fb3e3c6d68969933ffb280ed370975b0968..7b1da070b2414c0a33dd07ab41af96ab578dc8ea 100644
+--- a/src/dsv.js
++++ b/src/dsv.js
+@@ -4,10 +4,21 @@ var EOL = {},
+     NEWLINE = 10,
+     RETURN = 13;
+ 
++// Keep one bounded converter. Callers can mutate the original columns
++// array, so the immutable generated body is the cache key.
++var lastBody, lastConverter;
++
+ function objectConverter(columns) {
+-  return new Function("d", "return {" + columns.map(function(name, i) {
++  var body = "return {" + columns.map(function(name, i) {
+     return JSON.stringify(name) + ": d[" + i + "] || \"\"";
+-  }).join(",") + "}");
++  }).join(",") + "}";
++  if (body === lastBody) return lastConverter;
++  var converter = new Function("d", body);
++  if (body.length <= 8192) {
++    lastBody = body;
++    lastConverter = converter;
++  }
++  return converter;
+ }
+ 
+ function customConverter(columns, f) {

@@ -1,0 +1,52 @@
+{
+  "repo": "karpathy/llama2.c",
+  "branch": "master",
+  "base": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "tip": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "id": "mapped-checkpoint",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "986eb15ea9eb6818f9a04a0d38436740586de978"
+    }
+  ],
+  "paths": [
+    "export.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/mapping",
+    "memory/mapped"
+  ],
+  "topic": "mapping",
+  "location": {
+    "file": "export.py",
+    "line": 356
+  },
+  "title": "Map a checkpoint before reading its live weights",
+  "label": "Mapped tensor storage",
+  "search": "mmap checkpoint",
+  "first": "Would an optional mapped loader help exports with unused optimizer state?",
+  "point": "Opting in took eager tensor-record reads from 273,600 bytes to zero. Both exports produced the same 11,712 bytes.",
+  "pitch": "Let a compatible PyTorch loader map a local ZIP checkpoint. The exporter can access weights without first materializing every stored tensor through the eager reader.",
+  "invariant": "Keep the default loader and output format intact. Match model state, logits and serialized weights for the same trusted input.",
+  "guard": "Default loading still requested 273,600 bytes in each build. An export that touches most weights can still fault in most of the file.",
+  "cost": "Mapping keeps the file involved for longer. Supported formats, file lifetime and the PyTorch version matter.",
+  "dataset": "Save a tiny local model with prefixed keys and a 256 KiB unused tensor. Count eager reads through the framework’s ZIP reader and compare model output and exported bytes.",
+  "verified": "Checked the opt-in path on the recorded PyTorch build using private instrumentation. The project’s older pinned runtime lacks this feature. Resident bytes and disk reads remain unknown.",
+  "timing_plan": "Compare warm and cold exports with and without optimizer state. Track faults, peak RSS, mapped bytes and export duration.",
+  "next": "Agree on version gating and unsupported formats. Check the original pinned runtime’s default behavior and add a modern opt-in test using only trusted checkpoints.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "The fixture uses CPU tensors and locally created parameters. Use a clean working directory and no external checkpoint. In an isolated Python environment, provide PyTorch 2.16.0, NumPy 2.6.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' export.py"
+  ],
+  "primary": "Opting in took eager tensor-record reads from 273,600 bytes to zero. Both exports produced the same 11,712 bytes. Save a tiny local model with prefixed keys and a 256 KiB unused tensor. Count eager reads through the framework’s ZIP reader and compare model output and exported bytes.",
+  "hit": "Opt in",
+  "miss": "Default path",
+  "primary_lesson": "memory/mapped"
+}

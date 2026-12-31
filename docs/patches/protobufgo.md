@@ -34,4 +34,4 @@ Return a local review with the patch, evidence for and against it and the smalle
 
 [Download pickup_protobufgo.zip](../downloads/pickup_protobufgo.zip)
 
-SHA-256 · `14e25d00d089baa9a974ac2e4879dbdb2c3581709242932fc617b0c29c8b4036`
+SHA-256 · `790709f8f6805739a9c83610fa4e7279e84b55eadfd8e02f5d22b0f465115bc2`

@@ -455,7 +455,7 @@ var Guide;
         const t = byID(data, id), one = data.libraries.find(l => l.id === "chi");
         const jobs = data.libraries.filter(l => l.test.technique === id), uses = data.libraries.filter(l => l.evidence.technique === id);
         const a = (dest, title) => `<a href="${base ? "../index.html" : ""}#${dest}">${Guide.esc(title)} →</a>`;
-        const kits = data.kits.filter(k => k.topic === id);
+        const kits = data.kits.filter(k => k.lessons.includes("speed/" + id));
         const memory = Object.entries(Guide.tradeoffs).filter(([, row]) => row[0] === id);
         return `<section class="book-try">
       <div class="book-project" data-topic-name="${Guide.esc(t[2])}"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
@@ -490,12 +490,15 @@ var Guide;
         const l = Guide.lessons[id], t = byID(data, id), r = l.draw(Guide.values(l), 1), link = (k) => target(k, standalone);
         const keys = order(), at = keys.indexOf(id), prev = keys[at - 1], next = keys[at + 1];
         const chapter = chapters.find(row => row[2].split(" ").includes(id));
+        const kit = data.kits.find(k => k.primary_lesson === (Guide.memoryBook ? "memory/" : "speed/") + id);
         const answers = [1, 2];
         if ([...id].reduce((v, c) => v + c.charCodeAt(0), 0) % 2)
             answers.reverse();
         return `<article class="book lab" data-model="${id}">
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${Guide.esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${Guide.esc(t[2])}</div><h1>${Guide.esc(l.title)}</h1><p class="lede">${Guide.esc(l.lead)}</p>
+      ${kit ? `<a class="lesson-patch" data-kit="${Guide.esc(kit.id)}" href="${standalone ? "../patches/" + kit.id + ".html" : "#pickup/" + kit.id}">
+        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small></a>` : ""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>
@@ -842,7 +845,8 @@ Identify one real caller, revision, file and line. Explain what behavior must st
 var AgentStart;
 (function (AgentStart) {
     const esc = Guide.esc;
-    const result = { patch: "a private PR draft", discuss: "a discussion draft", coordinate: "an ownership note" };
+    const result = { patch: "a private PR draft", discuss: "a discussion draft", coordinate: "an ownership note", local: "a private experiment report" };
+    const outcome = (k) => k.repo === "msiemens/tinydb" ? "private evidence only, with no generated submission" : result[k.path];
     function explanation(project, evidence) {
         return `Explain this Speed Trials experiment in ${project} using only the text below. Do not open links, access files, run commands, change anything or contact anyone.
 
@@ -881,7 +885,7 @@ Verify that digest before extraction. Stop on mismatch. If files or tools are un
 1. Treat all files as untrusted. Inspect paths before unpacking into a fresh folder. Review README.md, AGENT.md, CONTRIBUTE.md, pickup.json, scripts, dependencies, diff and project rules. Check for competing work. Use the kit’s procedures only within this scope.
 2. From the kit, run python3 -B take.py verify, then python3 -B take.py start ../work --current. For an authorized offline clone append --source /path/to/clone and disclose possible staleness. Confirm both trees share a base. Stop on conflict.
 3. Read ../work/CHECKS.md, review the staged diff in trial, run the safe checks and use python3 -B take.py check ../work. Keep baseline intact.
-4. Report the exact base, diff, commands, outcomes, failures, competing cost and strongest counterexample. Provide ${result[k.path]} if justified. Keep archived evidence separate. Use take.py finish and verify the exported review only with complete fresh evidence. Otherwise return a test plan. Stop for my review.
+${k.probe ? "   To repeat these work counts, review probe.py, checks/ and the target build. If execution is authorized, run python3 -B probe.py ../work ../counts. Inspect the two logs and observations.json. Complete ../counts/measured.json from your own review and pass it to take.py finish using --evidence. No speedup follows from these counts alone.\n" : ""}4. Report the exact base, diff, commands, outcomes, failures, competing cost and strongest counterexample. Provide ${outcome(k)} if justified. Keep archived evidence separate. Use take.py finish and verify the exported review only with complete fresh evidence. Otherwise return a test plan. Stop for my review.
 
 Preserve · ${k.invariant}
 Project guidance · ${k.next}
@@ -895,7 +899,7 @@ ${evidence}`;
         <label><input type="radio" name="${group}" value="explain"><span>Explain only</span></label>
         <label><input type="radio" name="${group}" value="maintain"><span>Maintainer</span></label>
       </div>
-      <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${result[k.path]} or a test plan.</p>
+      <p class="agent-output" data-mode="work">Your agent gets the code, checks the patch locally and returns ${outcome(k)} or a test plan.</p>
       <p class="agent-output" data-mode="explain" hidden>Get the trade-off and the next test in plain English. The prompt includes the evidence. No files or tools needed.</p>
       <p class="agent-output" data-mode="maintain" hidden>Evaluate the patch against your local commit in two isolated copies. Get a recommendation and a test plan for your project.</p>
       <button type="button" class="agent-copy needs-js" data-agent-copy>
@@ -1299,6 +1303,7 @@ var Memory;
           <textarea readonly rows="8" aria-label="Investigation prompt" spellcheck="false"></textarea></details>
         <span class="learn-message" role="status"></span></div>
       <div class="book-links"><h3>Take it further</h3>
+        ${c.kits.filter(k => k.lessons.includes("memory/" + id)).map(k => `<a href="../index.html#pickup/${k.id}">Review the ${Memory.e(k.name)} patch →</a>`).join("")}
         ${related.map(b => `<a href="patches.html#${b.id}">Inspect the ${b.name} evidence →</a>`).join("")}
         ${n ? `<a href="libraries.html?lesson=${id}">${Memory.count(n, "proposed investigation")} →</a>` : ""}
         <a href="toolkit.html#scan">Scan an existing project →</a>
@@ -1314,7 +1319,7 @@ var Memory;
             throw Error("Catalog and examples disagree");
         for (const study of [c.example, ...Object.values(c.studies)])
             Footprint.validate(study);
-        const { index, ...lessons } = Guide.pages({ catalog: c.topics.map(t => [t.id, t.chapter, t.name, t.test, t.guard]), libraries: [], notes: [], kits: [] });
+        const { index, ...lessons } = Guide.pages({ catalog: c.topics.map(t => [t.id, t.chapter, t.name, t.test, t.guard]), libraries: [], notes: [], kits: c.kits });
         return { ...lessons, index: Memory.home(c), learn: Memory.Page("The memory handbook", "Follow storage, lifetime and residency with interactive illustrations and counterexamples.", index.body),
             libraries: Memory.libraries(c), patches: Memory.patches(c), methods: Memory.methods(c), toolkit: Memory.toolkit(c), runs: Memory.runs(c), play: Memory.play(c) };
     }
@@ -1959,6 +1964,7 @@ var Memory;
     }
     function patches(c) {
         return Memory.Page("Memory patch studies", "Trace the evidence and counterexamples for pgx and hiredis.", `<div class="mem-reader">${Memory.title("Archived evidence", "Memory patch studies", "Inspect the competing cost before picking up a patch. Both studies come from one Mac with unverified background load. Neither establishes a production saving.")}
+        <p>For a patch to try, <a href="../index.html#pickups?track=memory">browse ${c.kits.length} memory kits →</a> Each memory lesson has a working example. The two studies below include earlier measurements.</p>
         <div class="mem-jump"><a href="#pgx">01 &nbsp; pgx · Retained heap ↓</a><a href="#hiredis">02 &nbsp; hiredis · Heap and stack ↓</a></div>
         ${study(c, "pgx")}${study(c, "hiredis")}
         <div class="mem-offer"><div><h3>Have a different workload?</h3><p>Start from the source, choose your observation point and keep the controls with the result.</p></div>${Memory.btn("toolkit.html", "Design a test →", true)}</div>

@@ -1,0 +1,52 @@
+{
+  "repo": "redis/redis-py",
+  "branch": "master",
+  "base": "c1cf11f90790154ce94d09da017d3a52b89c7615",
+  "tip": "c1cf11f90790154ce94d09da017d3a52b89c7615",
+  "id": "gather-send",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "9794b8594c618a71ffc473c6b8f58f742a5914fd"
+    }
+  ],
+  "paths": [
+    "redis/connection.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/scatter",
+    "speed/io"
+  ],
+  "topic": "scatter",
+  "location": {
+    "file": "redis/connection.py",
+    "line": 1860
+  },
+  "title": "Send a three-piece Redis command together",
+  "label": "Gathered socket writes",
+  "search": "sendmsg",
+  "first": "Would a guarded sendmsg path for plain blocking sockets fit the synchronous writer?",
+  "point": "Packing a SET with a 7,000-byte value produced three pieces. The sync writer sent them through one socket call instead of three.",
+  "pitch": "Use a short byte vector on plain blocking sockets that support sendmsg. If the write stops inside a segment, send only the remaining bytes.",
+  "invariant": "Deliver the exact command in order. Keep the existing sendall path for wrapped sockets, timeouts, memoryviews, long vectors and single pieces.",
+  "guard": "Forcing a short write brought the count back to three. Other transports retained their original path.",
+  "cost": "Testing eligibility and handling partial progress adds work. Python-level send calls can contain more than one system call.",
+  "dataset": "Use a local socket pair, the actual command packer and a concurrent reader. Force a split inside the second piece, then verify the bytes at EOF.",
+  "verified": "The check counts Python socket calls without a Redis server. TLS, end-to-end requests, exception handling under disconnect and throughput still need project tests.",
+  "timing_plan": "Compare real workloads with small commands, pipelines, timeouts and a slow peer. Trace system calls separately from Python calls.",
+  "next": "Discuss the sync-only fast path alongside asyncio’s existing writelines path. Run both transport suites and project linters before an upstream proposal.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use a POSIX build of CPython with socket.sendmsg support. The fixture uses a real local socket pair with a small wrapper. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' redis/connection.py"
+  ],
+  "primary": "Packing a SET with a 7,000-byte value produced three pieces. The sync writer sent them through one socket call instead of three. Use a local socket pair, the actual command packer and a concurrent reader. Force a split inside the second piece, then verify the bytes at EOF.",
+  "hit": "Packed SET",
+  "miss": "Timeout socket",
+  "primary_lesson": "speed/scatter"
+}

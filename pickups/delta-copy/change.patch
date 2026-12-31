@@ -1,0 +1,33 @@
+diff --git a/hyperloglog.go b/hyperloglog.go
+index 25f33c0d48c8d77b0ffaf91b526aa74ba2d29772..4d30d7cd2406282223249ecfbf7ed6a067b6f0f2 100644
+--- a/hyperloglog.go
++++ b/hyperloglog.go
+@@ -240,6 +240,7 @@ func (sk *Sketch) mergeSparse() {
+ 	})
+ 	slices.Sort(keys)
+ 
++	duplicates := 0
+ 	newList := newCompressedList(4*sk.tmpSet.Len() + sk.sparseList.Len())
+ 	for iter, i := sk.sparseList.Iter(), 0; iter.HasNext() || i < len(keys); {
+ 		if !iter.HasNext() {
+@@ -249,13 +250,19 @@ func (sk *Sketch) mergeSparse() {
+ 		}
+ 
+ 		if i >= len(keys) {
++			// Only the first remaining delta can have a different base.
++			// All later gaps already have the correct varint encoding.
+ 			newList.Append(iter.Next())
+-			continue
++			newList.b = append(newList.b, sk.sparseList.b[iter.i:]...)
++			newList.last = sk.sparseList.last
++			newList.count = sk.sparseList.count + uint32(len(keys)-duplicates)
++			break
+ 		}
+ 
+ 		x1, adv := iter.Peek()
+ 		x2 := keys[i]
+ 		if x1 == x2 {
++			duplicates++
+ 			newList.Append(x1)
+ 			iter.Advance(x1, adv)
+ 			i++

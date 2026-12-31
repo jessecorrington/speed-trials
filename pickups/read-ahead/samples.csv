@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+Compact source,MADV_RANDOM requests,count,base,1,1,release/base.txt
+Compact source,MADV_RANDOM requests,count,change,1,0,release/change.txt
+Compact destination,MADV_RANDOM requests,count,base,1,7,release/base.txt
+Compact destination,MADV_RANDOM requests,count,change,1,7,release/change.txt
+Normal read-only open,MADV_RANDOM requests,count,base,1,1,release/base.txt
+Normal read-only open,MADV_RANDOM requests,count,change,1,1,release/change.txt

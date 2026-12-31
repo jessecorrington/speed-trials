@@ -1,0 +1,57 @@
+{
+  "repo": "phoboslab/qoi",
+  "branch": "master",
+  "base": "ffb2d2cb74a1de60819b21b939f7209aa53e91c1",
+  "tip": "ffb2d2cb74a1de60819b21b939f7209aa53e91c1",
+  "id": "pixel-run",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "149383253bb2f967629150698c91fd66aa5a23c8"
+    }
+  ],
+  "paths": [
+    "qoi.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [
+    [
+      "Optimize decoder, hash, channel paths, and prefetching. #326",
+      "https://github.com/phoboslab/qoi/pull/326"
+    ]
+  ],
+  "path": "local",
+  "lessons": [
+    "speed/codec",
+    "memory/rle"
+  ],
+  "topic": "codec",
+  "location": {
+    "file": "qoi.h",
+    "line": 539
+  },
+  "title": "Decode one bounded run at a time",
+  "label": "Run-length decoding",
+  "search": "run decode",
+  "first": "Can a bounded inner loop expand the whole run while preserving the reference decoder’s simplicity?",
+  "point": "A solid strip of 249 pixels took five trips through the outer decoder loop instead of 249.",
+  "pitch": "A QOI run represents up to 62 pixels. Handle the opcode once, write the repeated pixels together and stop at the declared output boundary.",
+  "invariant": "Preserve RGB and RGBA conversion, the color index and the output bound, including a run longer than the remaining image.",
+  "guard": "Changing every pixel still required 249 outer iterations. Encoded sizes and the number of pixels written stayed the same.",
+  "cost": "A second loop adds a branch on short runs and may make noisy images slower.",
+  "dataset": "Encode solid, alternating-color and six-pixel groups across lengths around 62. Compare decoded bytes directly and count outer iterations and encoded payload size.",
+  "verified": "Both channel widths matched the fixture, including an overlong final run. The counter excludes the inner pixel writes.",
+  "timing_plan": "Run a corpus of photographs, screenshots and sprites. Inspect branch behavior and code size. Keep malformed-input checks separate.",
+  "next": "The QOI README discourages performance pull requests. Keep this comparison in a local fork. Compare the decoder boundary cases with #326.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -x c -std=c11 -DQOI_IMPLEMENTATION -fsyntax-only qoi.h"
+  ],
+  "primary": "A solid strip of 249 pixels took five trips through the outer decoder loop instead of 249. Encode solid, alternating-color and six-pixel groups across lengths around 62. Compare decoded bytes directly and count outer iterations and encoded payload size.",
+  "hit": "Constant pixels",
+  "miss": "Changing pixels",
+  "primary_lesson": null
+}

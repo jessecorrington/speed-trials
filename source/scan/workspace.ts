@@ -277,7 +277,10 @@ namespace Scan {
     const tech=topic(params.get("tech")||"")
     const goal=tech?tech.key.split("/")[0]:params.get("goal")
     if(goal==="speed"||goal==="memory")for(const g of tracks)field(g).checked=g===goal
-    if(tech)boxes.find(b=>b.value===tech.key)!.checked=true
+    if(tech){
+      boxes.find(b=>b.value===tech.key)!.checked=true
+      if(params.get("depth")==="deep")pick("depth","deep")
+    }
     const lib=byId(params.get("library")||"")
     if(lib){pick("source","github");set("public-list",lib.repo)}
     const saved=location.hash.match(/^#queue=([a-z0-9,-]+)$/)
@@ -297,7 +300,12 @@ namespace Scan {
       }
       if(report)view(location.hash==="#example")
       document.title=(report?"Scan reports":"Scan a repository")+" · Speed Trials"
-      if(focus){get("main").focus({preventScroll:true});window.scrollTo(0,0)}
+      if(location.hash==="#strategy"){
+        const strategy=get<HTMLDetailsElement>("strategy")
+        strategy.open=true
+        strategy.querySelector("summary")!.focus({preventScroll:true})
+        strategy.scrollIntoView({block:"nearest"})
+      }else if(focus){get("main").focus({preventScroll:true});window.scrollTo(0,0)}
     }
     window.addEventListener("hashchange",()=>route(true))
     queueRows();route(false)

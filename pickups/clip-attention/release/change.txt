@@ -1,0 +1,5 @@
+OBS|Vision|explicit softmax graph nodes|0
+OBS|Vision fused path|attention primitives|1
+OBS|Causal mask|explicit softmax graph nodes|1
+OBS|Different width|explicit softmax graph nodes|1
+OBS|Cross attention|explicit softmax graph nodes|0

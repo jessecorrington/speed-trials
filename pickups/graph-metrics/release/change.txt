@@ -1,0 +1,4 @@
+OBS|1 vectors|shared metric updates|0
+OBS|192 vectors|shared metric updates|18
+OBS|Upper layer hops|visited lists|42
+MATCH|b6cc4c700f3b85eb713bab3495fb8b0be7298caf29d84564a3e3123bb6611eca

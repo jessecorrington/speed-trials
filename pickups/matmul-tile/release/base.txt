@@ -1,0 +1,3 @@
+OBS|3 output rows|input vector element visits|771
+OBS|16 output rows|input vector element visits|4112
+OBS|17 output rows|input vector element visits|4369

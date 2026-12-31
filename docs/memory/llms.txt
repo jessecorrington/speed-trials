@@ -21,7 +21,8 @@ The library briefs are hypotheses. The handbook contains illustrative models. Tw
 - [Handbook](learn.html) · [Measurement boundaries](methods.html)
 - [pgx](patches/pgx.md) · follow the discussion-first route
 - [hiredis](patches/hiredis.md) · compare heap requests with the separate stack cost
-- [Reporting and scanner toolkit](../downloads/memory.zip) · SHA-256 `793a976e78afb764b354b3c63d7851b38de949d99f39390b5383034942ac2658`
+- [Browse memory patch kits](../index.html#pickups?track=memory) · The memory index links each lesson to its lead kit.
+- [Reporting and scanner toolkit](../downloads/memory.zip) · SHA-256 `cb09dd720911471720ae61a3a0297dca65620490542dade5e5b79d59fbc3a16c`
 - [Speed track](../llms.txt) · [License](../license.txt) · [Sources](../sources.md)
 
 For an authorized patch follow the selected brief. Compare the exact archive digest before extracting. Read the project rules and source first. Use take.py only in a patch kit. Keep local evidence separate from archives. Stop for human review. No automatic Git actions, publishing or outreach.

@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Compound key,table_info queries,count,base,1,2,release/base.txt
+Compound key,table_info queries,count,change,1,1,release/change.txt
+Data selects,row queries,count,base,1,1,release/base.txt
+Data selects,row queries,count,change,1,1,release/change.txt
+Implicit rowid,table_info queries,count,base,1,2,release/base.txt
+Implicit rowid,table_info queries,count,change,1,1,release/change.txt
+Missing table,table_info queries,count,base,1,0,release/base.txt
+Missing table,table_info queries,count,change,1,0,release/change.txt
+After DDL,table_info queries,count,base,1,2,release/base.txt
+After DDL,table_info queries,count,change,1,1,release/change.txt

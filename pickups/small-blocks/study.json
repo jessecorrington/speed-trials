@@ -1,0 +1,51 @@
+{
+  "repo": "phoboslab/qoi",
+  "branch": "master",
+  "base": "ffb2d2cb74a1de60819b21b939f7209aa53e91c1",
+  "tip": "ffb2d2cb74a1de60819b21b939f7209aa53e91c1",
+  "id": "small-blocks",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "ec4a2ffe0648a32622f2d7595ba724f57f31f0b0"
+    }
+  ],
+  "paths": [
+    "qoi.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "local",
+  "lessons": [
+    "speed/allocator"
+  ],
+  "topic": "allocator",
+  "location": {
+    "file": "qoi.h",
+    "line": 484
+  },
+  "title": "Give back the spare space after encoding",
+  "label": "Allocator size classes",
+  "search": "realloc",
+  "first": "Would an optional shrink hook help callers that keep compressed images?",
+  "point": "A solid 64 × 64 image encoded to 90 bytes. Its allocator block shrank from 24,576 usable bytes to 96.",
+  "pitch": "The encoder reserves for the worst case. Let callers with a compatible reallocator shrink a buffer that ends up less than half full.",
+  "invariant": "Preserve the encoded bytes, round-trip pixels, default allocator contract and original pointer on resize failure.",
+  "guard": "Noisy pixels used 20,484 encoded bytes. Both builds kept a 24,576-byte block there and made zero resize attempts.",
+  "cost": "A resize can move data, briefly need a second allocation or leave the original size class unchanged. Short-lived buffers may gain little.",
+  "dataset": "Use solid and seeded noise RGBA tiles. Inspect usable block size with the host allocator, decode the output, disable the hook and inject a failed shrink.",
+  "verified": "Verified byte-identical encodings and pixels locally. The numbers describe the returned block on this allocator. Total heap and RSS may stay unchanged.",
+  "timing_plan": "Compare long-lived batches of compressible images and noise with different allocators. Track copying, peaks, fragmentation and encode time.",
+  "next": "The QOI README discourages performance pull requests. Keep this comparison in a local fork. Test custom allocators and a moving resize.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -x c -std=c11 -DQOI_IMPLEMENTATION -fsyntax-only qoi.h"
+  ],
+  "primary": "A solid 64 × 64 image encoded to 90 bytes. Its allocator block shrank from 24,576 usable bytes to 96. Use solid and seeded noise RGBA tiles. Inspect usable block size with the host allocator, decode the output, disable the hook and inject a failed shrink.",
+  "hit": "Solid",
+  "miss": "Noise",
+  "primary_lesson": null
+}

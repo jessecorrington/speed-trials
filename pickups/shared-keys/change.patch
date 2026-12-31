@@ -1,0 +1,14 @@
+diff --git a/leveldb/table/writer.go b/leveldb/table/writer.go
+index ea89d600e71c39e40f363680cae88928480c1593..e5b427409b0d711456ba9e1252531b5dfbbd16de 100644
+--- a/leveldb/table/writer.go
++++ b/leveldb/table/writer.go
+@@ -59,7 +59,8 @@ func (w *blockWriter) append(key, value []byte) (err error) {
+ 	if _, err = w.buf.Write(value); err != nil {
+ 		return err
+ 	}
+-	w.prevKey = append(w.prevKey[:0], key...)
++	// The shared bytes are already present in our private key copy.
++	w.prevKey = append(w.prevKey[:nShared], key[nShared:]...)
+ 	w.nEntries++
+ 	return nil
+ }

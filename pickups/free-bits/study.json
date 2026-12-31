@@ -1,0 +1,53 @@
+{
+  "repo": "etcd-io/bbolt",
+  "branch": "main",
+  "base": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "tip": "3c1726465466b079b045ddd0c8c67629f606296b",
+  "id": "free-bits",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "5559d60850d7ce8bb9cad96703d96a08cf1260d6"
+    }
+  ],
+  "paths": [
+    "tx_check.go",
+    "db.go",
+    "tx_check_whitebox_test.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/bits"
+  ],
+  "topic": "packing",
+  "location": {
+    "file": "tx_check.go",
+    "line": 71
+  },
+  "title": "Pack 64 free-page flags into one map entry",
+  "label": "Bit packing",
+  "search": "Check freelist",
+  "first": "Is free-page membership dense enough during consistency checks to justify a bitmap per group?",
+  "point": "The check used 16 map entries for 1,024 consecutive free pages. The original needed 1,024.",
+  "pitch": "Use the upper page-ID bits as a map key and a bit in a 64-bit word for membership. Store words only for groups the check encounters.",
+  "invariant": "Report duplicate frees and reachable free pages as before, including overflow pages and IDs on either side of a word boundary.",
+  "guard": "Freeing every 64th page still needed 1,024 entries. The key and value fields grew from 9,216 to 16,384 bytes there.",
+  "cost": "A sparse freelist pays for mostly empty words and extra bit operations. Logical field bytes exclude the map’s buckets and allocator overhead.",
+  "dataset": "Insert two distributions of 1,024 IDs into the checker’s own representation. Exercise duplicates, IDs 63 and 64, the maximum ID, overflow and a valid database.",
+  "verified": "Checked membership and consistency diagnostics locally. No measurement of peak heap, file corruption prevalence or check speed.",
+  "timing_plan": "Measure heap peaks and complete Check time on copies of real dense and fragmented databases at several sizes.",
+  "next": "Add a corruption fixture and compare the sparse penalty against the current map before opening a bbolt proposal.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestTx_Check_ReadOnly$' ."
+  ],
+  "primary": "The check used 16 map entries for 1,024 consecutive free pages. The original needed 1,024. Insert two distributions of 1,024 IDs into the checker’s own representation. Exercise duplicates, IDs 63 and 64, the maximum ID, overflow and a valid database.",
+  "hit": "Stride 1",
+  "miss": "Stride 64 fields",
+  "primary_lesson": "memory/bits"
+}

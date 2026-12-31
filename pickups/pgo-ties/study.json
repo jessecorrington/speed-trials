@@ -1,0 +1,51 @@
+{
+  "repo": "golang/go",
+  "branch": "master",
+  "base": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "tip": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "id": "pgo-ties",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "683c09cdd351a1981f19073cfa52da225a722fb6"
+    }
+  ],
+  "paths": [
+    "src/cmd/compile/internal/inline/inl.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [],
+  "path": "local",
+  "lessons": [
+    "speed/pgo"
+  ],
+  "topic": "pgo",
+  "location": {
+    "file": "src/cmd/compile/internal/inline/inl.go",
+    "line": 147
+  },
+  "title": "When every edge becomes hot",
+  "label": "PGO counterexample",
+  "search": "PGO inlining threshold",
+  "first": "What should the compiler do when a large group ties at the cutoff?",
+  "point": "Including 292 tied edges made all 4,970 edges in Go’s compiler profile hot. Keep this as a counterexample.",
+  "pitch": "A threshold can split equally weighted call sites by symbol order. Letting the whole tie through makes selection consistent and erases selectivity on this profile.",
+  "invariant": "Handle empty and complete selections. Keep all edges above the cutoff and preserve the sorted order.",
+  "guard": "At full coverage, both selectors picked 4,970 edges. In the six-edge fixture, including the boundary group picked all six instead of four.",
+  "cost": "Extra hot call sites can increase inlining work and code size, even when the extra sites contribute little to total weight.",
+  "dataset": "Overlay the selector in the installed Go compiler’s inline package after checking the baseline. Use the pinned compiler profile and synthetic ties. Separately compile the upstream inline fixture with and without its supplied profile.",
+  "verified": "The selector test exercised the patch. The stock compiler control had two direct calls with PGO off and zero with it on. No patched toolchain build, new training or timing.",
+  "timing_plan": "Compare a bounded tie policy on diverse training and held-out workloads. Inspect binary size and changed decisions before measuring compile time and program speed.",
+  "next": "Keep this diff local. Bring a smaller reproducer and a bounded alternative to Go’s compiler discussion only if other profiles confirm a problem. Check Go’s contribution guide and issue process. Go reviews code on Gerrit.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use a complete Go installation with its matching source tree. The probe uses a disposable export and leaves GOROOT intact. The compiler check uses an overlay and existing Go profiles. Check the installed inline package against the pinned files before running. No training workload is run. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "gofmt -e -l src/cmd/compile/internal/inline/inl.go"
+  ],
+  "primary": "Including 292 tied edges made all 4,970 edges in Go’s compiler profile hot. Keep this as a counterexample. Overlay the selector in the installed Go compiler’s inline package after checking the baseline. Use the pinned compiler profile and synthetic ties. Separately compile the upstream inline fixture with and without its supplied profile.",
+  "hit": "Compiler profile",
+  "miss": "Full coverage",
+  "primary_lesson": null
+}

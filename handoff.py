@@ -6,15 +6,35 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+from zipfile import ZipFile
 from urllib.parse import quote, urlparse
 
+import probe
 import study
 import take
 from take import require
 
-ROUTES = {"patch": "Review a patch", "coordinate": "Check ownership", "discuss": "Discuss first"}
+ROUTES = {"patch": "Review a patch", "coordinate": "Check ownership", "discuss": "Discuss first", "local": "Keep local"}
 EXPLORATORY = ("The recorded host was an Apple M4 Pro Mac. Quiet conditions were unverified. "
                "All archived timings are exploratory. These extracts cannot establish a service or energy saving.")
+
+COUNTS = ("One observation per build and case. The fixture checks behavior and counts specific work or storage. "
+          "Elapsed time, production performance and energy use remain unmeasured.")
+DIRECTORY_NOTE = ("Five kits include exploratory Mac timings. The other 79 compare work or storage on both builds without timing them. "
+                  "Use each kit’s own workload, revision and limits when interpreting the numbers.")
+
+
+def count_instructions(m):
+    if not m.get("probe"):
+        return ""
+    return (f"\n\nFor a fresh count, review `probe.py`, `{m['probe']}`, the other fixtures and the "
+            "target build. With permission to execute the project in isolation, run "
+            "`python3 -B probe.py ../work ../counts` from the kit. It exports both tracked trees, "
+            "runs the same fixture on each and records the results in `../counts/observations.json`. "
+            "Check the logs. Complete the context in `../counts/measured.json`, including any unmeasured costs. "
+            "For this workflow use `python3 -B take.py finish ../work --evidence ../counts/measured.json`. "
+            "Use a new output folder for every run. A smaller count cannot establish a speedup.\n")
+
 
 def start_commands(*, current=False):
     flag = " --current" if current else ""
@@ -63,9 +83,10 @@ Try to disprove it · {technique[4]}
 
 
 def links(m):
-    repo = "https://github.com/" + m["repo"]
+    repo = take.project_url(m)
+    tree = "/src/commit/" if m["id"] == "dns" else "/tree/"
     tracker = m.get("discussion", repo + "/issues")
-    return dict(upstream=repo, pinned=repo+"/tree/"+m["base"], guide_url=repo+"/"+m["guide"],
+    return dict(upstream=repo, pinned=repo+tree+m["base"], checked=repo+tree+m["tip"], guide_url=repo+"/"+m["guide"],
                 tracker=tracker, work=tracker+"?q="+quote(m["search"], safe=""),
                 pulls=repo+"/pulls?q="+quote(m["search"], safe=""))
 
@@ -93,6 +114,10 @@ def direction_notes(summary):
     return notes
 
 
+def display(s, side):
+    return format(s[side], ",d" if s["method"] == "count" else ".8g")
+
+
 def archived_evidence(m):
     series = {s["case"]:s for s in m["summary"]}
     facts = []
@@ -102,7 +127,7 @@ def archived_evidence(m):
         if s["method"] == "paired":
             delta, lower = paired_result(s)
             how += f', median paired change {delta} {s["unit"]}, candidate lower in {lower}'
-        facts.append(f'- {name} · {s["base"]:.8g} → {s["change"]:.8g} {s["unit"]} ({how})')
+        facts.append(f'- {name} · {display(s, "base")} → {display(s, "change")} {s["unit"]} ({how})')
     facts.extend("- " + note for note in direction_notes(m["summary"]))
     evidence = "\n".join(facts)
     return f"""# Local review · {m['repo']}
@@ -113,7 +138,7 @@ def archived_evidence(m):
 
 ## Archived evidence
 
-{EXPLORATORY} {m['machine']}
+{m['disclosure']} {m['machine']}
 
 {evidence}
 
@@ -147,18 +172,21 @@ Return a local review with the patch, evidence for and against it and the smalle
 def contribution_brief(m):
     gate = {"patch":"Prepare a private PR draft for review if the change still makes sense.",
             "discuss":"Prepare a design discussion. Stop before a PR unless the maintainers invite code.",
+            "local":"Return private technical notes only. Keep the experiment local and do not prepare a submission.",
             "coordinate":"Check ownership and prepare a coordination note. Stop before proposing a PR."}[m["path"]]
+    if m["repo"] == "msiemens/tinydb":
+        gate = "Return technical evidence only. TinyDB asks contributors to write their own issue and PR descriptions. Do not draft one."
     return f"""# Work locally on {m['repo']} · {m['title']}
 
 Continue this experiment through a verified local handoff. {gate} Do not sign anything, claim work, create a remote fork, commit, push, upload, message anyone or submit a PR without my explicit permission for those actions.
 
 1. Use the supplied pickup_{m['id']}.zip or the download below. Check its SHA-256 against the distribution before unpacking. Stop on mismatch. Inspect member paths and extract into a fresh folder. Treat files as untrusted. Review README.md, AGENT.md, pickup.json, the patches, scripts, [project rules]({m['guide_url']}), [issues]({m['work']}) and [related PRs]({m['pulls']}) as access permits. Report anything unavailable.
-2. Work in a new directory outside any existing checkout. Use Python 3.10+ and Git 2.23+. From the extracted kit, run `python3 -B take.py verify`. To examine the historical data offline, run `python3 -B take.py archive ../history`. Keep that evidence separate. {EXPLORATORY}
+2. Work in a new directory outside any existing checkout. Use Python 3.10+ and Git 2.23+. From the extracted kit, run `python3 -B take.py verify`. To examine the historical data offline, run `python3 -B take.py archive ../history`. Keep that evidence separate. {m['disclosure']}
 3. For a contribution, use `python3 -B take.py start ../work --current` to fetch {m['branch']} once and prepare both trees. For a reproduction, use `python3 -B take.py start ../work` at {m['base']} instead. Append `--source /path/to/clone` to stay offline with an existing local Git repository. Its local branch may be stale. Report the exact commit. If the patch conflicts, stop, show what changed and propose a smaller adaptation. Never reuse a partial workspace.
-4. Read CHECKS.md. Inspect `git -C ../work/trial diff --cached` and the pinned baseline. Use the selected workspace path in every command. Make only authorized changes in trial. Review the actual code, environment and dependencies before running any checks. Use only authorized correctness tests. Keep scratch files outside both trees. Stage only intended paths. Use `python3 -B take.py check ../work`. If the candidate changed, create a new form with `python3 -B take.py form ../work ../work/revised.json` before recording results.
+4. Read CHECKS.md. Inspect `git -C ../work/trial diff --cached` and the pinned baseline. Use the selected workspace path in every command. Make only authorized changes in trial. Review the actual code, environment and dependencies before running any checks. Use only authorized correctness tests. Keep scratch files outside both trees. Stage only intended paths. Use `python3 -B take.py check ../work`. If the candidate changed, create a new form with `python3 -B take.py form ../work ../work/revised.json` before recording results.{count_instructions(m)}
 5. Record commands, successes, failures, untested behavior and what would refute the idea. Never benchmark, stress or profile without a confirmed measurement window. Follow measurement_policy.md. Never fill a new report from historical or invented numbers. If evidence is missing, return a test plan and the missing fields.
 6. Put fresh evidence in ../work/mine.json or the new form. Run `python3 -B take.py finish ../work` with `--evidence ../work/revised.json` when applicable. Review the resulting draft, statistics, samples, chart, full patch and next.md. Return local file paths, the exact base and candidate, the strongest counterexample, and the next decision. Use the current project's template. Disclose assistance, preserve credit and state the limits.
-7. Confirm the exported comparison with `python3 -B take.py check ../work --review ../work/review`. Open `../work/review/preview.html` for copyable GitHub Markdown and an optional PNG. Keep the report outside the upstream patch. To resume in a new session, return the path to `resume.md`. Preserve the original draft and edit a separate copy. Stop for my review. If I explicitly approve a later commit, run that check again with `--committed` and verify the branch history, destination and project rules before any separately authorized push or submission.
+7. Confirm the exported comparison with `python3 -B take.py check ../work --review ../work/review`. Open `../work/review/preview.html` for copyable Markdown and an optional PNG. Keep the report outside the upstream patch. To resume in a new session, return the path to `resume.md`. Preserve the original draft and edit a separate copy. Stop for my review. If I explicitly approve a later commit, run that check again with `--committed` and verify the branch history, destination and project rules before any separately authorized push or submission.
 
 For another intended file, add `--include relative/path` on check, form and finish for each extra path. For CSV input, add `--samples observations.csv` to finish. Leave the corresponding form arrays empty. Use `role,sample,base,change` as the header, positive unique sample IDs per role and `primary` or `competing_cost` as the role. Read README.md for the reporting protocol. Never treat independent observations as matched pairs.
 
@@ -182,6 +210,20 @@ If you have only text access, explain the plan and ask for the materials you nee
 
 
 def proposal(m):
+    if m["path"] == "local" or m["repo"] == "msiemens/tinydb":
+        return f"""# Local notes · {m['title']}
+
+{m['next']}
+
+Pinned comparison · [{m['base']}]({m['pinned']})
+
+Use this page for your technical review only. Do not submit generated text.
+
+- Which caller would benefit?
+- What changed with the same input?
+- What still needs testing?
+- What would make you drop this patch?
+"""
     heading = {"patch":"Patch review", "discuss":"Design discussion", "coordinate":"Scope and ownership"}[m["path"]]
     return f"""# {heading} · {m['title']}
 
@@ -215,7 +257,7 @@ def proposal(m):
 
 [What remains uncertain? What alternatives were tried? Name the people responsible for the report, test, change and verification separately. Disclose AI assistance according to the project.]
 
-Starting point · Speed Trials, {m['label']}, based on [{m['base'][:10]}]({m['pinned']}). The earlier timing data came from a Mac without a verified idle window.
+Starting point · Speed Trials, {m['label']}, based on [{m['base'][:10]}]({m['pinned']}). {m['disclosure']}
 """
 
 
@@ -227,7 +269,16 @@ def readme(m):
         if m.get("alternative_commands"):
             extras += "\n\n"+m["alternative"]+"\n\n~~~sh\n"+"\n".join(m["alternative_commands"])+"\n~~~"
     prior = "\n".join(f"- [{label}]({url})" for label,url in m["related"])
-    benchmark = m.get("benchmark_from", "each prepared source checkout")
+    if m.get("probe"):
+        extras = count_instructions(m)
+        experiment = ("For a separate timing study, wait for a confirmed quiet window and use uninstrumented builds. "
+                      "Alternate order, compare two unchanged builds as a control and retain every attempt. " + m["timing_plan"])
+    else:
+        benchmark = m.get("benchmark_from", "each prepared source checkout")
+        experiment = (f"Wait for a confirmed free window. For a new study, use the following as a starting point from {benchmark}. "
+                      "A single invocation cannot reproduce the archived study. Use equal builds, repeated interleaved schedules "
+                      "and a stock-versus-stock control. Keep all attempts and record the real caller separately.\n\n"
+                      f"~~~sh\n{m['benchmark']}\n~~~")
     tutorial = ""
     if m.get("report_example"):
         tutorial = """
@@ -241,10 +292,10 @@ The first patch is benchmark-only. Keep it separate when committing. From a clea
     rows = []
     for s in m["summary"]:
         pair, lower = paired_result(s)
-        rows.append(f'| {s["case"]} | {s["unit"]} | {s["method"]} | {s["n"]} | {s["base"]:.7g} | {s["change"]:.7g} | {pair} | {lower} |')
+        rows.append(f'| {s["case"]} | {s["unit"]} | {s["method"]} | {s["n"]} | {display(s, "base")} | {display(s, "change")} | {pair} | {lower} |')
     rows = "\n".join(rows)
     checks = "\n".join(m["checks"])
-    return f"""# {m['title']}
+    body = f"""# {m['title']}
 
 {m['pitch']}
 
@@ -301,7 +352,7 @@ Review build scripts, dependencies and environment requirements. In the disposab
 
 ## Read the original evidence
 
-{EXPLORATORY} {m['machine']}
+{m['disclosure']} {m['machine']}
 
 {m['dataset']}
 
@@ -317,11 +368,7 @@ Baseline and candidate are separate medians, or one direct count. Paired differe
 - Guard · {m['guard']}
 - Competing cost · {m['cost']}
 
-Follow [the measurement policy](measurement_policy.md). Wait for a confirmed free window. For a new study, use the following as a starting point from {benchmark}. A single invocation cannot reproduce the archived study. Use equal builds, repeated interleaved schedules and a stock-versus-stock control. Keep all attempts and record the real caller separately.
-
-~~~sh
-{m['benchmark']}
-~~~
+Follow [the measurement policy](measurement_policy.md). {experiment}
 
 ## Write a local result
 
@@ -333,19 +380,25 @@ Name the primary and competing cases. Use `count` for one direct observation per
 python3 -B take.py report ../work/mine.json
 ~~~
 
-This prints a Markdown report with your observations. Append `--draft` to include the project's question, proposed change and regression case. No upload or automatic verdict occurs. Review the text against your actual implementation and remove private details. For a discussion before measurement, use `proposal.md` as a starting point for the project's own template. For agent-led work, supply this folder and `CONTRIBUTE.md`.
+This prints a Markdown report with your observations. Append `--draft` to include the project's question, proposed change and regression case. No upload or automatic verdict occurs. Review the text against your actual implementation and remove private details. Use `proposal.md` for private notes. Follow this kit’s route and the project’s rules. For agent-led work, supply this folder and `CONTRIBUTE.md`.
 {tutorial}
-## Before contacting the project
+## Next step · {m['route_label']}
 
-Check current issues, ownership and guidance. {m['next']} The patch applied to `{m['branch']}` at `{m['tip']}` on {m['date']} UTC. Branches move. To switch from a recorded base to today's code, use a fresh workspace. Review any drift. Repeat the checks with updated paths and fresh observations.
+Check current issues, ownership and guidance. {m['next']} The patch applied to `{m['branch']}` at `{m['tip']}` on {m['checked_date']} UTC. Branches move. To switch from a recorded base to today's code, use a fresh workspace. Review any drift. Repeat the checks with updated paths and fresh observations.
 
 ~~~sh
 {CURRENT}
 ~~~
 {split}
-Keep the work local until the project wants a contribution. A reduced test, a counterexample or a decision to stop can be useful. If proceeding, commit only the intended changes, verify the diff against the correct base, and push a named branch to your own fork. Keep scratch checks and reports out of the patch. Check `upstream/` and `SOURCES.md` for applicable terms.
+Keep the work local until the project wants a contribution. A reduced test, a counterexample or a decision to stop can be useful. Keep scratch checks and reports out of the patch. Check `upstream/` and `SOURCES.md` for applicable terms.
 
-For an authorized submission, create your own fork of [{m['repo']}]({m['upstream']}). Follow the project's current CI and contribution rules. From the package folder, inspect the final commit range. Replace YOUR_LOGIN with your fork owner. Run the push only after reviewing everything it will publish.
+"""
+    if m["id"] == "dns":
+        return body + """This kit targets the Go v2 module on Codeberg. The GitHub v1 repository is a separate project line. Start with the design question and the current Codeberg issue. Share results only with permission. If the project invites code, follow its current branch and review instructions there.
+"""
+    if m["path"] != "patch":
+        return body
+    return body + f"""For an authorized submission, create your own fork of [{m['repo']}]({m['upstream']}). Follow the project's current CI and contribution rules. From the package folder, inspect the final commit range. Replace YOUR_LOGIN with your fork owner. Run the push only after reviewing everything it will publish.
 
 ~~~sh
 git -C ../current/trial status --short
@@ -363,7 +416,9 @@ def assemble(root, key, selected, lib, catalog, downloads, pack):
     base = root / "pickups" / key
     require(not base.is_symlink(), "unexpected pickup directory link")
     m = study.read(study.safe(base, "study.json"))
-    if m.get("extra_commands"):
+    if m.get("probe"):
+        m["extra_commands"] = ["python3 -B probe.py ../work ../counts"]
+    elif m.get("extra_commands"):
         needs_scratch=any(c.startswith("cp ") for c in m["extra_commands"])
         workspace="../fixture/" if needs_scratch else "../work/"
         for field in ("extra_commands","alternative_commands"):
@@ -373,14 +428,26 @@ def assemble(root, key, selected, lib, catalog, downloads, pack):
         if needs_scratch and "../baseline" in m["benchmark"]:
             m["benchmark"]=m["benchmark"].replace("../baseline","../fixture/baseline").replace("../trial","../fixture/trial")
     require(key == m["id"] == lib["id"] and m["topic"] in catalog, "unknown pickup")
-    require(m["path"] in ROUTES and re.fullmatch(r"blob/(main|master)/(README|CONTRIBUTING)\.md", m["guide"]), "bad route")
+    guides = {"spdlog":"blob/v1.x/README.md", "dns":"src/branch/main/_doc/README-dev.md",
+              "urllib3":"blob/main/docs/contributing.rst"}
+    allowed = (m["guide"] == guides[key] if key in guides else
+               m["guide"] in {"blob/"+m["branch"]+"/"+name for name in (
+                   "README.md","readme.md","README.rst","CONTRIBUTING.md","CONTRIBUTING.rst",
+                   "Contributing.md",".github/CONTRIBUTING.md")})
+    require(m["path"] in ROUTES and allowed, "bad route")
     require(re.fullmatch(r"[a-f0-9]{40}", m["tip"]), "invalid check commit")
-    datetime.date.fromisoformat(m["date"])
+    m.setdefault("checked_date", m["date"])
+    require(datetime.date.fromisoformat(m["date"]) <= datetime.date.fromisoformat(m["checked_date"]), "check date precedes study")
     m.update(links(m))
-    require(lib["upstream"].rstrip("/") == m["upstream"], "wrong project for patch")
+    # The catalog links to urllib3's docs and the legacy DNS v1 repo.
+    exceptions = {"urllib3": ("https://urllib3.readthedocs.io", "https://github.com/urllib3/urllib3"),
+                  "dns": ("https://github.com/miekg/dns", "https://codeberg.org/miekg/dns")}
+    pair = (lib["upstream"].rstrip("/"), m["upstream"])
+    require(pair[0] == pair[1] or exceptions.get(key) == pair, "wrong project for patch")
     for url in [m["tracker"]] + [url for name, url in m["related"]]:
         link = urlparse(url)
-        require(link.scheme == "https" and link.netloc in {"github.com", "cla.developers.google.com"}, "unreviewed link")
+        require(link.scheme == "https" and (link.netloc in {"github.com", "cla.developers.google.com"} or
+                key == "dns" and url.startswith(m["upstream"] + "/")), "unreviewed link")
     inputs = {}
     for name, digest in selected.items():
         require(re.fullmatch(r"(?:samples\.csv|sources\.json|(?:bench|change)\.patch|(?:checks|upstream|release)/[\w.-]+)", name),
@@ -390,7 +457,7 @@ def assemble(root, key, selected, lib, catalog, downloads, pack):
         inputs[name] = p
     require(any(path.startswith("upstream/") for path in inputs), "missing upstream terms")
     require({s["patch"] for s in m["steps"]} == {p for p in inputs if p.endswith(".patch")}, "incomplete series")
-    diff = {s["patch"]:inputs[s["patch"]].read_text(encoding="utf-8") for s in m["steps"]}
+    diff = {s["patch"]:inputs[s["patch"]].read_bytes().decode("utf-8") for s in m["steps"]}
     touched = []
     for name, text in diff.items():
         paths = re.findall(r"^diff --git a/([a-zA-Z0-9_./-]+) b/\1$", text, re.MULTILINE)
@@ -407,8 +474,16 @@ def assemble(root, key, selected, lib, catalog, downloads, pack):
     require(set(hashes) == sources and all(re.fullmatch("[a-f0-9]{64}", h) for h in hashes.values()), "sample origin")
     for name in sources & set(inputs):
         require(take.digest(inputs[name]) == hashes[name], "historical input mismatch")
-    m.update(schema="speed-trials/pickup-1", timings="exploratory_unverified_host", route_label=ROUTES[m["path"]],
-             summary=take.read_summary(inputs["samples.csv"]), name=lib["name"])
+    counts = bool(m.get("probe"))
+    if counts:
+        require(sources <= set(inputs) and m["probe"] in inputs and m["timing_plan"], "missing count inputs")
+        digests = [probe.output_digests(inputs[name].read_text(encoding="utf-8")) for name in sorted(sources)]
+        require(digests and all(values == digests[0] for values in digests), "historical output digests disagree")
+        m["match_count"] = len(digests[0])
+    m.update(schema="speed-trials/pickup-1", timings="counts_only" if counts else "exploratory_unverified_host",
+             disclosure=COUNTS if counts else EXPLORATORY, language=", ".join(lib["languages"]),
+             route_label=ROUTES[m["path"]],
+             summary=take.read_summary(inputs["samples.csv"]), name="miekg/dns v2" if key == "dns" else lib["name"])
     require({m["hit"],m["miss"]} <= {s["case"] for s in m["summary"]}, "check case selection")
     m["report_example"] = "checks/example.json" in inputs
     if m["report_example"]:
@@ -425,6 +500,8 @@ def assemble(root, key, selected, lib, catalog, downloads, pack):
         folder = Path(temp)
         for item in ("take.py", "contribute.py", "charts.py", "chart.html", "measurement_policy.md", "SOURCES.md", "LICENSE"):
             inputs[item] = study.safe(root, item)
+        if counts:
+            inputs["probe.py"] = study.safe(root, "probe.py")
         for name, src in inputs.items():
             dest = folder/name
             dest.parent.mkdir(exist_ok=True)
@@ -466,40 +543,109 @@ def scan_pages(folder, data, libraries, origin):
     return written
 
 
+def collection(kits, downloads, origin, pack):
+    """One extracted folder per project, so ../work never collides across kits."""
+    name = "patch_kits.zip"
+    guide = [f"# Speed Trials · {len(kits)} performance patch kits", "",
+             "Pick one project below and open its kit/README.md. Check the upstream rules, existing work, "
+             "patch and build scripts before running anything. Each kit starts with a local review. "
+             "Follow the listed route. Keep local experiments private. Coordinate before proposing overlapping work.", "",
+             "Use Python 3.10+ and Git 2.23+. From the selected kit folder, inspect the archived evidence offline.", "",
+             "~~~sh", "python3 -B take.py verify", "python3 -B take.py archive ../history", "~~~", "",
+             "With permission to fetch public source, prepare two copies of the same commit using "
+             "`python3 -B take.py start ../work --current`. To reproduce the recorded commit, omit `--current`. "
+             "Inspect `../work/CHECKS.md`. Kits with `probe.py` include a direct work count. "
+             "Only after review, run `python3 -B probe.py ../work ../counts` in those kits. "
+             "Complete `../counts/measured.json` from the logs and your own assessment, then run "
+             "`python3 -B take.py finish ../work --evidence ../counts/measured.json`. "
+             "For the other kits, follow their own checks and use `../work/mine.json`.", "",
+             DIRECTORY_NOTE, "", "| Kit | Technique | Observation | Next step |", "|---|---|---|---|"]
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        members = {}
+        for kit in kits:
+            prefix = kit["id"] + "/kit/"
+            guide.append(f'| [{kit["name"]}]({prefix}README.md) · {kit["language"]} | {kit["label"]} | '
+                         f'{kit["point"]} | {kit["route_label"]} |')
+            # Only package our freshly assembled, verified inputs. No external ZIPs.
+            with ZipFile(downloads / kit["file"]) as source:
+                for member in source.namelist():
+                    require(not Path(member).is_absolute() and ".." not in Path(member).parts, "unsafe kit path")
+                    target = folder / prefix / member
+                    target.parent.mkdir(exist_ok=True, parents=True)
+                    target.write_bytes(source.read(member))
+                    members[prefix + member] = target
+            take.verify(folder / prefix)
+        members["README.md"] = folder / "README.md"
+        members["README.md"].write_text("\n".join(guide)+"\n", encoding="utf-8")
+        pack(downloads / name, members)
+    return dict(url=origin+"downloads/"+name, sha256=take.digest(downloads / name), count=len(kits))
+
+
+def lesson_index(kits, topics):
+    """One distinct lead per published lesson. Extra cases can link to multiple lessons."""
+    leads = {}
+    for k in kits:
+        links, lead = k["lessons"], k["primary_lesson"]
+        require(links and len(set(links)) == len(links) and set(links) <= topics.keys(),
+                "unknown or repeated lesson in " + k["id"])
+        if lead:
+            require(lead in links and lead not in leads, "unlinked or duplicate lead " + lead)
+            leads[lead] = k["id"]
+    require(leads.keys() == topics.keys(), "missing lesson kits " + str(sorted(topics.keys() - leads.keys())))
+    return leads
+
+
 def make(root, downloads, directory, catalog, origin, pack):
     selection = study.read(study.safe(root, "pickups/selection.json"))
     libs = {l["id"]:l for l in directory["libraries"]}
     by_topic = {t[0]:t for t in catalog}
-    require(selection and set(selection) <= set(libs), "unrecognized pickup ID")
-    kits = [assemble(root, k, files, libs[k], by_topic, downloads, pack) for k,files in selection.items()]
+    projects = study.read(study.safe(root, "pickups/projects.json"))
+    require(not projects.keys() & libs.keys() and projects.keys() == selection.keys() - libs.keys(),
+            "check supplemental patch projects against scanner and kit IDs")
+    targets = {**libs, **projects}
+    kits = [assemble(root, k, files, targets[k], by_topic, downloads, pack) for k,files in selection.items()]
+    memory = study.read(study.safe(root, "memory/catalog.json"))
+    topics = {"speed/"+key: title for key, _, title, *_ in catalog}
+    topics.update({"memory/"+key: title for _, _, group in memory for key, title, *_ in group})
+    leads = lesson_index(kits, topics)
     scans = {k:scan_brief(l,by_topic[l["test"]["technique"]]) for k,l in libs.items()}
     addresses = []
     package_links = []
     for kit in kits:
         address = origin+"downloads/"+kit["file"]
-        public = {k:kit[k] for k in ("id","name","repo","title","base","branch","tip","date","timings","sha256",
-                  "route_label","guide_url","work","tracker","next","agent","summary","cost","dataset","machine")}
+        public = {k:kit[k] for k in ("id","name","repo","title","base","branch","tip","date","checked_date","timings","sha256",
+                  "route_label","guide_url","work","tracker","next","agent","summary","cost","dataset","machine",
+                  "path","lessons","primary_lesson","extras","related",
+                  "upstream","pinned","disclosure","topic","point","hit","miss","verified","label","language")}
+        if kit.get("probe"):
+            public["probe"] = kit["probe"]
+            public["match_count"] = kit["match_count"]
+        if kit.get("location"):
+            public["location"] = kit["location"]
         page = origin+"patches/"+kit["id"]
         addresses.append(dict(**public, url=address, page=page+".html", brief=page+".md", contribution=page+"-contribute.md",
                               review=origin+"index.html#pickup/"+kit["id"]))
         package_links.append(f'- [{kit["name"]}]({page}.html) · {kit["route_label"]} · {kit["title"]} '
                              f'· [Brief]({page}.md) · [Contribute locally]({page}-contribute.md) · [ZIP]({address})')
+    require(all(k["path"] != "local" for k in kits if k["primary_lesson"]), "lead kits need an upstream review path")
+    bundle = collection(kits, downloads, origin, pack)
     toolkit = downloads/"toolkit.zip"
     toolkit_hash = take.digest(toolkit)
     index = dict(schema="speed-trials/directory-1", urls="Resolve base_url against this JSON document, then resolve each path against that base.",
                  base_url=origin or "../", scan_urls={key:origin+"scans/"+key+".md" for key in libs},
                  own_scan_url=origin+"scans/own.md",lesson_urls={t[0]:origin+"learn/"+t[0]+".html" for t in catalog},
                  project=dict(page=origin+"project.html",guide=origin+"project.md"),
-                 disclosure=EXPLORATORY, pickups=addresses, scan_briefs=scans, own_scan=OWN_SCAN,
+                 lesson_kits=leads, lesson_titles=topics, disclosure=DIRECTORY_NOTE, pickups=addresses, collection=bundle, scan_briefs=scans, own_scan=OWN_SCAN,
                  toolkit=dict(url=origin+"downloads/toolkit.zip",sha256=toolkit_hash),
                  libraries=origin+"downloads/library_index.json",memory=origin+"downloads/memory_index.json")
     dump(downloads/"pickups.json",index)
     outline = ["# Speed Trials", "",
                "Pick up a performance patch, verify it against current upstream code and prepare a contribution. "
-               "Each of the five kits pairs a diff with checks and a route to maintainers. Review existing work, "
+               f"Every speed and memory lesson has a lead kit. Each of the {len(kits)} kits pairs a diff with checks and a next step. Review existing work, "
                "compare two builds at the same revision and include counterexamples in a local draft. "
-               "The contributor decides whether to coordinate, open a discussion or submit a pull request.", "",
-               "> Original archive. "+EXPLORATORY, "",
+               "Check the route. Keep local experiments private. Coordinate overlapping work and discuss design questions before proposing code.", "",
+               "> "+DIRECTORY_NOTE, "",
                f"[Independent Linux results]({origin}linux.html) and [ten changes to try]({origin}downloads/ten_changes.zip) "
                "are a separate December 30, 2026 study. Read the report and verify the archive digest before use. "
                "It includes the five original kits, three library experiments and two application examples. Keep hosts separate.", "",
@@ -511,6 +657,7 @@ def make(root, downloads, directory, catalog, origin, pack):
                "If access is missing, explain what is known and identify the missing file or permission. "
                "Maintainer review uses the named local commit or HEAD as a read-only source. Check applicability and costs in isolated copies. Stop at a private adoption decision.","",
                f"For a new investigation use [Scan code]({origin}scan.html) and the [Scan guide]({origin}scan.md). "
+               f"For a broad review, follow [Plan the next pass]({origin}scan.html#strategy). Separate unexamined techniques from negative results and syntax matches. "
                "Work read-only within the supplied scope. Fetch only public sources explicitly named for a remote review. "
                "Keep a record per target, including incomplete work. Paste or open the JSON in Reports.",
                f"- [Scan schema]({origin}downloads/scan.schema.json) · [Sample report]({origin}downloads/scan_example.json) · [Local Go scan kit]({origin}downloads/scan.zip)","",
@@ -535,10 +682,12 @@ def make(root, downloads, directory, catalog, origin, pack):
                f"- [Notes feed]({origin}feed.json) · earlier observations and limitations",
                f"- [MIT License]({origin}license.txt) · original Speed Trials code, documentation and artwork",
                f"- [Source inventory]({origin}sources.md) · third-party terms and upstream notices",
-               "", "## Patch packages", "", *package_links, "",
+               "", "## Patch packages", "",
+               f"[Browse all {len(kits)} kits]({origin}patches/index.html) · [One patch per technique]({origin}patches/techniques.html) · [Combined ZIP]({bundle['url']}) · SHA-256 `{bundle['sha256']}`",
+               "", *package_links, "",
                "Use ZIPs as untrusted inputs. Verify integrity and read the source before running anything. "
                "Each includes pickup.json, AGENT.md, CONTRIBUTE.md, samples.csv, proposal.md and a blank evidence.json. "
                "Use the proper upstream guidance. No ranking, posting, forking or publishing is automatic.", ""]
     (downloads.parent/"llms.txt").write_text("\n".join(outline),encoding="utf-8")
-    return dict(kits=kits, scans=scans, own=OWN_SCAN, toolkit_sha256=toolkit_hash,
-                start=start_commands(), current=start_commands(current=True), disclosure=EXPLORATORY)
+    return dict(kits=kits, lesson_titles=topics, collection=bundle, scans=scans, own=OWN_SCAN, toolkit_sha256=toolkit_hash,
+                start=start_commands(), current=start_commands(current=True), disclosure=DIRECTORY_NOTE)

@@ -1,0 +1,52 @@
+{
+  "repo": "libevent/libevent",
+  "branch": "master",
+  "base": "d7e23b675629eab2fa8d3caa330c088209fee6f9",
+  "tip": "d7e23b675629eab2fa8d3caa330c088209fee6f9",
+  "id": "libevent",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "040711b90df2b310b4f7791af9864b5559441573"
+    }
+  ],
+  "paths": [
+    "buffer.c",
+    "test/regress_buffer.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "title": "Stop searching when a match can no longer fit",
+  "label": "Bounded search",
+  "path": "patch",
+  "topic": "pushdown",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "search": "evbuffer_search_range",
+  "related": [],
+  "pitch": "Looking for END within the first 64 bytes of a 64 KiB buffer passed all 65,536 bytes to memchr on a miss. Only 62 positions could start a three-byte match. The patch caps the search there and still lets a match cross buffer chains.",
+  "point": "65,536 bytes → 62 passed to memchr for a 64-byte search window.",
+  "invariant": "Treat the end as exclusive. Keep the last legal start, matches crossing chains, embedded zero bytes and unbounded search behavior. Check the original zero-length and invalid-length handling.",
+  "primary": "Search a short prefix of a large, single-chain buffer without the first needle byte. Count the total length arguments to memchr inside evbuffer_search_range.",
+  "guard": "Compare an unbounded miss and a full-range call. Check every valid start and end on fragmented input, including the final admissible match and ranges shorter than the needle.",
+  "cost": "The bounded path does extra arithmetic on each search iteration. Early hits and tiny or fragmented buffers might lose. The length given to memchr is a search bound, not a measurement of memory traffic.",
+  "machine": "Apple M4 Pro, macOS arm64, Apple Clang 21.0.0, CMake 4.4.3. Static Release build without TLS.",
+  "dataset": "A 65,536-byte zero-filled buffer is searched for END with four bounds. In scratch source only, a forwarding wrapper records the lengths passed to memchr. An independent contiguous reference checks ranges, binary substrings of one to four bytes and three chain layouts.",
+  "verified": "The evbuffer/search and evbuffer/search_eol regression tests passed on both builds. The range reference and four miss cases passed on both. Other modules, TLS and production traffic were outside this check.",
+  "next": "Look for callers that search header prefixes of much larger inputs. Compare a fragmented case and a frequent first-byte case. Run the project’s checkpatch.sh and full verification before proposing the change.",
+  "checks": [
+    "build=\"$(mktemp -d)\"",
+    "cmake -S . -B \"$build\" -DEVENT__LIBRARY_TYPE=STATIC -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_MBEDTLS=ON -DEVENT__DISABLE_SAMPLES=ON -DEVENT__DISABLE_BENCHMARK=ON -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build \"$build\" --target regress",
+    "\"$build/bin/regress\" evbuffer/search evbuffer/search_eol"
+  ],
+  "extras": "Use CMake and a C compiler. Run the upstream commands in one shell per checkout so each gets a separate build directory. The count fixture builds the static core and a standalone caller in fresh scratch folders.",
+  "timing_plan": "Use an unmodified build of each version. Drive evbuffer_search_range from the caller in checks/search.c without the counter. Vary the bound, chain length and the density of the first needle byte. Include the real header parser and full-range misses.",
+  "first": "How often do callers search a small prefix of a much larger chain?",
+  "hit": "64 byte window",
+  "miss": "Unbounded miss",
+  "lessons": [
+    "speed/algorithm",
+    "speed/pushdown"
+  ],
+  "primary_lesson": "speed/algorithm"
+}

@@ -1,0 +1,98 @@
+diff --git a/src/annoylib.h b/src/annoylib.h
+index 657977cb359ae839158e619eaea6e7ba397225f4..9994f44691705af696d44153aa7996b40b00d070 100644
+--- a/src/annoylib.h
++++ b/src/annoylib.h
+@@ -56,6 +56,7 @@ typedef signed __int64    int64_t;
+ #include <vector>
+ #include <algorithm>
+ #include <queue>
++#include <new>
+ #include <limits>
+ 
+ #if __cplusplus >= 201103L
+@@ -948,6 +949,28 @@ public:
+ #endif
+ 
+ protected:
++  // One temporary arena per build worker. A split plane stays live
++  // through its children, but siblings can reuse the same depth slot.
++  class SplitWorkspace {
++    vector<Node*> _planes;
++    SplitWorkspace(const SplitWorkspace&);
++    SplitWorkspace& operator=(const SplitWorkspace&);
++  public:
++    vector<Node*> children;
++    SplitWorkspace() {}
++    ~SplitWorkspace() {
++      for (size_t i = 0; i < _planes.size(); ++i)
++        ::operator delete(_planes[i]);
++    }
++    Node* plane(size_t depth, size_t bytes) {
++      if (_planes.size() == depth) {
++        _planes.push_back(NULL);
++        _planes[depth] = static_cast<Node*>(::operator new(bytes));
++      }
++      return _planes[depth];
++    }
++  };
++
+   const int _f;
+   size_t _s;
+   S _n_items;
+@@ -1261,6 +1284,7 @@ public:
+     // Each thread needs its own seed, otherwise each thread would be building the same tree(s)
+     Random _random(_seed + thread_idx);
+ 
++    SplitWorkspace workspace;
+     vector<S> thread_roots;
+     while (1) {
+       if (q == -1) {
+@@ -1287,7 +1311,7 @@ public:
+       }
+       threaded_build_policy.unlock_shared_nodes();
+ 
+-      thread_roots.push_back(_make_tree(indices, true, _random, threaded_build_policy));
++      thread_roots.push_back(_make_tree(indices, true, _random, threaded_build_policy, workspace, 0));
+     }
+ 
+     threaded_build_policy.lock_roots();
+@@ -1341,7 +1365,8 @@ protected:
+     return std::max(f, 1-f);
+   }
+ 
+-  S _make_tree(const vector<S>& indices, bool is_root, Random& _random, ThreadedBuildPolicy& threaded_build_policy) {
++  S _make_tree(const vector<S>& indices, bool is_root, Random& _random, ThreadedBuildPolicy& threaded_build_policy,
++               SplitWorkspace& workspace, size_t depth) {
+     // The basic rule is that if we have <= _K items, then it's a leaf node, otherwise it's a split node.
+     // There's some regrettable complications caused by the problem that root nodes have to be "special":
+     // 1. We identify root nodes by the arguable logic that _n_items == n->n_descendants, regardless of how many descendants they actually have
+@@ -1371,8 +1396,11 @@ protected:
+       return item;
+     }
+ 
++    Node* m = workspace.plane(depth, _s);
++    vector<Node*>& children = workspace.children;
++    children.clear();
++    children.reserve(indices.size());
+     threaded_build_policy.lock_shared_nodes();
+-    vector<Node*> children;
+     for (size_t i = 0; i < indices.size(); i++) {
+       S j = indices[i];
+       Node* n = _get(j);
+@@ -1381,7 +1409,6 @@ protected:
+     }
+ 
+     vector<S> children_indices[2];
+-    Node* m = (Node*)alloca(_s);
+ 
+     for (int attempt = 0; attempt < 3; attempt++) {
+       children_indices[0].clear();
+@@ -1429,7 +1456,7 @@ protected:
+     m->n_descendants = is_root ? _n_items : (S)indices.size();
+     for (int side = 0; side < 2; side++) {
+       // run _make_tree for the smallest child first (for cache locality)
+-      m->children[side^flip] = _make_tree(children_indices[side^flip], false, _random, threaded_build_policy);
++      m->children[side^flip] = _make_tree(children_indices[side^flip], false, _random, threaded_build_policy, workspace, depth + 1);
+     }
+ 
+     threaded_build_policy.lock_n_nodes();

@@ -1,0 +1,6 @@
+OBS|Cold help|debugger modules imported|0
+OBS|Cold imports|additional modules loaded|256
+OBS|Warm help|debugger modules imported|0
+OBS|Warm imports|additional modules loaded|0
+OBS|Normal conversion|pdb modules loaded|0
+OBS|Debug error|post-mortem callbacks|1

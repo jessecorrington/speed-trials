@@ -1,0 +1,52 @@
+{
+  "repo": "VictoriaMetrics/fastcache",
+  "branch": "master",
+  "base": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "tip": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "id": "local-sum",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "e176069b14e6139aa0d3d85e9ee2279e5731207f"
+    }
+  ],
+  "paths": [
+    "fastcache.go",
+    "bigcache.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/shard"
+  ],
+  "topic": "shard",
+  "location": {
+    "file": "fastcache.go",
+    "line": 209
+  },
+  "title": "Spread large-value lookup counters across keys",
+  "label": "Counter sharding",
+  "search": "BigStats",
+  "first": "Do lookup metrics contend enough to justify a larger per-cache counter array?",
+  "point": "With 64 distinct keys the busiest counter received nine updates instead of 64. The snapshot still counted every call.",
+  "pitch": "Reuse the lookup hash to pick one of 16 spaced counters. Sum the counters only when the caller requests a statistics snapshot.",
+  "invariant": "Preserve hit and miss behavior, invalid metadata handling, concurrent reads, additive snapshots and Reset.",
+  "guard": "A single hot key still sent all 64 updates to the same location. The cache struct grew by 2,048 bytes.",
+  "cost": "Statistics snapshots now perform more loads. A reset or snapshot racing writers can observe a different mix of operations.",
+  "dataset": "Read 64 distinct keys and then one repeated key. Inspect counter concentration, add two snapshots and exercise four concurrent readers of a multi-chunk value.",
+  "verified": "Verified totals and layout. The count describes how writes are distributed. No cache-line invalidations, lock wait or throughput measured.",
+  "timing_plan": "Compare skewed and uniform keys at multiple reader counts, with frequent and rare snapshots. Measure coherence traffic and snapshot latency.",
+  "next": "Run the race detector and audit reset semantics. Discuss whether the added cache-wide storage is worthwhile before changing the lookup path.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use Linux or macOS. The fixture uses vendored dependencies and the mmap implementation.",
+  "checks": [
+    "go test -mod=vendor -count=1 -v -run '^TestCacheDel$' ."
+  ],
+  "primary": "With 64 distinct keys the busiest counter received nine updates instead of 64. The snapshot still counted every call. Read 64 distinct keys and then one repeated key. Inspect counter concentration, add two snapshots and exercise four concurrent readers of a multi-chunk value.",
+  "hit": "64 keys",
+  "miss": "1 keys",
+  "primary_lesson": "speed/shard"
+}

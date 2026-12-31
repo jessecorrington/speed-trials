@@ -1,0 +1,10 @@
+OBS|Compiler profile|edges tagged hot|4970
+OBS|Compiler profile ties|equal-weight edges excluded|0
+OBS|Full coverage|edges tagged hot|4970
+OBS|Full coverage ties|equal-weight edges excluded|0
+OBS|Empty|edges tagged hot|0
+OBS|Empty ties|equal-weight edges excluded|0
+OBS|Six edges|edges tagged hot|6
+OBS|Six edges ties|equal-weight edges excluded|0
+OBS|Installed PGO Off|direct calls to BS.NS in A|2
+OBS|Installed PGO On|direct calls to BS.NS in A|0

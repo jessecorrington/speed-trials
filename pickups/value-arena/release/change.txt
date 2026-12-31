@@ -1,0 +1,6 @@
+OBS|32768 discarded bytes|source buffer bytes referenced by survivor|0
+OBS|32768 copied text|arena text bytes written|29
+OBS|32768 values|new arena value slots|8
+OBS|0 discarded bytes|source buffer bytes referenced by survivor|0
+OBS|0 copied text|arena text bytes written|28
+OBS|0 values|new arena value slots|8

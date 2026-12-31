@@ -1,0 +1,51 @@
+{
+  "repo": "karpathy/llama2.c",
+  "branch": "master",
+  "base": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "tip": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "id": "query-scratch",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "b82917a2833e49b800338d0d441a1407ea4766f6"
+    }
+  ],
+  "paths": [
+    "run.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "coordinate",
+  "lessons": [
+    "memory/scratch"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "run.c",
+    "line": 322
+  },
+  "title": "Reuse the query vector after the attention barrier",
+  "label": "Disjoint scratch lifetimes",
+  "search": "run.c xb2",
+  "first": "Can the output projection reuse the query once the last head is done?",
+  "point": "A width-32 run state requested 27,344 bytes instead of 27,472, saving one vector.",
+  "pitch": "The head loop is the final reader of the query. Reuse that storage for the output projection. A new query overwrites the same memory in the next layer.",
+  "invariant": "Preserve the barrier between the attention loop and output projection, the separate input vector and the full residual update. Free the shared allocation once.",
+  "guard": "The two feedforward buffers still need 512 bytes. Try a width of 16 and a hidden width smaller than the model width. Check any parallel or fused head implementation for overlapping lifetimes.",
+  "cost": "This saves one model-width vector per runner. It ties two phases together and may preclude pipelining them. A longer context can make the relative saving negligible.",
+  "dataset": "Count the real calloc requests for one state. Exercise five combinations of context, head count, model width and hidden width in the single-threaded C implementation.",
+  "verified": "Full logit bytes matched for every position and after restarts, with shared and unshared classifier weights. OpenMP and asynchronous head execution remain to be checked.",
+  "timing_plan": "Compare state creation, scratch residency and steady token throughput with and without OpenMP. Confirm that parallel head readers finish before the reuse point.",
+  "next": "Ask whether the small memory saving merits the lifetime dependency. Keep the cache layout unchanged while testing this patch.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -std=c11 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -fsyntax-only run.c"
+  ],
+  "primary": "A width-32 run state requested 27,344 bytes instead of 27,472, saving one vector. Count the real calloc requests for one state. Exercise five combinations of context, head count, model width and hidden width in the single-threaded C implementation.",
+  "hit": "32 dimensions",
+  "miss": "16 dimensions",
+  "primary_lesson": "memory/scratch"
+}

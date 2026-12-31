@@ -17,4 +17,4 @@ From the trusted Speed Trials toolkit with Go 1.22+, use `go run scanner/scan.go
 
 [Download toolkit.zip](../downloads/toolkit.zip)
 
-SHA-256 · `f967dd5a2a4b9767800a3f5d32a3986360ff679c53fc73fa5882395c033e1cf1`
+SHA-256 · `8a95250f6ce9d93978ed60d621b0612ed5568e3301f5e51c974529394733f2d4`

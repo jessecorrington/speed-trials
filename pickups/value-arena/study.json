@@ -1,0 +1,56 @@
+{
+  "repo": "valyala/fastjson",
+  "branch": "master",
+  "base": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "tip": "d652a1b1909d3520389b2c287ca3cf3aa3791451",
+  "id": "value-arena",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "483df460dd85e404d9630c621f287224f04bd946"
+    }
+  ],
+  "paths": [
+    "arena.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [
+    [
+      "Do not move parsed values when the cache grows #136",
+      "https://github.com/valyala/fastjson/pull/136"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "memory/arenas"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "arena.go",
+    "line": 31
+  },
+  "title": "Keep one JSON subtree across parser reuse",
+  "label": "Separate arena lifetimes",
+  "search": "Arena copy",
+  "first": "Could an arena copy a small result without borrowing the parser’s input?",
+  "point": "A surviving subtree stopped referencing a 40,960-byte source buffer. Copying it wrote 29 text bytes and used eight arena value slots.",
+  "pitch": "Copy the chosen keys, raw strings, numbers and child nodes into another arena. Let the parser consume its next document immediately.",
+  "invariant": "Preserve duplicate keys, escape state, number spellings, nulls and order. Reusing the original parser must leave the copy unchanged.",
+  "guard": "With no large discarded field the source buffer was only 96 bytes. The copy still needed eight value slots and 28 text bytes.",
+  "cost": "A deep copy duplicates shared nodes and requires an acyclic input. The destination can retain its own buffers until released.",
+  "dataset": "Keep a nested value from a document with and without a 32 KiB log. Inspect surviving text addresses, overwrite parser storage and compare serialization and lookup behavior.",
+  "verified": "Checked references into the original text and the destination’s logical writes. Other owners could still retain the original allocation. No whole-heap savings established.",
+  "timing_plan": "Compare retaining the parser, copying selected values and re-parsing small serialized subtrees. Include peak and retained bytes after reuse.",
+  "next": "Check fastjson #136 on address stability. Test source and destination lifetimes, deep structures and aliases before considering a new API.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestArena$' ."
+  ],
+  "primary": "A surviving subtree stopped referencing a 40,960-byte source buffer. Copying it wrote 29 text bytes and used eight arena value slots. Keep a nested value from a document with and without a 32 KiB log. Inspect surviving text addresses, overwrite parser storage and compare serialization and lookup behavior.",
+  "hit": "32768 discarded bytes",
+  "miss": "32768 copied text",
+  "primary_lesson": "memory/arenas"
+}

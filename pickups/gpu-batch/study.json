@@ -1,0 +1,57 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "gpu-batch",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "14d15e50714de3aee73d76c098234b54aac93234"
+    }
+  ],
+  "paths": [
+    "segment_anything/segment_anything/sam.py",
+    "segment_anything/segment_anything/mask_decoder.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [
+    [
+      "perf(segment_anything): use mx.fast.scaled_dot_product_attention #1469",
+      "https://github.com/ml-explore/mlx-examples/pull/1469"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/gpu"
+  ],
+  "topic": "gpu",
+  "location": {
+    "file": "segment_anything/segment_anything/sam.py",
+    "line": 98
+  },
+  "title": "Decode compatible image prompts together",
+  "label": "GPU batching",
+  "search": "sam batch",
+  "first": "Should callers be able to batch compatible Segment Anything decoder calls?",
+  "point": "Four images with one matching prompt shape used one decoder call instead of four. Final masks matched.",
+  "pitch": "Keep the existing batched image encoder. Let callers opt into concatenating one matching prompt set per image, then split decoder results before individual resizing.",
+  "invariant": "Keep image order, per-image sizes, mask choice, quality scores and prompt association. Preserve the single-image and irregular paths.",
+  "guard": "Mixed shapes and multiple prompt sets still used two calls. A single image still took one.",
+  "cost": "Staging, concatenation and larger decoder intermediates can raise peak device memory. One model call may dispatch many kernels.",
+  "dataset": "Initialize a tiny local image encoder, prompt encoder and mask decoder with seeded weights. Compare single and multiple mask modes, varying image heights, prompt counts and batch sizes.",
+  "verified": "Checked on Metal and CPU. Thresholded masks matched exactly in the fixture. Scores and logits used tolerances. No trained-model quality or kernel timings.",
+  "timing_plan": "Compare complete caller latency and throughput from one image through larger batches on CPU and GPU. Include batch formation, synchronization, transfers and peak memory.",
+  "next": "Check the pending attention work in #1469. Try a trained model, mixed precision and near-threshold pixels before proposing a decoder option.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use Apple silicon with macOS and working Metal access. The small fixture runs locally without downloading model weights. In an isolated Python environment, provide MLX 0.33.0, NumPy 2.6.0, Pillow 13.0.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' segment_anything/segment_anything/sam.py segment_anything/segment_anything/mask_decoder.py"
+  ],
+  "primary": "Four images with one matching prompt shape used one decoder call instead of four. Final masks matched. Initialize a tiny local image encoder, prompt encoder and mask decoder with seeded weights. Compare single and multiple mask modes, varying image heights, prompt counts and batch sizes.",
+  "hit": "Four images",
+  "miss": "Mixed shapes",
+  "primary_lesson": "speed/gpu"
+}

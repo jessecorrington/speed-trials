@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Successful maps,executors still reachable before cyclic GC,count,base,1,4,release/base.txt
+Successful maps,executors still reachable before cyclic GC,count,change,1,0,release/change.txt
+Progress,bars still reachable before cyclic GC,count,base,1,4,release/base.txt
+Progress,bars still reachable before cyclic GC,count,change,1,0,release/change.txt
+Callbacks,completed updates,count,base,1,6,release/base.txt
+Callbacks,completed updates,count,change,1,6,release/change.txt
+After collection,surviving executors and bars,count,base,1,0,release/base.txt
+After collection,surviving executors and bars,count,change,1,0,release/change.txt
+Worker error,submit wrappers present at shutdown,count,base,1,1,release/base.txt
+Worker error,submit wrappers present at shutdown,count,change,1,0,release/change.txt

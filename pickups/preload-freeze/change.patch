@@ -1,0 +1,133 @@
+diff --git a/docs/content/2026-news.md b/docs/content/2026-news.md
+index 29a866d081ab701e0cf087483faf0efa0231ef7c..50e7345371458eb2877ade7c754e8dc83a53bd93 100644
+--- a/docs/content/2026-news.md
++++ b/docs/content/2026-news.md
+@@ -1,6 +1,10 @@
+ <span id="news-2026"></span>
+ # Changelog - 2026
+ 
++## Unreleased
++
++- Preloaded applications can opt into freezing tracked objects before workers fork.
++
+ ## 27.0.1 - 2026-11-12
+ 
+ ### Bug Fixes
+diff --git a/docs/content/news.md b/docs/content/news.md
+index e5f6810a89ad415ed68cad44880475157e53b671..09d9067e1733a8c95bd84bf64d568883de15f942 100644
+--- a/docs/content/news.md
++++ b/docs/content/news.md
+@@ -1,6 +1,10 @@
+ <span id="news"></span>
+ # Changelog
+ 
++## Unreleased
++
++- Preloaded applications can opt into freezing tracked objects before workers fork.
++
+ ## 27.0.1 - 2026-11-12
+ 
+ ### Bug Fixes
+diff --git a/docs/content/reference/settings.md b/docs/content/reference/settings.md
+index 1d9933fe64b9056d169ee65d4b1905ef514342d7..d26ddd5f4b74729bead41e6b85168137eef884bc 100644
+--- a/docs/content/reference/settings.md
++++ b/docs/content/reference/settings.md
+@@ -1244,6 +1244,21 @@ speed up server boot times. Although, if you defer application loading
+ to each worker process, you can reload your application code easily by
+ restarting workers.
+ 
++### `preload_freeze`
++
++**Command line:** `--preload-freeze`
++
++**Default:** `False`
++
++With ``--preload``, move tracked objects into the permanent generation
++after loading the application. This can reduce copy-on-write traffic
++during cyclic garbage collection in workers.
++
++Use only with stable, read-mostly application data. Freezing affects
++the entire process, including objects created by other libraries.
++Cycles in that generation can remain until process exit. Regular
++writes and reference count changes can still copy pages.
++
+ ### `sendfile`
+ 
+ **Command line:** `--no-sendfile`
+diff --git a/gunicorn/arbiter.py b/gunicorn/arbiter.py
+index adabb7ba063e42fef2225ca9c49d286b8a58e983..447be85f275f69bdbd9789e584f24d73ecf7b018 100644
+--- a/gunicorn/arbiter.py
++++ b/gunicorn/arbiter.py
+@@ -2,6 +2,7 @@
+ # This file is part of gunicorn released under the MIT license.
+ # See the NOTICE for more information.
+ import errno
++import gc
+ import os
+ import queue
+ import random
+@@ -161,6 +162,8 @@ class Arbiter:
+ 
+         if self.cfg.preload_app:
+             self.app.wsgi()
++            if self.cfg.preload_freeze:
++                gc.freeze()
+ 
+     def start(self):
+         """\
+diff --git a/gunicorn/config.py b/gunicorn/config.py
+index bdc72f6c80d59fa57d0039ffd5be6a3abb4a5851..0f62cbfecafc2f64720d603c39d0f56127629aa3 100644
+--- a/gunicorn/config.py
++++ b/gunicorn/config.py
+@@ -1170,6 +1170,25 @@ class PreloadApp(Setting):
+         """
+ 
+ 
++class PreloadFreeze(Setting):
++    name = "preload_freeze"
++    section = "Server Mechanics"
++    cli = ["--preload-freeze"]
++    validator = validate_bool
++    action = "store_true"
++    default = False
++    desc = """\
++        With ``--preload``, move tracked objects into the permanent generation
++        after loading the application. This can reduce copy-on-write traffic
++        during cyclic garbage collection in workers.
++
++        Use only with stable, read-mostly application data. Freezing affects
++        the entire process, including objects created by other libraries.
++        Cycles in that generation can remain until process exit. Regular
++        writes and reference count changes can still copy pages.
++        """
++
++
+ class Sendfile(Setting):
+     name = "sendfile"
+     section = "Server Mechanics"
+diff --git a/tests/test_arbiter.py b/tests/test_arbiter.py
+index dc102bf7572d7fa35ac69d06ffeb3d29915d5c3d..295dfb9bc0eec66e27797630ff80ab420d27f3f6 100644
+--- a/tests/test_arbiter.py
++++ b/tests/test_arbiter.py
+@@ -30,6 +30,21 @@ class DummyApplication(gunicorn.app.base.BaseApplication):
+         """No-op"""
+ 
+ 
++@pytest.mark.parametrize("preload,freeze", [(True, False), (False, True), (True, True)])
++def test_optional_freeze_after_preload(preload, freeze):
++    app = DummyApplication()
++    app.cfg.set("preload_app", preload)
++    app.cfg.set("preload_freeze", freeze)
++    events = []
++    app.wsgi = lambda: events.append("load")
++    with mock.patch("gunicorn.arbiter.gc.freeze", side_effect=lambda: events.append("freeze")):
++        gunicorn.arbiter.Arbiter(app)
++    expected = ["load"] if preload else []
++    if preload and freeze:
++        expected.append("freeze")
++    assert events == expected
++
++
+ class ReloadableConfigApplication(DummyApplication):
+     """
+     Application applying `settings_override` on every (re)load, so tests can

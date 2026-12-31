@@ -1,0 +1,71 @@
+diff --git a/index.js b/index.js
+index d2aac2bbb04a8dbd8fc20e341ca02591eedd8cca..8db5c03359217b852ee1b7bf4ab44bf5bb35dfeb 100644
+--- a/index.js
++++ b/index.js
+@@ -55,6 +55,8 @@ export default class KDBush {
+         if (isNaN(numItems) || numItems < 0) throw new Error(`Unexpected numItems value: ${numItems}.`);
+ 
+         this.numItems = +numItems;
++        /** @type {TypedArray | null} */
++        this._rangeX = null;
+         this.nodeSize = Math.min(Math.max(+nodeSize, 2), 65535);
+         this.ArrayType = ArrayType;
+         this.IndexArrayType = numItems < 65536 ? Uint16Array : Uint32Array;
+@@ -115,6 +117,7 @@ export default class KDBush {
+         if (numAdded !== this.numItems) {
+             throw new Error(`Added ${numAdded} items when expected ${this.numItems}.`);
+         }
++        this._rangeX = null;
+         // kd-sort both arrays for efficient search
+         sort(this.ids, this.coords, this.nodeSize, 0, this.numItems - 1, 0);
+ 
+@@ -122,6 +125,25 @@ export default class KDBush {
+         return this;
+     }
+ 
++    /**
++     * Store a contiguous X column for repeated narrow range searches.
++     * Uses one additional coordinate per point. Keep the index buffer
++     * immutable while enabled. Pass false to release the column.
++     * The column is local to this instance and is not serialized.
++     * @param {boolean} [enabled=true]
++     */
++    prepareRange(enabled = true) {
++        if (!this._finished) throw new Error('Data not yet indexed - call index.finish().');
++        if (!enabled) {
++            this._rangeX = null;
++            return this;
++        }
++        const xs = new this.ArrayType(this.numItems);
++        for (let i = 0; i < xs.length; i++) xs[i] = this.coords[2 * i];
++        this._rangeX = xs;
++        return this;
++    }
++
+     /**
+      * Search the index for items within a given bounding box.
+      * @param {number} minX
+@@ -133,7 +155,7 @@ export default class KDBush {
+     range(minX, minY, maxX, maxY) {
+         if (!this._finished) throw new Error('Data not yet indexed - call index.finish().');
+ 
+-        const {ids, coords, nodeSize} = this;
++        const {ids, coords, nodeSize, _rangeX: xs} = this;
+         STACK[0] = 0;
+         STACK[1] = ids.length - 1;
+         STACK[2] = 0;
+@@ -149,9 +171,11 @@ export default class KDBush {
+             // if we reached "tree node", search linearly
+             if (right - left <= nodeSize) {
+                 for (let i = left; i <= right; i++) {
+-                    const x = coords[2 * i];
+-                    const y = coords[2 * i + 1];
+-                    if (x >= minX && x <= maxX && y >= minY && y <= maxY) result.push(ids[i]);
++                    const x = xs ? xs[i] : coords[2 * i];
++                    if (x >= minX && x <= maxX) {
++                        const y = coords[2 * i + 1];
++                        if (y >= minY && y <= maxY) result.push(ids[i]);
++                    }
+                 }
+                 continue;
+             }

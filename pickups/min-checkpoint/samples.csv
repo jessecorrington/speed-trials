@@ -1,0 +1,5 @@
+case,unit,method,version,sample,value,source
+Training with dropout,non-model storage bytes saved for backward,count,base,1,429188,release/base.txt
+Training with dropout,non-model storage bytes saved for backward,count,change,1,33668,release/change.txt
+Evaluation with gradients,non-model storage bytes saved for backward,count,base,1,375940,release/base.txt
+Evaluation with gradients,non-model storage bytes saved for backward,count,change,1,375940,release/change.txt

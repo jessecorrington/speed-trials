@@ -1,0 +1,54 @@
+diff --git a/run.c b/run.c
+index 2fcd687a7cb637c1a3e503d3e32de336f5b7edb9..905c7d8b7bd8c79ca4c2fc51b31e3a3c4bf231b2 100644
+--- a/run.c
++++ b/run.c
+@@ -51,7 +51,6 @@ typedef struct {
+     // current wave of activations
+     float *x; // activation at current time stamp (dim,)
+     float *xb; // same, but inside a residual branch (dim,)
+-    float *xb2; // an additional buffer just for convenience (dim,)
+     float *hb; // buffer for hidden dimension in the ffn (hidden_dim,)
+     float *hb2; // buffer for hidden dimension in the ffn (hidden_dim,)
+     float *q; // query (dim,)
+@@ -79,7 +78,6 @@ void malloc_run_state(RunState* s, Config* p) {
+     int kv_dim = (p->dim * p->n_kv_heads) / p->n_heads;
+     s->x = calloc(p->dim, sizeof(float));
+     s->xb = calloc(p->dim, sizeof(float));
+-    s->xb2 = calloc(p->dim, sizeof(float));
+     s->hb = calloc(p->hidden_dim, sizeof(float));
+     s->hb2 = calloc(p->hidden_dim, sizeof(float));
+     s->q = calloc(p->dim, sizeof(float));
+@@ -88,7 +86,7 @@ void malloc_run_state(RunState* s, Config* p) {
+     s->att = calloc(p->n_heads * p->seq_len, sizeof(float));
+     s->logits = calloc(p->vocab_size, sizeof(float));
+     // ensure all mallocs went fine
+-    if (!s->x || !s->xb || !s->xb2 || !s->hb || !s->hb2 || !s->q
++    if (!s->x || !s->xb || !s->hb || !s->hb2 || !s->q
+      || !s->key_cache || !s->value_cache || !s->att || !s->logits) {
+         fprintf(stderr, "malloc failed!\n");
+         exit(EXIT_FAILURE);
+@@ -98,7 +96,6 @@ void malloc_run_state(RunState* s, Config* p) {
+ void free_run_state(RunState* s) {
+     free(s->x);
+     free(s->xb);
+-    free(s->xb2);
+     free(s->hb);
+     free(s->hb2);
+     free(s->q);
+@@ -319,11 +316,14 @@ float* forward(Transformer* transformer, int token, int pos) {
+         }
+ 
+         // final matmul to get the output of the attention
+-        matmul(s->xb2, s->xb, w->wo + l*dim*dim, dim, dim);
++        // Every head has finished reading q. Its dim floats can hold the
++        // output projection until the next layer computes a new query.
++        float *projection = s->q;
++        matmul(projection, s->xb, w->wo + l*dim*dim, dim, dim);
+ 
+         // residual connection back into x
+         for (int i = 0; i < dim; i++) {
+-            x[i] += s->xb2[i];
++            x[i] += projection[i];
+         }
+ 
+         // ffn rmsnorm

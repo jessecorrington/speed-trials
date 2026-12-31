@@ -1,0 +1,51 @@
+{
+  "repo": "karpathy/llama2.c",
+  "branch": "master",
+  "base": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "tip": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "id": "paged-kv",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "feb91d9721377ce2f9a793722e5750fc8b63b36e"
+    }
+  ],
+  "paths": [
+    "run.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "local",
+  "lessons": [
+    "memory/kv_cache"
+  ],
+  "topic": "pages",
+  "location": {
+    "file": "run.c",
+    "line": 86
+  },
+  "title": "Grow the attention cache 32 positions at a time",
+  "label": "Paged attention storage",
+  "search": "KV cache allocation",
+  "first": "Should a short prompt reserve every layer’s full context?",
+  "point": "One position in a 97-slot context needed 8,224 KV and table bytes instead of 24,832. At full context the new version used 32 more.",
+  "pitch": "Store keys and values for all layers in on-demand pages with a shorter final page. A single sequence grows only when it crosses a page boundary. Older pages stay alive for subsequent attention.",
+  "invariant": "Preserve attention order, per-head offsets, grouped queries, zero initialization, sequence restarts and every output. Check partial construction and cleanup on the last page.",
+  "guard": "Compare positions 32, 33 and 97. At position 33 the candidate requested 16,416 bytes. At position 97 the table adds four pointers to the full payload.",
+  "cost": "Each lookup adds address arithmetic and a page indirection. Allocation can fail mid-generation. The bytes include the page table, excluding allocator metadata and residency. Pages stay until state teardown.",
+  "dataset": "Synthetic two-layer, single-sequence inference. The probe counts requests through calloc and subtracts the known unchanged activation, logits and attention sizes. It captures full logits on five total context lengths, including 1, 31, 32, 33 and 97.",
+  "verified": "Exact logit bytes matched on grouped, multi-query and ordinary attention, two classifier layouts and restarted prefixes. Multiple simultaneous sequences, concurrent allocation and live model input remain open.",
+  "timing_plan": "Sweep page width, full and short prompts and decode length. Record prefill and token latency, actual resident memory and peak demand under concurrent callers.",
+  "next": "Keep this larger design in a fork. The reference project prioritizes a small implementation. Compare it independently of workspace reuse.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -std=c11 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -fsyntax-only run.c"
+  ],
+  "primary": "One position in a 97-slot context needed 8,224 KV and table bytes instead of 24,832. At full context the new version used 32 more. Synthetic two-layer, single-sequence inference. The probe counts requests through calloc and subtracts the known unchanged activation, logits and attention sizes. It captures full logits on five total context lengths, including 1, 31, 32, 33 and 97.",
+  "hit": "Position 1",
+  "miss": "Position 97",
+  "primary_lesson": null
+}

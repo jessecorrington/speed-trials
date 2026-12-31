@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+64 shards,shard and hook bytes,count,base,1,17920,release/base.txt
+64 shards,shard and hook bytes,count,change,1,16928,release/change.txt
+64 loggers,default logger instances,count,base,1,64,release/base.txt
+64 loggers,default logger instances,count,change,1,1,release/change.txt
+1 shards,shard and hook bytes,count,base,1,280,release/base.txt
+1 shards,shard and hook bytes,count,change,1,296,release/change.txt
+1 loggers,default logger instances,count,base,1,1,release/base.txt
+1 loggers,default logger instances,count,change,1,1,release/change.txt

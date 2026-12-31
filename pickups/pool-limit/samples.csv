@@ -1,0 +1,5 @@
+case,unit,method,version,sample,value,source
+Four parsers of 131072,input capacity admitted in bytes,count,base,1,557056,release/base.txt
+Four parsers of 131072,input capacity admitted in bytes,count,change,1,0,release/change.txt
+Four parsers of 256,input capacity admitted in bytes,count,base,1,1152,release/base.txt
+Four parsers of 256,input capacity admitted in bytes,count,change,1,1152,release/change.txt

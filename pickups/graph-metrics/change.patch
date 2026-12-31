@@ -1,0 +1,53 @@
+diff --git a/hnswlib/hnswalg.h b/hnswlib/hnswalg.h
+index 684a8eb6cbb8a349032f10fd1619b6d51bc8acb6..e32d9375caf290ff27b6485599d694fa2732b754 100644
+--- a/hnswlib/hnswalg.h
++++ b/hnswlib/hnswalg.h
+@@ -1421,6 +1421,26 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
+         tableint currObj = enterpoint_node_;
+         dist_t curdist = fstdistfunc_(query_data, getDataByInternalId(enterpoint_node_), dist_func_param_);
+ 
++        // Publish upper-layer metrics together, including early exits
++        // and exceptions from the distance callback.
++        struct PendingMetrics {
++            std::atomic<long>& metric_hops;
++            std::atomic<long>& metric_distance_computations;
++            long hops;
++            long distances;
++
++            void publish() {
++                if (hops) {
++                    metric_hops += hops;
++                    metric_distance_computations += distances;
++                    hops = 0;
++                    distances = 0;
++                }
++            }
++
++            ~PendingMetrics() { publish(); }
++        } pending{metric_hops, metric_distance_computations, 0, 0};
++
+         for (int level = maxlevel_; level > 0; level--) {
+             bool changed = true;
+             while (changed) {
+@@ -1429,8 +1449,11 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
+ 
+                 data = (unsigned int *) get_linklist(currObj, level);
+                 int size = getListCount(data);
+-                metric_hops++;
+-                metric_distance_computations+=size;
++                const long limit = (std::numeric_limits<long>::max)();
++                if (pending.hops == limit || pending.distances > limit - size)
++                    pending.publish();
++                ++pending.hops;
++                pending.distances += size;
+ 
+                 tableint *datal = (tableint *) (data + 1);
+                 for (int i = 0; i < size; i++) {
+@@ -1449,6 +1472,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
+         }
+ 
+         std::priority_queue<std::pair<dist_t, tableint>, std::vector<std::pair<dist_t, tableint>>, CompareByFirst> top_candidates;
++        pending.publish();
+         bool bare_bone_search = !num_deleted_ && !isIdAllowed;
+         if (bare_bone_search) {
+             top_candidates = searchBaseLayerST<true>(

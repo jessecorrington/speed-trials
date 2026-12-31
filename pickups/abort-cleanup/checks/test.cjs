@@ -1,0 +1,42 @@
+'use strict'
+const { pathToFileURL } = require('node:url')
+const { getEventListeners } = require('node:events')
+const assert = require('node:assert/strict')
+async function run () {
+  const {default: Emittery} = await import(pathToFileURL(process.argv[2] + '/index.js'))
+  for (const mode of ['offAny', 'clearListeners', 'dispose', 'abort']) {
+    const emitter = new Emittery()
+    let called = 0
+    const listeners = Array.from({length: 8}, () => () => { called++ })
+    const ctrl = new AbortController()
+    const off = listeners.map(l => emitter.onAny(l, {signal: ctrl.signal}))
+    assert.equal(getEventListeners(ctrl.signal, 'abort').length, 8)
+    await emitter.emit('tick', 1)
+    assert.equal(called, 8)
+    if (mode === 'offAny') listeners.forEach(l => emitter.offAny(l))
+    if (mode === 'clearListeners') emitter.clearListeners()
+    if (mode === 'dispose') off.forEach(f => f())
+    if (mode === 'abort') ctrl.abort()
+    assert.equal(emitter.listenerCount(), 0)
+    await emitter.emit('tick', 2)
+    assert.equal(called, 8)
+    console.log('OBS|' + mode + '|remaining abort listeners|' + getEventListeners(ctrl.signal, 'abort').length)
+    ctrl.abort()
+  }
+  const a = new AbortController()
+  const b = new AbortController()
+  const emitter = new Emittery()
+  const f = () => {}
+  emitter.onAny(f, {signal: a.signal})
+  emitter.onAny(f, {signal: b.signal})
+  assert.equal(emitter.listenerCount(), 1)
+  emitter.clearListeners('named')
+  assert.equal(emitter.listenerCount(), 1)
+  a.abort()
+  assert.equal(emitter.listenerCount(), 0)
+  console.log('OBS|Second signal|remaining abort listeners|' + getEventListeners(b.signal, 'abort').length)
+  b.abort()
+  emitter.onAny(f, {signal: a.signal})
+  assert.equal(emitter.listenerCount(), 0)
+}
+run().catch(e => { console.error(e); process.exitCode = 1 })

@@ -175,7 +175,8 @@ async function main(){
   await staticPage.locator("#browse-patches").click()
   await staticPage.locator("#contribute").waitFor()
   const guideLinks=await staticPage.locator("#contribute a").evaluateAll((links:HTMLAnchorElement[])=>links.map(link=>link.getAttribute("href")))
-  for(const id of pickupIds)assert(guideLinks.includes("patches/"+id+".html"))
+  for(const id of pickupIds)assert(guideLinks.includes(id+".html"))
+  assert(guideLinks.includes("../downloads/patch_kits.zip"))
   await staticPage.goto(browserFile("index.html"))
   for(const lead of leads.split(", ")){
     await staticPage.locator(lead).click()
@@ -222,6 +223,38 @@ async function main(){
   await $("#browse-patches").click()
   await $(".kitlist").waitFor()
   assert.equal(await $(".kitrow").count(),projects.length)
+  assert.equal(await $(".kitcontrols a").getAttribute("href"),"downloads/patch_kits.zip")
+  assert((await $(".kit-digest").textContent()).includes(directory.collection.sha256))
+  for(const language of new Set<string>(projects.map((k:any)=>k.language))){
+    await $("#kit-language").selectOption(language)
+    const shown=projects.filter((k:any)=>k.language===language)
+    assert.deepEqual(await $(".kitrow:visible").evaluateAll((links:HTMLAnchorElement[])=>links.map(link=>link.getAttribute("href"))),
+      shown.map((k:any)=>"#pickup/"+k.id))
+  }
+  await $("#kit-language").selectOption("")
+  assert.equal(await $(".kitrow:visible").count(),projects.length)
+  const catalog=await context.newPage()
+  await catalog.goto(browserFile("patches/index.html")+"#track=memory")
+  const memoryIds=projects.filter((k:any)=>k.lessons.some((t:string)=>t.startsWith("memory/"))).map((k:any)=>k.id)
+  assert.deepEqual(await catalog.locator(".kitrow:visible").evaluateAll((a:HTMLAnchorElement[])=>a.map(x=>x.getAttribute("href"))),
+    memoryIds.map((id:string)=>id+".html"))
+  await catalog.locator("#kit-clear").click()
+  assert.equal(await catalog.locator(".kitrow:visible").count(),projects.length)
+  await catalog.close()
+  await $("#kit-track").selectOption("memory")
+  assert.equal(await $(".kitrow:visible").count(),memoryIds.length)
+  await $("#kit-route").selectOption("patch")
+  await $("#kit-language").selectOption("JavaScript")
+  await $("#kit-search").fill("unregistering callbacks")
+  assert.equal(await $(".kitrow:visible").getAttribute("href"),"#pickup/abort-cleanup")
+  assert((await $("#kit-total").textContent()).startsWith("1 of "))
+  await page.reload()
+  assert.equal(await $(".kitrow:visible").getAttribute("href"),"#pickup/abort-cleanup")
+  await $("#kit-search").fill("no-such-library-xyz")
+  assert.equal(await $(".kitrow:visible").count(),0)
+  assert(await $(".kitempty").isVisible())
+  await $("#kit-clear").click()
+  assert.equal(await $(".kitrow:visible").count(),projects.length)
   await grab('[data-get="pickups.json"]',"pickups.json")
   assert.equal(await grab("[data-suggest]","suggestion.md",false),fs.readFileSync(path.join(root,"suggestion.md"),"utf8"))
   // An offline page may lack clipboard access. Verify both outcomes without touching the user's clipboard.
@@ -288,7 +321,11 @@ async function main(){
     assert.equal(await $("h1").textContent(),k.title)
     assert.equal(await $(".measurements tbody tr").count(),k.summary.length)
     assert.deepEqual(await $(".measurements tbody tr").allTextContents(),evidence.get(k.id))
-    assert((await $(".disclose").textContent()).includes("exploratory"))
+    assert((await $(".disclose").textContent()).includes(k.disclosure))
+    if(k.probe){
+      assert((await $(".count-command").innerText()).includes("probe.py ../work ../counts"))
+      assert((await $(".kitmain").innerText()).includes("--evidence ../counts/measured.json"))
+    }
     const file="pickup_"+k.id+".zip"
     await grab('[data-get="'+file+'"]',file)
     assert.equal(digest(path.join(scratch,file)),k.sha256)
@@ -296,6 +333,7 @@ async function main(){
     const local=await page.evaluate(()=>(window as any).lastCopy)
     assert(local.includes("take.py start")&&local.includes("take.py finish")&&local.includes(k.sha256)&&!local.includes("file:"))
     assert(local.includes(k.repo)&&local.includes(k.base)&&local.includes(file)&&local.includes("Stop on mismatch"))
+    if(k.probe)assert(local.includes("probe.py ../work ../counts")&&local.includes("measured.json"))
     assert(local.includes("Do not benchmark")&&local.includes("Stop for my review")&&local.includes(k.next))
     assert((await $(".agent-status").textContent()).includes("Copied"))
     await $(".agent-preview summary").click()
@@ -323,11 +361,18 @@ async function main(){
     assert(owner.includes("--source <local-checkout> --revision <full-commit>")&&!owner.includes("start ../work --current"))
     assert(owner.includes("decline")&&owner.includes("read-only")&&owner.includes("No PR")&&!owner.includes("file:"))
     assert.equal(await grab(".agent-save","evaluate_"+k.id+".md",false),owner)
-    assert.equal(await $(".comparebox a").first().getAttribute("href"),"https://github.com/"+k.repo+"/fork")
+    if(k.path==="patch"||k.id==="dns"){
+      assert.equal(await $(".comparebox a").first().getAttribute("href"),k.id==="dns"?
+        "https://codeberg.org/miekg/dns/issues":"https://github.com/"+k.repo+"/fork")
+    }else{
+      assert.equal(await $(".comparebox").count(),0)
+      assert.equal(await $("#fork-owner").count(),0)
+    }
     await choose("work")
-    assert(await $('.handoff-path[data-path=work]').isVisible()&&await $('.comparebox').isVisible())
+    assert(await $('.handoff-path[data-path=work]').isVisible())
+    assert.equal(await $('.comparebox').isVisible(),k.path==="patch"||k.id==="dns")
     assert.equal(await $(active).inputValue(),local)
-    const svg=await grab("#kit-svg",k.id+"_archive.svg",false)
+    const svg=await grab("#kit-svg",k.id+"_archive.svg",!!origin)
     assert(svg.includes(k.repo)&&svg.includes("Archived observations")&&svg.includes(k.base.slice(0,12)))
     await grab("#kit-png",k.id+"_archive.png",false)
     const png=fs.readFileSync(path.join(scratch,k.id+"_archive.png"))
@@ -341,8 +386,18 @@ async function main(){
     }
     assert.equal(await grab("#kit-csv",k.id+"_samples.csv",false),fs.readFileSync(path.join(src,"samples.csv"),"utf8"))
     const proposal=await grab("#kit-draft",k.id+"_proposal.md",false)
-    assert(proposal.includes(k.base)&&proposal.includes("Competing cost")&&proposal.includes("AI assistance"))
+    assert(proposal.includes(k.base))
+    if(k.path==="local"||k.repo==="msiemens/tinydb"){
+      assert(proposal.includes("Do not submit generated text")&&!proposal.includes("Proposed approach"))
+    }else assert(proposal.includes("Competing cost")&&proposal.includes("AI assistance"))
+    if(k.path!=="patch"&&k.id!=="dns")continue
     await $(".comparebox summary").click()
+    if(k.id==="dns"){
+      assert((await $(".comparebox").innerText()).includes("Codeberg"))
+      assert.equal(await $("#fork-owner").count(),0)
+      assert.equal(await $('a[href^="https://github.com/miekg/dns/compare"]').count(),0)
+      continue
+    }
     await $("#fork-owner").fill("demo-user")
     await $("#fork-branch").fill("test/topic.1")
     assert.equal(await $("#compare-link a").count(),0)
@@ -367,7 +422,8 @@ async function main(){
   await jump("libraries")
   assert.equal(await $(".dirrow").count(),all.length)
   await $('[data-scope="patch"]').click()
-  assert.equal(await $(".dirrow").count(),projects.length)
+  // Ranked scanner libraries and handoff kits have independent scopes.
+  assert.equal(await $(".dirrow").count(),all.filter((l:any)=>pickupIds.includes(l.id)).length)
   await $("#lib-clear").click()
   assert.deepEqual(JSON.parse(await grab('[data-get="library_index.json"]',"library_index.json")),indexed)
   await $("#lib-language").selectOption("Go")
@@ -567,7 +623,11 @@ async function main(){
        assert(await $(".highlight .primary").evaluate((b:HTMLElement)=>b.getBoundingClientRect().bottom<=innerHeight))
        assert(await $(".go-puzzle img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0))
      }
-     if(route==="pickups")assert((await $(".kithead").innerText()).includes("Explain only"))
+     if(route==="pickups"){
+       assert(await $('.kithead a[href="patches/techniques.html"]').isVisible())
+       assert(await $("#kit-clear").isVisible())
+     }
+     if(route.startsWith("pickup/"))assert(await $('.agent-modes input[value="explain"] + span').isVisible(),route)
      const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)
      if(spill>0)problems.push(width+"px "+route+" overflow "+spill)
      if(width<600&&route.startsWith("pickup/")){

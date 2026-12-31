@@ -1,0 +1,4 @@
+OBS|64 nodes|adjacency bytes|1764
+OBS|64 node features|feature bytes|512
+OBS|8 nodes|adjacency bytes|548
+OBS|8 node features|feature bytes|64

@@ -1,0 +1,61 @@
+{
+  "repo": "benoitc/gunicorn",
+  "branch": "master",
+  "base": "5ced50eedef45f46fa77702f6a6c5e3272bb9278",
+  "tip": "5ced50eedef45f46fa77702f6a6c5e3272bb9278",
+  "id": "preload-freeze",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "eff51136db7c0f729604f8984750af2573fc8c6e"
+    }
+  ],
+  "paths": [
+    "gunicorn/arbiter.py",
+    "gunicorn/config.py",
+    "tests/test_arbiter.py",
+    "docs/content/2026-news.md",
+    "docs/content/news.md",
+    "docs/content/reference/settings.md"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [
+    [
+      "Support for gc.freeze() for apps that use preloading #1640",
+      "https://github.com/benoitc/gunicorn/issues/1640"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "memory/cow"
+  ],
+  "topic": "runtime",
+  "location": {
+    "file": "gunicorn/arbiter.py",
+    "line": 162
+  },
+  "title": "Keep inherited objects off the cyclic GC lists",
+  "label": "Copy-on-write",
+  "search": "gc.freeze",
+  "first": "Would the existing preload hooks be a better home for this recipe?",
+  "point": "After preloading and forking, the child saw zero of 192 marked records on cyclic GC lists instead of all 192.",
+  "pitch": "Opt in to freezing tracked objects after preloading. A worker’s collector can then skip inherited objects whose metadata would otherwise be touched.",
+  "invariant": "Leave default behavior unchanged. An ordinary child mutation must stay private and the parent’s records must survive.",
+  "guard": "With the flag off, both workers tracked all 192 records. Freezing does little for records that the application itself rewrites.",
+  "cost": "A process-wide freeze can retain unreachable cycles and affect other libraries. The collector’s lists do not reveal physical page sharing.",
+  "dataset": "Use a small local preload fixture, mark 192 lists and fork a single child. Inspect collector membership, mutate one record and check the parent’s copy.",
+  "verified": "Checked the fork and collector behavior on the recorded CPython build. No HTTP traffic, physical page accounting or multi-worker server measurement.",
+  "timing_plan": "Compare shared and private dirty pages, PSS and collection pauses during actual preload, worker churn and reloads on Linux.",
+  "next": "Read Gunicorn #1640 and first test a configuration hook. Discuss lifecycle and leak risks before considering a core flag. Read and run the change yourself before opening anything, as Gunicorn requests.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use a disposable CPython process on a POSIX host with fork and gc.freeze. Never import this fixture into a running service. In an isolated Python environment, provide packaging. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' gunicorn/arbiter.py gunicorn/config.py tests/test_arbiter.py"
+  ],
+  "primary": "After preloading and forking, the child saw zero of 192 marked records on cyclic GC lists instead of all 192. Use a small local preload fixture, mark 192 lists and fork a single child. Inspect collector membership, mutate one record and check the parent’s copy.",
+  "hit": "Freeze requested",
+  "miss": "Default",
+  "primary_lesson": "memory/cow"
+}

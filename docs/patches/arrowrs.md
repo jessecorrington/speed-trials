@@ -35,4 +35,4 @@ Return a local review with the patch, evidence for and against it and the smalle
 
 [Download pickup_arrowrs.zip](../downloads/pickup_arrowrs.zip)
 
-SHA-256 · `3bebaa118df13978bead99177545e84f1fe65c975c52f49a05a373b0881c0e3d`
+SHA-256 · `d642c1dfee21f87b4698ea6ce4210024745868f324ee140b7dd66a7541d9ff7a`

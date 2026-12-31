@@ -1,0 +1,13 @@
+OBS|Uneven chunks|first prompt blocks assigned at admission|1
+OBS|Uneven chunks final|first prompt blocks by final chunk|9
+OBS|Uneven chunks table|int32 table bytes across prefill uploads|220
+OBS|Uneven chunks calls|prefill table uploads modeled|10
+OBS|Single chunk|first prompt blocks assigned at admission|9
+OBS|Single chunk final|first prompt blocks by final chunk|9
+OBS|Single chunk table|int32 table bytes across prefill uploads|0
+OBS|Single chunk calls|prefill table uploads modeled|0
+OBS|Mixed batch|first prompt blocks assigned at admission|1
+OBS|Mixed batch final|first prompt blocks by final chunk|2
+OBS|Mixed batch table|int32 table bytes across prefill uploads|24
+OBS|Mixed batch calls|prefill table uploads modeled|2
+MATCH|a81e0b147b132c039af774226396f16815a70ec89b840e6620580af2191af86e

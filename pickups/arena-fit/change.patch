@@ -1,0 +1,20 @@
+diff --git a/src/libImaging/Storage.c b/src/libImaging/Storage.c
+index ee3237c1269a6c4d28d04c008b7f5b31e836c437..f48c014820ec1ac65deaab5d36c6613202970995 100644
+--- a/src/libImaging/Storage.c
++++ b/src/libImaging/Storage.c
+@@ -353,6 +353,15 @@ memory_get_block(ImagingMemoryArena arena, int requested_size, int dirty) {
+         // Get block from cache
+         arena->blocks_cached -= 1;
+         block = arena->blocks_pool[arena->blocks_cached];
++        // A short last block can sit on top of a full block after image teardown.
++        // Check just one neighbor before resizing both blocks on the next image.
++        if (block.size != requested_size && arena->blocks_cached > 0 &&
++            arena->blocks_pool[arena->blocks_cached - 1].size == requested_size) {
++            arena->blocks_pool[arena->blocks_cached] =
++                arena->blocks_pool[arena->blocks_cached - 1];
++            arena->blocks_pool[arena->blocks_cached - 1] = block;
++            block = arena->blocks_pool[arena->blocks_cached];
++        }
+         // Reallocate if needed
+         if (block.size != requested_size) {
+             block.ptr = realloc(block.ptr, requested_size);

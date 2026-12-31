@@ -2,7 +2,7 @@
   "repo": "jackc/pgx",
   "branch": "master",
   "base": "e2af963a22aee973e9c4c407c2037c0fb78b65b3",
-  "tip": "e2af963a22aee973e9c4c407c2037c0fb78b65b3",
+  "tip": "2affa9f42a4a8e5ce6df0b8daa1780ce9a985db3",
   "id": "pgx",
   "steps": [
     {
@@ -39,8 +39,8 @@
   "cost": "The reader grew from 48 to 56 bytes on this build, moving from the 48-byte to the 64-byte allocation class. The single-row protocol replay added work. Live latency was variable. Released references need not reduce RSS.",
   "machine": "Go 1.27.0, PostgreSQL 16.16 over a Unix socket, macOS arm64. Reader sizes are build-specific.",
   "dataset": "Six trials per result shape used eight pooled connections, a 1,048,448-byte field or 1,024-byte control, then three collections. Live delta is relative to a warm baseline and can be slightly negative. The separate automatic-GC test used ten trials and counted net live objects of at least 32,769 bytes. The single-row replay used 12 samples per build. The full database and latency harnesses are outside the package.",
-  "verified": "The included wire reproducer failed on the original code with an expired column retained and passed with the change. The focused frontend regression test passed on the staged patch. The archived full database run included an intermittent idle-pool assertion on both versions. Check it separately before drawing a conclusion.",
-  "next": "Start with an issue or discussion under pgx’s contribution guidance. Compare #845 and #2752 without assuming they have the same cause. Bring the reduced reproducer, object size cost and alternative cleanup points. Offer code only if the maintainer wants it.",
+  "verified": "At the checked branch tip the expired-column reproducer failed on the original and passed with the patch. The frontend regression test also passed. The archived full database run included an intermittent idle-pool assertion on both versions. No database server was used for this recheck.",
+  "next": "Start with a minimal issue under pgx’s contribution guidance. Unless an exception applies, an unsolicited PR may be closed without review. Compare #845 and #2752 without assuming the same cause. Bring the reduced reproducer and reader size cost. Offer code if the maintainer wants it.",
   "checks": [
     "go test -count=1 -short -run '^TestFrontendReleasesLargeResultBuffers$' ./pgproto3"
   ],
@@ -56,5 +56,11 @@
   "first": "Would an earlier cleanup point or a different field layout release the same memory at lower cost?",
   "point": "Clearing expired slots can free heap while making each reader larger.",
   "hit": "Retained heap",
-  "miss": "Reader size"
+  "miss": "Reader size",
+  "checked_date": "2026-12-31",
+  "lessons": [
+    "speed/allocation",
+    "memory/slots"
+  ],
+  "primary_lesson": "memory/slots"
 }

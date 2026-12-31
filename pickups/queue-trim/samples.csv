@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+Ordinary reset,queue capacity in bytes,count,base,1,265068,release/base.txt
+Ordinary reset,queue capacity in bytes,count,change,1,265068,release/change.txt
+Trim on reset,queue capacity in bytes,count,base,1,265068,release/base.txt
+Trim on reset,queue capacity in bytes,count,change,1,2560,release/change.txt
+Initial,queue capacity in bytes,count,base,1,2560,release/base.txt
+Initial,queue capacity in bytes,count,change,1,2560,release/change.txt

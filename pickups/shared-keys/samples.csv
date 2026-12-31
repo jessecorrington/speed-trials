@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Shared path,bytes appended to previous key,count,base,1,2368,release/base.txt
+Shared path,bytes appended to previous key,count,change,1,214,release/change.txt
+Shared path table,file bytes,count,base,1,576,release/base.txt
+Shared path table,file bytes,count,change,1,576,release/change.txt
+Restart every key,bytes appended to previous key,count,base,1,2368,release/base.txt
+Restart every key,bytes appended to previous key,count,change,1,2368,release/change.txt
+Restart every key table,file bytes,count,base,1,2970,release/base.txt
+Restart every key table,file bytes,count,change,1,2970,release/change.txt
+Disjoint,bytes appended to previous key,count,base,1,2368,release/base.txt
+Disjoint,bytes appended to previous key,count,change,1,2368,release/change.txt
+Disjoint table,file bytes,count,base,1,2730,release/base.txt
+Disjoint table,file bytes,count,change,1,2730,release/change.txt

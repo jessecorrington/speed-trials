@@ -1,0 +1,3 @@
+OBS|Default|inherited records on cyclic GC lists|192
+OBS|Freeze requested|inherited records on cyclic GC lists|192
+OBS|Parent records|unchanged records|192

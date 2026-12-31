@@ -1,0 +1,2 @@
+OBS|8 byte tail|bytes backing pending row|65536
+OBS|32768 byte tail|bytes backing pending row|65536

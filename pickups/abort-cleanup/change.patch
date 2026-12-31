@@ -1,0 +1,87 @@
+diff --git a/index.js b/index.js
+index a3a20efdf22fee7576a9168e8320ec3c9d68b96e..72cfa48634307fb5af08979a8f7689aafd349264 100644
+--- a/index.js
++++ b/index.js
+@@ -409,6 +409,7 @@ const makeEventObject = (eventName, eventData, hasEventData) =>
+ export default class Emittery {
+ 	#state = {
+ 		anyListeners: new Set(),
++		anyAbortCleanups: new Map(),
+ 		events: new Map(),
+ 		producers: new Map([[anyProducer, new Set()]]),
+ 		lifecycles: new Map(),
+@@ -884,7 +885,16 @@ export default class Emittery {
+ 			this.offAny(listener);
+ 		};
+ 
+-		removeAbortListener = addAbortListener(signal, offAny, {swallowErrors: true});
++		if (signal && this.#state.anyListeners.has(listener)) {
++			removeAbortListener = addAbortListener(signal, offAny, {swallowErrors: true});
++			if (this.#state.anyListeners.has(listener)) {
++				const cleanups = this.#state.anyAbortCleanups.get(listener) ?? new Set();
++				cleanups.add(removeAbortListener);
++				this.#state.anyAbortCleanups.set(listener, cleanups);
++			} else {
++				removeAbortListener();
++			}
++		}
+ 
+ 		return makeDisposable(offAny);
+ 	}
+@@ -893,6 +903,23 @@ export default class Emittery {
+ 		return iterator(this.#state, undefined, {signal});
+ 	}
+ 
++	#detachAnySignals(listener) {
++		const cleanups = this.#state.anyAbortCleanups.get(listener);
++		if (cleanups) {
++			this.#state.anyAbortCleanups.delete(listener);
++			for (const remove of cleanups) {
++				remove();
++			}
++		}
++	}
++
++	#clearAnyListeners() {
++		this.#state.anyListeners.clear();
++		for (const listener of this.#state.anyAbortCleanups.keys()) {
++			this.#detachAnySignals(listener);
++		}
++	}
++
+ 	offAny(listener) {
+ 		assertListener(listener);
+ 
+@@ -901,6 +928,7 @@ export default class Emittery {
+ 			return;
+ 		}
+ 
++		this.#detachAnySignals(listener);
+ 		this.#emitMetaEvent(listenerRemoved, {listener});
+ 
+ 		this.logIfDebugEnabled('unsubscribeAny', undefined, undefined);
+@@ -942,7 +970,7 @@ export default class Emittery {
+ 							errors.push(error);
+ 						}
+ 					} else {
+-						this.#state.anyListeners.clear();
++						this.#clearAnyListeners();
+ 						finishAndClearAllProducers(this.#state);
+ 
+ 						for (const [eventName, listeners] of this.#state.events.entries()) {
+@@ -962,13 +990,13 @@ export default class Emittery {
+ 						}
+ 
+ 						// Re-clear in case deinit re-subscribed to onAny() or created new iterators.
+-						this.#state.anyListeners.clear();
++						this.#clearAnyListeners();
+ 						finishAndClearAllProducers(this.#state);
+ 					}
+ 				}
+ 			} finally {
+ 				if (shouldClearAll) {
+-					this.#state.anyListeners.clear();
++					this.#clearAnyListeners();
+ 					for (const listeners of this.#state.events.values()) {
+ 						listeners.clear();
+ 					}

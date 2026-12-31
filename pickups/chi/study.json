@@ -39,5 +39,10 @@
   "first": "What happens when the number of routes or depth of the tree changes?",
   "point": "The assembly changes even with zero heap allocations.",
   "hit": "Traversal",
-  "miss": "Kubernetes routes"
+  "miss": "Kubernetes routes",
+  "checked_date": "2026-12-31",
+  "lessons": [
+    "speed/cpu_copy"
+  ],
+  "primary_lesson": "speed/cpu_copy"
 }

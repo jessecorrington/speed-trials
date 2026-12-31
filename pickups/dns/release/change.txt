@@ -1,0 +1,8 @@
+OBS|1024 zones|prior entries in clone inputs|0
+OBS|1024 zones (updates)|table updates|1
+OBS|128 zones|prior entries in clone inputs|0
+OBS|128 zones (updates)|table updates|1
+OBS|2 zones|prior entries in clone inputs|0
+OBS|2 zones (updates)|table updates|1
+OBS|One zone|prior entries in clone inputs|0
+OBS|One zone (updates)|table updates|1

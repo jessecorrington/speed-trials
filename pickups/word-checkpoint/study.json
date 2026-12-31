@@ -1,0 +1,53 @@
+{
+  "repo": "pytorch/examples",
+  "branch": "main",
+  "base": "acc295dc7b90714f1bf47f06004fc19a7fe235c4",
+  "tip": "acc295dc7b90714f1bf47f06004fc19a7fe235c4",
+  "id": "word-checkpoint",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "b7debc30148b6b8b81f0cea3567b68aa20a6ccab"
+    }
+  ],
+  "paths": [
+    "word_language_model/model.py",
+    "word_language_model/main.py",
+    "word_language_model/README.md"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/checkpoint"
+  ],
+  "topic": "runtime",
+  "location": {
+    "file": "word_language_model/model.py",
+    "line": 142
+  },
+  "title": "Recompute a Transformer encoder during backward",
+  "label": "Activation checkpointing",
+  "search": "word_language_model checkpoint gradient",
+  "first": "Would an optional encoder checkpoint help the word model fit a larger training batch?",
+  "point": "The tiny masked training case saved 12,544 bytes of non-model storage for backward instead of 161,792. The first encoder layer ran twice.",
+  "pitch": "Add an opt-in flag for Transformer training. Use PyTorch’s non-reentrant checkpoint on the encoder and pass the current mask explicitly. Leave evaluation and no-gradient calls alone.",
+  "invariant": "Match outputs, loss, gradients and random state with dropout. Two pending forward graphs must keep their own masks. Existing model instances without the flag must still work.",
+  "guard": "Evaluation with gradients retained 74,496 bytes on each build. Masked training entered the first layer twice instead of once.",
+  "cost": "Recomputation costs extra work. The saved-tensor hooks exclude parameter and buffer storage, backward temporaries and allocator caches. These counts cannot establish peak memory.",
+  "dataset": "Use a three-layer CPU model with two sequences of 16 tokens. Track unique non-model storage through saved-tensor hooks, count first-layer entries and compare full forward and backward results with a fixed seed.",
+  "verified": "Outputs, loss, all parameter gradients and RNG state matched for the training and evaluation cases. Two pending graphs with different masks also matched. No dataset, full training job or GPU was used.",
+  "timing_plan": "Compare peak allocated and reserved memory and full step time at equal batch size before increasing it. Repeat with different layer counts, masks and accelerator backends.",
+  "next": "Ask whether this belongs in the teaching example. Add a small training regression and exercise the command-line option and checkpoint loading. Read the project’s contributor agreement yourself.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "The fixture uses CPU tensors and locally created parameters. Use a clean working directory and no external checkpoint. In an isolated Python environment, provide PyTorch 2.16.0, NumPy 2.6.0. Run the kit with that interpreter. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' word_language_model/model.py word_language_model/main.py"
+  ],
+  "primary": "The tiny masked training case saved 12,544 bytes of non-model storage for backward instead of 161,792. The first encoder layer ran twice. Use a three-layer CPU model with two sequences of 16 tokens. Track unique non-model storage through saved-tensor hooks, count first-layer entries and compare full forward and backward results with a fixed seed.",
+  "hit": "Masked training",
+  "miss": "Masked training visits",
+  "primary_lesson": "memory/checkpoint"
+}

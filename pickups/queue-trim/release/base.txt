@@ -1,0 +1,3 @@
+OBS|Ordinary reset|queue capacity in bytes|265068
+OBS|Trim on reset|queue capacity in bytes|265068
+OBS|Initial|queue capacity in bytes|2560

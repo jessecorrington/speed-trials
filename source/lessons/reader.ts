@@ -1,7 +1,8 @@
 namespace Guide {
   type Topic=[string,string,string,string,string]
   type Project={id:string,name:string,test:{technique:string,goal:string},evidence:{technique:string,url:string}}
-  export type Context={catalog:Topic[],libraries:Project[],notes:{id:string,title:string,topic:string}[],kits:{id:string,name:string,topic:string}[]}
+  export type LessonKit={id:string,name:string,title:string,route_label:string,lessons:string[],primary_lesson:string|null,point:string}
+  export type Context={catalog:Topic[],libraries:Project[],notes:{id:string,title:string,topic:string}[],kits:LessonKit[]}
   type Chapter=[string,string,string]
   type Featured=[string,string,number]
   let chapters:Chapter[]=[
@@ -65,7 +66,7 @@ namespace Guide {
     const t=byID(data,id),one=data.libraries.find(l=>l.id==="chi")
     const jobs=data.libraries.filter(l=>l.test.technique===id),uses=data.libraries.filter(l=>l.evidence.technique===id)
     const a=(dest:string,title:string)=>`<a href="${base?"../index.html":""}#${dest}">${esc(title)} →</a>`
-    const kits=data.kits.filter(k=>k.topic===id)
+    const kits=data.kits.filter(k=>k.lessons.includes("speed/"+id))
     const memory=Object.entries(tradeoffs).filter(([,row])=>row[0]===id)
     return `<section class="book-try">
       <div class="book-project" data-topic-name="${esc(t[2])}"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
@@ -100,11 +101,14 @@ namespace Guide {
     const l=lessons[id],t=byID(data,id),r=l.draw(values(l),1),link=(k:string)=>target(k,standalone)
     const keys=order(),at=keys.indexOf(id),prev=keys[at-1],next=keys[at+1]
     const chapter=chapters.find(row=>row[2].split(" ").includes(id))!
+    const kit=data.kits.find(k=>k.primary_lesson===(memoryBook?"memory/":"speed/")+id)
     const answers=[1,2]
     if([...id].reduce((v,c)=>v+c.charCodeAt(0),0)%2)answers.reverse()
     return `<article class="book lab" data-model="${id}">
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${esc(t[2])}</div><h1>${esc(l.title)}</h1><p class="lede">${esc(l.lead)}</p>
+      ${kit?`<a class="lesson-patch" data-kit="${esc(kit.id)}" href="${standalone?"../patches/"+kit.id+".html":"#pickup/"+kit.id}">
+        <span>Try the patch · ${esc(kit.name)}</span><b>${esc(kit.title)} →</b><small>${esc(kit.route_label)}</small></a>`:""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>

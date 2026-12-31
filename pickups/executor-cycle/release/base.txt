@@ -1,0 +1,5 @@
+OBS|Successful maps|executors still reachable before cyclic GC|4
+OBS|Progress|bars still reachable before cyclic GC|4
+OBS|Callbacks|completed updates|6
+OBS|After collection|surviving executors and bars|0
+OBS|Worker error|submit wrappers present at shutdown|1

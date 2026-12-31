@@ -1,0 +1,52 @@
+{
+  "repo": "VictoriaMetrics/fastcache",
+  "branch": "master",
+  "base": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "tip": "091c9d553e4e182cc9df7f5389df2b6365b5ed1f",
+  "id": "idle-pages",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "1bf9217ceb3923dd3c24961f42f235a104ea82a6"
+    }
+  ],
+  "paths": [
+    "malloc_mmap.go",
+    "malloc_heap.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/purge"
+  ],
+  "topic": "allocator",
+  "location": {
+    "file": "malloc_mmap.go",
+    "line": 32
+  },
+  "title": "Give fully idle regions back to the OS",
+  "label": "Returning pages",
+  "search": "mmap memory free",
+  "first": "Would an explicit idle-time release be useful for long-lived caches with bursty peaks?",
+  "point": "With one region idle, fastcache could unmap 524,288 bytes while another region still held live data.",
+  "pitch": "Remember each mapping, find regions with every chunk on the free list and unmap only those. Leave the other chunks in the same order.",
+  "invariant": "Never return a live chunk or lose a free one. A failed unmap must preserve the region and leave it available for reuse.",
+  "guard": "One survivor in each region prevented either from being returned. A quick refill can require another mapping.",
+  "cost": "Scanning under a global lock consumes temporary memory and delays other allocators. The OS may need to fault pages back in.",
+  "dataset": "The check reduces each region from 1,024 to eight real 64 KiB chunks. It exercises partial release, refill, data integrity and repeated release.",
+  "verified": "The OS accepted an unmap and the cache survived reuse. The count describes virtual mappings. Physical residency and production region sizes remain untested.",
+  "timing_plan": "On a quiet host compare churn and long idle periods at the original region size. Track lock stalls, faults, RSS and allocator bookkeeping.",
+  "next": "Discuss a global explicit release API before optimizing the scan. Add fault injection for failed unmaps and concurrent cache teardown.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use Linux or macOS. The fixture uses vendored dependencies and the mmap implementation.",
+  "checks": [
+    "go test -mod=vendor -count=1 -v -run '^TestCacheDel$' ."
+  ],
+  "primary": "With one region idle, fastcache could unmap 524,288 bytes while another region still held live data. The check reduces each region from 1,024 to eight real 64 KiB chunks. It exercises partial release, refill, data integrity and repeated release.",
+  "hit": "One idle region",
+  "miss": "One survivor per region",
+  "primary_lesson": "memory/purge"
+}

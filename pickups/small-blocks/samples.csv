@@ -1,0 +1,19 @@
+case,unit,method,version,sample,value,source
+Solid,allocator usable bytes,count,base,1,24576,release/base.txt
+Solid,allocator usable bytes,count,change,1,96,release/change.txt
+Solid payload,encoded bytes,count,base,1,90,release/base.txt
+Solid payload,encoded bytes,count,change,1,90,release/change.txt
+Solid attempts,resize requests,count,base,1,0,release/base.txt
+Solid attempts,resize requests,count,change,1,1,release/change.txt
+Noise,allocator usable bytes,count,base,1,24576,release/base.txt
+Noise,allocator usable bytes,count,change,1,24576,release/change.txt
+Noise payload,encoded bytes,count,base,1,20484,release/base.txt
+Noise payload,encoded bytes,count,change,1,20484,release/change.txt
+Noise attempts,resize requests,count,base,1,0,release/base.txt
+Noise attempts,resize requests,count,change,1,0,release/change.txt
+Resize failure,allocator usable bytes,count,base,1,24576,release/base.txt
+Resize failure,allocator usable bytes,count,change,1,24576,release/change.txt
+Resize failure payload,encoded bytes,count,base,1,90,release/base.txt
+Resize failure payload,encoded bytes,count,change,1,90,release/change.txt
+Resize failure attempts,resize requests,count,base,1,0,release/base.txt
+Resize failure attempts,resize requests,count,change,1,1,release/change.txt

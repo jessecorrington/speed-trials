@@ -1,0 +1,4 @@
+OBS|64 byte window|bytes passed to memchr|65536
+OBS|Unbounded miss|bytes passed to memchr|65536
+OBS|Too short to match|bytes passed to memchr|65536
+OBS|Full window|bytes passed to memchr|65536

@@ -1,0 +1,24 @@
+diff --git a/src/annoylib.h b/src/annoylib.h
+index 657977cb359ae839158e619eaea6e7ba397225f4..dc3e9d390147e624749c8b849a062609ff245ecf 100644
+--- a/src/annoylib.h
++++ b/src/annoylib.h
+@@ -1542,12 +1542,17 @@ public:
+       n_threads = std::max(1, (int)std::thread::hardware_concurrency());
+     }
+ 
+-    vector<std::thread> threads(n_threads);
++    vector<std::thread> threads;
++    threads.reserve(q >= 0 ? std::min(q, n_threads) : n_threads);
+ 
+     for (int thread_idx = 0; thread_idx < n_threads; thread_idx++) {
+       int trees_per_thread = q == -1 ? -1 : (int)floor((q + thread_idx) / n_threads);
+ 
+-      threads[thread_idx] = std::thread(
++      // Keep the original thread index for the random seed, but don't
++      // start a worker if this CPU has no trees assigned.
++      if (trees_per_thread == 0)
++        continue;
++      threads.emplace_back(
+         &AnnoyIndex<S, T, D, Random, AnnoyIndexMultiThreadedBuildPolicy>::thread_build,
+         annoy,
+         trees_per_thread,

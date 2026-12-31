@@ -54,5 +54,10 @@
   "first": "Which real command shapes spend time on the fallback, and is the additional stack space acceptable?",
   "point": "SET went from 11 allocator calls to one. The stack frame grew by 128 bytes.",
   "hit": "SET",
-  "miss": "Formatter stack frame"
+  "miss": "Formatter stack frame",
+  "checked_date": "2026-12-31",
+  "lessons": [
+    "speed/allocation"
+  ],
+  "primary_lesson": "speed/allocation"
 }

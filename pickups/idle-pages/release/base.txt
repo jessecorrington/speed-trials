@@ -1,0 +1,4 @@
+OBS|One survivor per region|free bytes still mapped|917504
+OBS|One idle region|free bytes still mapped|983040
+OBS|Returned to OS|unmapped bytes|0
+OBS|After refill and return|free bytes still mapped|1572864

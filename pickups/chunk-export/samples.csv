@@ -1,0 +1,25 @@
+case,unit,method,version,sample,value,source
+Large New,largest checksum read in bytes,count,base,1,4194321,release/base.txt
+Large New,largest checksum read in bytes,count,change,1,1048576,release/change.txt
+Large New calls,nonempty reads,count,base,1,1,release/base.txt
+Large New calls,nonempty reads,count,change,1,5,release/change.txt
+Large Cached,largest checksum read in bytes,count,base,1,4194321,release/base.txt
+Large Cached,largest checksum read in bytes,count,change,1,1048576,release/change.txt
+Large Cached calls,nonempty reads,count,base,1,1,release/base.txt
+Large Cached calls,nonempty reads,count,change,1,5,release/change.txt
+Small New,largest checksum read in bytes,count,base,1,511,release/base.txt
+Small New,largest checksum read in bytes,count,change,1,511,release/change.txt
+Small New calls,nonempty reads,count,base,1,1,release/base.txt
+Small New calls,nonempty reads,count,change,1,1,release/change.txt
+Small Cached,largest checksum read in bytes,count,base,1,511,release/base.txt
+Small Cached,largest checksum read in bytes,count,change,1,511,release/change.txt
+Small Cached calls,nonempty reads,count,base,1,1,release/base.txt
+Small Cached calls,nonempty reads,count,change,1,1,release/change.txt
+Empty New,largest checksum read in bytes,count,base,1,0,release/base.txt
+Empty New,largest checksum read in bytes,count,change,1,0,release/change.txt
+Empty New calls,nonempty reads,count,base,1,0,release/base.txt
+Empty New calls,nonempty reads,count,change,1,0,release/change.txt
+Empty Cached,largest checksum read in bytes,count,base,1,0,release/base.txt
+Empty Cached,largest checksum read in bytes,count,change,1,0,release/change.txt
+Empty Cached calls,nonempty reads,count,base,1,0,release/base.txt
+Empty Cached calls,nonempty reads,count,change,1,0,release/change.txt

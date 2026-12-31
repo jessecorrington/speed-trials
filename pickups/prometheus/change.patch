@@ -1,0 +1,99 @@
+diff --git a/prometheus/vec.go b/prometheus/vec.go
+index a5a9e37a84a0fffcf491758e7761ee34d617b41b..d322adc3d406ffa2097803da05104ecfc0ec0c1c 100644
+--- a/prometheus/vec.go
++++ b/prometheus/vec.go
+@@ -595,6 +595,21 @@ func (m *metricMap) deleteByHashWithLabelsLocked(
+ // given labels and returns the number of deleted metrics. Metrics that share
+ // a hash bucket with a matching metric but do not match themselves are kept.
+ func (m *metricMap) deleteByLabels(labels Labels, curry []curriedLabelValue) int {
++	// The descriptor and curry are immutable. Resolve names once, before
++	// taking the write lock, and never append into the vector's curry.
++	if len(labels) > len(m.desc.variableLabels.names)-len(curry) {
++		return 0
++	}
++	filter := make([]curriedLabelValue, 0, len(curry)+len(labels))
++	filter = append(filter, curry...)
++	for name, value := range labels {
++		index, ok := indexOf(name, m.desc.variableLabels.names)
++		if !ok || isCurried(index, curry) {
++			return 0
++		}
++		filter = append(filter, curriedLabelValue{index: index, value: value})
++	}
++
+ 	m.mtx.Lock()
+ 	defer m.mtx.Unlock()
+ 
+@@ -602,7 +617,12 @@ func (m *metricMap) deleteByLabels(labels Labels, curry []curriedLabelValue) int
+ 
+ 	for h, metrics := range m.metrics {
+ 		remaining := slices.DeleteFunc(metrics, func(metric metricWithLabelValues) bool {
+-			return matchPartialLabels(m.desc, metric.values, labels, curry)
++			for _, want := range filter {
++				if metric.values[want.index] != want.value {
++					return false
++				}
++			}
++			return true
+ 		})
+ 		numDeleted += len(metrics) - len(remaining)
+ 		if len(remaining) == 0 {
+@@ -626,25 +646,6 @@ func indexOf(target string, items []string) (int, bool) {
+ 	return len(items), false
+ }
+ 
+-// matchPartialLabels searches the current metric and returns whether all of the target label:value pairs are present.
+-func matchPartialLabels(desc *Desc, values []string, labels Labels, curry []curriedLabelValue) bool {
+-	// A curried vector only sees the metrics that carry its curried values.
+-	for _, cv := range curry {
+-		if values[cv.index] != cv.value {
+-			return false
+-		}
+-	}
+-	for l, v := range labels {
+-		// Check if the target label exists in our metrics and get the index.
+-		varLabelIndex, validLabel := indexOf(l, desc.variableLabels.names)
+-		// We don't consider curried values in partial matches.
+-		if !validLabel || isCurried(varLabelIndex, curry) || values[varLabelIndex] != v {
+-			return false
+-		}
+-	}
+-	return true
+-}
+-
+ // isCurried reports whether the label at index was curried.
+ func isCurried(index int, curry []curriedLabelValue) bool {
+ 	for _, cv := range curry {
+diff --git a/prometheus/vec_test.go b/prometheus/vec_test.go
+index 35910a15a0c20605cc8a46fb46b353cd4f799b1b..ce6deb19484d8c97e09657a2b470a85d43f64e89 100644
+--- a/prometheus/vec_test.go
++++ b/prometheus/vec_test.go
+@@ -185,6 +185,28 @@ func TestDeletePartialMatchWithConstraints(t *testing.T) {
+ 	testDeletePartialMatch(t, vec)
+ }
+ 
++func TestDeletePartialMatchCurriedCollision(t *testing.T) {
++	vec := NewGaugeVec(GaugeOpts{Name: "active", Help: "active"}, []string{"region", "job", "pool"})
++	vec.hashAdd = func(uint64, string) uint64 { return 1 }
++	vec.hashAddByte = func(uint64, byte) uint64 { return 1 }
++	vec.WithLabelValues("west", "api", "hot")
++	vec.WithLabelValues("east", "api", "hot")
++	vec.WithLabelValues("west", "api", "cold")
++	west := vec.MustCurryWith(Labels{"region": "west"})
++	for _, invalid := range []Labels{{"region": "west"}, {"job": "api", "bad": "hot"}} {
++		if n := west.DeletePartialMatch(invalid); n != 0 {
++			t.Fatalf("invalid filter %v removed %d metrics", invalid, n)
++		}
++	}
++	if n := west.DeletePartialMatch(Labels{"pool": "hot", "job": "api"}); n != 1 {
++		t.Fatalf("got %d deletions, want 1", n)
++	}
++	if vec.DeleteLabelValues("west", "api", "hot") || !vec.DeleteLabelValues("east", "api", "hot") ||
++		!vec.DeleteLabelValues("west", "api", "cold") {
++		t.Fatal("unexpected survivors in shared bucket")
++	}
++}
++
+ func TestDeletePartialMatchWithCollisions(t *testing.T) {
+ 	vec := NewGaugeVec(
+ 		GaugeOpts{

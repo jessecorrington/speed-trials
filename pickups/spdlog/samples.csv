@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+64 long lines,calls growing scratch,count,base,1,64,release/base.txt
+64 long lines,calls growing scratch,count,change,1,1,release/change.txt
+64 short lines,calls growing scratch,count,base,1,0,release/base.txt
+64 short lines,calls growing scratch,count,change,1,0,release/change.txt
+One long line,calls growing scratch,count,base,1,1,release/base.txt
+One long line,calls growing scratch,count,change,1,1,release/change.txt
+Long then short,calls growing scratch,count,base,1,1,release/base.txt
+Long then short,calls growing scratch,count,change,1,1,release/change.txt
+Capacity before last short line,bytes,count,base,1,250,release/base.txt
+Capacity before last short line,bytes,count,change,1,3072,release/change.txt

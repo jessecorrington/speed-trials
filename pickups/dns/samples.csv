@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+1024 zones,prior entries in clone inputs,count,base,1,523776,release/base.txt
+1024 zones,prior entries in clone inputs,count,change,1,0,release/change.txt
+1024 zones (updates),table updates,count,base,1,1024,release/base.txt
+1024 zones (updates),table updates,count,change,1,1,release/change.txt
+128 zones,prior entries in clone inputs,count,base,1,8128,release/base.txt
+128 zones,prior entries in clone inputs,count,change,1,0,release/change.txt
+128 zones (updates),table updates,count,base,1,128,release/base.txt
+128 zones (updates),table updates,count,change,1,1,release/change.txt
+2 zones,prior entries in clone inputs,count,base,1,1,release/base.txt
+2 zones,prior entries in clone inputs,count,change,1,0,release/change.txt
+2 zones (updates),table updates,count,base,1,2,release/base.txt
+2 zones (updates),table updates,count,change,1,1,release/change.txt
+One zone,prior entries in clone inputs,count,base,1,0,release/base.txt
+One zone,prior entries in clone inputs,count,change,1,0,release/change.txt
+One zone (updates),table updates,count,base,1,1,release/base.txt
+One zone (updates),table updates,count,change,1,1,release/change.txt

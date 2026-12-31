@@ -1,0 +1,23 @@
+diff --git a/video/wan2.1/wan/clip.py b/video/wan2.1/wan/clip.py
+index c7bf03b9e8c507e1c72247e4e0d70ffcd25fda02..d32b8c3886ed17c17f8f8c71523470be7d54c263 100644
+--- a/video/wan2.1/wan/clip.py
++++ b/video/wan2.1/wan/clip.py
+@@ -242,12 +242,13 @@ def preprocess_clip_image(image_path: str) -> mx.array:
+     img = Image.open(image_path).convert("RGB")
+     img = img.resize((224, 224), Image.BICUBIC)
+ 
+-    # Convert to float32 [0, 1]
++    # Send the original bytes to MLX and normalize on the active device.
+     import numpy as np
+ 
+-    arr = np.array(img).astype(np.float32) / 255.0
++    pixels = mx.array(np.asarray(img))
++    return _normalize_clip(pixels, mx.array(mean), mx.array(std))[None]
+ 
+-    # Normalize per-channel
+-    arr = (arr - np.array(mean, dtype=np.float32)) / np.array(std, dtype=np.float32)
+ 
+-    return mx.array(arr[np.newaxis])  # [1, 224, 224, 3]
++@mx.compile
++def _normalize_clip(pixels: mx.array, mean: mx.array, std: mx.array) -> mx.array:
++    return (pixels.astype(mx.float32) / 255.0 - mean) / std

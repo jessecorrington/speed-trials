@@ -1,0 +1,42 @@
+diff --git a/include/spdlog/sinks/ringbuffer_sink.h b/include/spdlog/sinks/ringbuffer_sink.h
+index ebef6f0b06da20b89aef3c23cfd7f17d6343da4c..d950f57fb0bf22782aa747e530aa638286161ef0 100644
+--- a/include/spdlog/sinks/ringbuffer_sink.h
++++ b/include/spdlog/sinks/ringbuffer_sink.h
+@@ -45,8 +45,9 @@ public:
+         auto n_items = lim > 0 ? (std::min)(lim, items_available) : items_available;
+         std::vector<std::string> ret;
+         ret.reserve(n_items);
++        memory_buf_t formatted;
+         for (size_t i = (items_available - n_items); i < items_available; i++) {
+-            memory_buf_t formatted;
++            formatted.clear();
+             base_sink<Mutex>::formatter_->format(q_.at(i), formatted);
+             ret.push_back(SPDLOG_BUF_TO_STRING(formatted));
+         }
+diff --git a/tests/test_ringbuffer.cpp b/tests/test_ringbuffer.cpp
+index 4b501cdb0aac6f364a924ac41f9098e19209167b..83da59e91c93074cfa184b0ca63d296a627221fb 100644
+--- a/tests/test_ringbuffer.cpp
++++ b/tests/test_ringbuffer.cpp
+@@ -23,6 +23,22 @@ TEST_CASE("ringbuffer stores formatted messages", "[ringbuffer]") {
+     REQUIRE(formatted[2] == spdlog::fmt_lib::format("msg3{}", default_eol));
+ }
+ 
++TEST_CASE("ringbuffer formatted entries own their data across size changes", "[ringbuffer]") {
++    spdlog::sinks::ringbuffer_sink_st sink(3);
++    sink.set_pattern("%v");
++    const std::string big(2048, 'x');
++    for (const auto &line : {big, std::string("a"), std::string()}) {
++        sink.log(spdlog::details::log_msg{"test", spdlog::level::info, line});
++    }
++
++    const auto lines = sink.last_formatted();
++    using spdlog::details::os::default_eol;
++    REQUIRE(lines.size() == 3);
++    REQUIRE(lines[0] == big + default_eol);
++    REQUIRE(lines[1] == std::string("a") + default_eol);
++    REQUIRE(lines[2] == default_eol);
++}
++
+ TEST_CASE("ringbuffer overrun keeps last items", "[ringbuffer]") {
+     spdlog::sinks::ringbuffer_sink_st sink(2);
+     sink.set_pattern("%v");

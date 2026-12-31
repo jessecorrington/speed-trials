@@ -1,0 +1,29 @@
+diff --git a/encode.js b/encode.js
+index 58d2a33eda4efc2e5efc0c42c5500e47dca9fc24..13fa5c9d17257721124396e588cfa4bbe62c2a73 100644
+--- a/encode.js
++++ b/encode.js
+@@ -119,11 +119,23 @@ function writeGeometry(geom, pbf) {
+ function writeProps(props, pbf, isCustom) {
+     const indexes = [];
+     let valueIndex = 0;
++    let strings;
+ 
+     for (const key in props) {
+         if (isCustom && isSpecialKey(key, props.type)) continue;
+-        pbf.writeMessage(13, writeValue, props[key]);
++        const value = props[key];
+         indexes.push(keys[key]);
++        // Restrict sharing to strings so separate objects stay independent.
++        if (typeof value === 'string') {
++            if (!strings) strings = new Map();
++            const existing = strings.get(value);
++            if (existing !== undefined) {
++                indexes.push(existing);
++                continue;
++            }
++            strings.set(value, valueIndex);
++        }
++        pbf.writeMessage(13, writeValue, value);
+         indexes.push(valueIndex++);
+     }
+     pbf.writePackedVarint(isCustom ? 15 : 14, indexes);

@@ -1283,7 +1283,7 @@ var Guide;
         const t = byID(data, id), one = data.libraries.find(l => l.id === "chi");
         const jobs = data.libraries.filter(l => l.test.technique === id), uses = data.libraries.filter(l => l.evidence.technique === id);
         const a = (dest, title) => `<a href="${base ? "../index.html" : ""}#${dest}">${Guide.esc(title)} →</a>`;
-        const kits = data.kits.filter(k => k.topic === id);
+        const kits = data.kits.filter(k => k.lessons.includes("speed/" + id));
         const memory = Object.entries(Guide.tradeoffs).filter(([, row]) => row[0] === id);
         return `<section class="book-try">
       <div class="book-project" data-topic-name="${Guide.esc(t[2])}"><div class="eyebrow">In a real project</div><h2>Design a test</h2>
@@ -1318,12 +1318,15 @@ var Guide;
         const l = Guide.lessons[id], t = byID(data, id), r = l.draw(Guide.values(l), 1), link = (k) => target(k, standalone);
         const keys = order(), at = keys.indexOf(id), prev = keys[at - 1], next = keys[at + 1];
         const chapter = chapters.find(row => row[2].split(" ").includes(id));
+        const kit = data.kits.find(k => k.primary_lesson === (Guide.memoryBook ? "memory/" : "speed/") + id);
         const answers = [1, 2];
         if ([...id].reduce((v, c) => v + c.charCodeAt(0), 0) % 2)
             answers.reverse();
         return `<article class="book lab" data-model="${id}">
       <div class="book-bar"><div><a href="${link("")}">← All lessons</a><span class="book-chapter"> &nbsp; / &nbsp; ${Guide.esc(chapter[0])}</span></div><span class="eyebrow">${position(id)} / ${keys.length}</span></div>
       <div class="eyebrow lesson-name">${Guide.esc(t[2])}</div><h1>${Guide.esc(l.title)}</h1><p class="lede">${Guide.esc(l.lead)}</p>
+      ${kit ? `<a class="lesson-patch" data-kit="${Guide.esc(kit.id)}" href="${standalone ? "../patches/" + kit.id + ".html" : "#pickup/" + kit.id}">
+        <span>Try the patch · ${Guide.esc(kit.name)}</span><b>${Guide.esc(kit.title)} →</b><small>${Guide.esc(kit.route_label)}</small></a>` : ""}
       <section class="workbench" aria-label="Interactive illustration">
         <div class="instrument">
           <div class="instrument-top"><span class="eyebrow"><i></i> Illustrative model</span><button class="lab-zoom" type="button" aria-pressed="false">Enlarge</button><span data-step>Step 1 / ${r.total}</span></div>

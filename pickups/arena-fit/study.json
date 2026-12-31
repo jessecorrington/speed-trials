@@ -1,0 +1,56 @@
+{
+  "repo": "python-pillow/Pillow",
+  "branch": "main",
+  "base": "348a2eef5b5d4e77770ed74f363ff81fc2ee1341",
+  "tip": "348a2eef5b5d4e77770ed74f363ff81fc2ee1341",
+  "id": "arena-fit",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "f160215a8e54a51b1f10686b31947adbe79f13c5"
+    }
+  ],
+  "paths": [
+    "src/libImaging/Storage.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/.github/CONTRIBUTING.md",
+  "related": [
+    [
+      "Thread-safety: data race in ImagingDefaultArena block cache (memory_get_block / mem… #9600",
+      "https://github.com/python-pillow/Pillow/issues/9600"
+    ]
+  ],
+  "path": "patch",
+  "lessons": [
+    "speed/allocator"
+  ],
+  "topic": "allocator",
+  "location": {
+    "file": "src/libImaging/Storage.c",
+    "line": 349
+  },
+  "title": "Reuse the full image block behind a short tail",
+  "label": "Allocator reuse",
+  "search": "memory_get_block",
+  "first": "Is a single extra cache lookup worth avoiding two resizes when image dimensions repeat?",
+  "point": "Eight image allocations made 16 realloc calls with a two-block cache. Looking one slot deeper removed all 16 and left 4,352 cached bytes in both builds.",
+  "pitch": "An image can release a full block and then a shorter tail. On the next allocation, try the next cached block when the top one has the wrong size. Limit the extra search to one comparison.",
+  "invariant": "Respect the existing lock and cache bound. Reuse each pointer at most once. Keep alignment, zero initialization for clean requests and failure cleanup intact.",
+  "guard": "With the cache disabled or two full blocks the two builds made zero resize calls. A three-block image and aligned rows still avoided 16 calls.",
+  "cost": "Changing cache order can spoil another size match. An allocator might already resize in place. Metadata checks inside the lock may matter more than the saved calls.",
+  "dataset": "Compile the array storage section from Storage.c with a wrapper that counts realloc. Use 256-byte rows and 4 KiB blocks, warm each cache, then allocate and destroy eight images. Alternate clean and dirty requests.",
+  "verified": "The focused test checked row contents, alignment, block identity and balanced allocation and release. The cache is optional. This single-threaded test omits the complete Pillow extension and its error paths.",
+  "timing_plan": "Try mixed frame sizes, different cache limits, disabled caching and threaded decoding. Compare allocator calls, lock time, peak RSS and full image load time.",
+  "next": "Check the locking history in #9600 and add tests for mixed shapes, allocation failures and free-threaded Python. Confirm that real users enable the block cache before proposing the extra lookup.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler. Use a standard CPython 3.13 build with its C headers. The fixture compiles only the array storage section and substitutes an abort for the Python memory exception.",
+  "checks": [
+    "python3 -I -B -c 'import subprocess, sysconfig; subprocess.run([\"cc\", \"-std=c11\", \"-fsyntax-only\", \"-I\", sysconfig.get_paths()[\"include\"], \"src/libImaging/Storage.c\"], check=True)'"
+  ],
+  "primary": "Eight image allocations made 16 realloc calls with a two-block cache. Looking one slot deeper removed all 16 and left 4,352 cached bytes in both builds. Compile the array storage section from Storage.c with a wrapper that counts realloc. Use 256-byte rows and 4 KiB blocks, warm each cache, then allocate and destroy eight images. Alternate clean and dirty requests.",
+  "hit": "Short tail",
+  "miss": "Cache disabled",
+  "primary_lesson": "speed/allocator"
+}

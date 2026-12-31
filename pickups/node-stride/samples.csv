@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Reader,bytes per struct,count,base,1,72,release/base.txt
+Reader,bytes per struct,count,change,1,64,release/change.txt
+Padding,unused layout bytes,count,base,1,14,release/base.txt
+Padding,unused layout bytes,count,change,1,6,release/change.txt
+Fields,declared field bytes,count,base,1,58,release/base.txt
+Fields,declared field bytes,count,change,1,58,release/change.txt
+Parsed source,prefix bytes,count,base,1,33,release/base.txt
+Parsed source,prefix bytes,count,change,1,33,release/change.txt

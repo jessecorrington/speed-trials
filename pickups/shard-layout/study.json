@@ -1,0 +1,55 @@
+{
+  "repo": "allegro/bigcache",
+  "branch": "main",
+  "base": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "tip": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "id": "shard-layout",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "296135bc74e8181070ef38f5539493920bf8154c"
+    }
+  ],
+  "paths": [
+    "shard.go",
+    "queue/bytes_queue.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "speed/packing",
+    "memory/padding",
+    "speed/allocator",
+    "memory/classes"
+  ],
+  "topic": "packing",
+  "location": {
+    "file": "shard.go",
+    "line": 17
+  },
+  "title": "Move a cache shard down one allocation class",
+  "label": "Go field layout and size classes",
+  "search": "shard size alignment",
+  "first": "Could fixed queue-header storage and grouped flags reduce shard overhead without harming concurrent reads?",
+  "point": "A shard went from 280 to 248 bytes. The Go allocator charged 288 bytes before and 256 after.",
+  "pitch": "Put small flags together and store the varint header inline in the queue. The fixed buffer covers a full 64-bit varint without a separate slice.",
+  "invariant": "Keep atomic counters aligned and preserve wrapped entries, append behavior, deletes and stats across reset.",
+  "guard": "An eight-element array of shard pointers still used 64 bytes.",
+  "cost": "Field movement can change which counters share a cache line. Other ABIs and Go releases can round the same sizes differently.",
+  "dataset": "Inspect type size and offsets. Attribute a small batch of escaping allocations to one unambiguous size class from Go’s allocation counters. Check real cache operations with stats both ways.",
+  "verified": "The size class was observed on this 64-bit Go build. Counters exclude the separately allocated map contents and queue payloads.",
+  "timing_plan": "Check 32-bit builds and target platforms, then compare concurrent access, cache misses and heap use at realistic shard counts.",
+  "next": "Split header storage from flag movement for review if requested. Include a separate race run and the queue wraparound tests.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestEncodeDecode$' ."
+  ],
+  "primary": "A shard went from 280 to 248 bytes. The Go allocator charged 288 bytes before and 256 after. Inspect type size and offsets. Attribute a small batch of escaping allocations to one unambiguous size class from Go’s allocation counters. Check real cache operations with stats both ways.",
+  "hit": "Go allocator class",
+  "miss": "Shard pointer array",
+  "primary_lesson": "memory/classes"
+}

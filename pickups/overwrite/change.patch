@@ -1,0 +1,47 @@
+diff --git a/map.go b/map.go
+index fbc48fa71b4dc2d2a3769abcd5baf6546d1ef076..d9f18e0f8796d37a6ea8b7010773eb01c1bc5f88 100644
+--- a/map.go
++++ b/map.go
+@@ -123,10 +123,17 @@ func (m *Map[K, V]) Set(key K, value V) (V, bool) {
+ 	if len(m.buckets) == 0 {
+ 		*m = *New[K, V](0)
+ 	}
++	hash := m.hash(key)
+ 	if m.length >= m.growAt {
++		// Only a new key needs another bucket.
++		if i := m.find(hash, key); i >= 0 {
++			prev := m.buckets[i].value
++			m.buckets[i].value = value
++			return prev, true
++		}
+ 		m.resize(len(m.buckets) * 2)
+ 	}
+-	return m.set(m.hash(key), key, value)
++	return m.set(hash, key, value)
+ }
+ 
+ func (m *Map[K, V]) set(hash int, key K, value V) (prev V, ok bool) {
+@@ -157,14 +164,20 @@ func (m *Map[K, V]) Get(key K) (value V, ok bool) {
+ 	if len(m.buckets) == 0 {
+ 		return value, false
+ 	}
+-	hash := m.hash(key)
++	if i := m.find(m.hash(key), key); i >= 0 {
++		return m.buckets[i].value, true
++	}
++	return value, false
++}
++
++func (m *Map[K, V]) find(hash int, key K) int {
+ 	i := hash & m.mask
+ 	for {
+ 		if m.buckets[i].dib() == 0 {
+-			return value, false
++			return -1
+ 		}
+ 		if m.buckets[i].hash() == hash && m.buckets[i].key == key {
+-			return m.buckets[i].value, true
++			return i
+ 		}
+ 		i = (i + 1) & m.mask
+ 	}

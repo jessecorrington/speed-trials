@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+64 nodes,adjacency bytes,count,base,1,16384,release/base.txt
+64 nodes,adjacency bytes,count,change,1,1764,release/change.txt
+64 node features,feature bytes,count,base,1,512,release/base.txt
+64 node features,feature bytes,count,change,1,512,release/change.txt
+8 nodes,adjacency bytes,count,base,1,256,release/base.txt
+8 nodes,adjacency bytes,count,change,1,548,release/change.txt
+8 node features,feature bytes,count,base,1,64,release/base.txt
+8 node features,feature bytes,count,change,1,64,release/change.txt

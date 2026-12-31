@@ -1,0 +1,4 @@
+OBS|Every fourth field|temporary entry slots|0
+OBS|No matching field|temporary entry slots|0
+OBS|All fields match|temporary entry slots|0
+OBS|One field|temporary entry slots|0

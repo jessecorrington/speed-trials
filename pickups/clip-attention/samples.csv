@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Vision,explicit softmax graph nodes,count,base,1,1,release/base.txt
+Vision,explicit softmax graph nodes,count,change,1,0,release/change.txt
+Vision fused path,attention primitives,count,base,1,0,release/base.txt
+Vision fused path,attention primitives,count,change,1,1,release/change.txt
+Causal mask,explicit softmax graph nodes,count,base,1,1,release/base.txt
+Causal mask,explicit softmax graph nodes,count,change,1,1,release/change.txt
+Different width,explicit softmax graph nodes,count,base,1,1,release/base.txt
+Different width,explicit softmax graph nodes,count,change,1,1,release/change.txt
+Cross attention,explicit softmax graph nodes,count,base,1,1,release/base.txt
+Cross attention,explicit softmax graph nodes,count,change,1,0,release/change.txt

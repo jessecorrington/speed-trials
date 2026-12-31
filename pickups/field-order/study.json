@@ -1,0 +1,53 @@
+{
+  "repo": "golang/go",
+  "branch": "master",
+  "base": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "tip": "371ba8d4f3f1af045923d00f53984f48568b7818",
+  "id": "field-order",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "4d405fe44aa4e80476042de8e41f4f8020f85961"
+    }
+  ],
+  "paths": [
+    "src/net/http/internal/http2/write.go",
+    "src/net/http/internal/http2/server.go",
+    "src/net/http/internal/http2/writesched_test.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "memory/padding"
+  ],
+  "topic": "packing",
+  "location": {
+    "file": "src/net/http/internal/http2/write.go",
+    "line": 98
+  },
+  "title": "Fit an HTTP/2 DATA writer into 32 bytes",
+  "label": "Field order",
+  "search": "writeData field order",
+  "first": "Would a smaller pooled DATA request be worth changing the internal literals?",
+  "point": "Go’s internal DATA writer went from 40 bytes to 32. The same frame still took 12 bytes on the wire.",
+  "pitch": "Put the slice first so the stream ID and final flag share the trailing space. Convert positional initializers to named fields.",
+  "invariant": "Keep the stream ID, end flag, flow-control splits, scheduling and exact frame bytes unchanged.",
+  "guard": "The three-byte payload still occupied three backing bytes. A pool that rarely holds many concurrent writers may see little benefit.",
+  "cost": "This layout is architecture-specific. The writer is pooled, and smaller field padding alone gives no evidence about allocation frequency or residency.",
+  "dataset": "Overlay the pinned writer and matching initializer sites on Go 1.27.0. Inspect the compiled layout, compare a complete DATA frame and exercise splitting and round-robin scheduling.",
+  "verified": "Focused upstream tests and the in-memory frame check passed. The overlay uses the installed package around the matching changes. The pinned Go tree was not rebuilt in full.",
+  "timing_plan": "Test representative stream counts and frame sizes on 32-bit and 64-bit processors. Track pool occupancy, size classes, allocation rates and request latency.",
+  "next": "Rebuild the current tree, search for new positional literals and run all HTTP/2 package tests. Check Go’s change process before proposing a local layout edit. Check Go’s contribution guide and issue process. Go reviews code on Gerrit.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Use a complete Go installation with its matching source tree. The probe uses a disposable export and leaves GOROOT intact. The installed toolchain must include net/http/internal/http2. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "gofmt -e -l src/net/http/internal/http2/write.go src/net/http/internal/http2/server.go src/net/http/internal/http2/writesched_test.go"
+  ],
+  "primary": "Go’s internal DATA writer went from 40 bytes to 32. The same frame still took 12 bytes on the wire. Overlay the pinned writer and matching initializer sites on Go 1.27.0. Inspect the compiled layout, compare a complete DATA frame and exercise splitting and round-robin scheduling.",
+  "hit": "DATA request",
+  "miss": "DATA frame",
+  "primary_lesson": "memory/padding"
+}

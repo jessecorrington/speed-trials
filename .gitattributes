@@ -1,6 +1,8 @@
 # Keep reviewed inputs byte-exact, including diff context and hashes.
 pickups/** -text
 pickups/*/*.patch -whitespace
+# Mirror upstream licenses verbatim, including any trailing empty line.
+pickups/*/upstream/LICENSE whitespace=-blank-at-eof
 *.zip binary
 *.gz binary
 *.mp4 binary

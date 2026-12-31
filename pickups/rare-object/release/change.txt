@@ -1,0 +1,5 @@
+OBS|Array backing|value header bytes|56
+OBS|Object every 64|cache and header storage bytes|33336
+OBS|After burst 64|cache and header storage bytes|33336
+OBS|Object every 1|cache and header storage bytes|49456
+OBS|After burst 1|cache and header storage bytes|49456

@@ -1,0 +1,25 @@
+case,unit,method,version,sample,value,source
+Uneven chunks,first prompt blocks assigned at admission,count,base,1,9,release/base.txt
+Uneven chunks,first prompt blocks assigned at admission,count,change,1,1,release/change.txt
+Uneven chunks final,first prompt blocks by final chunk,count,base,1,9,release/base.txt
+Uneven chunks final,first prompt blocks by final chunk,count,change,1,9,release/change.txt
+Uneven chunks table,int32 table bytes across prefill uploads,count,base,1,360,release/base.txt
+Uneven chunks table,int32 table bytes across prefill uploads,count,change,1,220,release/change.txt
+Uneven chunks calls,prefill table uploads modeled,count,base,1,10,release/base.txt
+Uneven chunks calls,prefill table uploads modeled,count,change,1,10,release/change.txt
+Single chunk,first prompt blocks assigned at admission,count,base,1,9,release/base.txt
+Single chunk,first prompt blocks assigned at admission,count,change,1,9,release/change.txt
+Single chunk final,first prompt blocks by final chunk,count,base,1,9,release/base.txt
+Single chunk final,first prompt blocks by final chunk,count,change,1,9,release/change.txt
+Single chunk table,int32 table bytes across prefill uploads,count,base,1,0,release/base.txt
+Single chunk table,int32 table bytes across prefill uploads,count,change,1,0,release/change.txt
+Single chunk calls,prefill table uploads modeled,count,base,1,0,release/base.txt
+Single chunk calls,prefill table uploads modeled,count,change,1,0,release/change.txt
+Mixed batch,first prompt blocks assigned at admission,count,base,1,2,release/base.txt
+Mixed batch,first prompt blocks assigned at admission,count,change,1,1,release/change.txt
+Mixed batch final,first prompt blocks by final chunk,count,base,1,2,release/base.txt
+Mixed batch final,first prompt blocks by final chunk,count,change,1,2,release/change.txt
+Mixed batch table,int32 table bytes across prefill uploads,count,base,1,24,release/base.txt
+Mixed batch table,int32 table bytes across prefill uploads,count,change,1,24,release/change.txt
+Mixed batch calls,prefill table uploads modeled,count,base,1,2,release/base.txt
+Mixed batch calls,prefill table uploads modeled,count,change,1,2,release/change.txt

@@ -1,0 +1,10 @@
+OBS|Four images|mask decoder calls|1
+OBS|Four images width|images in largest decoder call|4
+OBS|Single mask|mask decoder calls|1
+OBS|Single mask width|images in largest decoder call|3
+OBS|One image|mask decoder calls|1
+OBS|One image width|images in largest decoder call|1
+OBS|Mixed shapes|mask decoder calls|2
+OBS|Mixed shapes width|images in largest decoder call|1
+OBS|Two prompts|mask decoder calls|2
+OBS|Two prompts width|images in largest decoder call|1

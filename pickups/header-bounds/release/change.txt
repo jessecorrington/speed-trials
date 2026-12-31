@@ -1,0 +1,2 @@
+OBS|Wrap entry|static panic call sites|3
+OBS|Allocation path|static makeslice call sites|1

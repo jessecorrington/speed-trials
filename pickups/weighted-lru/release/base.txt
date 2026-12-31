@@ -1,0 +1,4 @@
+OBS|60 byte insert|cached payload bytes|92
+OBS|8 byte insert|cached payload bytes|40
+OBS|100 byte insert|cached payload bytes|132
+OBS|Three distinct queries|cached ASCII payload bytes|96

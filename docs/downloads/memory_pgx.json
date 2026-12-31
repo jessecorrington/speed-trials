@@ -14,7 +14,7 @@
   "limits": "A small negative delta is possible. No process RSS or service speed conclusion. Live database harness omitted.",
   "workload": "Six trials per result shape used eight pooled connections, a 1,048,448-byte field or 1,024-byte control, then three collections. Live delta is relative to a warm baseline and can be slightly negative. The separate automatic-GC test used ten trials and counted net live objects of at least 32,769 bytes. The single-row replay used 12 samples per build. The full database and latency harnesses are outside the package.",
   "order": "Six paired trials. The archived order alternates. One layout observation per build.",
-  "correctness": "The included wire reproducer failed on the original code with an expired column retained and passed with the change. The focused frontend regression test passed on the staged patch. The archived full database run included an intermittent idle-pool assertion on both versions. Check it separately before drawing a conclusion.",
+  "correctness": "At the checked branch tip the expired-column reproducer failed on the original and passed with the patch. The frontend regression test also passed. The archived full database run included an intermittent idle-pool assertion on both versions. No database server was used for this recheck.",
   "competing": "The reader grew from 48 to 56 bytes on this build, moving from the 48-byte to the 64-byte allocation class. The single-row protocol replay added work. Live latency was variable. Released references need not reduce RSS.",
   "design": "paired",
   "costDesign": "count",

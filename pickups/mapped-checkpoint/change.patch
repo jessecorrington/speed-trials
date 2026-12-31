@@ -1,0 +1,41 @@
+diff --git a/export.py b/export.py
+index 08b13befcf955889dfa182416796e0022bce0aa2..47b7a29cbf0f8df62ed064f261ed9fa5dcada57f 100644
+--- a/export.py
++++ b/export.py
+@@ -353,10 +353,17 @@ def hf_export(llama_model, filepath, group_size=64, dtype=torch.float32):
+ # -----------------------------------------------------------------------------
+ # Load / import functions
+ 
+-def load_checkpoint(checkpoint):
++def load_checkpoint(checkpoint, *, mmap=False):
+ 
+     # load the provided model checkpoint
+-    checkpoint_dict = torch.load(checkpoint, map_location='cpu')
++    # Keep the default path compatible with older PyTorch releases.
++    options = {}
++    if mmap:
++        import inspect
++        if 'mmap' not in inspect.signature(torch.load).parameters:
++            raise RuntimeError("This version of torch.load does not support mmap")
++        options['mmap'] = True
++    checkpoint_dict = torch.load(checkpoint, map_location='cpu', **options)
+     gptconf = ModelArgs(**checkpoint_dict['model_args'])
+     model = Transformer(gptconf)
+     state_dict = checkpoint_dict['model']
+@@ -550,11 +557,15 @@ if __name__ == "__main__":
+     group.add_argument("--checkpoint", type=str, help="model checkpoint, .pt file")
+     group.add_argument("--meta-llama", type=str, help="meta llama model path")
+     group.add_argument("--hf", type=str, help="huggingface model path")
++    parser.add_argument("--mmap-checkpoint", action="store_true",
++                        help="Map a local zip-format checkpoint with a compatible PyTorch build")
+     args = parser.parse_args()
++    if args.mmap_checkpoint and not args.checkpoint:
++        parser.error("--mmap-checkpoint requires --checkpoint")
+     dtype = {"fp16": torch.float16, "fp32": torch.float32}[args.dtype]
+ 
+     if args.checkpoint:
+-        model = load_checkpoint(args.checkpoint)
++        model = load_checkpoint(args.checkpoint, mmap=args.mmap_checkpoint)
+     elif args.meta_llama:
+         model = load_meta_model(args.meta_llama)
+     elif args.hf:

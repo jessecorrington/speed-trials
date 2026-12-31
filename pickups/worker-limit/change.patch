@@ -1,0 +1,19 @@
+diff --git a/subword_nmt/learn_bpe.py b/subword_nmt/learn_bpe.py
+index 0d8460bd8f60a520d6ee9da89b1838126e905ab8..011a4f55803f511e6c8795b142914beecc381b5f 100755
+--- a/subword_nmt/learn_bpe.py
++++ b/subword_nmt/learn_bpe.py
+@@ -117,6 +117,14 @@ def get_vocabulary(fobj, is_dict=False, is_bytes=False, num_workers=1):
+                 offsets[i] = f.tell()
+                 assert 0 <= offsets[i] < 1e20, "Bad new line separator, e.g. '\\r'"
+ 
++        # Several boundaries may fall on the same long line. Keep only
++        # nonempty ranges and retain the final read-to-EOF sentinel.
++        starts = [0]
++        for pos in offsets[1:-1]:
++            if pos != starts[-1] and pos != size:
++                starts.append(pos)
++        num_workers = len(starts)
++        offsets = starts + [0]
+         vocab_files = []
+         pool = Pool(processes=num_workers)
+         for i in range(num_workers):

@@ -1,0 +1,4 @@
+OBS|64 shards|shard and hook bytes|17920
+OBS|64 loggers|default logger instances|64
+OBS|1 shards|shard and hook bytes|280
+OBS|1 loggers|default logger instances|1

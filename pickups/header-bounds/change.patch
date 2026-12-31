@@ -1,0 +1,12 @@
+diff --git a/encoding.go b/encoding.go
+index 367726acacdc817e328061386496ddecf35f9da3..8c8081fa84da3e4b32ba28041fa24fdb5384881c 100644
+--- a/encoding.go
++++ b/encoding.go
+@@ -20,6 +20,7 @@ func wrapEntry(timestamp uint64, hash uint64, key string, entry []byte, buffer *
+ 		*buffer = make([]byte, blobLength)
+ 	}
+ 	blob := *buffer
++	_ = blob[headersSizeInBytes-1] // Check the entire header before the three fixed-width stores.
+ 
+ 	binary.LittleEndian.PutUint64(blob, timestamp)
+ 	binary.LittleEndian.PutUint64(blob[timestampSizeInBytes:], hash)

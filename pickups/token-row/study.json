@@ -1,0 +1,53 @@
+{
+  "repo": "karpathy/llama2.c",
+  "branch": "master",
+  "base": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "tip": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+  "id": "token-row",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "69b3c0ed0fd49de508d6fcb00cfe3a9f0485a7ec"
+    }
+  ],
+  "paths": [
+    "runq.c"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "coordinate",
+  "lessons": [
+    "speed/precision",
+    "memory/weights",
+    "memory/lazy"
+  ],
+  "topic": "precision",
+  "location": {
+    "file": "runq.c",
+    "line": 204
+  },
+  "title": "Expand one quantized token row at a time",
+  "label": "Lazy weight decoding",
+  "search": "token_embedding_table dequantize",
+  "first": "Does a single token need a full float copy of the vocabulary?",
+  "point": "For 256 rows of width 32, mapping the weights requested 33,008 heap bytes before and 240 after.",
+  "pitch": "The quantized runner maps the full int8 table with its group scales and expands every row on startup. Decode only the selected row directly into the activation vector. Reuse the quantized classifier if it is shared.",
+  "invariant": "Keep the original group indexing and float multiplication, the mapped tensor layout, the independent classifier case and logits for every step. Leave the file format alone.",
+  "guard": "Try repeated tokens and a tiny vocabulary. Eight rows saved only 1,024 requested bytes. The 256-row mapped embedding including scales still needs 12,288 bytes.",
+  "cost": "Decoding moves work into the token loop and can touch a cold mapped page for each new row. The count excludes the file mapping, the activation vector, allocator overhead and residency.",
+  "dataset": "Two synthetic layers with four query heads and two KV heads. Nine positions, 8 or 256 vocabulary entries, groups of 4, 8 or 16 and shared or independent classifiers. The wrapper counts malloc requests inside the mapping function.",
+  "verified": "On all eight configurations the 72 output vectors of logits were byte-identical between versions. Raw values were generated locally. The test uses the existing quantization and does not assess model quality.",
+  "timing_plan": "Compare startup and per-token cost with repeated and random tokens. Include the classifier, offline conversion, peak live storage, resident pages and mapped weight size.",
+  "next": "Review the teaching project’s scope and check for overlapping quantized implementations. Offer a small standalone comparison before asking for a change to runq.c.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C11 compiler.",
+  "checks": [
+    "cc -std=c11 -D_POSIX_C_SOURCE=200809L -D_DARWIN_C_SOURCE -fsyntax-only runq.c"
+  ],
+  "primary": "For 256 rows of width 32, mapping the weights requested 33,008 heap bytes before and 240 after. Two synthetic layers with four query heads and two KV heads. Nine positions, 8 or 256 vocabulary entries, groups of 4, 8 or 16 and shared or independent classifiers. The wrapper counts malloc requests inside the mapping function.",
+  "hit": "256 tokens",
+  "miss": "8 tokens",
+  "primary_lesson": "speed/precision"
+}

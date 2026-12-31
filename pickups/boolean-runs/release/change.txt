@@ -1,0 +1,6 @@
+OBS|Ones after literal|encoded bytes|9
+OBS|Same mixed byte|encoded bytes|518
+OBS|Zeros after literal|encoded bytes|9
+OBS|Alternating|encoded bytes|518
+OBS|Short ones|encoded bytes|10
+MATCH|eaaa19da82b46d21ab2a990679ff99b3d50473874813094216c7ee9bc7353e16

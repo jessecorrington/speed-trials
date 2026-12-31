@@ -1,0 +1,88 @@
+diff --git a/src/net/http/internal/http2/server.go b/src/net/http/internal/http2/server.go
+index afea3023954326a2ddf1ff1ac6f70cf1b413b67a..2539eee42521a58d21e5460dbffd8f03538a929e 100644
+--- a/src/net/http/internal/http2/server.go
++++ b/src/net/http/internal/http2/server.go
+@@ -1269,7 +1269,7 @@ var writeDataPool = sync.Pool{
+ func (sc *serverConn) writeDataFromHandler(stream *stream, data []byte, endStream bool) error {
+ 	ch := getErrChan()
+ 	writeArg := writeDataPool.Get().(*writeData)
+-	*writeArg = writeData{stream.id, data, endStream}
++	*writeArg = writeData{streamID: stream.id, p: data, endStream: endStream}
+ 	err := sc.writeFrameFromHandler(FrameWriteRequest{
+ 		write:  writeArg,
+ 		stream: stream,
+diff --git a/src/net/http/internal/http2/write.go b/src/net/http/internal/http2/write.go
+index 59c4e625a5c3f8041e48d6a17ed8696f84bb77d1..4872db5d1f0e98ce68b76b4cc1a698c39e546887 100644
+--- a/src/net/http/internal/http2/write.go
++++ b/src/net/http/internal/http2/write.go
+@@ -96,8 +96,8 @@ func (p *writeGoAway) writeFrame(ctx writeContext) error {
+ func (*writeGoAway) staysWithinBuffer(max int) bool { return false } // flushes
+ 
+ type writeData struct {
+-	streamID  uint32
+ 	p         []byte
++	streamID  uint32
+ 	endStream bool
+ }
+ 
+diff --git a/src/net/http/internal/http2/writesched_test.go b/src/net/http/internal/http2/writesched_test.go
+index 0eb156a3e7823a8dcf9c665d5290f735a4da66ce..00ab5655d0bc81e40b7a278d6cd99026e8b116e6 100644
+--- a/src/net/http/internal/http2/writesched_test.go
++++ b/src/net/http/internal/http2/writesched_test.go
+@@ -78,7 +78,7 @@ func TestFrameWriteRequestWithData(t *testing.T) {
+ 	}
+ 	st.flow.conn = &connOutflow{}
+ 	const size = 32
+-	wr := FrameWriteRequest{&writeData{st.id, make([]byte, size), true}, st, make(chan error)}
++	wr := FrameWriteRequest{&writeData{streamID: st.id, p: make([]byte, size), endStream: true}, st, make(chan error)}
+ 	if got, want := wr.DataSize(), size; got != want {
+ 		t.Errorf("DataSize: got %v, want %v", got, want)
+ 	}
+@@ -117,7 +117,7 @@ func TestFrameWriteRequestData(t *testing.T) {
+ 	st.flow.conn = &connOutflow{}
+ 	st.flow.conn.add(maxFlowWindow) // conn-level flow is large
+ 	const size = 32
+-	wr := FrameWriteRequest{&writeData{st.id, make([]byte, size), true}, st, make(chan error)}
++	wr := FrameWriteRequest{&writeData{streamID: st.id, p: make([]byte, size), endStream: true}, st, make(chan error)}
+ 	if got, want := wr.DataSize(), size; got != want {
+ 		t.Errorf("DataSize: got %v, want %v", got, want)
+ 	}
+@@ -132,12 +132,12 @@ func TestFrameWriteRequestData(t *testing.T) {
+ 	st.flow.add(size)
+ 	want := []FrameWriteRequest{
+ 		{
+-			write:  &writeData{st.id, make([]byte, st.sc.maxFrameSize), false},
++			write:  &writeData{streamID: st.id, p: make([]byte, st.sc.maxFrameSize), endStream: false},
+ 			stream: st,
+ 			done:   nil,
+ 		},
+ 		{
+-			write:  &writeData{st.id, make([]byte, size-st.sc.maxFrameSize), true},
++			write:  &writeData{streamID: st.id, p: make([]byte, size-st.sc.maxFrameSize), endStream: true},
+ 			stream: st,
+ 			done:   wr.done,
+ 		},
+@@ -150,12 +150,12 @@ func TestFrameWriteRequestData(t *testing.T) {
+ 	// Consume 8 bytes from the remaining frame.
+ 	want = []FrameWriteRequest{
+ 		{
+-			write:  &writeData{st.id, make([]byte, 8), false},
++			write:  &writeData{streamID: st.id, p: make([]byte, 8), endStream: false},
+ 			stream: st,
+ 			done:   nil,
+ 		},
+ 		{
+-			write:  &writeData{st.id, make([]byte, size-st.sc.maxFrameSize-8), true},
++			write:  &writeData{streamID: st.id, p: make([]byte, size-st.sc.maxFrameSize-8), endStream: true},
+ 			stream: st,
+ 			done:   wr.done,
+ 		},
+@@ -168,7 +168,7 @@ func TestFrameWriteRequestData(t *testing.T) {
+ 	// Consume all remaining bytes.
+ 	want = []FrameWriteRequest{
+ 		{
+-			write:  &writeData{st.id, make([]byte, size-st.sc.maxFrameSize-8), true},
++			write:  &writeData{streamID: st.id, p: make([]byte, size-st.sc.maxFrameSize-8), endStream: true},
+ 			stream: st,
+ 			done:   wr.done,
+ 		},

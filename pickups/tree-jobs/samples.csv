@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+Six CPUs two trees,CPU workers started,count,base,1,6,release/base.txt
+Six CPUs two trees,CPU workers started,count,change,1,2,release/change.txt
+Six CPUs two trees output,trees built,count,base,1,2,release/base.txt
+Six CPUs two trees output,trees built,count,change,1,2,release/change.txt
+Unknown CPU count,CPU workers started,count,base,1,1,release/base.txt
+Unknown CPU count,CPU workers started,count,change,1,1,release/change.txt
+Unknown CPU count output,trees built,count,base,1,2,release/base.txt
+Unknown CPU count output,trees built,count,change,1,2,release/change.txt
+Explicit two workers,CPU workers started,count,base,1,2,release/base.txt
+Explicit two workers,CPU workers started,count,change,1,2,release/change.txt
+Explicit two workers output,trees built,count,base,1,4,release/base.txt
+Explicit two workers output,trees built,count,change,1,4,release/change.txt
+Four workers one tree,CPU workers started,count,base,1,4,release/base.txt
+Four workers one tree,CPU workers started,count,change,1,1,release/change.txt
+Four workers one tree output,trees built,count,base,1,1,release/base.txt
+Four workers one tree output,trees built,count,change,1,1,release/change.txt

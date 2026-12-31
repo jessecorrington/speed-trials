@@ -1,0 +1,60 @@
+diff --git a/gcn/datasets.py b/gcn/datasets.py
+index 736b7403e2915dafd8c6d3de27f6b2489d33e5db..d28fcc839a06de572f52640b468e71a666262f42 100644
+--- a/gcn/datasets.py
++++ b/gcn/datasets.py
+@@ -111,7 +111,15 @@ def load_data(config):
+     # Convert to mlx array
+     features = mx.array(node_features.toarray(), mx.float32)
+     labels = mx.array(labels_enumerated, mx.int32)
+-    adj = mx.array(adj.toarray())
++    if getattr(config, "sparse_adjacency", False):
++        csr = adj.tocsr()
++        adj = (
++            mx.array(csr.indptr, mx.int32),
++            mx.array(csr.indices, mx.int32),
++            mx.array(csr.data, mx.float32),
++        )
++    else:
++        adj = mx.array(adj.toarray())
+ 
+     print("Dataset loaded.")
+     return features, labels, adj
+diff --git a/gcn/gcn.py b/gcn/gcn.py
+index 91588b35225a92e9ab32f243be4517154ab57490..90c1a6a2f9fd61f1dc7ab145345a69bcd977358d 100644
+--- a/gcn/gcn.py
++++ b/gcn/gcn.py
+@@ -1,3 +1,4 @@
++import mlx.core as mx
+ import mlx.nn as nn
+ 
+ 
+@@ -8,6 +9,14 @@ class GCNLayer(nn.Module):
+ 
+     def __call__(self, x, adj):
+         x = self.linear(x)
++        if isinstance(adj, tuple):
++            indptr, columns, weights = adj
++            # Turn CSR boundaries into row IDs for a scatter-add. Multiple
++            # boundaries at one position represent empty rows.
++            starts = mx.zeros((columns.size + 1,), mx.int32)
++            rows = mx.cumsum(starts.at[indptr[1:-1]].add(1))[:-1]
++            messages = x[columns] * weights[:, None]
++            return mx.zeros_like(x).at[rows].add(messages)
+         return adj @ x
+ 
+ 
+diff --git a/gcn/main.py b/gcn/main.py
+index 9e8410309531ac09be499c8876d8e92272441a76..6051f7583f81b8f08f416ba77bd94ea7aee99204 100644
+--- a/gcn/main.py
++++ b/gcn/main.py
+@@ -105,6 +105,10 @@ def main(args):
+ 
+ if __name__ == "__main__":
+     parser = ArgumentParser()
++    parser.add_argument(
++        "--sparse_adjacency", action="store_true",
++        help="Store normalized edges in CSR form and aggregate by destination",
++    )
+     parser.add_argument("--nodes_path", type=str, default="cora/cora.content")
+     parser.add_argument("--edges_path", type=str, default="cora/cora.cites")
+     parser.add_argument("--hidden_dim", type=int, default=20)

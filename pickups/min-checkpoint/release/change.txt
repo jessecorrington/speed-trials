@@ -1,0 +1,4 @@
+OBS|Training with dropout|non-model storage bytes saved for backward|33668
+MATCH|9114b2630cede6e5936e83a9701332233bb01d1c3e6448be50257b627348ebc9
+OBS|Evaluation with gradients|non-model storage bytes saved for backward|375940
+MATCH|e0b3d5dcd9cd582cd1ac4ddbc5a8aafa3de71452e531387d8c773e7dcd8a2db4

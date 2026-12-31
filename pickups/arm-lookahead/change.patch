@@ -1,0 +1,19 @@
+diff --git a/hnswlib/hnswalg.h b/hnswlib/hnswalg.h
+index 684a8eb6cbb8a349032f10fd1619b6d51bc8acb6..fee2bf99e0a2571e1920573a6f8d9eaa246ad0f6 100644
+--- a/hnswlib/hnswalg.h
++++ b/hnswlib/hnswalg.h
+@@ -404,6 +404,14 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
+ 
+             for (size_t j = 1; j <= size; j++) {
+                 int candidate_id = *(data + j);
++#if defined(__aarch64__) && HNSWLIB_USE_PREFETCH && (defined(__GNUC__) || defined(__clang__))
++                // Stay inside the current list and avoid prefetching visited rows.
++                if (j < size) {
++                    tableint next = data[j + 1];
++                    if (visited_array[next] != visited_array_tag)
++                        __builtin_prefetch(getDataByInternalId(next), 0, 1);
++                }
++#endif
+ //                    if (candidate_id == 0) continue;
+ #ifdef USE_SSE
+ #if HNSWLIB_USE_PREFETCH

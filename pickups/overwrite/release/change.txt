@@ -1,0 +1,4 @@
+OBS|Update at threshold|buckets|1024
+OBS|Table backing|bucket bytes|24576
+OBS|Insert new key|buckets|2048
+OBS|After deletes|buckets|8

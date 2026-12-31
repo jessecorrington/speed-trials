@@ -1,0 +1,2 @@
+OBS|Stats false|live per-key maps|0
+OBS|Stats true|live per-key maps|8

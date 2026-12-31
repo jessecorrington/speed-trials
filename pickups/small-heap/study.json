@@ -1,0 +1,51 @@
+{
+  "repo": "mourner/flatbush",
+  "branch": "main",
+  "base": "6fe1b26ce0582c65947ceed2dea59dbaa92bdc25",
+  "tip": "6fe1b26ce0582c65947ceed2dea59dbaa92bdc25",
+  "id": "small-heap",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "f3692c39f81306e70af073e0c5efddaeb9fba1ff"
+    }
+  ],
+  "paths": [
+    "index.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/offsets"
+  ],
+  "topic": "packing",
+  "location": {
+    "file": "index.js",
+    "line": 436
+  },
+  "title": "Fit a spatial search queue into narrower IDs",
+  "label": "Bounded node offsets",
+  "search": "heap neighbors",
+  "first": "Can the nearest-neighbor heap choose its ID width from the largest node offset?",
+  "point": "At 16,383 points the ID array used 32,768 bytes instead of 65,536.",
+  "pitch": "A node offset addresses four coordinates. Tagged leaf IDs also fit in 16 bits while the box array has at most 65,536 elements. Keep that width during heap growth.",
+  "invariant": "Preserve result order, nested filters and deserialization. Leave the on-disk index and the floating-point distances unchanged.",
+  "guard": "One more point in the single-level fixture requires the original 32-bit offsets. Both heaps used 65,536 ID bytes.",
+  "cost": "Two possible array types can make the hot JavaScript path harder to optimize. Distance storage may still dominate.",
+  "dataset": "Read back indexes containing 432, 16,383 and 16,384 points. Request all neighbors to grow the heap, then check single and nested searches.",
+  "verified": "The ID backing stores were counted directly. The project’s Node tests also ran. No total heap or throughput result follows.",
+  "timing_plan": "Alternate large and small indexes in the same process. Measure filtered searches with tiny and broad result limits after warm-up.",
+  "next": "Add the last narrow root and first wide root cases beside the nested neighbor tests. Check declaration generation and mixed-array behavior.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check index.js"
+  ],
+  "primary": "At 16,383 points the ID array used 32,768 bytes instead of 65,536. Read back indexes containing 432, 16,383 and 16,384 points. Request all neighbors to grow the heap, then check single and nested searches.",
+  "hit": "16383 points",
+  "miss": "16384 points",
+  "primary_lesson": "memory/offsets"
+}

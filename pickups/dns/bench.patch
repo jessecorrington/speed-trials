@@ -1,0 +1,47 @@
+diff --git a/cmd/atomdns/atom/startup_bench_test.go b/cmd/atomdns/atom/startup_bench_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..47e5f5adef81dbc40b763a5df939d32c184515b4
+--- /dev/null
++++ b/cmd/atomdns/atom/startup_bench_test.go
+@@ -0,0 +1,41 @@
++package atom
++
++import (
++	"fmt"
++	"log/slog"
++	"strings"
++	"testing"
++)
++
++func makeZones(n int) string {
++	var v strings.Builder
++	for i := 0; i < n; i++ {
++		fmt.Fprintf(&v, "z%04d.example. {\n whoami\n}\n", i)
++	}
++	return v.String()
++}
++
++var lastStartup *Server
++
++func BenchmarkStartup(b *testing.B) {
++	old := slog.Default()
++	slog.SetDefault(slog.New(slog.DiscardHandler))
++	defer slog.SetDefault(old)
++	for _, n := range []int{1, 128, 4096} {
++		data := makeZones(n)
++		b.Run(fmt.Sprintf("zones%d", n), func(b *testing.B) {
++			b.ReportAllocs()
++			for b.Loop() {
++				s, err := New("<trial>", strings.NewReader(data))
++				if err != nil {
++					b.Fatal(err)
++				}
++				lastStartup = s
++			}
++			if len(lastStartup.global.Registered) != n {
++				b.Fatal("incomplete table")
++			}
++			lastStartup = nil
++		})
++	}
++}

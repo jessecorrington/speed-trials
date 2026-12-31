@@ -16,6 +16,18 @@ The [array example](examples/array-copy/README.md) uses original code. A single 
 
 ## Patch packages
 
+**31 December 2026 UTC.** All [84 patch kits](docs/patches/index.html) reproduced their pinned candidate Git trees from the recorded source. The ZIP rehearsal checked the digest, unpacked each kit separately, verified its contents and prepared both sides using local copies of the named projects. All 77 lessons have distinct lead kits. The [directory](docs/downloads/pickups.json) maps lessons to projects. A related lesson link does not count as a second patch.
+
+For the 79 kits with a probe, the packaged checks reproduced all 437 before-and-after rows. The rehearsal also exercised rejection of incomplete evidence, local export and review verification. These are individual observations for the fixture in each package. They include work counters, storage sizes, compiler output and explicitly labeled models. When a probe emits output digests, the two builds must agree. The Mac was in ordinary development use. The exercises provide no new timing or energy measurements. The five older timing archives remain separate.
+
+The newer cases include CPython, Go, C, C++ and JavaScript. The MLX examples used tiny local inputs on Apple silicon, with Metal for GPU cases. The PyTorch fixtures used local CPU tensors. The Go compiler examples read existing profiles from the Go source tree. None of this replaces a project's complete test suite, deployment-specific measurements or a maintainer’s judgment.
+
+One counterexample comes from Prometheus. Resolving a label once reduced name lookups from 4,096 to one on a full vector but added a lookup on an empty one. Confirm your caller’s workload before proposing a change.
+
+The [December 30 Linux study](docs/linux.html) covers the five original projects, an earlier DNS experiment and four other examples. Keep those results with their recorded source and workloads. In particular, the new DNS kit counts registrations for 1,024 zones, while the Linux study timed setup for 4,096.
+
+### Original five packages
+
 On 21 December 2026 UTC, the five packages restored their pinned source and produced the recorded Git tree after each patch. Each also applied to the upstream branch revision recorded in its manifest. Arrow and Protobuf had moved forward. The files affected by the patches were unchanged between the two tested revisions. This check concerns those specific commits. Future application and acceptance remain open.
 
 | Case | Correctness evidence in this review | Remaining uncertainty |
@@ -28,7 +40,7 @@ On 21 December 2026 UTC, the five packages restored their pinned source and prod
 
 The [agent directory](docs/downloads/pickups.json) links to per-study datasets and limitations. Counts are direct observations. Paired series use the median of within-pair differences. Separate series display separate medians. The listed ranges span the observed samples. They give no confidence level. No new timing, profiling, load testing or independent replication took place in this review.
 
-## What a new visitor can verify
+## First-visit checks for the original five packages
 
 The [onboarding check](checks/check_onboarding.py) starts with a homepage and uses only its exposed links. In a local Cloudflare Workers preview under `/projects/speed-trials/`, it reached the five patch packages, the general scan and all 58 library briefs. The delivered ZIPs passed their digest checks.
 

@@ -1,0 +1,61 @@
+{
+  "repo": "miekg/dns",
+  "branch": "main",
+  "base": "74d65bbdc421c328c14a916cf985d16e7e05da98",
+  "tip": "74d65bbdc421c328c14a916cf985d16e7e05da98",
+  "id": "dns",
+  "steps": [
+    {
+      "patch": "bench.patch",
+      "tree": "3c7eb138b64b13afe047504920de2d1fc3c734a2"
+    },
+    {
+      "patch": "change.patch",
+      "tree": "e1af314a93dd17957905081004849c858890f61f"
+    }
+  ],
+  "paths": [
+    "cmd/atomdns/atom/server.go",
+    "cmd/atomdns/atom/startup_bench_test.go",
+    "cmd/atomdns/atom/startup_test.go",
+    "serve_mux.go",
+    "zone_batch_test.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "title": "Publish DNS routes once per class at startup",
+  "label": "Batch publication",
+  "path": "discuss",
+  "topic": "batching",
+  "guide": "src/branch/main/_doc/README-dev.md",
+  "search": "ServeMux",
+  "related": [
+    [
+      "Existing discussion #1256",
+      "https://codeberg.org/miekg/dns/issues/1256"
+    ]
+  ],
+  "pitch": "Starting atomdns with 1,024 zones in one class published 1,024 snapshots. Batching initial registrations published one. The old snapshots passed to the inner map clone contained 523,776 entries in total. The batched path passed an empty map.",
+  "point": "1,024 table updates → 1 when loading 1,024 DNS zones. One zone still takes one update.",
+  "invariant": "Keep old snapshots immutable. Validate canonical names before publishing a class. Preserve duplicate rejection, class isolation, delegation and longest-suffix lookup. Keep live Setup and single-zone updates on their original path.",
+  "primary": "Construct an in-memory server from generated zones in one class. Count table updates and sum the number of entries presented to the per-class map clone.",
+  "guard": "Check one zone, multiple classes, invalid names, duplicate registration and readers holding a prior snapshot. Verify old, retained and new routes across reload. Exercise a failing handler and a live server before proposing an API.",
+  "cost": "The proposed exported bulk API and staging map add maintenance and transient storage. Publishing per class is not atomic across classes. The count omits outer maps, allocation size and query latency.",
+  "machine": "Apple M4 Pro, macOS arm64, Go 1.27.0, GOMAXPROCS=3. Fresh counts at the Codeberg v2 revision below.",
+  "dataset": "The constructor reads 1, 2, 128 or 1,024 synthetic whoami zones from memory. The fixture increments counters beside the per-class maps.Clone in an exported scratch tree. It checks registration, duplicate rejection and separate IN and CH zones. No sockets or zone files are required. The historical Linux study used a different revision.",
+  "verified": "The focused ServeMux tests passed on both builds. The candidate passed the snapshot and startup tests. In-memory queries confirmed that reload kept one route, removed another and added a third. The scratch fixture and focused upstream tests passed under the race detector. Handler failures and live traffic remain untested.",
+  "next": "Start with issue #1256 on Codeberg. Ask whether a private builder would be preferable to extending ServeMux. Seek agreement on failures and reload semantics before proposing code. GitHub hosts the separate v1 line.",
+  "checks": [
+    "go test -mod=readonly -count=1 -run '^Test(ZoneConstruction|BuiltTable|ServeMux.*)$' . ./cmd/atomdns/atom",
+    "go test -race -mod=readonly -count=1 -run '^Test(ZoneConstruction|BuiltTable|ServeMux.*)$' . ./cmd/atomdns/atom"
+  ],
+  "extras": "Use Go 1.27+ and a reviewed module cache. Go may fetch missing dependencies. The race detector needs a supported C toolchain. The new candidate tests only exist in the trial. The same benchmark file is present in both trees.",
+  "timing_plan": "From both checkouts use `go test -mod=readonly -run '^$' -bench '^BenchmarkStartup$' -benchmem -count=1 ./cmd/atomdns/atom`. Compare 1, 128 and 4,096 zones, including peak memory. Time a live reload separately without the count instrumentation.",
+  "first": "Can atomdns batch startup without adding a public ServeMux method?",
+  "hit": "1024 zones (updates)",
+  "miss": "One zone (updates)",
+  "lessons": [
+    "speed/batching"
+  ],
+  "primary_lesson": "speed/batching"
+}

@@ -1,0 +1,56 @@
+{
+  "repo": "gabime/spdlog",
+  "branch": "v1.x",
+  "base": "c8143c8df9ba3c3034be0e8f7b0a48409d1914d1",
+  "tip": "c8143c8df9ba3c3034be0e8f7b0a48409d1914d1",
+  "id": "spdlog",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "eb8b6ae3923d078ba9525834dd7b2d638f295708"
+    }
+  ],
+  "paths": [
+    "include/spdlog/sinks/ringbuffer_sink.h",
+    "tests/test_ringbuffer.cpp"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "title": "Reuse a formatting buffer across a ring dump",
+  "label": "Scratch buffer reuse",
+  "path": "patch",
+  "topic": "lifetime",
+  "guide": "blob/v1.x/README.md",
+  "search": "last_formatted",
+  "related": [
+    [
+      "Earlier ring buffer fix #1563",
+      "https://github.com/gabime/spdlog/pull/1563"
+    ]
+  ],
+  "pitch": "Formatting 64 long log lines grew the scratch buffer on all 64 calls. Clearing the same local buffer between messages reduced that to one call. One large line also keeps more capacity around while the remaining short lines are formatted.",
+  "point": "64 formatting calls that grew the buffer → 1. A long first line keeps 3,072 bytes of capacity until return.",
+  "invariant": "Pass an empty destination to the formatter each time. Keep the buffer local to last_formatted. Preserve wrapping, limit, line endings, embedded zeros and independent ownership of returned strings.",
+  "primary": "Observe the destination capacity immediately before and after each call to the normal %v formatter on 64 records of 2,048 bytes.",
+  "guard": "Check a short batch, one line and a long record followed by 63 short ones. Record capacity before formatting the last short line. Try both fmt and std::format.",
+  "cost": "On the bundled fmt build, capacity on the last short line rose from 250 to 3,072 bytes. Custom formatters can observe this difference. Counting calls that grew the destination does not count every allocation or the returned strings.",
+  "machine": "Apple M4 Pro, macOS arm64, Apple Clang 21.0.0 with C++17, -O2, header-only spdlog and bundled fmt.",
+  "dataset": "Write 70 messages to a 64-entry sink and request the retained entries. The wrapper forwards each call to the normal pattern formatter. It checks the bytes after another append to detect aliasing. One separate C++20 std::format check exercised the same input. The archived CSV uses only bundled fmt.",
+  "verified": "The upstream ringbuffer suite passed on both builds (6 and 7 test cases). Both bundled fmt and std::format callers preserved output, including embedded zero bytes. External fmt and custom allocators still need review.",
+  "next": "Check the earlier ring buffer fix and the v1.x branch. Ask reviewers to try a formatter that appends into existing storage and another using their deployed fmt version. Include the capacity tradeoff.",
+  "checks": [
+    "build=\"$(mktemp -d)\"",
+    "cmake -S . -B \"$build\" -DSPDLOG_BUILD_TESTS=ON -DSPDLOG_BUILD_EXAMPLE=OFF -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build \"$build\" --target spdlog-utests",
+    "\"$build/tests/spdlog-utests\" '[ringbuffer]'"
+  ],
+  "extras": "The count fixture needs only a C++17 compiler, pthreads and the headers from this checkout. Full upstream tests also use CMake and Catch2 3. Review the pinned dependency if CMake needs to fetch it.",
+  "timing_plan": "Time last_formatted on a prefilled sink with the normal formatter. Consume the returned strings and vary limit, payload size and the position of one large line. Record peak temporary storage and how long a concurrent writer waits.",
+  "first": "Is one buffer per dump worth retaining the largest line until the dump finishes?",
+  "hit": "64 long lines",
+  "miss": "Capacity before last short line",
+  "lessons": [
+    "speed/lifetime"
+  ],
+  "primary_lesson": "speed/lifetime"
+}

@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+432 points,heap ID bytes,count,base,1,2048,release/base.txt
+432 points,heap ID bytes,count,change,1,1024,release/change.txt
+16383 points,heap ID bytes,count,base,1,65536,release/base.txt
+16383 points,heap ID bytes,count,change,1,32768,release/change.txt
+16384 points,heap ID bytes,count,base,1,65536,release/base.txt
+16384 points,heap ID bytes,count,change,1,65536,release/change.txt

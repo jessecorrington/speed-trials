@@ -1,0 +1,20 @@
+diff --git a/tqdm/contrib/concurrent.py b/tqdm/contrib/concurrent.py
+index 140cf15ddcfe35e3617ed1e95ff035817500bc85..580904aa069bf28c46c56b8002a83e3a6cccf1c5 100644
+--- a/tqdm/contrib/concurrent.py
++++ b/tqdm/contrib/concurrent.py
+@@ -159,8 +159,13 @@ def _executor_map(
+                     fut.add_done_callback(lambda _: pbar.update())
+                     return fut
+                 ex.submit = patchsubmit
+-                return list(ex.map(
+-                    fn, *iterables, timeout=timeout, chunksize=chunksize, **map_kwargs))
++                try:
++                    return list(ex.map(
++                        fn, *iterables, timeout=timeout, chunksize=chunksize, **map_kwargs))
++                finally:
++                    # The wrapper closes over the bound submit method and
++                    # the bar. Expose the class method again on every exit.
++                    del ex.submit
+ 
+ 
+ def thread_map(fn, *iterables, **tqdm_kwargs):

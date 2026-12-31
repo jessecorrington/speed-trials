@@ -1,0 +1,73 @@
+diff --git a/tinydb/utils.py b/tinydb/utils.py
+index 43cad4e23e394ef702943fb181be5b67d4a67207..e82b59cd84c5a24e656d3f381bed6dd0917fa7d1 100644
+--- a/tinydb/utils.py
++++ b/tinydb/utils.py
+@@ -3,7 +3,7 @@ Utility functions.
+ """
+ 
+ from collections import OrderedDict, abc
+-from collections.abc import Iterator
++from collections.abc import Callable, Iterator
+ from typing import TypeVar, Generic, Union, Optional, TYPE_CHECKING, cast
+ 
+ K = TypeVar('K')
+@@ -11,7 +11,7 @@ V = TypeVar('V')
+ D = TypeVar('D')
+ T = TypeVar('T')
+ 
+-__all__ = ('LRUCache', 'freeze', 'with_typehint')
++__all__ = ('LRUCache', 'WeightedLRUCache', 'freeze', 'with_typehint')
+ 
+ # Used internally by LRUCache to tell "key maps to None" apart from
+ # "key isn't in the cache at all"
+@@ -117,6 +117,50 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+                 self.cache.popitem(last=False)
+ 
+ 
++class WeightedLRUCache(LRUCache[K, V]):
++    """LRU with a second limit on the sum of insertion-time weights.
++
++    Use as a table's query_cache_class with max_weight and weigh bound.
++    The weight of a cached value must stay stable until replacement.
++    """
++
++    def __init__(self, capacity=None, *, max_weight: int,
++                 weigh: Callable[[V], int]) -> None:
++        if not isinstance(max_weight, int) or max_weight < 0:
++            raise ValueError('max_weight must be a non-negative integer')
++        super().__init__(capacity)
++        self._weigh = weigh
++        self._limit = max_weight
++        self._weights: dict[K, int] = {}
++        self._total = 0
++
++    def clear(self) -> None:
++        super().clear()
++        self._weights.clear()
++        self._total = 0
++
++    def __delitem__(self, key: K) -> None:
++        super().__delitem__(key)
++        self._total -= self._weights.pop(key)
++
++    def set(self, key: K, value: V):
++        weight = self._weigh(value)
++        if not isinstance(weight, int) or weight < 0:
++            raise ValueError('weight must be a non-negative integer')
++        if key in self.cache:
++            del self[key]
++        if weight > self._limit or self.capacity == 0:
++            return
++        self.cache[key] = value
++        self._weights[key] = weight
++        self._total += weight
++        while self.cache and (
++            self._total > self._limit
++            or (self.capacity is not None and self.length > self.capacity)
++        ):
++            del self[next(iter(self.cache))]
++
++
+ class FrozenDict(dict):
+     """
+     An immutable dictionary.

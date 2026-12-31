@@ -1,0 +1,119 @@
+diff --git a/db.go b/db.go
+index 74d00644fc74462b98c37f633633b60776134e93..f05bb2befcc85dfb9f4debf57c72f4d1d1813c10 100644
+--- a/db.go
++++ b/db.go
+@@ -1478,7 +1478,7 @@ func (db *DB) freepages() []common.Pgid {
+ 	}
+ 
+ 	reachable := make(map[common.Pgid]*common.Page)
+-	nofreed := make(map[common.Pgid]bool)
++	nofreed := make(freePageSet)
+ 	ech := make(chan error)
+ 
+ 	go func() {
+diff --git a/tx_check.go b/tx_check.go
+index 2af2b0ff28cc7bb5ec1c522b8f95bbf40b1a5523..095f443388f2d39c6f5ea0a9a1871b5267066414 100644
+--- a/tx_check.go
++++ b/tx_check.go
+@@ -58,6 +58,18 @@ func (tx *Tx) startCheck(options ...CheckOption) <-chan error {
+ 	return ch
+ }
+ 
++// Track free pages in groups without allocating up to the highest page ID.
++// A missing word represents 64 pages that aren't on the freelist.
++type freePageSet map[common.Pgid]uint64
++
++func (s freePageSet) add(id common.Pgid) {
++	s[id>>6] |= uint64(1) << (id & 63)
++}
++
++func (s freePageSet) has(id common.Pgid) bool {
++	return s[id>>6]&(uint64(1)<<(id&63)) != 0
++}
++
+ func (tx *Tx) check(cfg checkConfig, ch chan error) {
+ 	defer func() {
+ 		if r := recover(); r != nil {
+@@ -68,14 +80,14 @@ func (tx *Tx) check(cfg checkConfig, ch chan error) {
+ 	tx.db.loadFreelist()
+ 
+ 	// Check if any pages are double freed.
+-	freed := make(map[common.Pgid]bool)
++	freed := make(freePageSet)
+ 	all := make([]common.Pgid, tx.db.freelist.Count())
+ 	tx.db.freelist.Copyall(all)
+ 	for _, id := range all {
+-		if freed[id] {
++		if freed.has(id) {
+ 			ch <- fmt.Errorf("page %d: already freed", id)
+ 		}
+-		freed[id] = true
++		freed.add(id)
+ 	}
+ 
+ 	// Track every reachable page.
+@@ -96,7 +108,7 @@ func (tx *Tx) check(cfg checkConfig, ch chan error) {
+ 		// Ensure all pages below high water mark are either reachable or freed.
+ 		for i := common.Pgid(0); i < tx.meta.Pgid(); i++ {
+ 			_, isReachable := reachable[i]
+-			if !isReachable && !freed[i] {
++			if !isReachable && !freed.has(i) {
+ 				ch <- fmt.Errorf("page %d: unreachable unfreed", int(i))
+ 			}
+ 		}
+@@ -113,7 +125,7 @@ func (tx *Tx) check(cfg checkConfig, ch chan error) {
+ 
+ // recursivelyCheckBucket verifies the invariant properties of the given
+ // bucket and of all buckets nested within it. It reads every page only once.
+-func (tx *Tx) recursivelyCheckBucket(b *Bucket, reachable map[common.Pgid]*common.Page, freed map[common.Pgid]bool,
++func (tx *Tx) recursivelyCheckBucket(b *Bucket, reachable map[common.Pgid]*common.Page, freed freePageSet,
+ 	kvStringer KVStringer, ch chan error) {
+ 	// Ignore inline buckets.
+ 	if b.RootPage() == 0 {
+@@ -123,7 +135,7 @@ func (tx *Tx) recursivelyCheckBucket(b *Bucket, reachable map[common.Pgid]*commo
+ 	tx.recursivelyCheckPage(b.RootPage(), nil, nil, nil, reachable, freed, kvStringer, ch)
+ }
+ 
+-func verifyPageReachable(p *common.Page, hwm common.Pgid, stack []common.Pgid, reachable map[common.Pgid]*common.Page, freed map[common.Pgid]bool, ch chan error) {
++func verifyPageReachable(p *common.Page, hwm common.Pgid, stack []common.Pgid, reachable map[common.Pgid]*common.Page, freed freePageSet, ch chan error) {
+ 	if p.Id() > hwm {
+ 		ch <- fmt.Errorf("page %d: out of bounds: %d (stack: %v)", int(p.Id()), int(hwm), stack)
+ 	}
+@@ -135,13 +147,13 @@ func verifyPageReachable(p *common.Page, hwm common.Pgid, stack []common.Pgid, r
+ 			ch <- fmt.Errorf("page %d: multiple references (stack: %v)", int(id), stack)
+ 		}
+ 		reachable[id] = p
+-		if freed[id] {
++		if freed.has(id) {
+ 			ch <- fmt.Errorf("page %d: reachable freed", int(id))
+ 		}
+ 	}
+ 
+ 	// We should only encounter un-freed leaf and branch pages.
+-	if !freed[p.Id()] && !p.IsBranchPage() && !p.IsLeafPage() {
++	if !freed.has(p.Id()) && !p.IsBranchPage() && !p.IsLeafPage() {
+ 		ch <- fmt.Errorf("page %d: invalid type: %s (stack: %v)", int(p.Id()), p.Typ(), stack)
+ 	}
+ }
+@@ -157,7 +169,7 @@ func verifyPageReachable(p *common.Page, hwm common.Pgid, stack []common.Pgid, r
+ // the parent of `pgId` for the clean debugging message.
+ func (tx *Tx) recursivelyCheckPage(
+ 	pgId common.Pgid, minKeyClosed, maxKeyOpen []byte, pagesStack []common.Pgid,
+-	reachable map[common.Pgid]*common.Page, freed map[common.Pgid]bool,
++	reachable map[common.Pgid]*common.Page, freed freePageSet,
+ 	kvStringer KVStringer, ch chan error) (maxKeyInSubtree []byte) {
+ 
+ 	p := tx.page(pgId)
+diff --git a/tx_check_whitebox_test.go b/tx_check_whitebox_test.go
+index d0d2a0be16ce06e689c2fcbba9a7553f576a3258..41ccbc4acdb71adc1178a5b8385f80417328692e 100644
+--- a/tx_check_whitebox_test.go
++++ b/tx_check_whitebox_test.go
+@@ -126,7 +126,7 @@ func testRecursivelyCheckBucket(t *testing.T, pageSize int) {
+ 		ch := make(chan error)
+ 		go func() {
+ 			defer close(ch)
+-			tx.recursivelyCheckBucket(tx.root, reachable, make(map[common.Pgid]bool), HexKVStringer(), ch)
++			tx.recursivelyCheckBucket(tx.root, reachable, make(freePageSet), HexKVStringer(), ch)
+ 		}()
+ 		for err := range ch {
+ 			require.NoError(t, err)

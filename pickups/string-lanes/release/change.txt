@@ -1,0 +1,9 @@
+OBS|Short|scalar prefix iterations|7
+OBS|Short vector|bytes skipped in NEON blocks|0
+OBS|Tail|scalar prefix iterations|1
+OBS|Tail vector|bytes skipped in NEON blocks|32
+OBS|Long|scalar prefix iterations|0
+OBS|Long vector|bytes skipped in NEON blocks|512
+OBS|Early escape|scalar prefix iterations|65
+OBS|Early escape vector|bytes skipped in NEON blocks|0
+MATCH|8b6219a2d83e83658184a3b14bd03a5593766616d6e343a6bb2d41cb5fb99fea

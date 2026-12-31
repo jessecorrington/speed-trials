@@ -2,7 +2,7 @@
   "repo": "protocolbuffers/protobuf-go",
   "branch": "master",
   "base": "f523cf3c589e22c9961bcb2833871a881321d747",
-  "tip": "f85d9fd590a5d8fb4b71194bd0a8dca5022a15bb",
+  "tip": "40e285efe7eaaaafccd49d44f973f4962f6a95dc",
   "id": "protobufgo",
   "steps": [
     {
@@ -46,7 +46,7 @@
   "cost": "Small fresh fields have little room to improve. The reservation step adds code and maintenance cost. Allocation counts were unchanged on the archived long inputs. The RPC effect was much smaller than the isolated decoder effect.",
   "machine": "Go 1.27.0 on macOS arm64. The server and client for the unary RPC ran locally over a Unix socket.",
   "dataset": "Twelve samples per side with 4, 128 or 2,048 consecutive uint32 values. The RPC row is server CPU for 2,048 token IDs in one part over 12 paired trials. The token and RPC harnesses are outside this package. This change is distinct from the ARM64 assembly experiment in the notes.",
-  "verified": "The generator and generated source match the archived candidate. The growth, reservation and malformed-input checks passed on the pinned and newer checkouts. Check regenerated output and run the full upstream suite on the intended base before submission.",
+  "verified": "The generator and generated source match the archived candidate. The growth, reservation and malformed-input checks passed on the staged branch-tip patch. Check regenerated output and run the full upstream suite before proposing a change.",
   "next": "Discuss the design in golang/protobuf before submitting code. Confirm the contributor agreement and read the current instructions. The code repository is protocolbuffers/protobuf-go. Keep the benchmark-only step separate.",
   "checks": [
     "go test -count=1 ./internal/impl -run '^TestPackedVarintGrowth$'",
@@ -62,5 +62,11 @@
   "first": "Does the benefit survive real message shapes and whole-request decoding without a regression on tiny inputs?",
   "point": "A shorter counting pass can leave allocation counts unchanged.",
   "hit": "2048 · reused",
-  "miss": "4 · fresh"
+  "miss": "4 · fresh",
+  "checked_date": "2026-12-31",
+  "lessons": [
+    "speed/algorithm",
+    "memory/reserve"
+  ],
+  "primary_lesson": "memory/reserve"
 }

@@ -1,0 +1,17 @@
+case,unit,method,version,sample,value,source
+Frequent last,wire bytes,count,base,1,6504,release/base.txt
+Frequent last,wire bytes,count,change,1,6000,release/change.txt
+Frequent last count,restored features,count,base,1,65,release/base.txt
+Frequent last count,restored features,count,change,1,65,release/change.txt
+At boundary,wire bytes,count,base,1,5864,release/base.txt
+At boundary,wire bytes,count,change,1,5864,release/change.txt
+At boundary count,restored features,count,base,1,65,release/base.txt
+At boundary count,restored features,count,change,1,65,release/change.txt
+All once,wire bytes,count,base,1,2246,release/base.txt
+All once,wire bytes,count,change,1,2246,release/change.txt
+All once count,restored features,count,base,1,2,release/base.txt
+All once count,restored features,count,change,1,2,release/change.txt
+Frequent first,wire bytes,count,base,1,6000,release/base.txt
+Frequent first,wire bytes,count,change,1,6000,release/change.txt
+Frequent first count,restored features,count,base,1,65,release/base.txt
+Frequent first count,restored features,count,change,1,65,release/change.txt

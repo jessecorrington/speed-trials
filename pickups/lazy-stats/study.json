@@ -1,0 +1,51 @@
+{
+  "repo": "allegro/bigcache",
+  "branch": "main",
+  "base": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "tip": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "id": "lazy-stats",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "74d13d3ec23a9b601f7a7953219af8ec742255c3"
+    }
+  ],
+  "paths": [
+    "shard.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/lazy"
+  ],
+  "topic": "allocation",
+  "location": {
+    "file": "shard.go",
+    "line": 456
+  },
+  "title": "Skip per-key maps when statistics are disabled",
+  "label": "Optional metadata",
+  "search": "lazy map allocation",
+  "first": "Can disabled per-key statistics use a nil map through construction and reset?",
+  "point": "Eight shards held eight per-key maps with statistics off. The patch left all eight nil.",
+  "pitch": "Allocate the statistics map only when the existing option enables writes. Lookup and deletion on a nil Go map keep their normal semantics.",
+  "invariant": "Preserve global hit counts, enabled per-key counters, metadata after reset, append and delete behavior.",
+  "guard": "With statistics on, both versions kept eight maps.",
+  "cost": "Future writes added outside the existing guard would panic. A nil map still occupies a field in every shard.",
+  "dataset": "Build and reuse eight shards with per-key statistics enabled and disabled. Count non-nil maps after writes, reads, a reset and another write.",
+  "verified": "The check counts map objects referenced by each shard. It does not measure Go heap bytes or collection cost.",
+  "timing_plan": "Measure many-shard startup and repeated resets with per-key statistics off. Also compare enabled metadata and removal callbacks under contention.",
+  "next": "Add a nil-map regression case beside the existing metadata reset test. Confirm all map writes remain guarded.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestOnRemoveGetEntryStats$' ."
+  ],
+  "primary": "Eight shards held eight per-key maps with statistics off. The patch left all eight nil. Build and reuse eight shards with per-key statistics enabled and disabled. Count non-nil maps after writes, reads, a reset and another write.",
+  "hit": "Stats false",
+  "miss": "Stats true",
+  "primary_lesson": "memory/lazy"
+}

@@ -1,0 +1,4 @@
+OBS|Stride 1|map entries|16
+OBS|Stride 1 fields|key and value bytes|256
+OBS|Stride 64|map entries|1024
+OBS|Stride 64 fields|key and value bytes|16384

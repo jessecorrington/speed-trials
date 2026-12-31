@@ -1,0 +1,89 @@
+diff --git a/queue.go b/queue.go
+index 11c3eaa4d77ccd8a2dfb4201d64a7afb7a6cf974..a5994af7f2c2afce1800d68a8d87fcacba6e9ebe 100644
+--- a/queue.go
++++ b/queue.go
+@@ -9,12 +9,30 @@ type qnode struct {
+ 	child child.Child
+ }
+ 
+-type queue []qnode
++// Only move distance and slot during heap operations. Keep the child
++// bounds and payload together until a search actually consumes them.
++type queueKey struct {
++	dist float64
++	slot int
++}
++
++type queue struct {
++	keys     []queueKey
++	children []child.Child
++}
+ 
+ func (q *queue) push(node qnode) {
+-	*q = append(*q, node)
+-	nodes := *q
+-	i := len(nodes) - 1
++	i := len(q.keys)
++	slot := i
++	if i < len(q.children) {
++		// pop leaves a free slot index just beyond the active heap.
++		slot = q.keys[:i+1][i].slot
++		q.children[slot] = node.child
++	} else {
++		q.children = append(q.children, node.child)
++	}
++	q.keys = append(q.keys, queueKey{node.dist, slot})
++	nodes := q.keys
+ 	parent := (i - 1) / 2
+ 	for ; i != 0 && nodes[parent].dist > nodes[i].dist; parent = (i - 1) / 2 {
+ 		nodes[parent], nodes[i] = nodes[i], nodes[parent]
+@@ -23,14 +41,17 @@ func (q *queue) push(node qnode) {
+ }
+ 
+ func (q *queue) pop() (qnode, bool) {
+-	nodes := *q
++	nodes := q.keys
+ 	if len(nodes) == 0 {
+ 		return qnode{}, false
+ 	}
+-	var n qnode
+-	n, nodes[0] = nodes[0], nodes[len(*q)-1]
+-	nodes = nodes[:len(nodes)-1]
+-	*q = nodes
++	first := nodes[0]
++	n := qnode{first.dist, q.children[first.slot]}
++	q.children[first.slot] = child.Child{}
++	last := len(nodes) - 1
++	nodes[0], nodes[last] = nodes[last], first
++	nodes = nodes[:last]
++	q.keys = nodes
+ 
+ 	i := 0
+ 	for {
+diff --git a/queue_test.go b/queue_test.go
+index ace6c6282b00fdf565b8f846d3cc3b0270e33e86..9db6b70d12327ea76cf8208fca7c2b71ac448681 100644
+--- a/queue_test.go
++++ b/queue_test.go
+@@ -35,11 +35,11 @@ func TestQueue(t *testing.T) {
+ 		}
+ 	}
+ 
+-	if len(q) != 2 {
++	if len(q.keys) != 2 {
+ 		t.Fatal("queue was wrong size")
+ 	}
+ 
+-	capBeforeInserts := cap(q)
++	capBeforeInserts := cap(q.keys)
+ 	q.push(qnode{
+ 		dist: 1,
+ 	})
+@@ -50,7 +50,7 @@ func TestQueue(t *testing.T) {
+ 		dist: 11,
+ 	})
+ 
+-	if cap(q) != capBeforeInserts {
++	if cap(q.keys) != capBeforeInserts {
+ 		t.Fatal("queue did not reuse space")
+ 	}
+ 

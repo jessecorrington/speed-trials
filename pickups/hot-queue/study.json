@@ -1,0 +1,59 @@
+{
+  "repo": "tidwall/geoindex",
+  "branch": "master",
+  "base": "63355af83f730166f8fd4b0d93c54067cdddf0c9",
+  "tip": "63355af83f730166f8fd4b0d93c54067cdddf0c9",
+  "id": "hot-queue",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "87be4a0cd0805be501a0ead2fdcdaec4fd0551a8"
+    }
+  ],
+  "paths": [
+    "queue.go",
+    "queue_test.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [
+    [
+      "use sync.Pool to buffer queues #2",
+      "https://github.com/tidwall/geoindex/pull/2"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/hot_cold",
+    "speed/soa",
+    "memory/hot_pages"
+  ],
+  "topic": "hot_cold",
+  "location": {
+    "file": "queue.go",
+    "line": 12
+  },
+  "title": "Move the distance, leave the payload in place",
+  "label": "Hot pages",
+  "search": "queue pool",
+  "first": "Would a compact comparison heap work with the proposed queue reuse?",
+  "point": "While filling a 1,024-item queue, compared keys occupied four modeled 4 KiB pages, down from 16.",
+  "pitch": "Move 16-byte distance and slot pairs through the heap. Keep each larger child in a separate array until a search needs it.",
+  "invariant": "Return each child exactly once in the same order, including ties. Drop stale references when a slot becomes free.",
+  "guard": "Combined array capacity rose from 65,536 to 77,824 bytes. The layout shrinks the comparison path while increasing total storage.",
+  "cost": "Payload retrieval now needs a slot lookup. Reused queues can retain both arrays at their high-water marks.",
+  "dataset": "Trace real comparison indices while filling a heap. Group the distance fields into aligned 4 KiB pages, then drain, refill and compare the ordered output for 1,425 distinct records.",
+  "verified": "Matched the output digest, an early-stopping Nearby search and the local queue test. The trace assumes aligned backing arrays. No page faults or TLB misses measured.",
+  "timing_plan": "Compare early stops with full drains using warm and cold queues, recording peak capacity, cache misses, GC work and lookup time.",
+  "next": "Coordinate with geoindex #2 on queue reuse and test cancellation and ties before considering a new layout.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestQueue$' ."
+  ],
+  "primary": "While filling a 1,024-item queue, compared keys occupied four modeled 4 KiB pages, down from 16. Trace real comparison indices while filling a heap. Group the distance fields into aligned 4 KiB pages, then drain, refill and compare the ordered output for 1,425 distinct records.",
+  "hit": "Compare while filling",
+  "miss": "All arrays",
+  "primary_lesson": "memory/hot_pages"
+}

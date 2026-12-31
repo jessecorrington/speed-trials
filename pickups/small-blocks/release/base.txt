@@ -1,0 +1,10 @@
+OBS|Solid|allocator usable bytes|24576
+OBS|Solid payload|encoded bytes|90
+OBS|Solid attempts|resize requests|0
+OBS|Noise|allocator usable bytes|24576
+OBS|Noise payload|encoded bytes|20484
+OBS|Noise attempts|resize requests|0
+OBS|Resize failure|allocator usable bytes|24576
+OBS|Resize failure payload|encoded bytes|90
+OBS|Resize failure attempts|resize requests|0
+MATCH|4e427d5c3987919dd18965b43c570b18ba55b096838c1d0abcf35b2ff346cb49

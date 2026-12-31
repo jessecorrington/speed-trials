@@ -1,0 +1,57 @@
+{
+  "repo": "tqdm/tqdm",
+  "branch": "master",
+  "base": "58cfdc637a73d96aa9b0869438727e6eb1e47585",
+  "tip": "58cfdc637a73d96aa9b0869438727e6eb1e47585",
+  "id": "executor-cycle",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "f853da9c1f55dd592982643af85dce067d5294c1"
+    }
+  ],
+  "paths": [
+    "tqdm/contrib/concurrent.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/CONTRIBUTING.md",
+  "related": [
+    [
+      "Support bounded buffersize in concurrent maps on Python  3.14 #1944",
+      "https://github.com/tqdm/tqdm/pull/1944"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/lifetime",
+    "memory/listeners"
+  ],
+  "topic": "lifetime",
+  "location": {
+    "file": "tqdm/contrib/concurrent.py",
+    "line": 161
+  },
+  "title": "Release a temporary executor callback on exit",
+  "label": "Callback lifetime",
+  "search": "_executor_map submit",
+  "first": "Can the map helper remove the submit wrapper as soon as iteration ends?",
+  "point": "Four completed maps left four executors and four progress bars awaiting cyclic GC. With the patch both counts were zero.",
+  "pitch": "The temporary submit wrapper captures a bound method and the bar. Delete the instance override in a finally block so normal class lookup resumes.",
+  "invariant": "Keep result ordering, update counts, original worker errors and shutdown behavior. Confirm each supported executor exposes submit through the class.",
+  "guard": "After explicit cyclic collection both builds released everything. Six completed tasks still produced six updates.",
+  "cost": "Deleting an instance attribute assumes the executor had no custom submit attribute of its own. Thread, process and interpreter executors can differ.",
+  "dataset": "Use four small single-worker thread maps, including empty input. Observe weak references with cyclic GC paused in an isolated interpreter. Collect, then inject a worker error.",
+  "verified": "Verified lifetime before and after collection, callback counts and wrapper removal at shutdown. The fixture covers CPython threads only. It does not demonstrate a permanent leak.",
+  "timing_plan": "Compare retained objects and collection work under realistic GC settings. Include long tasks, cancellations, process pools and interpreter pools.",
+  "next": "Coordinate with tqdm #1944 and the progress-count changes. Check the project’s attribution requirements and write regression tests for each executor before proposing a diff. Check the contributor instructions on marking AI-assisted commits.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use an isolated CPython 3.13 interpreter. The fixture loads the local source without installing the target. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' tqdm/contrib/concurrent.py"
+  ],
+  "primary": "Four completed maps left four executors and four progress bars awaiting cyclic GC. With the patch both counts were zero. Use four small single-worker thread maps, including empty input. Observe weak references with cyclic GC paused in an isolated interpreter. Collect, then inject a worker error.",
+  "hit": "Successful maps",
+  "miss": "After collection",
+  "primary_lesson": null
+}

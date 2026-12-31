@@ -1,0 +1,4 @@
+OBS|One 64 KiB chunk|BytesIO objects|64
+OBS|Across 512 B chunks|BytesIO objects|64
+OBS|Exact 1 KiB chunks|BytesIO objects|0
+OBS|Uneven 1500 B chunks|BytesIO objects|64

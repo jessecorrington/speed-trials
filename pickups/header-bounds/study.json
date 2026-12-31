@@ -1,0 +1,56 @@
+{
+  "repo": "allegro/bigcache",
+  "branch": "main",
+  "base": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "tip": "25d034f110c52a44735d537dcf633b35c98a48b7",
+  "id": "header-bounds",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "801564bb2b0767ad19d183c61ccd0b96b04efddf"
+    }
+  ],
+  "paths": [
+    "encoding.go"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [
+    [
+      "Validate key lengths and avoid overflowing decoded offsets #445",
+      "https://github.com/allegro/bigcache/pull/445"
+    ]
+  ],
+  "path": "coordinate",
+  "lessons": [
+    "speed/compiler"
+  ],
+  "topic": "compiler",
+  "location": {
+    "file": "encoding.go",
+    "line": 15
+  },
+  "title": "Prove the entry header fits once",
+  "label": "Bounds-check elimination",
+  "search": "wrapEntry bounds",
+  "first": "Can a single end-of-header check simplify the generated code without weakening validation?",
+  "point": "The arm64 build of wrapEntry went from seven static panic call sites to three.",
+  "pitch": "Expose the final fixed header byte before writing individual fields so the compiler can reuse a single length fact.",
+  "invariant": "Produce identical headers, hashes, keys and values when the buffer is reused or must grow. Preserve the key-length contract.",
+  "guard": "The compiled allocation path still contained one makeslice call in each version. Static sites say nothing about how often they run.",
+  "cost": "One compiler may remove checks another retains. A length validation change can alter the proof or the failure mode.",
+  "dataset": "Build the real Go test binary with a reference to the wrapper. Inspect its symbol with go tool objdump and compare encodings for boundary capacities, Unicode and a maximum-length key.",
+  "verified": "Checked the local optimized arm64 object and encoded bytes. Static instruction counts are compiler-specific. No throughput or failure-rate claim.",
+  "timing_plan": "Compare instructions and time per entry across Go versions, amd64 and arm64 with short and long keys and both capacity paths.",
+  "next": "Check the current length-validation discussion, including #445. Run the BigCache suite and include compiler diagnostics for each supported architecture.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Go 1.27.0 with GOMAXPROCS=3.",
+  "extras": "Use the local Go 1.27 toolchain and set GOWORK=off and GOTOOLCHAIN=local. Review go.mod and go.sum and populate an isolated Go module cache first. If network use is approved, run go mod download in a separate copy at the same revision. The fixture disables the proxy.",
+  "checks": [
+    "go test -mod=readonly -count=1 -v -run '^TestEncodeDecode$' ."
+  ],
+  "primary": "The arm64 build of wrapEntry went from seven static panic call sites to three. Build the real Go test binary with a reference to the wrapper. Inspect its symbol with go tool objdump and compare encodings for boundary capacities, Unicode and a maximum-length key.",
+  "hit": "Wrap entry",
+  "miss": "Allocation path",
+  "primary_lesson": "speed/compiler"
+}

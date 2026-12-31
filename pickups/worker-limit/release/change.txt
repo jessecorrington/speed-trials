@@ -1,0 +1,12 @@
+OBS|Long line|requested pool processes|1
+OBS|Long line partials|temporary counter files|1
+OBS|Even lines|requested pool processes|8
+OBS|Even lines partials|temporary counter files|8
+OBS|Skew|requested pool processes|2
+OBS|Skew partials|temporary counter files|2
+OBS|Tiny|requested pool processes|1
+OBS|Tiny partials|temporary counter files|1
+OBS|No input|requested pool processes|1
+OBS|No input partials|temporary counter files|1
+OBS|No newline|requested pool processes|1
+OBS|No newline partials|temporary counter files|1

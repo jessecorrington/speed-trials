@@ -1,0 +1,4 @@
+OBS|DATA request|bytes per struct|32
+OBS|Internal gaps|padding bytes|3
+OBS|Payload|backing bytes|3
+OBS|DATA frame|wire bytes|12

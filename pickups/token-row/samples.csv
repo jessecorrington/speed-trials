@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+8 tokens,weight mapping heap bytes,count,base,1,1264,release/base.txt
+8 tokens,weight mapping heap bytes,count,change,1,240,release/change.txt
+256 tokens,weight mapping heap bytes,count,base,1,33008,release/base.txt
+256 tokens,weight mapping heap bytes,count,change,1,240,release/change.txt
+Quantized table and scales,mapped payload bytes,count,base,1,12288,release/base.txt
+Quantized table and scales,mapped payload bytes,count,change,1,12288,release/change.txt

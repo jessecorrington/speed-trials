@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+1 snapshot files,simultaneous decoder buffer bytes,count,base,1,142030,release/base.txt
+1 snapshot files,simultaneous decoder buffer bytes,count,change,1,142030,release/change.txt
+1 files drained,opened readers,count,base,1,1,release/base.txt
+1 files drained,opened readers,count,change,1,1,release/change.txt
+6 snapshot files,simultaneous decoder buffer bytes,count,base,1,852180,release/base.txt
+6 snapshot files,simultaneous decoder buffer bytes,count,change,1,284060,release/change.txt
+6 files drained,opened readers,count,base,1,6,release/base.txt
+6 files drained,opened readers,count,change,1,6,release/change.txt

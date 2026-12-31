@@ -1,0 +1,17 @@
+diff --git a/src/cmd/go/internal/imports/read.go b/src/cmd/go/internal/imports/read.go
+index 70d5190450502d042c2a2d0ed3d17105d50e6dbc..cc60bd3732efe9c5fa86235874cae250c944a26b 100644
+--- a/src/cmd/go/internal/imports/read.go
++++ b/src/cmd/go/internal/imports/read.go
+@@ -17,10 +17,10 @@ import (
+ type importReader struct {
+ 	b    *bufio.Reader
+ 	buf  []byte
+-	peek byte
+ 	err  error
+-	eof  bool
+ 	nerr int
++	peek byte
++	eof  bool
+ }
+ 
+ var bom = []byte{0xef, 0xbb, 0xbf}

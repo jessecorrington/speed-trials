@@ -1,0 +1,8 @@
+OBS|Packed SET|Python socket write calls|1
+OBS|Partial write|Python socket write calls|3
+OBS|Timeout socket|Python socket write calls|3
+OBS|Wrapped|Python socket write calls|3
+OBS|One piece|Python socket write calls|1
+OBS|Empty slices|Python socket write calls|1
+OBS|Borrowed|Python socket write calls|2
+OBS|Many|Python socket write calls|17

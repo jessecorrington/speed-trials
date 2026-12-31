@@ -1,0 +1,29 @@
+case,unit,method,version,sample,value,source
+Compiler profile,percentage calculations,count,base,1,4679,release/base.txt
+Compiler profile,percentage calculations,count,change,1,79,release/change.txt
+Compiler profile hot,selected edges,count,base,1,4678,release/base.txt
+Compiler profile hot,selected edges,count,change,1,4678,release/change.txt
+Inline profile,percentage calculations,count,base,1,4,release/base.txt
+Inline profile,percentage calculations,count,change,1,4,release/change.txt
+Inline profile hot,selected edges,count,base,1,3,release/base.txt
+Inline profile hot,selected edges,count,change,1,3,release/change.txt
+Tie boundary,percentage calculations,count,base,1,101,release/base.txt
+Tie boundary,percentage calculations,count,change,1,71,release/change.txt
+Tie boundary hot,selected edges,count,base,1,100,release/base.txt
+Tie boundary hot,selected edges,count,change,1,100,release/change.txt
+Empty,percentage calculations,count,base,1,0,release/base.txt
+Empty,percentage calculations,count,change,1,0,release/change.txt
+Empty hot,selected edges,count,base,1,0,release/base.txt
+Empty hot,selected edges,count,change,1,0,release/change.txt
+Off calls,direct calls to BS.NS in A,count,base,1,2,release/base.txt
+Off calls,direct calls to BS.NS in A,count,change,1,2,release/change.txt
+Off code,machine code bytes in A,count,base,1,240,release/base.txt
+Off code,machine code bytes in A,count,change,1,240,release/change.txt
+Matched calls,direct calls to BS.NS in A,count,base,1,0,release/base.txt
+Matched calls,direct calls to BS.NS in A,count,change,1,0,release/change.txt
+Matched code,machine code bytes in A,count,base,1,576,release/base.txt
+Matched code,machine code bytes in A,count,change,1,576,release/change.txt
+Shifted calls,direct calls to BS.NS in A,count,base,1,2,release/base.txt
+Shifted calls,direct calls to BS.NS in A,count,change,1,2,release/change.txt
+Shifted code,machine code bytes in A,count,base,1,240,release/base.txt
+Shifted code,machine code bytes in A,count,change,1,240,release/change.txt

@@ -1,0 +1,43 @@
+diff --git a/file.go b/file.go
+index 0d35c50faff1de3f3f87621d6b98a5dcf29915c5..512cdc01e46de3bb5a45e00d481949fdc9ce6978 100644
+--- a/file.go
++++ b/file.go
+@@ -160,18 +160,29 @@ func load(filePath string, maxBytes int) (*Cache, error) {
+ 	if err != nil {
+ 		return nil, fmt.Errorf("cannot read files from %q: %s", filePath, err)
+ 	}
+-	results := make(chan error)
+-	workersCount := 0
+-	var c Cache
++	pending := make(chan string, len(fis))
+ 	for _, fi := range fis {
+ 		fn := fi.Name()
+-		if fi.IsDir() || !dataFileRegexp.MatchString(fn) {
+-			continue
++		if !fi.IsDir() && dataFileRegexp.MatchString(fn) {
++			pending <- filePath + "/" + fn
+ 		}
+-		workersCount++
+-		go func(dataPath string) {
+-			results <- loadBuckets(c.buckets[:], dataPath, maxBucketChunks)
+-		}(filePath + "/" + fn)
++	}
++	close(pending)
++
++	// A snapshot may have been written on a much larger machine.
++	workersCount := min(len(pending), runtime.GOMAXPROCS(0))
++	results := make(chan error)
++	var c Cache
++	for range workersCount {
++		go func() {
++			var firstErr error
++			for path := range pending {
++				if e := loadBuckets(c.buckets[:], path, maxBucketChunks); e != nil && firstErr == nil {
++					firstErr = e
++				}
++			}
++			results <- firstErr
++		}()
+ 	}
+ 	err = nil
+ 	for range workersCount {

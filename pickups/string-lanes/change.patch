@@ -1,0 +1,38 @@
+diff --git a/cJSON.c b/cJSON.c
+index 88c2d95b313132abde96d0f6e200789c771fc1e1..f3c24009469e7469cc3ef388c0ed527b49f601eb 100644
+--- a/cJSON.c
++++ b/cJSON.c
+@@ -45,6 +45,10 @@
+ #include <ctype.h>
+ #include <float.h>
+ 
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(CJSON_NO_NEON)
++#include <arm_neon.h>
++#endif
++
+ #ifdef ENABLE_LOCALES
+ #include <locale.h>
+ #endif
+@@ -838,6 +842,22 @@ static cJSON_bool parse_string(cJSON * const item, parse_buffer * const input_bu
+         /* calculate approximate size of the output (overestimate) */
+         size_t allocation_length = 0;
+         size_t skipped_bytes = 0;
++#if defined(__aarch64__) && defined(__ARM_NEON) && !defined(CJSON_NO_NEON)
++        /* Skip ordinary bytes in complete vectors only. Stop before the
++         * first block needing quote, escape or short-tail handling. */
++        while ((size_t)(input_end - input_buffer->content) <= input_buffer->length &&
++               input_buffer->length - (size_t)(input_end - input_buffer->content) >= 16)
++        {
++            uint8x16_t bytes = vld1q_u8(input_end);
++            uint8x16_t quote = vceqq_u8(bytes, vdupq_n_u8('"'));
++            uint8x16_t escape = vceqq_u8(bytes, vdupq_n_u8('\\'));
++            if (vmaxvq_u8(vorrq_u8(quote, escape)))
++            {
++                break;
++            }
++            input_end += 16;
++        }
++#endif
+         while (((size_t)(input_end - input_buffer->content) < input_buffer->length) && (*input_end != '\"'))
+         {
+             /* is escape sequence */

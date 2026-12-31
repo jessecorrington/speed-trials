@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+32 dimensions,run state bytes requested,count,base,1,27472,release/base.txt
+32 dimensions,run state bytes requested,count,change,1,27344,release/change.txt
+Feedforward buffers,bytes,count,base,1,512,release/base.txt
+Feedforward buffers,bytes,count,change,1,512,release/change.txt
+16 dimensions,run state bytes requested,count,base,1,528,release/base.txt
+16 dimensions,run state bytes requested,count,change,1,464,release/change.txt

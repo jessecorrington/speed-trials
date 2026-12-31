@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+3 output rows,input vector element visits,count,base,1,771,release/base.txt
+3 output rows,input vector element visits,count,change,1,771,release/change.txt
+16 output rows,input vector element visits,count,base,1,4112,release/base.txt
+16 output rows,input vector element visits,count,change,1,1028,release/change.txt
+17 output rows,input vector element visits,count,base,1,4369,release/base.txt
+17 output rows,input vector element visits,count,change,1,1285,release/change.txt

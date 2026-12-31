@@ -1,0 +1,57 @@
+{
+  "repo": "nmslib/hnswlib",
+  "branch": "develop",
+  "base": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "tip": "b3f1fcc45747df9a89a0bc44ab07226b344aa5d5",
+  "id": "graph-metrics",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "42384f4e2a75049bf0ce951f19d66bdeadb5d7c2"
+    }
+  ],
+  "paths": [
+    "hnswlib/hnswalg.h"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/develop/CONTRIBUTING.md",
+  "related": [
+    [
+      "I want to know how many distance calculations are needed to complete a query with f… #221",
+      "https://github.com/nmslib/hnswlib/issues/221"
+    ]
+  ],
+  "path": "discuss",
+  "lessons": [
+    "speed/atomics",
+    "speed/shard"
+  ],
+  "topic": "atomics",
+  "location": {
+    "file": "hnswlib/hnswalg.h",
+    "line": 1414
+  },
+  "title": "Publish graph counters once per query",
+  "label": "Private accumulation",
+  "search": "metric_hops",
+  "first": "Do readers need intermediate counter updates during a query?",
+  "point": "Nine queries made 84 shared counter updates before and 18 after. Both visited 42 upper-layer lists.",
+  "pitch": "The nearest-neighbor search updates two atomic metrics inside the upper-layer loop. Add into private counters and merge them when descent ends, retaining the existing counters and their final totals.",
+  "invariant": "Keep result order and both completed-query totals. Discuss the change in visibility during a query. Include empty paths and account for early returns.",
+  "guard": "On a one-element graph both versions issued zero updates. Compare a caller reading the live counters or using a throwing distance function.",
+  "cost": "Intermediate observations change. A guard against signed overflow adds a check to the inner descent. Publishing fewer times can still make frequent polling less useful.",
+  "dataset": "A seeded graph of 192 eight-dimensional points, nine queries and a one-vector control. The fixture counts the two metric write sites and then runs two concurrent readers with the same requests.",
+  "verified": "Neighbor identities, distances and final counters matched. Two concurrent readers produced the expected combined totals, and a throwing distance callback preserved partial counts. The extra test counters make these builds unsuitable for timing.",
+  "timing_plan": "Use the original uninstrumented sources to compare throughput and cache traffic at several reader counts. Include a client that samples metrics while a query is running.",
+  "next": "Discuss counter visibility and throwing callbacks with maintainers. Check the metric interpretation in issue #221 before pursuing a PR.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Apple Clang 21.0.0.",
+  "extras": "Use a POSIX shell and a C++14 compiler with pthreads.",
+  "checks": [
+    "c++ -std=c++14 -fsyntax-only examples/cpp/example_search.cpp"
+  ],
+  "primary": "Nine queries made 84 shared counter updates before and 18 after. Both visited 42 upper-layer lists. A seeded graph of 192 eight-dimensional points, nine queries and a one-vector control. The fixture counts the two metric write sites and then runs two concurrent readers with the same requests.",
+  "hit": "192 vectors",
+  "miss": "1 vectors",
+  "primary_lesson": "speed/atomics"
+}

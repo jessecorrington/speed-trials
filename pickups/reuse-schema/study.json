@@ -1,0 +1,51 @@
+{
+  "repo": "d3/d3-dsv",
+  "branch": "main",
+  "base": "485751b00344f95f0fd9aee75e262ee09eef7f88",
+  "tip": "485751b00344f95f0fd9aee75e262ee09eef7f88",
+  "id": "reuse-schema",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "c3033106b0e7f2f6c2428affef35694ec961ddf6"
+    }
+  ],
+  "paths": [
+    "src/dsv.js"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/README.md",
+  "related": [],
+  "path": "discuss",
+  "lessons": [
+    "speed/specialize"
+  ],
+  "topic": "specialize",
+  "location": {
+    "file": "src/dsv.js",
+    "line": 7
+  },
+  "title": "Reuse the last generated CSV converter",
+  "label": "Bounded schema specialization",
+  "search": "cache conversion",
+  "first": "Could a single cached converter help repeated files with the same columns?",
+  "point": "Twelve files sharing a header constructed one row converter instead of 12.",
+  "pitch": "Use the generated function body as a stable key and keep only one converter. Skip retention for bodies longer than 8,192 characters.",
+  "invariant": "Preserve callbacks, skipped rows, exceptions, duplicate columns and a caller mutating the previous header list.",
+  "guard": "Alternating schemas and very wide headers still built 12 converters.",
+  "cost": "Each parse still constructs the key. The module holds a function and its body between calls, and the JavaScript engine may already share compiled code.",
+  "dataset": "Count Function constructions for repeated, alternating and wide headers. Exercise different delimiters and compare explicit row and column values.",
+  "verified": "This records constructor calls. It cannot tell whether the engine actually compiled new machine code on every call.",
+  "timing_plan": "Try many short files and a few large ones in multiple engines. Check startup, warmed throughput and memory retained between parsing jobs.",
+  "next": "Ask whether repeated-header workloads justify persistent module state. Preserve the existing code-generation and content-security behavior.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. Node.js 26.8.1.",
+  "extras": "Use Node.js 26. The fixture imports the local source with no npm install. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "node --check src/dsv.js"
+  ],
+  "primary": "Twelve files sharing a header constructed one row converter instead of 12. Count Function constructions for repeated, alternating and wide headers. Exercise different delimiters and compare explicit row and column values.",
+  "hit": "Repeated schema",
+  "miss": "Alternating schema",
+  "primary_lesson": "speed/specialize"
+}

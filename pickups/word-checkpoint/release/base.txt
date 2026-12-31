@@ -1,0 +1,12 @@
+OBS|Masked training|non-model storage bytes saved for backward|161792
+OBS|Masked training visits|first encoder layer entries|1
+MATCH|a910bc041420dea55f5bab1800fee31821dd294d8de24f5e21780532c7205325
+OBS|Unmasked training|non-model storage bytes saved for backward|161792
+OBS|Unmasked training visits|first encoder layer entries|1
+MATCH|f4dae4bd9c0484f9557ecf953191fe6f6d3a6dd571f01942cb1e595fc2d483fc
+OBS|Two pending graphs|non-model storage bytes saved for backward|243584
+OBS|Two pending graphs visits|first encoder layer entries|2
+MATCH|b4206f1569e86f50b8c60d87cefc6cb690bf9c888148b344009466aa954fb932
+OBS|Evaluation|non-model storage bytes saved for backward|74496
+OBS|Evaluation visits|first encoder layer entries|1
+MATCH|26157a4081c0132b380959fa1d8976d0e142d85ea41ce4f3054e8b3dd360d50a

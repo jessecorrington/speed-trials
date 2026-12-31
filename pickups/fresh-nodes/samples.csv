@@ -1,0 +1,5 @@
+case,unit,method,version,sample,value,source
+Fresh slots,free-list links followed,count,base,1,133,release/base.txt
+Fresh slots,free-list links followed,count,change,1,0,release/change.txt
+Recycled slots,free-list links followed,count,base,1,45,release/base.txt
+Recycled slots,free-list links followed,count,change,1,45,release/change.txt

@@ -1,0 +1,34 @@
+diff --git a/redis/connection.py b/redis/connection.py
+index bedea82d91871d03280ba7d153c7b14603987f43..0f91756b288df596169ab25c1c5fbb5fa08ddb82 100644
+--- a/redis/connection.py
++++ b/redis/connection.py
+@@ -1856,8 +1856,27 @@ class AbstractConnection(MaintNotificationsAbstractConnection, ConnectionInterfa
+         try:
+             if isinstance(command, str):
+                 command = [command]
+-            for item in command:
+-                self._sock.sendall(item)
++            sock = self._sock
++            if (
++                isinstance(command, (list, tuple))
++                and 1 < len(command) <= 16
++                and type(sock) is socket.socket
++                and hasattr(sock, "sendmsg")
++                and sock.gettimeout() is None
++                and all(isinstance(part, bytes) for part in command)
++            ):
++                # A blocking plain socket can gather a short vector without
++                # joining the payload. Finish any short write in order.
++                sent = sock.sendmsg(command)
++                for part in command:
++                    if sent >= len(part):
++                        sent -= len(part)
++                        continue
++                    sock.sendall(memoryview(part)[sent:])
++                    sent = 0
++            else:
++                for item in command:
++                    sock.sendall(item)
+         except socket.timeout as e:
+             add_debug_log_for_connection_failure(self, e, "writing command")
+             self.disconnect()

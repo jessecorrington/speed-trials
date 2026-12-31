@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+128 records,rows queued before reads,count,base,1,128,release/base.txt
+128 records,rows queued before reads,count,change,1,16,release/change.txt
+128 drained,rows consumed,count,base,1,128,release/base.txt
+128 drained,rows consumed,count,change,1,128,release/change.txt
+5 records,rows queued before reads,count,base,1,5,release/base.txt
+5 records,rows queued before reads,count,change,1,5,release/change.txt
+5 drained,rows consumed,count,base,1,5,release/base.txt
+5 drained,rows consumed,count,change,1,5,release/change.txt

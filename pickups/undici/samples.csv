@@ -1,0 +1,9 @@
+case,unit,method,version,sample,value,source
+Every fourth field,temporary entry slots,count,base,1,1791,release/base.txt
+Every fourth field,temporary entry slots,count,change,1,0,release/change.txt
+No matching field,temporary entry slots,count,base,1,0,release/base.txt
+No matching field,temporary entry slots,count,change,1,0,release/change.txt
+All fields match,temporary entry slots,count,base,1,1023,release/base.txt
+All fields match,temporary entry slots,count,change,1,0,release/change.txt
+One field,temporary entry slots,count,base,1,0,release/base.txt
+One field,temporary entry slots,count,change,1,0,release/change.txt

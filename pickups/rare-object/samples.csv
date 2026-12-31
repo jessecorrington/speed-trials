@@ -1,0 +1,11 @@
+case,unit,method,version,sample,value,source
+Array backing,value header bytes,count,base,1,80,release/base.txt
+Array backing,value header bytes,count,change,1,56,release/change.txt
+Object every 64,cache and header storage bytes,count,base,1,49144,release/base.txt
+Object every 64,cache and header storage bytes,count,change,1,33336,release/change.txt
+After burst 64,cache and header storage bytes,count,base,1,49144,release/base.txt
+After burst 64,cache and header storage bytes,count,change,1,33336,release/change.txt
+Object every 1,cache and header storage bytes,count,base,1,49144,release/base.txt
+Object every 1,cache and header storage bytes,count,change,1,49456,release/change.txt
+After burst 1,cache and header storage bytes,count,base,1,49144,release/base.txt
+After burst 1,cache and header storage bytes,count,change,1,49456,release/change.txt

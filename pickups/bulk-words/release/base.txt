@@ -1,0 +1,6 @@
+OBS|Text|tokens handled by native counter|0
+OBS|Text total|words returned|128
+OBS|Bytes|tokens handled by native counter|0
+OBS|Bytes total|words returned|128
+OBS|Empty|tokens handled by native counter|0
+OBS|Empty total|words returned|0

@@ -80,10 +80,27 @@ namespace Scan {
         row.project.id+" / "+row.finding.title+" · "+row.finding.file+":"+row.finding.line+" · "+reason))}</details>`:""}
     </section>`
   }
-  function coverage(report:Report,diff?:Difference){
+  function plan(groups:ReturnType<typeof nextPass>){
+    const total=groups.reduce((n,g)=>n+g.topics.length,0)
+    const leads=groups.find(g=>g.id==="lead")!.topics.length
+    return `<details id="next-pass">
+      <summary>Plan the next pass <span>${leads} of ${total} techniques have a source or profile lead</span></summary>
+      <p>${leads===total?"Challenge the strongest leads before trying a change.":"Trace a syntax match, or try a different workload for a gap that matters."} These counts cover the tracks in this report. A technique may have been outside your scope.</p>
+      <div class="s-between"><button type="button" class="button" id="plan-pass">Build follow-up prompt</button>
+      <a href="scan.html#strategy" target="_blank" rel="noopener noreferrer">How to scan across projects ↗</a></div>
+      <div id="pass-panel"></div>
+      <p>Choose a technique for a fresh Deep scan in a new tab. You choose the projects.</p>
+      ${groups.map(g=>`<details data-stage="${g.id}" class="r-stage"${g.topics.length?"":" hidden"}>
+        <summary><b>${g.topics.length}</b> ${g.label}</summary><div>${g.topics.map(t=>
+          `<a href="scan.html?tech=${encodeURIComponent(t.key)}&amp;depth=deep" target="_blank" rel="noopener noreferrer"><small>${titleCase(t.key.split("/")[0])}</small> ${esc(t.name)} ↗</a>`).join("")}</div>
+      </details>`).join("")}
+    </details>`
+  }
+  function coverage(report:Report,groups:ReturnType<typeof nextPass>,diff?:Difference){
     return `<section class="r-coverage">
       <div class="s-between"><h2><button id="show-coverage" aria-expanded="false" aria-controls="coverage-list">Coverage &amp; patterns</button></h2><button id="repeat-scan" class="text">Rescan projects</button>
         ${report.projects.some(p=>p.status!=="reviewed")?'<button class="text" id="resume-scan">Resume incomplete work</button>':""}</div>
+      ${plan(groups)}
       <div id="coverage-list" hidden>
       ${report.projects.map(p=>{
         const last=diff?.was.get(p.id.toLowerCase())
@@ -135,7 +152,8 @@ namespace Scan {
   }
   function dashboard(root:HTMLElement,c:Config,r:Report,demo:boolean,old?:Report){
     const rows=entries(r),diff=old?compare(r,old):undefined
-    root.innerHTML=summary(r,rows,demo)+(diff?compareSummary(diff):"")+coverage(r,diff)+
+    const groups=nextPass(r,c)
+    root.innerHTML=summary(r,rows,demo)+(diff?compareSummary(diff):"")+coverage(r,groups,diff)+
       `<div class="r-toolbar"><h2 id="r-count" aria-live="polite">Findings</h2>
        ${diff?'<button type="button" class="text" id="clear-change" hidden></button>':""}
        <select id="filter-project" aria-label="Filter project"><option value="">All projects</option>
@@ -145,6 +163,8 @@ namespace Scan {
        <select id="filter-track" aria-label="Filter track"><option value="">All tracks</option><option value="speed">Speed</option><option value="memory">Memory</option></select>
        <input type="search" id="find-lead" placeholder="Search findings" aria-label="Search findings">
       </div><div id="r-cards"></div><button hidden id="r-more" class="button">Show more findings</button>`
+    get("plan-pass").onclick=()=>follow(get("pass-panel"),nextPassPrompt(groups,demo),demo,
+      "Only technique names and their status are included. Share a sanitized report separately for project-specific advice.","pass-text")
     get("show-coverage").onclick=()=>{
       const list=get("coverage-list")
       list.hidden=!list.hidden

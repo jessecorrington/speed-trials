@@ -1,0 +1,12 @@
+OBS|Large New|largest checksum read in bytes|4194321
+OBS|Large New calls|nonempty reads|1
+OBS|Large Cached|largest checksum read in bytes|4194321
+OBS|Large Cached calls|nonempty reads|1
+OBS|Small New|largest checksum read in bytes|511
+OBS|Small New calls|nonempty reads|1
+OBS|Small Cached|largest checksum read in bytes|511
+OBS|Small Cached calls|nonempty reads|1
+OBS|Empty New|largest checksum read in bytes|0
+OBS|Empty New calls|nonempty reads|0
+OBS|Empty Cached|largest checksum read in bytes|0
+OBS|Empty Cached calls|nonempty reads|0

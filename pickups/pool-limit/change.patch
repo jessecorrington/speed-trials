@@ -1,0 +1,21 @@
+diff --git a/pool.go b/pool.go
+index 3f40fb4e210ef7a5dbef9a79586fa4b351459da8..f0ca531e3c28d3482b796cf1594e5519a8587533 100644
+--- a/pool.go
++++ b/pool.go
+@@ -28,6 +28,16 @@ func (pp *ParserPool) Put(p *Parser) {
+ 	pp.pool.Put(p)
+ }
+ 
++// PutWithLimit is like Put but discards a Parser whose input buffer
++// capacity exceeds maxBytes. The limit applies to the retained input,
++// not to the Value cache or to the entire pool. A negative limit skips
++// reuse. As with Put, callers must stop using p and its values.
++func (pp *ParserPool) PutWithLimit(p *Parser, maxBytes int) {
++	if cap(p.b) <= maxBytes {
++		pp.Put(p)
++	}
++}
++
+ // ArenaPool may be used for pooling Arenas for similarly typed JSONs.
+ type ArenaPool struct {
+ 	pool sync.Pool

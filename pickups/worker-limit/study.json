@@ -1,0 +1,51 @@
+{
+  "repo": "rsennrich/subword-nmt",
+  "branch": "master",
+  "base": "92d6139d07d30e12735a0af9e7f7f925ebe62c54",
+  "tip": "92d6139d07d30e12735a0af9e7f7f925ebe62c54",
+  "id": "worker-limit",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "fcca7c5c044713bc938a5209c38f9fd3bfc58ea7"
+    }
+  ],
+  "paths": [
+    "subword_nmt/learn_bpe.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/master/README.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/workers"
+  ],
+  "topic": "queues",
+  "location": {
+    "file": "subword_nmt/learn_bpe.py",
+    "line": 121
+  },
+  "title": "Start only workers with a distinct input range",
+  "label": "Worker limits",
+  "search": "num_workers offsets",
+  "first": "Should vocabulary extraction merge duplicate file boundaries before creating its pool?",
+  "point": "For one long line, the scheduler requested one process and one temporary counter file instead of eight of each.",
+  "pitch": "Line alignment can send several planned boundaries to the same offset. Drop duplicate starts and the trailing EOF boundary before submitting work.",
+  "invariant": "Keep token order and frequency identical to serial extraction for UTF-8 and bytes, including partial final lines.",
+  "guard": "Evenly distributed lines still requested eight processes. The skewed sample requested two, and empty input still constructed one job.",
+  "cost": "Scanning for line breaks still costs work. A few very long records can leave one worker with most of the computation.",
+  "dataset": "Use the real file splitter and worker code with a synchronous pool substitute. Compare text and byte vocabularies for long, short, skewed, empty and unterminated input.",
+  "verified": "Counted requested processes and actual temporary files. This fixture starts no child processes and makes no claim about worker memory peaks.",
+  "timing_plan": "Test real process pools, slow workers and skewed corpora. Record simultaneous private bytes, pending work, temporary storage and completion time.",
+  "next": "Add split-boundary regression tests on supported platforms. Check the analogous apply_bpe path separately before sharing code.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use CPython 3.13. Worker coordination uses a test double. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' subword_nmt/learn_bpe.py"
+  ],
+  "primary": "For one long line, the scheduler requested one process and one temporary counter file instead of eight of each. Use the real file splitter and worker code with a synchronous pool substitute. Compare text and byte vocabularies for long, short, skewed, empty and unterminated input.",
+  "hit": "Long line",
+  "miss": "Even lines",
+  "primary_lesson": "memory/workers"
+}

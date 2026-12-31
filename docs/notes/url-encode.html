@@ -548,17 +548,41 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .kithead>div:first-child{max-width:625px}
 .whyactions button.text{color:#a6edd2;font-size:13px}
 .whyactions button.text:hover{color:white}
+.kitcontrols,.kitmatches{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.kitcontrols{justify-content:space-between;margin:16px 0 20px;font-size:15px;font-weight:600}
+.kitfilters{display:grid;grid-template-columns:1.6fr 1fr 1.15fr 1.2fr;gap:12px;width:100%;padding:16px 0}
+.kitfilters label{display:grid;min-width:0;gap:5px;font-size:14px}
+.kitfilters :is(select,input){width:100%;min-width:0;height:44px;padding:9px 10px;font:400 16px var(--body);color:var(--ink);background:white;border:1px solid #acbdb5;border-radius:8px}
+.kitmatches button{font-size:14px}
+.kitmatches button:disabled{opacity:.58;cursor:default}
+.kitempty{padding:30px 0;color:var(--dim)}
+@media(max-width:830px){.kitfilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:410px){.kitfilters{gap:9px}.kitfilters :is(select,input){padding-inline:6px}}
+.kit-digest{margin:12px 0 16px;color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+.kitlanguage{display:block;font:600 12px/1.45 var(--mono);color:var(--green);margin-bottom:5px}
+.kitrow[hidden]{display:none}
 .kitlist{border-bottom:1px solid var(--line)}
 .kitrow{display:grid;grid-template-columns:minmax(175px,1fr) minmax(0,3.2fr) 145px 30px;gap:20px;
  align-items:center;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);padding:23px 8px 23px 0}
+.kitrow.technique-row{grid-template-columns:minmax(180px,1fr) minmax(0,2.7fr) 138px;align-items:start}
+.tech-topic{display:block;font-weight:600;line-height:1.35;text-decoration:none}
+.technique-row h2 a{color:var(--ink);text-decoration:none}
+.technique-row a:hover{color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+.kitrow .tech-guard{margin-top:9px;font-size:14px}
+.tech-guard b{display:block;color:var(--green);font-size:13px;margin-bottom:2px}
+@media(max-width:760px){
+  .kitrow.technique-row{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+  .kitrow.technique-row>div:nth-child(2){grid-column:1/-1;grid-row:2}
+}
 .kitproject{display:flex;gap:14px;align-items:baseline}
 .kitproject span{font:13px var(--mono);color:var(--dim)}
-.kitproject strong{font-size:17px;letter-spacing:-.02em}
+.kitproject strong{min-width:0;overflow-wrap:anywhere;font-size:17px;letter-spacing:-.02em}
 .kitrow h2{font-size:clamp(19px,1.85vw,23px);line-height:1.22;letter-spacing:-.03em;text-wrap:pretty}
 .kitrow p{font-size:15px;color:var(--dim);margin-top:5px}
 .kitrow:hover h2,.kitrow:hover .arrow{color:var(--rust)}
 .routebadge{background:#f8eadb;color:#88360d;padding:5px 10px;line-height:1.35;font-size:13px;font-weight:570;border-radius:6px;justify-self:end}
 .routebadge.patch{background:#dcefe6;color:#155940}
+.routebadge.local{background:#e9e6ec;color:#554364}
 .routebadge.coordinate{background:#dde9ee;color:#2e5669}
 .kitcaption{margin-top:16px}
 .kitreference{background:#e3f1eb;border-radius:12px;padding:24px;margin:28px 0}
@@ -580,6 +604,7 @@ nav{gap:clamp(17px,2.15vw,31px)}
 .kitintro .eyebrow,.kitmain .eyebrow{color:var(--rust)}
 .kitintro .metas{gap:15px}
 .kitintro h1{margin:14px 0 16px;font-size:clamp(35px,4.1vw,53px);line-height:1.04;text-wrap:pretty}
+.kitintro .outcome{font-size:clamp(16px,1.45vw,18px);font-weight:600;line-height:1.4;color:var(--green);margin:0 0 14px}
 .kitintro .lede{font-size:clamp(17px,1.5vw,19px)}
 .twocases{background:var(--navy);color:white;padding:25px 27px;border-radius:16px}
 .twocases .eyebrow{color:#acd7cf;letter-spacing:.12em}

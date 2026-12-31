@@ -1,0 +1,8 @@
+OBS|Host|page size in bytes|16384
+OBS|Per worker|visited array bytes|262144
+OBS|Before full clear|nonzero stamps|65535
+OBS|Spread|modeled host pages touched|16
+OBS|Clustered|modeled host pages touched|1
+OBS|Default tag|bytes per entry|2
+MATCH|60488fae47e2523fa5678f9e4610e7b2af79016fa50cb2303657758d4594554a
+MATCH|60488fae47e2523fa5678f9e4610e7b2af79016fa50cb2303657758d4594554a

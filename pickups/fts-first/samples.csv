@@ -1,0 +1,7 @@
+case,unit,method,version,sample,value,source
+0 matching indexes,names fetched,count,base,1,0,release/base.txt
+0 matching indexes,names fetched,count,change,1,0,release/change.txt
+1 matching indexes,names fetched,count,base,1,1,release/base.txt
+1 matching indexes,names fetched,count,change,1,1,release/change.txt
+8 matching indexes,names fetched,count,base,1,8,release/base.txt
+8 matching indexes,names fetched,count,change,1,1,release/change.txt

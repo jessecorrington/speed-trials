@@ -1,0 +1,6 @@
+OBS|Low keys|varints encoded|67
+OBS|Low key stream|encoded gap bytes|73
+OBS|Duplicate and low|varints encoded|65
+OBS|High keys|varints encoded|67
+OBS|Middle|varints encoded|66
+OBS|Last overlap|varints encoded|64

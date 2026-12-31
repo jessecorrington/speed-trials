@@ -1,0 +1,51 @@
+{
+  "repo": "ml-explore/mlx-examples",
+  "branch": "main",
+  "base": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "tip": "796f5b53cab69a3d48a44233ce21aae889e94a08",
+  "id": "chunk-export",
+  "steps": [
+    {
+      "patch": "change.patch",
+      "tree": "b09c913ff791514ed082dd983aced94536aa9ce6"
+    }
+  ],
+  "paths": [
+    "whisper/convert.py"
+  ],
+  "date": "2026-12-31",
+  "probe": "checks/observe.py",
+  "guide": "blob/main/CONTRIBUTING.md",
+  "related": [],
+  "path": "patch",
+  "lessons": [
+    "memory/stream"
+  ],
+  "topic": "stream",
+  "location": {
+    "file": "whisper/convert.py",
+    "line": 62
+  },
+  "title": "Verify a model file one chunk at a time",
+  "label": "Bounded reads",
+  "search": "whisper checksum",
+  "first": "Can both checkpoint checksums use the same bounded file reader?",
+  "point": "The largest checksum read for a 4 MiB file plus 17 bytes fell from 4,194,321 to 1,048,576 bytes.",
+  "pitch": "Feed the same SHA-256 implementation consecutive chunks for cached files and newly written files. Keep verifying the completed file on disk.",
+  "invariant": "Preserve cache hits, warnings on stale files and rejection of a corrupt download. Never accept a partial digest.",
+  "guard": "The larger file required five nonempty reads instead of one. A 511-byte input still needed one, and an empty file needed none.",
+  "cost": "More Python calls and transient overlap between consecutive chunks can increase overhead. This does not reduce the total bytes read.",
+  "dataset": "Exercise only the pinned download helpers against synthetic local files and an in-memory response. Observe every file read during validation, including replacement and bad-source cases.",
+  "verified": "The checks used no network, model files or GPU. They establish read bounds and matching digest behavior. Full process memory remains unknown.",
+  "timing_plan": "Measure cached and freshly written files at realistic checkpoint sizes. Include peak allocations, file cache state, throughput and verification time.",
+  "next": "Add the mocked downloader tests to Whisper’s conversion suite. Check the supported Python versions before considering a standard library file-digest helper.",
+  "machine": "Apple M4 Pro, macOS 27.0.1 (26A434), arm64. CPython 3.13.15.",
+  "extras": "Use an isolated CPython 3.13 interpreter. The fixture loads the local source without installing the target. The source check above only checks syntax. Run the paired fixture from the kit to exercise the change.",
+  "checks": [
+    "python3 -I -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, \"exec\") for p in sys.argv[1:]]' whisper/convert.py"
+  ],
+  "primary": "The largest checksum read for a 4 MiB file plus 17 bytes fell from 4,194,321 to 1,048,576 bytes. Exercise only the pinned download helpers against synthetic local files and an in-memory response. Observe every file read during validation, including replacement and bad-source cases.",
+  "hit": "Large New",
+  "miss": "Large New calls",
+  "primary_lesson": "memory/stream"
+}

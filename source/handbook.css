@@ -11,6 +11,9 @@
 .book h2{font-size:clamp(26px,2.6vw,34px)}
 .book h3{font-size:clamp(20px,2vw,23px)}
 .book .eyebrow{color:var(--green)}
+.lesson-patch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:16px 0 20px;border-left:3px solid var(--green);padding:4px 0 4px 14px;text-decoration:none;font-size:16px}
+.lesson-patch span,.lesson-patch small{font:600 13px/1.45 var(--mono);color:var(--dim)}
+.lesson-patch:hover b{text-decoration:underline;text-underline-offset:4px}
 .book .lesson-name{margin:5px 0 13px}
 .plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:36px 0 54px}
 .plate{text-decoration:none;color:var(--ink);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line);display:block}

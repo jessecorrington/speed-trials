@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+Plain member,key hashes,count,base,1,2,release/base.txt
+Plain member,key hashes,count,change,1,1,release/change.txt
+Escaped slash,key hashes,count,base,1,2,release/base.txt
+Escaped slash,key hashes,count,change,1,2,release/change.txt
+Escaped tilde,key hashes,count,base,1,2,release/base.txt
+Escaped tilde,key hashes,count,change,1,2,release/change.txt
+Two levels,key hashes,count,base,1,3,release/base.txt
+Two levels,key hashes,count,change,1,3,release/change.txt
+Empty key,key hashes,count,base,1,2,release/base.txt
+Empty key,key hashes,count,change,1,1,release/change.txt
+Array member,key hashes,count,base,1,1,release/base.txt
+Array member,key hashes,count,change,1,1,release/change.txt

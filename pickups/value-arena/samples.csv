@@ -1,0 +1,13 @@
+case,unit,method,version,sample,value,source
+32768 discarded bytes,source buffer bytes referenced by survivor,count,base,1,40960,release/base.txt
+32768 discarded bytes,source buffer bytes referenced by survivor,count,change,1,0,release/change.txt
+32768 copied text,arena text bytes written,count,base,1,0,release/base.txt
+32768 copied text,arena text bytes written,count,change,1,29,release/change.txt
+32768 values,new arena value slots,count,base,1,0,release/base.txt
+32768 values,new arena value slots,count,change,1,8,release/change.txt
+0 discarded bytes,source buffer bytes referenced by survivor,count,base,1,96,release/base.txt
+0 discarded bytes,source buffer bytes referenced by survivor,count,change,1,0,release/change.txt
+0 copied text,arena text bytes written,count,base,1,0,release/base.txt
+0 copied text,arena text bytes written,count,change,1,28,release/change.txt
+0 values,new arena value slots,count,base,1,0,release/base.txt
+0 values,new arena value slots,count,change,1,8,release/change.txt
