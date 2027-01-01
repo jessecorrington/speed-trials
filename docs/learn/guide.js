@@ -1799,11 +1799,12 @@ var Guide;
             const k = Guide.clamp(f, 1, 9) - 1, usable = ahead >= latency && ahead < latency + stay;
             const xmax = 16, x = (i) => 48 + i * 35;
             let s = Guide.heading(24, "One independent access", !ahead ? "Demand only" : ahead < latency ? "Still in flight" : usable ? "Ready on time" : "Arrived too early", usable ? Guide.mint : Guide.orange);
-            s += Guide.rep(xmax + 1, i => Guide.line(x(i), 56, x(i), 210, Guide.ghost, 1.5) + Guide.center(x(i), 230, i, Guide.dim, 16));
+            // Keep the timing markers behind the bars so even durations can be read at the midpoint.
+            s += Guide.rep(xmax + 1, i => Guide.line(x(i), 75, x(i), 210, Guide.ghost, 1.5) + Guide.center(x(i), 230, i, Guide.dim, 16));
+            s += Guide.line(x(ahead), 74, x(ahead), 205, Guide.orange, 3) + Guide.center(x(ahead), 57, "Need", Guide.orange, 17);
+            s += Guide.line(x(k), 77, x(k), 205, Guide.white, 2, "3 4") + Guide.circle(x(k), 208, 5, Guide.white);
             s += Guide.box(x(0), 82, latency * 35, 43, Guide.ice, 4) + Guide.center(x(latency / 2), 103, latency + "t", Guide.ink, 18);
             s += Guide.box(x(latency), 144, stay * 35, 41, Guide.mint, 4) + Guide.center(x(latency + stay / 2), 165, stay + "t", Guide.ink, 18);
-            s += Guide.line(x(ahead), 61, x(ahead), 205, Guide.orange, 3) + Guide.text(x(ahead) + 8, 61, "Need", Guide.orange, 17);
-            s += Guide.line(x(k), 77, x(k), 205, Guide.white, 2, "3 4") + Guide.circle(x(k), 208, 5, Guide.white);
             s += Guide.legend(276, [["Load in flight", Guide.ice], ["Resident", Guide.mint], ["Use", Guide.orange]]);
             const delay = ahead < latency ? latency - ahead : usable ? 0 : latency;
             return Guide.frame(9, s, "Tick " + k + ". " + (k < latency ? "The line has not arrived." : k < latency + stay ? "The line is available in the modeled cache." : "The modeled cache has evicted the line.") + (k === ahead ? " Demand arrives now." : ""), ["Wait without hint", Guide.plural(latency, "tick")], ["Wait with hint", Guide.plural(delay, "tick")], "One iteration takes one tick. Assume a demand can join an outstanding fill. After " + Guide.plural(stay, "tick") + " of residence the line leaves. A late demand pays a fresh load if that happened.");

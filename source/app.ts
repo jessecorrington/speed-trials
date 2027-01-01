@@ -71,7 +71,7 @@ function allocatorCalls(){
    <defs><pattern id="grid" width="80" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 40 0 80 16 40 32Z" fill="none" stroke="#94b4bb" stroke-opacity=".14" stroke-width=".9"/></pattern></defs>
    <rect width="440" height="388" fill="url(#grid)"/>
    <g font-family="inherit" text-anchor="middle">${stack(116,calls.base,"#ff9265","#ec552d","#b83d25","Stock")}${stack(321,calls.change,"#a6edd2","#60c5a7","#378b80","Patched")}
-   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M192 147L243 176l-2-13m2 13-13 4"/></g>
+   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M202 147L253 176l-2-13m2 13-13 4"/></g>
    <text x="220" y="377" font-family="monospace" fill="#adc1c1" font-size="11" letter-spacing="1.4">ALLOCATOR CALLS · ONE SET</text></g></svg></div>`
 }
 el("set-chart").outerHTML=allocatorCalls()
@@ -130,7 +130,7 @@ function total(){return Object.keys(answers).length}
 function score(){return puzzles.filter(p=>answers[p.id]===p.correct).length}
 function compareChart(r:Pair,unit:string,scale:number,title:string){
   const limit=Math.max(r.before,r.after)
-  return `<div class="chart"><div class="eyebrow">${e(title)}</div>${[r.before,r.after].map((v,i)=>`<div class="series"><span>${i?"Variant":"Baseline"}</span><div class="bar"><div style="width:${Math.max(.4,100*v/limit)}%"></div></div><strong>${number(v/scale,3)} ${unit}</strong></div>`).join("")}</div>`
+  return `<div class="chart"><div class="eyebrow">${e(title)}</div>${[r.before,r.after].map((v,i)=>`<div class="series"><span>${i?"Variant":"Baseline"}</span><div class="bar"><div style="width:${Math.max(.4,100*v/limit)}%"></div></div><strong>${number(v/scale,3)}&nbsp;${unit}</strong></div>`).join("")}</div>`
 }
 function play(id?:string){
   const p=puzzles.find(x=>x.id===id)||puzzles.find(x=>answers[x.id]===undefined)||puzzles[0]

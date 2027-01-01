@@ -397,7 +397,7 @@ function gpuLab(){
     const r=set.find(x=>x.session+x.seed===key)!
     const max=Math.max(r.cpu,r.wall,r.copy)
     el("gpu-view").innerHTML=`<section class="deviceplot"><div class="eyebrow">Microseconds per batch · ${r.session} · ${r.seed}</div>
-      ${([["CPU",r.cpu],["GPU · reuse",r.wall],["GPU · copy",r.copy]] as [string,number][]).map(([name,value])=>`<div class="series"><span>${name}</span><div class="bar"><div style="width:${100*value/max}%"></div></div><strong>${number(value)} µs</strong></div>`).join("")}
+      ${([["CPU",r.cpu],["GPU · reuse",r.wall],["GPU · copy",r.copy]] as [string,number][]).map(([name,value])=>`<div class="series"><span>${name}</span><div class="bar"><div style="width:${100*value/max}%"></div></div><strong>${number(value)}&nbsp;µs</strong></div>`).join("")}
       <p class="small">The device reported ${number(r.device)} µs for the reuse command. The caller waited ${number(r.wall)} µs for its results.</p></section>
       <h3>Both sessions · ${width} dimensions · ${batch} ${batch===1?"query":"queries"}</h3>
       <div class="tablewrap" tabindex="0"><table><thead><tr><th>Session</th><th>Seed</th><th>CPU µs</th><th>Reuse µs</th><th>Copy µs</th><th>Reuse ahead</th></tr></thead><tbody>

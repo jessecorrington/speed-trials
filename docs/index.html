@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="touch_icon.png"><link rel="license" href="license.txt"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; script-src 'sha256-uFv2v+lMFLqsC4hZOMI+XhcDy1Vyfph7kOhpKgrjThQ='"><meta name="description" content="Explore 84 candidate performance patches across 46 open-source projects. Pick one, verify it on current code and take the evidence upstream."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="Speed Trials · 84 performance patches to explore"><meta property="og:description" content="Explore 84 candidate performance patches across 46 open-source projects. Pick one, verify it on current code and take the evidence upstream."><link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt"><link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json"><link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json"><title>Speed Trials · 84 performance patches to explore</title><style>:root{
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light"><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="touch_icon.png"><link rel="license" href="license.txt"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; script-src 'sha256-0rHFcpx8RaYSctVZDSp+8mnVvvw6tNMQWW83sT5Qu8s='"><meta name="description" content="Explore 84 candidate performance patches across 46 open-source projects. Pick one, verify it on current code and take the evidence upstream."><meta name="twitter:card" content="summary"><meta property="og:type" content="article"><meta property="og:site_name" content="Speed Trials"><meta property="og:title" content="Speed Trials · 84 performance patches to explore"><meta property="og:description" content="Explore 84 candidate performance patches across 46 open-source projects. Pick one, verify it on current code and take the evidence upstream."><link rel="alternate" type="text/plain" title="Start with an agent" href="llms.txt"><link rel="alternate" type="application/json" title="Agent directory" href="downloads/pickups.json"><link rel="alternate" type="application/feed+json" title="Performance notes" href="feed.json"><title>Speed Trials · 84 performance patches to explore</title><style>:root{
  --paper:#f8f8f3;--white:#fff;--ink:#17272e;--dim:#55656a;--quiet:#6b7779;
  --navy:#122935;--navy2:#193946;--line:#d6dcd8;--orange:#eb592a;--green:#126652;--rust:#ae3610;
  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--body:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -3108,11 +3108,12 @@ var Guide;
             const k = Guide.clamp(f, 1, 9) - 1, usable = ahead >= latency && ahead < latency + stay;
             const xmax = 16, x = (i) => 48 + i * 35;
             let s = Guide.heading(24, "One independent access", !ahead ? "Demand only" : ahead < latency ? "Still in flight" : usable ? "Ready on time" : "Arrived too early", usable ? Guide.mint : Guide.orange);
-            s += Guide.rep(xmax + 1, i => Guide.line(x(i), 56, x(i), 210, Guide.ghost, 1.5) + Guide.center(x(i), 230, i, Guide.dim, 16));
+            // Keep the timing markers behind the bars so even durations can be read at the midpoint.
+            s += Guide.rep(xmax + 1, i => Guide.line(x(i), 75, x(i), 210, Guide.ghost, 1.5) + Guide.center(x(i), 230, i, Guide.dim, 16));
+            s += Guide.line(x(ahead), 74, x(ahead), 205, Guide.orange, 3) + Guide.center(x(ahead), 57, "Need", Guide.orange, 17);
+            s += Guide.line(x(k), 77, x(k), 205, Guide.white, 2, "3 4") + Guide.circle(x(k), 208, 5, Guide.white);
             s += Guide.box(x(0), 82, latency * 35, 43, Guide.ice, 4) + Guide.center(x(latency / 2), 103, latency + "t", Guide.ink, 18);
             s += Guide.box(x(latency), 144, stay * 35, 41, Guide.mint, 4) + Guide.center(x(latency + stay / 2), 165, stay + "t", Guide.ink, 18);
-            s += Guide.line(x(ahead), 61, x(ahead), 205, Guide.orange, 3) + Guide.text(x(ahead) + 8, 61, "Need", Guide.orange, 17);
-            s += Guide.line(x(k), 77, x(k), 205, Guide.white, 2, "3 4") + Guide.circle(x(k), 208, 5, Guide.white);
             s += Guide.legend(276, [["Load in flight", Guide.ice], ["Resident", Guide.mint], ["Use", Guide.orange]]);
             const delay = ahead < latency ? latency - ahead : usable ? 0 : latency;
             return Guide.frame(9, s, "Tick " + k + ". " + (k < latency ? "The line has not arrived." : k < latency + stay ? "The line is available in the modeled cache." : "The modeled cache has evicted the line.") + (k === ahead ? " Demand arrives now." : ""), ["Wait without hint", Guide.plural(latency, "tick")], ["Wait with hint", Guide.plural(delay, "tick")], "One iteration takes one tick. Assume a demand can join an outstanding fill. After " + Guide.plural(stay, "tick") + " of residence the line leaves. A late demand pays a fresh load if that happened.");
@@ -3738,7 +3739,7 @@ function gpuLab() {
         const r = set.find(x => x.session + x.seed === key);
         const max = Math.max(r.cpu, r.wall, r.copy);
         el("gpu-view").innerHTML = `<section class="deviceplot"><div class="eyebrow">Microseconds per batch · ${r.session} · ${r.seed}</div>
-      ${[["CPU", r.cpu], ["GPU · reuse", r.wall], ["GPU · copy", r.copy]].map(([name, value]) => `<div class="series"><span>${name}</span><div class="bar"><div style="width:${100 * value / max}%"></div></div><strong>${number(value)} µs</strong></div>`).join("")}
+      ${[["CPU", r.cpu], ["GPU · reuse", r.wall], ["GPU · copy", r.copy]].map(([name, value]) => `<div class="series"><span>${name}</span><div class="bar"><div style="width:${100 * value / max}%"></div></div><strong>${number(value)}&nbsp;µs</strong></div>`).join("")}
       <p class="small">The device reported ${number(r.device)} µs for the reuse command. The caller waited ${number(r.wall)} µs for its results.</p></section>
       <h3>Both sessions · ${width} dimensions · ${batch} ${batch === 1 ? "query" : "queries"}</h3>
       <div class="tablewrap" tabindex="0"><table><thead><tr><th>Session</th><th>Seed</th><th>CPU µs</th><th>Reuse µs</th><th>Copy µs</th><th>Reuse ahead</th></tr></thead><tbody>
@@ -4385,7 +4386,7 @@ function allocatorCalls() {
    <defs><pattern id="grid" width="80" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 40 0 80 16 40 32Z" fill="none" stroke="#94b4bb" stroke-opacity=".14" stroke-width=".9"/></pattern></defs>
    <rect width="440" height="388" fill="url(#grid)"/>
    <g font-family="inherit" text-anchor="middle">${stack(116, calls.base, "#ff9265", "#ec552d", "#b83d25", "Stock")}${stack(321, calls.change, "#a6edd2", "#60c5a7", "#378b80", "Patched")}
-   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M192 147L243 176l-2-13m2 13-13 4"/></g>
+   <g stroke="#b2c8cd" stroke-width="1.6" fill="none"><path d="M202 147L253 176l-2-13m2 13-13 4"/></g>
    <text x="220" y="377" font-family="monospace" fill="#adc1c1" font-size="11" letter-spacing="1.4">ALLOCATOR CALLS · ONE SET</text></g></svg></div>`;
 }
 el("set-chart").outerHTML = allocatorCalls();
@@ -4449,7 +4450,7 @@ function total() { return Object.keys(answers).length; }
 function score() { return puzzles.filter(p => answers[p.id] === p.correct).length; }
 function compareChart(r, unit, scale, title) {
     const limit = Math.max(r.before, r.after);
-    return `<div class="chart"><div class="eyebrow">${e(title)}</div>${[r.before, r.after].map((v, i) => `<div class="series"><span>${i ? "Variant" : "Baseline"}</span><div class="bar"><div style="width:${Math.max(.4, 100 * v / limit)}%"></div></div><strong>${number(v / scale, 3)} ${unit}</strong></div>`).join("")}</div>`;
+    return `<div class="chart"><div class="eyebrow">${e(title)}</div>${[r.before, r.after].map((v, i) => `<div class="series"><span>${i ? "Variant" : "Baseline"}</span><div class="bar"><div style="width:${Math.max(.4, 100 * v / limit)}%"></div></div><strong>${number(v / scale, 3)}&nbsp;${unit}</strong></div>`).join("")}</div>`;
 }
 function play(id) {
     const p = puzzles.find(x => x.id === id) || puzzles.find(x => answers[x.id] === undefined) || puzzles[0];

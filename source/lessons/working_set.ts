@@ -8,11 +8,12 @@ namespace Guide {
       const k=clamp(f,1,9)-1,usable=ahead>=latency&&ahead<latency+stay
       const xmax=16,x=(i:number)=>48+i*35
       let s=heading(24,"One independent access",!ahead?"Demand only":ahead<latency?"Still in flight":usable?"Ready on time":"Arrived too early",usable?mint:orange)
-      s+=rep(xmax+1,i=>line(x(i),56,x(i),210,ghost,1.5)+center(x(i),230,i,dim,16))
+      // Keep the timing markers behind the bars so even durations can be read at the midpoint.
+      s+=rep(xmax+1,i=>line(x(i),75,x(i),210,ghost,1.5)+center(x(i),230,i,dim,16))
+      s+=line(x(ahead),74,x(ahead),205,orange,3)+center(x(ahead),57,"Need",orange,17)
+      s+=line(x(k),77,x(k),205,white,2,"3 4")+circle(x(k),208,5,white)
       s+=box(x(0),82,latency*35,43,ice,4)+center(x(latency/2),103,latency+"t",ink,18)
       s+=box(x(latency),144,stay*35,41,mint,4)+center(x(latency+stay/2),165,stay+"t",ink,18)
-      s+=line(x(ahead),61,x(ahead),205,orange,3)+text(x(ahead)+8,61,"Need",orange,17)
-      s+=line(x(k),77,x(k),205,white,2,"3 4")+circle(x(k),208,5,white)
       s+=legend(276,[["Load in flight",ice],["Resident",mint],["Use",orange]])
       const delay=ahead<latency?latency-ahead:usable?0:latency
       return frame(9,s,"Tick "+k+". "+(k<latency?"The line has not arrived.":k<latency+stay?"The line is available in the modeled cache.":"The modeled cache has evicted the line.")+(k===ahead?" Demand arrives now.":""),

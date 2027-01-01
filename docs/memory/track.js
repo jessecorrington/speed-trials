@@ -2030,9 +2030,9 @@ var Memory;
       <rect width="536" height="351" fill="url(#mem-grid)"/>
       <g class="mem-slab">${slab}</g>
       <g class="mem-key">${tile(441, 220, "#adf5d1", "#4caf93", "#2b796b", "mem-part")}</g>
-      <path d="M298 142l28 -14 115 56v24" fill="none" stroke="#c4f7db" stroke-dasharray="5 6" stroke-width="2.3"/>
-      <path d="M435 202l6 7 6 -7" fill="none" stroke="#c4f7db" stroke-width="2.5"/>
-      <g class="mem-owner"><path d="M70 69l0 35 53 26" stroke="#cbaeff" stroke-width="2" fill="none"/><circle cx="123" cy="130" r="4" fill="#fff"/></g>
+      <path d="M288 132l38 -19 115 56v20" fill="none" stroke="#c4f7db" stroke-dasharray="5 6" stroke-width="2.3"/>
+      <path d="M435 183l6 7 6 -7" fill="none" stroke="#c4f7db" stroke-width="2.5"/>
+      <g class="mem-owner"><path d="M57 86v16l66 32" stroke="#cbaeff" stroke-width="2" fill="none"/><circle cx="123" cy="134" r="4" fill="#fff"/></g>
       ${Guide.text(26, 42, "RESPONSE", Guide.dim, 14)}${Guide.text(26, 67, "8 MiB", Guide.white, 22)}
       ${Guide.end(504, 42, "WANTED KEY", Guide.dim, 14)}${Guide.end(504, 67, "32 B", Guide.sand, 22)}
       ${Guide.center(441, 281, "Owned copy", Guide.mint, 16)}

@@ -46,7 +46,7 @@
 .mem-slab{opacity:.72}
 .has-owner .mem-slab{opacity:1}
 @media(prefers-reduced-motion:no-preference){
- .mem-slab,.mem-illustration .mem-owner{transition:opacity .3s}
+ .mem-slab{transition:opacity .3s}
  .mem-illustration .mem-key{transition:transform .35s ease}
  .has-owner .mem-key{transform:translateY(-8px)}
 }

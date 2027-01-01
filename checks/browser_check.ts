@@ -170,6 +170,19 @@ async function main(){
   const noScript=await driver.newContext({offline:true,javaScriptEnabled:false,serviceWorkers:"block"})
   if(origin)await serveFromDisk(noScript,origin)
   const staticPage=await noScript.newPage()
+  // The projected side faces extend beyond the fronts of the Go puzzle's slots.
+  await staticPage.goto(browserFile("buckets.svg"))
+  const slots=await staticPage.locator("#row > *").evaluateAll((nodes:SVGElement[])=>nodes.map(node=>{
+    const {left,right,top}=node.getBoundingClientRect()
+    return {left,right,top}
+  }))
+  assert.equal(slots.length,4)
+  for(const [i,slot] of slots.entries()){
+    assert(slot.right>slot.left)
+    if(i)assert(slots[i-1].right<slot.left,"Overlapping Go puzzle slots at "+i)
+  }
+  const bottom=await staticPage.locator("#replacement").evaluate((node:SVGElement)=>node.getBoundingClientRect().bottom)
+  assert(slots.every(slot=>slot.top>bottom),"Replacement cube touches the row")
   await staticPage.goto(browserFile("index.html"))
   // Every kit remains reachable from the landing page even if the app never loads.
   await staticPage.locator("#browse-patches").click()
